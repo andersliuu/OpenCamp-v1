@@ -152,3 +152,8 @@ test('zones merges overlapping areas of one status, so they draw in one shade', 
   expect(out.map((f) => [f.properties.status, f.geometry.coordinates.length])).toEqual([['check', 1], ['no', 1]]);
   expect(bboxOf(out[0])).toEqual([0, 0, 3, 1]);
 });
+
+test('openLand leaves out slivers a few metres wide, left where boundaries do not quite match', () => {
+  const box = (status: string, x1: number) => ({ type: 'Feature', properties: { status }, geometry: { type: 'Polygon', coordinates: [[[0, 0], [x1, 0], [x1, 0.01], [0, 0.01], [0, 0]]] } }) as any;
+  expect(openLand([box('', 0.01)], [box('check', 0.00996)])).toEqual([]);
+});

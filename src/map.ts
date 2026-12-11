@@ -87,13 +87,24 @@ export function onBaseMapError(callback: () => void): void {
   map.on('error', handler);
 }
 
-export function setPin(lngLat: LngLat): void {
+export function setPin(lngLat: LngLat | null): void {
   pin ??= new Marker({ color: '#b3261e' });
-  pin.setLngLat(lngLat).addTo(map);
+  if (lngLat) pin.setLngLat(lngLat).addTo(map);
+  else pin.remove();
 }
 
-export function flyTo(lngLat: LngLat): void {
-  map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 12) });
+export function onMapClick(callback: (lngLat: LngLat) => void): void {
+  map.on('click', ({ lngLat }) => {
+    const { lng, lat } = lngLat.wrap();
+    callback([lng, lat]);
+  });
+}
+
+/** Flies to the point, or just pans if it is hidden. Resizes first, since the panel may have just opened. */
+export function showPoint(lngLat: LngLat, fly: boolean): void {
+  map.resize();
+  if (fly) map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 12) });
+  else if (!map.getBounds().contains(lngLat)) map.easeTo({ center: lngLat });
 }
 
 export function setNearestLine(from: LngLat, to: LngLat | null): void {

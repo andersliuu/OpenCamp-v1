@@ -2,7 +2,7 @@ import { bbox, bboxClip, booleanPointInPolygon, difference, featureCollection, p
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { contains, toPieces } from '../src/geo/pieces.ts';
+import { contains, isSliver, toPieces } from '../src/geo/pieces.ts';
 import type { LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
 import { OFFICES } from './offices.ts';
@@ -109,11 +109,12 @@ export function closureAreas(habitat: PolyFeature[]): PolyFeature[] {
 /** Green land: the part of each BLM polygon that no walk-in, amber or red area covers. */
 export function openLand(blm: PolyFeature[], restrictions: RestrictionFeature[]): PolyFeature[] {
   const restricted = restrictions.filter((r) => r.properties.status !== 'open').map((f) => ({ f, box: bbox(f) }));
-  return blm.flatMap((land) => {
+  const open = blm.flatMap((land) => {
     const [w, s, e, n] = bbox(land);
     const over = restricted.filter(({ box: b }) => b[0] <= e && b[2] >= w && b[1] <= n && b[3] >= s).map(({ f }) => f);
     return over.length ? difference(featureCollection([land, ...over])) ?? [] : land;
   });
+  return toPieces(open).filter((piece) => !isSliver(piece.polygon)).map((piece) => polygon(piece.polygon.coordinates));
 }
 
 /** Walk-in, amber and red land as one shape each, for drawing: overlapping areas would otherwise show as darker patches. */

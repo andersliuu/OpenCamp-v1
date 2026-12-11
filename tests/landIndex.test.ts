@@ -60,6 +60,15 @@ describe('off BLM land', () => {
   });
 });
 
+test('a strip a few metres wide counts as BLM land, but is never offered as the nearest', () => {
+  const data = JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
+  const strip = [[-117.0015, 36], [-117.00146, 36], [-117.00146, 36.0145], [-117.0015, 36.0145], [-117.0015, 36]];
+  data.blm.features.push({ type: 'Feature', properties: null, geometry: { type: 'Polygon', coordinates: [strip] } });
+  const withStrip = new LandIndex(data);
+  expect(withStrip.report([-117.00148, 36.004]).onBlm).toBe(true);
+  expect(withStrip.report([-117.0013, 36.004]).nearestBlm!.bearing).toBe('E');
+});
+
 describe('campgrounds that exist only as points', () => {
   test('one within 200 m is named', () => {
     expect(index.report([-116.9865, 36.003]).campground).toBe('Point Camp');

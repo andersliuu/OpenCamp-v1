@@ -1,7 +1,7 @@
 import { bearing, distance } from '@turf/turf';
 import type { FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import type { LngLat, PointReport, Restriction, Status } from '../types.ts';
-import { contains, toPieces, type Piece } from './pieces.ts';
+import { contains, isSliver, toPieces, type Piece } from './pieces.ts';
 
 type Areas<P> = FeatureCollection<Polygon | MultiPolygon, P>;
 export interface IndexFile {
@@ -17,10 +17,11 @@ const SEVERITY: Status[] = ['open', 'walk-in', 'check', 'no'];
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 export class LandIndex {
-  #blm; #open; #restrictions; #offices; #campgrounds;
+  #blm; #blmToVisit; #open; #restrictions; #offices; #campgrounds;
 
   constructor(data: IndexFile) {
     this.#blm = toPieces(data.blm.features);
+    this.#blmToVisit = this.#blm.filter((b) => !isSliver(b.polygon));
     this.#open = toPieces(data.open.features);
     this.#restrictions = toPieces(data.restrictions.features);
     this.#offices = toPieces(data.offices.features);
@@ -45,7 +46,7 @@ export class LandIndex {
       fieldOffice: this.#offices.find((o) => contains(o, p))?.properties ?? null,
       restrictions,
       campground: this.#campgrounds.find((c) => distance(p, c, { units: 'meters' }) <= 200)?.properties.name ?? null,
-      nearestBlm: onBlm ? null : nearest(this.#blm, p),
+      nearestBlm: onBlm ? null : nearest(this.#blmToVisit, p),
       nearestOpen: status === 'open' ? null : nearest(this.#open, p),
     };
   }

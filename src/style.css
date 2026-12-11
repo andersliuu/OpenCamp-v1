@@ -28,6 +28,28 @@ body { display: flex; font: 14px/1.4 system-ui, sans-serif; color: #222; }
 .offline { margin: 8px 0 0; padding: 4px 8px; background: #fff3cd; border-radius: 4px; }
 .error { position: absolute; inset: 10px 10px auto; z-index: 3; padding: 10px; background: #fde8e6; border: 1px solid #b3261e; border-radius: 6px; }
 
+#panel { width: 340px; overflow: auto; background: #fff; box-shadow: 0 0 6px #0005; }
+#panel[hidden] { display: none; }
+@media (max-width: 700px) {
+  body { flex-direction: column; }
+  #panel { width: 100%; max-height: 50%; border-radius: 12px 12px 0 0; }
+}
+.info { position: relative; padding: 14px 16px; overflow-wrap: anywhere; }
+.info h2 { margin: 0 32px 8px 0; font-size: 18px; }
+.info h3 { margin: 16px 0 4px; font-size: 14px; }
+.info p { margin: 8px 0; }
+.info ul { margin: 0; padding: 0; list-style: none; }
+.info li { padding: 8px 0; border-top: 1px solid #0002; }
+.info .small { margin: 0; }
+.info .campground { padding: 6px 10px; background: #f6ede2; border-radius: 4px; }
+.info .close { position: absolute; right: 10px; top: 10px; width: 30px; height: 30px; font-size: 20px; line-height: 1; }
+button { padding: 4px 10px; font: inherit; background: #fff; border: 1px solid #0005; border-radius: 4px; cursor: pointer; }
+.chip { display: inline-block; white-space: nowrap; padding: 1px 9px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #fff; }
+.chip.open { background: #1f7a41; }
+.chip.walk-in { background: #1f5fbf; }
+.chip.check { background: #f0a000; color: #222; }
+.chip.no { background: #b3261e; }
+
 .swatch { flex: none; width: 22px; height: 16px; margin-top: 2px; border: 1px solid #0004; }
 .swatch.open { background: #2f9e5799; }
 .swatch.walk-in { background: repeating-linear-gradient(-45deg, #1f5fbf 0 2px, #2f9e5766 2px 6px); }

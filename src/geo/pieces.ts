@@ -1,4 +1,4 @@
-import { booleanPointInPolygon } from '@turf/turf';
+import { area, booleanPointInPolygon, length, lineString } from '@turf/turf';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import type { LngLat } from '../types.ts';
 
@@ -11,6 +11,11 @@ export function toPieces<P>(features: Feature<Polygon | MultiPolygon, P>[]): Pie
     for (const [x, y] of coordinates[0]) { w = Math.min(w, x); s = Math.min(s, y); e = Math.max(e, x); n = Math.max(n, y); }
     return { w, s, e, n, polygon: { type: 'Polygon' as const, coordinates }, properties };
   }));
+}
+
+/** Narrower than 20 m on average: a mismatch between two boundaries, not somewhere to camp. */
+export function isSliver(polygon: Polygon): boolean {
+  return (2 * area(polygon)) / length(lineString(polygon.coordinates[0]), { units: 'meters' }) < 20;
 }
 
 export function contains({ w, s, e, n, polygon }: Piece<unknown>, p: LngLat): boolean {
