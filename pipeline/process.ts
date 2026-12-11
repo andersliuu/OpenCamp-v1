@@ -182,13 +182,13 @@ function main() {
   mapshaper(`${RAW}/recpts.geojson`, '-clip', state, '-each', 'name=FET_NAME, type=FET_SUBTYPE', '-filter-fields', 'name,type', '-o', `${WORK}/recsites.geojson`, FC);
 
   console.log('Index');
-  for (const layer of ['blm', 'restrictions', 'offices']) {
+  for (const layer of ['blm', 'restrictions', 'offices', 'recsites']) {
     mapshaper(`${WORK}/${layer}.geojson`, '-simplify', 'dp', 'interval=10', 'keep-shapes', '-o', `${WORK}/${layer}-s.geojson`, FC, 'precision=0.00001');
     // Rounding to about 1 m collapses sub-metre slivers to nothing.
     save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry));
   }
   const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
-  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')}}`);
+  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')}}`);
 
   console.log('Checking output against the downloads at 100,000 points');
   const points = samplePoints(100_000);
@@ -208,13 +208,6 @@ function main() {
   }
   check('offices', offices, feats(state), feats(`${WORK}/offices-s.geojson`));
 
-  console.log('Tiles');
-  execFileSync('tippecanoe', [
-    '-o', `${WORK}/blm.pmtiles`, '--force', '--quiet', '-Z5', '-z13',
-    '-r1', '--coalesce-densest-as-needed', '--no-tiny-polygon-reduction', '--simplify-only-low-zooms',
-    ...['blm', 'restrictions', 'offices', 'recsites'].flatMap((l) => ['-L', `${l}:${WORK}/${l}.geojson`]),
-  ], { stdio: 'inherit' });
-
   // builtAt is shown as "BLM data downloaded ...", so it is the oldest download, not the time of this run.
   const manifest = {
     builtAt: downloaded.map((d) => d.downloadedAt).sort()[0],
@@ -223,7 +216,7 @@ function main() {
   writeFileSync(`${WORK}/manifest.json`, JSON.stringify(manifest, null, 2));
 
   // Publish only now that every step has succeeded.
-  for (const file of ['blm.pmtiles', 'index.json', 'manifest.json']) {
+  for (const file of ['index.json', 'manifest.json']) {
     renameSync(`${WORK}/${file}`, `${OUT}/${file}`);
     console.log(`  ${OUT}/${file}: ${(statSync(`${OUT}/${file}`).size / 1e6).toFixed(1)} MB`);
   }

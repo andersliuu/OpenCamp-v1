@@ -2,6 +2,7 @@ export type Status = 'open' | 'walk-in' | 'check' | 'no';
 export type LngLat = [number, number];
 export interface Restriction { kind: 'wilderness'|'wsa'|'acec'|'srma'|'nlcs'|'recsite'|'closure'|'override'; name: string; status: Status; note?: string; sourceUrl?: string }
 export interface PointReport {
+  campground: string | null;        // recreation site campground within 200 m of the point
   onBlm: boolean;
   status: Status | null;            // null when not on BLM land
   fieldOffice: { name: string; url: string } | null;

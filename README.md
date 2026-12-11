@@ -5,7 +5,7 @@ A planning aid only: boundaries are approximate, and the BLM field office has th
 
 Spec and plan: `PLAN.md`. Data findings: `docs/data-notes.md`.
 
-Requires Node 22.18+, `brew install tippecanoe pmtiles`, then `npm install`.
+Requires Node 22.18+, then `npm install`.
 
 ## Data
 

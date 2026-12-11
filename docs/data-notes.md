@@ -88,13 +88,17 @@ The plan as first written would have been 23% open, 19% walk-in, 57% check. With
 
 **West Mojave route closure.** BLM's page (https://www.blm.gov/california/wmrnp) says that since March 24, 2026, under a federal court order, all routes in desert tortoise and Lane Mountain milk-vetch critical habitat in the West Mojave planning area are closed to recreational driving, street-legal vehicles included; about 37% of the area's OHV routes. **This comes from a court order and can change at any time: re-check that page whenever the data is refreshed.**
 
-**Proposed closure boundary (not applied; waiting for user approval).** The January 2026 court order closes routes in "desert tortoise and LMMV designated critical habitat" and says all of the milk-vetch habitat is inside the tortoise habitat, so the tortoise habitat boundary is the legal boundary. BLM publishes its closure only as PDF maps (overview: https://www.blm.gov/sites/default/files/docs/2026-03/WEMO_CourtOrder_20260323small.pdf); no BLM GIS layer for it was found. Those maps outline the same units as the US Fish & Wildlife critical habitat service: `https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0`, `sciname='Gopherus agassizii'`. Proposed: Fremont-Kramer/Superior-Cronese and Ord-Rodman whole, plus the Pinto Mountains unit cut at longitude -115.5, where the West Mojave planning boundary crosses it on BLM's map (read off the map, so approximate). On BLM land that is about 967,000 acres (6.4%), 812,000 of it currently green.
+**Closure boundary (applied 2026-12-10 with the user's approval).** The January 2026 court order closes routes in "desert tortoise and LMMV designated critical habitat" and says all of the milk-vetch habitat is inside the tortoise habitat, so the tortoise habitat is the legal boundary. BLM publishes its closure only as PDF maps. Source used: US Fish & Wildlife critical habitat, `https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0`, `sciname='Gopherus agassizii'`.
+
+- **Planning-area clip.** The user asked for BLM's own boundary. `https://eplanning.blm.gov/arcgis/rest/services/Hosted/BLM_CA_WEMO_Final/FeatureServer` returned 502 on every try on 2026-12-10, `BLM_CA_LUPA` has no West Mojave entry, and ArcGIS Online has no BLM copy. Fallback: longitude -115.563, read off BLM's September 30, 2026 Joshua Tree map. It affects only the Pinto Mountains unit (about 2,300 acres of BLM land east of the line); the other units lie wholly inside the boundary.
+- **Holes.** The service's GeoJSON sends each hole as its own polygon (the Randsburg hole came back as habitat). `closureAreas` treats a nested piece as a hole. The BLM layers do not have this fault.
 
 ## Task 3 output (2026-12-10)
 
 | File | Size | Contents |
 |---|---|---|
-| `public/data/blm.pmtiles` | 10.9 MB | zoom 5-13; layers `blm` (6,809), `restrictions` (3,485), `offices` (21), `recsites` (621); nothing dropped or coalesced |
 | `public/data/index.json` | 8.2 MB (target was under 40) | simplified to 10 m: 6,756 BLM polygons, 3,417 restriction polygons, 21 offices |
 
 Resulting split of BLM land: 66.7% open, 30.9% walk-in, 2.4% check, 117 acres no.
+
+Vector tiles were built at first and then dropped: drawing `index.json` directly took 0.36 s for the whole state, versus 0.32 to 0.51 s with tiles (Chrome, M5 Pro).

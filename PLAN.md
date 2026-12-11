@@ -4,13 +4,22 @@
 
 **Goal:** A personal map viewer, run locally on a Mac, that shows where dispersed camping is generally allowed on BLM land in California, and lets the user search for any place and see where it sits relative to that land.
 
-**Architecture:** A static web app with no backend. A one-time data pipeline downloads BLM polygons from official ArcGIS services, clips and simplifies them, and writes vector tiles (PMTiles) plus a compact polygon index. The browser app (MapLibre GL JS) draws those local files over an online base map, and does all search and "am I on BLM land?" maths client-side, so the BLM layers and search keep working with no network.
+**Architecture:** A static web app with no backend. A one-time data pipeline downloads BLM polygons from official ArcGIS services, clips and simplifies them, and writes one compact polygon index (8 MB GeoJSON). The browser app (MapLibre GL JS) draws that file directly over an online base map, and does all search and "am I on BLM land?" maths client-side, so the BLM layers and search keep working with no network.
 
-**Tech stack:** Node 20+, TypeScript, Vite, MapLibre GL JS, `pmtiles`, `@turf/turf`, `flatbush`, `minisearch`, Vitest. Command-line tools: `tippecanoe`, `pmtiles`, `mapshaper` (install with Homebrew / npm). Use the latest stable versions at build time and pin them in `package.json`.
+**Tech stack:** Node 22.18+, TypeScript, Vite, MapLibre GL JS, `@turf/turf`, `minisearch`, Vitest. Command-line tool: `mapshaper` (npm). Use the latest stable versions at build time and pin them in `package.json`.
 
 **Project folder:** `~/Documents/blm-camp-map` (already created, with this plan in it as `PLAN.md`; `git init` locally, no remote needed).
 
 ---
+
+## Changes agreed with the user (these override anything below that still says otherwise)
+
+- **2026-12-10, no vector tiles.** Dropped `blm.pmtiles`, tippecanoe and `pmtiles`. MapLibre draws `public/data/index.json` directly: measured 0.36 s to draw the whole state, versus 0.32 to 0.51 s with tiles. `index.json` is `{ blm, restrictions, offices, recsites }`.
+- **2026-12-10, no `flatbush` and no worker.** `LandIndex` scans bounding boxes on the main thread. Measure click-response time in Task 5 and put them back if it feels slow. `minisearch` stays, for typo tolerance offline.
+- **2026-12-10, West Mojave closure applied.** Boundary: US Fish & Wildlife desert tortoise critical habitat, clipped to the West Mojave planning area (details in `docs/data-notes.md`).
+- **2026-12-10, Task 4 additions.** Check every national monument plus the 10 largest ACECs and 10 largest SRMAs. Mark the Long-Term Visitor Areas, including Imperial Dam as a special case, so they do not show plain green, with season, fee and link.
+- **2026-12-10, campgrounds that exist only as points** keep their symbol, and the info panel mentions the campground when the click is within about 200 m of one (Tasks 5, 7 and 8).
+- **2026-12-10, review fixes.** The pipeline stops if a red or amber area goes missing, if an override has an unknown status, or if a California field office is not in `pipeline/offices.ts`.
 
 ## Spec
 
@@ -100,8 +109,7 @@ blm-camp-map/
     gnis.ts                     CLI: GNIS file -> public/data/gazetteer.json
   data/raw/                     downloaded GeoJSON (gitignored)
   public/data/
-    blm.pmtiles                 vector tiles: layers blm, restrictions, recsites, offices
-    index.json                  simplified polygons for point queries
+    index.json                  simplified polygons and recreation sites, for drawing and point queries
     gazetteer.json              place names
     manifest.json               { builtAt, sources: [{key, url, featureCount}] }
   src/
@@ -110,7 +118,6 @@ blm-camp-map/
     style.ts                    colours and layer styles for each status
     geo/coords.ts               parse coordinate strings
     geo/landIndex.ts            point status + nearest BLM land
-    geo/landWorker.ts           runs landIndex off the main thread
     search/gazetteer.ts         offline place search
     search/nominatim.ts         online place search
     search/search.ts            merges the three search paths
@@ -125,6 +132,7 @@ type Status = 'open' | 'walk-in' | 'check' | 'no';
 type LngLat = [number, number];
 interface Restriction { kind: 'wilderness'|'wsa'|'acec'|'srma'|'nlcs'|'recsite'|'closure'|'override'; name: string; status: Status; note?: string; sourceUrl?: string }
 interface PointReport {
+  campground: string | null;        // recreation site campground within 200 m of the point
   onBlm: boolean;
   status: Status | null;            // null when not on BLM land
   fieldOffice: { name: string; url: string } | null;
@@ -140,7 +148,6 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 ## Global constraints
 
 - No backend, no API keys, no accounts. Everything under `public/data/` is a static file.
-- The dev and preview server must support HTTP range requests (PMTiles needs them). Vite's does; `python -m http.server` does not.
 - With the network off, the BLM layers, click readouts, coordinate search and gazetteer search must all still work. Only the base map and Nominatim may fail, and they must fail visibly but quietly (a small "offline" note, no broken UI).
 - Text that came from a service or file is inserted with `textContent`, never as HTML.
 - Distances in miles, one decimal place under 10 miles, whole numbers above. Bearings as 8-point compass (N, NE, E...).
@@ -193,7 +200,7 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 
 **Consumes:** `data/raw/*.geojson`, `rules/overrides.json` (Task 4 fills it; treat a missing file as empty).
 
-**Produces:** `public/data/blm.pmtiles`, `public/data/index.json`, `public/data/manifest.json`.
+**Produces:** `public/data/index.json`, `public/data/manifest.json`.
 
 - [ ] Write a failing test for the pure function `restrictionFor(key: string, props: Record<string, unknown>): Restriction | null`: wilderness -> `walk-in`; WSA -> `walk-in`; ACEC -> `open` with a "special rules may apply" note; RMA with SRMA type -> same, ERMA -> `null`; recreation site polygon by `FET_SUBTYPE`: `Campground` -> `no`, `OHV Designated Area` -> `check` with a note saying camping is usually allowed but the area may need a permit or fee (the field office link comes from `fieldOffice` in the readout), `SRMA`/`ERMA` -> `null` (the `rma` source covers them); NLCS unit -> `open` with the same note.
 - [ ] Implement `restrictionFor`, then the pipeline steps using mapshaper:
@@ -203,9 +210,9 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
   4. `offices`: field office polygons clipped to the California bounding box, with `name` and `url`.
   5. `recsites`: recreation site points with `name`, `type`.
 - [ ] Write `index.json`: `{ blm, restrictions, offices }` as GeoJSON simplified with mapshaper at a tolerance that moves no vertex more than 30 m, coordinates rounded to 5 decimals. Target under 40 MB; if larger, report the size and stop for a decision rather than simplifying further.
-- [ ] Build tiles with tippecanoe into one `blm.pmtiles` with layers `blm`, `restrictions`, `offices`, `recsites`: max zoom 13, min zoom 5, no feature dropping for polygons (coalesce instead), no simplification at max zoom.
+- [ ] ~~Build tiles with tippecanoe~~ (dropped 2026-12-10).
 - [ ] Write `manifest.json` with `builtAt` and per-source counts.
-- [ ] Verify: `pmtiles show public/data/blm.pmtiles` lists the four layers; file sizes go in `docs/data-notes.md`.
+- [ ] File sizes go in `docs/data-notes.md`.
 - [ ] Commit (tiles and index are gitignored if over 50 MB; README says how to rebuild).
 
 ### Task 4: Rules and overrides
@@ -215,7 +222,7 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 - [ ] Schema: `[{ match: { source?: string; name?: string; fieldOffice?: string }, status?: Status, note: string, sourceUrl: string, checkedOn: string }]`.
 - [ ] Seed with the three exceptions listed in the Spec, each confirmed against its BLM page today, with URL and date.
 - [ ] Visit the BLM page for each California field office (list from the `offices` layer). Add an entry only where the page states a dispersed-camping rule that differs from the 14/28-day default (stay limits, permit areas, designated-site-only areas, seasonal closures). Quote nothing longer than a short phrase; paraphrase and link.
-- [ ] Also check the BLM page for **every national monument/NLCS unit and the largest ACECs and SRMAs by acreage** (user request). Turn an area amber or red wherever its page limits camping to designated sites, requires a permit, or closes it. Where a page gives a distance-from-route rule (e.g. 50 to 100 ft in Imperial County ACECs versus 300 ft elsewhere), put that distance in the area's note. Give the user the list of what was checked and what could not be confirmed.
+- [ ] Also check the BLM page for **every national monument/NLCS unit and the 10 largest ACECs and 10 largest SRMAs by acreage** (user request). Turn an area amber or red wherever its page limits camping to designated sites, requires a permit, or closes it. Where a page gives a distance-from-route rule (e.g. 50 to 100 ft in Imperial County ACECs versus 300 ft elsewhere), put that distance in the area's note. Give the user the list of what was checked and what could not be confirmed.
 - [ ] List in `rules/README.md` any office whose page was unclear, so the user can phone them.
 - [ ] Re-run `npm run data:process`. Commit.
 
@@ -225,9 +232,9 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 
 ### Task 5: Land index (point status and nearest land)
 
-**Files:** create `src/geo/landIndex.ts`, `src/geo/landWorker.ts`, `tests/landIndex.test.ts`, `tests/fixtures/mini-index.json`.
+**Files:** create `src/geo/landIndex.ts`, `tests/landIndex.test.ts`, `tests/fixtures/mini-index.json`.
 
-**Produces:** `class LandIndex { constructor(data: IndexFile); report(p: LngLat): PointReport }` and, from the worker wrapper, `loadLandIndex(url: string): Promise<{ report(p: LngLat): Promise<PointReport> }>`.
+**Produces:** `class LandIndex { constructor(data: IndexFile); report(p: LngLat): PointReport }`. `main.ts` fetches `index.json` once and gives it to both the map and `LandIndex`.
 
 - [ ] Build `mini-index.json` by hand: a 1-mile BLM square, a second BLM square 5 miles east, a wilderness covering half the first square, an ACEC overlapping part of the wilderness, a recreation site inside the second square, and one field office polygon covering all.
 - [ ] Write failing tests:
@@ -237,7 +244,8 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
   - inside the recreation site: `status 'no'`, and `nearestOpen` points to open land in the same square;
   - a point 500 miles away: `nearestBlm` still returned;
   - field office name and URL present whenever `onBlm`.
-- [ ] Implement: a `flatbush` index over polygon bounding boxes; point-in-polygon with turf; nearest land by expanding search radius and measuring distance to polygon edges; status by the precedence rule.
+- [ ] Failing test: a campground point within 200 m is named in `campground`, one farther away is not.
+- [ ] Implement: a bounding-box scan; point-in-polygon with turf; nearest land by expanding search radius and measuring distance to polygon edges; status by the precedence rule.
 - [ ] Add 4 to 6 real-world fixtures in `tests/realdata.test.ts` (skipped when `public/data/index.json` is absent). Candidates: Trona Pinnacles area (expected on BLM), Alabama Hills (expected on BLM, status `check` or `no`), Yosemite Valley (not BLM), downtown Los Angeles (not BLM). **VERIFY** each by calling the `blm` service's `identify`/query at that point first; keep only the ones the service confirms.
 - [ ] Run tests (pass). Commit.
 
@@ -262,7 +270,7 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 
 **Produces:** `createMap(el: HTMLElement): maplibregl.Map`; `setPin(lngLat)`, `setNearestLine(from, to | null)`, `fitTo(points: LngLat[])`.
 
-- [ ] Register the PMTiles protocol; add `blm.pmtiles` as a vector source.
+- [ ] Add each part of `index.json` as a GeoJSON source.
 - [ ] Layers, bottom to top: base map raster; optional `sma_all` raster overlay at 50% opacity (off by default, labelled "Other public land (online)"); `blm` fill green; `restrictions` fill by `status` (amber, red, blue hatch for `walk-in`); BLM outline from zoom 9; field office boundary lines and labels; `recsites` symbols from zoom 9; pin and nearest-line layers.
 - [ ] Colours must be distinguishable for red-green colour blindness: vary pattern as well as hue (hatch for `walk-in`, dots or cross-hatch for `no`).
 - [ ] Base map switcher: USGS Topo (default), USGS Imagery, None. On tile errors show "Base map unavailable (offline?)" once.
@@ -276,11 +284,11 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 
 **Files:** create `src/ui/searchBox.ts`, `src/ui/infoPanel.ts`, `src/ui/rulesPanel.ts`; modify `src/main.ts`.
 
-**Consumes:** `search`, `loadLandIndex`, `setPin`, `setNearestLine`, `fitTo`, `PointReport`.
+**Consumes:** `search`, `LandIndex`, `setPin`, `setNearestLine`, `fitTo`, `PointReport`.
 
 - [ ] Search box: results list updates from the gazetteer as you type (debounced 150 ms); Enter also runs the online search; arrow keys and Enter choose; coordinate errors show inline; "/" focuses the box.
 - [ ] Choosing a result or clicking the map: set pin, request `report`, render the info panel exactly as described in Requirement 2, including the nearest-line and the "Show both" button. Show the coordinates with a Copy button and an "Open in Google Maps" link.
-- [ ] The info panel shows status as a coloured chip plus words, every restriction with its note and source link, the field office name linked to its page, and the one-line reminder to confirm locally.
+- [ ] The info panel shows status as a coloured chip plus words, every restriction with its note and source link, any campground within 200 m, the field office name linked to its page, and the one-line reminder to confirm locally.
 - [ ] Rules panel: the general rules from the Spec with source links, plus the West Mojave route closure with its link and date checked, opened from a "Camping rules" button.
 - [ ] The current pin is kept in the URL hash (`#36.60660,-118.10900`) so a refresh or bookmark restores it.
 - [ ] Write `tests/infoPanel.test.ts` (jsdom): given the four `PointReport` shapes from Task 5, the panel text contains the expected status words, miles and bearing, and service-provided names are inserted as text.
