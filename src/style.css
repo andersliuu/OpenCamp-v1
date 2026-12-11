@@ -61,6 +61,7 @@ button { padding: 4px 10px; font: inherit; background: #fff; border: 1px solid #
 .chip.no { background: #b3261e; }
 
 .swatch { flex: none; width: 22px; height: 16px; margin-top: 2px; border: 1px solid #0004; }
+.dashes { flex: none; width: 22px; height: 0; margin-top: 9px; border-top: 2px dashed #a83800; }
 .swatch.open { background: #2f9e5799; }
 .swatch.walk-in { background: repeating-linear-gradient(-45deg, #1f5fbf 0 2px, #2f9e5766 2px 6px); }
 .swatch.check { background: #f0a000b0; }

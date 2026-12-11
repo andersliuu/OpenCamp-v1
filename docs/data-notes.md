@@ -116,3 +116,9 @@ Vector tiles were built at first and then dropped: drawing `index.json` directly
 - points outside the California bounding box.
 
 Current GNIS has no campgrounds or parks, and calls the Trona Pinnacles just "The Pinnacles". So the BLM names the app already has (areas, recreation sites other than toilets) are added, which is why `data:gnis` runs after `data:process`.
+
+## Roads (added 2026-12-10 at the user's request)
+
+Drawn live, not downloaded: `https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer` (USGS) and `https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer` layers 0 and 1 (BLM routes; 6,574 and 15,399 in California).
+
+BLM's layer includes routes the public may not drive. 4,066 carry the explanation "Closed to OHV recreation..." from the West Mojave court order; others are for staff or permit holders. The `DRIVABLE` filter in `src/map.ts` leaves them out. It matches BLM's wording, so check that the wording has not changed at each refresh.

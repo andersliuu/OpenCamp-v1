@@ -12,6 +12,11 @@ setWorkerUrl(workerUrl);
 export type BaseMap = 'topo' | 'imagery' | 'none';
 const CALIFORNIA: LngLatBoundsLike = [[-124.48, 32.53], [-114.13, 42.01]];
 const usgs = (service: string) => ({ type: 'raster' as const, tileSize: 256, maxzoom: 16, attribution: 'Map: USGS The National Map', tiles: [`https://basemap.nationalmap.gov/arcgis/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`] });
+// Twice the pixels, for sharp lines on a Retina screen.
+const drawn = (service: string, params: Record<string, string>) => ({ type: 'raster' as const, tileSize: 512, tiles: [`${service}/export?bbox={bbox-epsg-3857}&${new URLSearchParams({ bboxSR: '3857', imageSR: '3857', size: '1024,1024', dpi: '192', format: 'png32', transparent: 'true', f: 'image', ...params })}`] });
+// BLM's layer also holds routes closed by the West Mojave court order and ones only staff or permit holders may drive.
+const DRIVABLE = "(OHV_DSGNTN_LIM_EXPLAIN IS NULL OR (OHV_DSGNTN_LIM_EXPLAIN NOT LIKE 'Closed%' AND OHV_DSGNTN_LIM_EXPLAIN NOT LIKE 'Limited to BLM%' AND OHV_DSGNTN_LIM_EXPLAIN <> 'Authorized/Permitted')) AND (PLAN_ACCESS_RSTRCT IS NULL OR PLAN_ACCESS_RSTRCT NOT IN ('ADMIN ONLY', 'AUTHORIZED/PERMITTED USER ONLY'))";
+const ONLINE = ['topo', 'imagery', 'other', 'roads', 'blm-roads'];
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
 let map: MapLibreMap;
@@ -28,6 +33,9 @@ export function createMap(el: HTMLElement): MapLibreMap {
         topo: usgs('USGSTopo'),
         imagery: usgs('USGSImageryOnly'),
         other: { type: 'raster', tileSize: 256, attribution: 'Other public land: BLM', tiles: ['https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/tile/{z}/{y}/{x}'] },
+        // Road lines only: the topo map already has their names.
+        roads: drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: 'show:8,9,29,30,31,32,33,35' }),
+        'blm-roads': drawn('https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer', { layers: 'show:0,1', layerDefs: JSON.stringify({ 0: DRIVABLE, 1: DRIVABLE }) }),
         nearest: { type: 'geojson', data: EMPTY },
       },
       layers: [
@@ -35,6 +43,8 @@ export function createMap(el: HTMLElement): MapLibreMap {
         { id: 'topo', type: 'raster', source: 'topo' },
         { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' } },
         { id: 'other', type: 'raster', source: 'other', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.5 } },
+        { id: 'blm-roads', type: 'raster', source: 'blm-roads', minzoom: 9 },
+        { id: 'roads', type: 'raster', source: 'roads' },
         { id: 'nearest', type: 'line', source: 'nearest', paint: { 'line-color': '#111', 'line-width': 3, 'line-dasharray': [2, 1.5] } },
       ],
     },
@@ -57,7 +67,7 @@ export async function showLand(index: IndexFile): Promise<void> {
     return area(main) > 4e7 ? [point(pointOnFeature(main).geometry.coordinates, f.properties)] : [];
   });
   map.addSource('office-names', { type: 'geojson', data: featureCollection(labels) });
-  for (const layer of LAND_LAYERS) map.addLayer(layer, 'nearest');
+  for (const layer of LAND_LAYERS) map.addLayer(layer, 'blm-roads'); // roads stay on top
 }
 
 function tent(): ImageData {
@@ -80,7 +90,7 @@ export function setOtherLand(visible: boolean): void {
 /** Calls back once, the first time an online layer fails to load. */
 export function onBaseMapError(callback: () => void): void {
   const handler = (e: object) => {
-    if (!('sourceId' in e && ['topo', 'imagery', 'other'].includes(String(e.sourceId)))) return;
+    if (!('sourceId' in e && ONLINE.includes(String(e.sourceId)))) return;
     map.off('error', handler);
     callback();
   };

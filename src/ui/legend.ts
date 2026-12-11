@@ -19,7 +19,7 @@ export function createLegend(builtAt: string): HTMLElement {
   const date = new Date(builtAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   return el('details', { id: 'legend', open: innerWidth >= 700 },
     el('summary', { textContent: 'Legend and layers' }),
-    el('ul', {}, ...statuses),
+    el('ul', {}, ...statuses, el('li', {}, el('span', { className: 'dashes' }), el('span', {}, el('b', { textContent: 'BLM routes' }), ': roads BLM lists as open to the public. Other roads may be closed.'))),
     el('p', { className: 'small', textContent: 'A planning aid: boundaries are approximate, most local closures and fire restrictions are not shown, and the BLM field office has the final word.' }),
     el('fieldset', {}, el('legend', { textContent: 'Base map' }), ...choices),
     el('label', {}, other, 'Other public land (online)'),

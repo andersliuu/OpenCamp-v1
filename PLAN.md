@@ -19,6 +19,7 @@
 - **2026-12-10, West Mojave closure applied.** Boundary: US Fish & Wildlife desert tortoise critical habitat, clipped to the West Mojave planning area (details in `docs/data-notes.md`).
 - **2026-12-10, Task 4 additions.** Check every national monument plus the 10 largest ACECs and 10 largest SRMAs. Mark the Long-Term Visitor Areas, including Imperial Dam as a special case, so they do not show plain green, with season, fee and link.
 - **2026-12-10, campgrounds that exist only as points** keep their symbol, and the info panel mentions the campground when the click is within about 200 m of one (Tasks 5, 7 and 8).
+- **2026-12-10, roads on top.** USGS road lines and the BLM routes open to the public (`BLM_Natl_GTLF_Public_Display`, closed routes filtered out) are drawn above the land colours, online only.
 - **2026-12-10, review fixes.** The pipeline stops if a red or amber area goes missing, if an override has an unknown status, or if a California field office is not in `pipeline/offices.ts`.
 
 ## Spec

@@ -11,7 +11,7 @@ Needs Node 22.18 or newer.
     npm install        # first time only
     npm run dev
 
-Then open http://localhost:5173. With no internet, the land, clicking, place names and coordinates all still work; only the background map and online search do not.
+Then open http://localhost:5173. With no internet, the land, clicking, place names and coordinates all still work; only the background map, roads and online search do not.
 
 ## What the colours mean
 
@@ -24,6 +24,8 @@ Then open http://localhost:5173. With no internet, the land, clicking, place nam
 | No colour | | Not BLM land. |
 
 Brown triangles are campgrounds, shown when you zoom in.
+
+Roads are drawn on top of the colours (online only). Dashed brown lines are BLM routes that BLM lists as open to the public; routes closed by the West Mojave court order or limited to staff and permit holders are left out. The other road lines are from USGS and may be closed.
 
 ## Refresh the data
 
@@ -42,7 +44,7 @@ At each refresh, also check by hand:
 
 - Fire restrictions, most local closures and road conditions are not shown. Green can still be closed.
 - Many areas say "Rules not confirmed, call the field office": no BLM page with their camping rules was found.
-- The map does not show which roads you may drive.
+- A road line does not mean you may drive it. Only the dashed brown BLM routes are checked against BLM's list, and that list may be out of date.
 - Most campgrounds are single points, so the land around them is not red. The panel names any campground within about 200 m.
 - Long-Term Visitor Area, Clear Creek, Eastern San Diego County and West Mojave closure boundaries are partly approximate.
 - California only. Elsewhere the panel says "Outside California".
