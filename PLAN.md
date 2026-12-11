@@ -23,13 +23,17 @@ There is **no official dataset of "dispersed camping allowed"**. BLM's rule is t
 
 | Status | Meaning | Derived from | Colour |
 |---|---|---|---|
-| `open` | BLM-managed surface land with no known restriction layer on top | SMA "BLM only" polygons minus everything below | solid green |
+| `open` | Generally open. A dotted outline means special rules may apply (ACEC, SRMA, national monument/NLCS): still `open`, listed on click | SMA "BLM only" polygons minus everything below | solid green; thin dotted outline round ACECs, SRMAs and NLCS units |
 | `walk-in` | Camping generally allowed, but no motor vehicles | BLM Wilderness and Wilderness Study Areas | green with blue hatch |
-| `check` | Allowed in places but with special rules, permits or designated sites | ACECs, Special Recreation Management Areas, national monuments/NLCS units, off-road (OHV) areas in the BLM CA Recreation Sites polygons, and any area listed in `rules/overrides.json` | amber |
+| `check` | Allowed in places but with special rules, permits or designated sites | Off-road (OHV) areas in the BLM CA Recreation Sites polygons, the West Mojave court-ordered route closure (below), and any area listed in `rules/overrides.json` | amber |
 | `no` | Not dispersed camping: developed campgrounds and recreation sites, fee Long-Term Visitor Areas, areas listed as closed in `rules/overrides.json` | Campground polygons in BLM CA Recreation Sites, overrides | red |
 | (none) | Not BLM land | everything else | unshaded |
 
 **Changed 2026-12-10 (user decision):** only campground polygons are `no`. The recreation-sites layer also holds SRMA, ERMA and off-road polygons covering millions of acres, so treating every polygon as `no` was wrong. The goal is finding places to pull off a road and camp: **any layer that would paint large areas red or amber where dispersed camping is actually allowed must be raised with the user before it is applied.**
+
+**Changed 2026-12-10 (user decision):** ACECs, SRMAs and NLCS units would have turned 57% of BLM land amber although BLM allows roadside camping in many of them, so they stay `open` with a dotted outline and a note that special rules may apply. Task 4 turns individual ones amber or red when a BLM page says so. Legend text for green: "generally open; dotted outline means special rules may apply, click to see".
+
+**West Mojave route closure (user decision 2026-12-10):** mark `check` (amber), kind `closure`, with the note: "BLM routes here are closed to recreational driving by court order (since March 24, 2026). County roads and highways remain open. Check the BLM page before driving in." plus the link to BLM's page, the date checked, and, if so, a statement that the boundary is approximate. Prefer BLM's own closure map or data over a general habitat boundary. **Show the user the BLM page URL and the boundary source before applying it.** Also goes in the rules panel with the same link and date. `docs/data-notes.md` must say it comes from a court order and needs re-checking at every data refresh.
 
 When layers overlap, the most restrictive wins: `no` > `check` > `walk-in` > `open`.
 
@@ -119,7 +123,7 @@ Shared types (`src/types.ts`), used by every task:
 ```ts
 type Status = 'open' | 'walk-in' | 'check' | 'no';
 type LngLat = [number, number];
-interface Restriction { kind: 'wilderness'|'wsa'|'acec'|'srma'|'nlcs'|'recsite'|'override'; name: string; status: Status; note?: string; sourceUrl?: string }
+interface Restriction { kind: 'wilderness'|'wsa'|'acec'|'srma'|'nlcs'|'recsite'|'closure'|'override'; name: string; status: Status; note?: string; sourceUrl?: string }
 interface PointReport {
   onBlm: boolean;
   status: Status | null;            // null when not on BLM land
@@ -191,7 +195,7 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 
 **Produces:** `public/data/blm.pmtiles`, `public/data/index.json`, `public/data/manifest.json`.
 
-- [ ] Write a failing test for the pure function `restrictionFor(key: string, props: Record<string, unknown>): Restriction | null`: wilderness -> `walk-in`; WSA -> `walk-in`; ACEC -> `check`; RMA with SRMA type -> `check`, ERMA -> `null`; recreation site polygon by `FET_SUBTYPE`: `Campground` -> `no`, `OHV Designated Area` -> `check` with a note saying camping is usually allowed but the area may need a permit or fee (the field office link comes from `fieldOffice` in the readout), `SRMA`/`ERMA` -> `null` (the `rma` source covers them); NLCS unit -> `check`.
+- [ ] Write a failing test for the pure function `restrictionFor(key: string, props: Record<string, unknown>): Restriction | null`: wilderness -> `walk-in`; WSA -> `walk-in`; ACEC -> `open` with a "special rules may apply" note; RMA with SRMA type -> same, ERMA -> `null`; recreation site polygon by `FET_SUBTYPE`: `Campground` -> `no`, `OHV Designated Area` -> `check` with a note saying camping is usually allowed but the area may need a permit or fee (the field office link comes from `fieldOffice` in the readout), `SRMA`/`ERMA` -> `null` (the `rma` source covers them); NLCS unit -> `open` with the same note.
 - [ ] Implement `restrictionFor`, then the pipeline steps using mapshaper:
   1. `blm`: keep name and admin unit fields; dissolve nothing (keep parcels separate).
   2. Each restriction source: map features through `restrictionFor`, then **clip to the `blm` polygons** so nothing is drawn or reported outside BLM land.
@@ -211,6 +215,7 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 - [ ] Schema: `[{ match: { source?: string; name?: string; fieldOffice?: string }, status?: Status, note: string, sourceUrl: string, checkedOn: string }]`.
 - [ ] Seed with the three exceptions listed in the Spec, each confirmed against its BLM page today, with URL and date.
 - [ ] Visit the BLM page for each California field office (list from the `offices` layer). Add an entry only where the page states a dispersed-camping rule that differs from the 14/28-day default (stay limits, permit areas, designated-site-only areas, seasonal closures). Quote nothing longer than a short phrase; paraphrase and link.
+- [ ] Also check the BLM page for **every national monument/NLCS unit and the largest ACECs and SRMAs by acreage** (user request). Turn an area amber or red wherever its page limits camping to designated sites, requires a permit, or closes it. Where a page gives a distance-from-route rule (e.g. 50 to 100 ft in Imperial County ACECs versus 300 ft elsewhere), put that distance in the area's note. Give the user the list of what was checked and what could not be confirmed.
 - [ ] List in `rules/README.md` any office whose page was unclear, so the user can phone them.
 - [ ] Re-run `npm run data:process`. Commit.
 
@@ -262,7 +267,8 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 - [ ] Colours must be distinguishable for red-green colour blindness: vary pattern as well as hue (hatch for `walk-in`, dots or cross-hatch for `no`).
 - [ ] Base map switcher: USGS Topo (default), USGS Imagery, None. On tile errors show "Base map unavailable (offline?)" once.
 - [ ] Initial view fits California. Controls: zoom, scale bar in miles, geolocate.
-- [ ] Legend: the four statuses with one-line meanings, the disclaimer from the Spec, and "BLM data downloaded <builtAt>".
+- [ ] Dotted outline on `restrictions` whose status is `open`.
+- [ ] Legend: the four statuses with one-line meanings (green reads "generally open; dotted outline means special rules may apply, click to see"), the disclaimer from the Spec, and "BLM data downloaded <builtAt>".
 - [ ] Manual check with `npm run dev`: pan to the Mojave and to the Eastern Sierra; the checkerboard pattern is crisp at zoom 12 to 14; turning the network off keeps the BLM layers drawn.
 - [ ] Commit.
 
@@ -275,7 +281,7 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 - [ ] Search box: results list updates from the gazetteer as you type (debounced 150 ms); Enter also runs the online search; arrow keys and Enter choose; coordinate errors show inline; "/" focuses the box.
 - [ ] Choosing a result or clicking the map: set pin, request `report`, render the info panel exactly as described in Requirement 2, including the nearest-line and the "Show both" button. Show the coordinates with a Copy button and an "Open in Google Maps" link.
 - [ ] The info panel shows status as a coloured chip plus words, every restriction with its note and source link, the field office name linked to its page, and the one-line reminder to confirm locally.
-- [ ] Rules panel: the general rules from the Spec with source links, opened from a "Camping rules" button.
+- [ ] Rules panel: the general rules from the Spec with source links, plus the West Mojave route closure with its link and date checked, opened from a "Camping rules" button.
 - [ ] The current pin is kept in the URL hash (`#36.60660,-118.10900`) so a refresh or bookmark restores it.
 - [ ] Write `tests/infoPanel.test.ts` (jsdom): given the four `PointReport` shapes from Task 5, the panel text contains the expected status words, miles and bearing, and service-provided names are inserted as text.
 - [ ] Manual acceptance run, and note the results in `README.md`:

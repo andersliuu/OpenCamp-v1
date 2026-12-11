@@ -67,3 +67,23 @@ Node 22.23.5, tippecanoe 2.79.0, pmtiles (Homebrew), mapshaper 0.8.21.
 | recpts | 622 | 0.1 MB |
 
 These are whole features that touch the bounding box (so they include other states' land); clipping to California happens in `process.ts`.
+
+## Task 3 measurements and decisions (2026-12-10)
+
+**Mapshaper clips this data wrongly unless it is repaired first.** Clipping the raw `blm` file kept only 7.8M of 15.0M acres, with no error. `-clean allow-overlaps gap-fill-area=0 sliver-control=0` before `-clip` fixes it. `-erase` still gave wrong answers on this data and is not used. The numbers below come from GEOS (via Shapely), where area inside plus area outside adds up exactly.
+
+BLM land inside California: **15.0M acres**. Share covered by each layer (they overlap):
+
+| Layer | Acres | Share |
+|---|---|---|
+| ACEC | 6.42M | 43% |
+| Wilderness | 4.17M | 28% |
+| SRMA | 2.95M | 20% |
+| National monuments and similar | 2.88M | 19% |
+| WSA | 0.50M | 3% |
+| OHV areas | 0.36M | 2% |
+| Campground polygons | 120 acres | 0% |
+
+The plan as first written would have been 23% open, 19% walk-in, 57% check. With ACEC, SRMA and monuments kept green: about 67% open, 31% walk-in, 2% check.
+
+**West Mojave route closure.** BLM's page (https://www.blm.gov/california/wmrnp) says that since March 24, 2026, under a federal court order, all routes in desert tortoise and Lane Mountain milk-vetch critical habitat in the West Mojave planning area are closed to recreational driving, street-legal vehicles included; about 37% of the area's OHV routes. **This comes from a court order and can change at any time: re-check that page whenever the data is refreshed.**
