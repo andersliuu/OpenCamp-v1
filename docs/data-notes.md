@@ -70,7 +70,7 @@ These are whole features that touch the bounding box (so they include other stat
 
 ## Task 3 measurements and decisions (2026-12-10)
 
-**Mapshaper clips this data wrongly unless it is repaired first.** Clipping the raw `blm` file kept only 7.8M of 15.0M acres, with no error. `-clean allow-overlaps gap-fill-area=0 sliver-control=0` before `-clip` fixes it. `-erase` still gave wrong answers on this data and is not used. The numbers below come from GEOS (via Shapely), where area inside plus area outside adds up exactly.
+**Mapshaper clips this data wrongly unless it is repaired first.** Clipping the raw `blm` file kept only 7.8M of 15.0M acres, with no error. `-clean allow-overlaps gap-fill-area=0 sliver-control=0` before `-clip` fixes it. It also drops pieces when areas within one layer overlap (ACECs, monuments), so each restriction area is clipped as its own layer. `-erase` still gave wrong answers on this data and is not used. `process.ts` therefore compares its output with the downloads at 100,000 points and refuses to publish if more than 8 disagree (last run: 0 to 2 per layer). The numbers below come from GEOS (via Shapely), where area inside plus area outside adds up exactly.
 
 BLM land inside California: **15.0M acres**. Share covered by each layer (they overlap):
 
@@ -87,3 +87,14 @@ BLM land inside California: **15.0M acres**. Share covered by each layer (they o
 The plan as first written would have been 23% open, 19% walk-in, 57% check. With ACEC, SRMA and monuments kept green: about 67% open, 31% walk-in, 2% check.
 
 **West Mojave route closure.** BLM's page (https://www.blm.gov/california/wmrnp) says that since March 24, 2026, under a federal court order, all routes in desert tortoise and Lane Mountain milk-vetch critical habitat in the West Mojave planning area are closed to recreational driving, street-legal vehicles included; about 37% of the area's OHV routes. **This comes from a court order and can change at any time: re-check that page whenever the data is refreshed.**
+
+**Proposed closure boundary (not applied; waiting for user approval).** The January 2026 court order closes routes in "desert tortoise and LMMV designated critical habitat" and says all of the milk-vetch habitat is inside the tortoise habitat, so the tortoise habitat boundary is the legal boundary. BLM publishes its closure only as PDF maps (overview: https://www.blm.gov/sites/default/files/docs/2026-03/WEMO_CourtOrder_20260323small.pdf); no BLM GIS layer for it was found. Those maps outline the same units as the US Fish & Wildlife critical habitat service: `https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0`, `sciname='Gopherus agassizii'`. Proposed: Fremont-Kramer/Superior-Cronese and Ord-Rodman whole, plus the Pinto Mountains unit cut at longitude -115.5, where the West Mojave planning boundary crosses it on BLM's map (read off the map, so approximate). On BLM land that is about 967,000 acres (6.4%), 812,000 of it currently green.
+
+## Task 3 output (2026-12-10)
+
+| File | Size | Contents |
+|---|---|---|
+| `public/data/blm.pmtiles` | 10.9 MB | zoom 5-13; layers `blm` (6,809), `restrictions` (3,485), `offices` (21), `recsites` (621); nothing dropped or coalesced |
+| `public/data/index.json` | 8.2 MB (target was under 40) | simplified to 10 m: 6,756 BLM polygons, 3,417 restriction polygons, 21 offices |
+
+Resulting split of BLM land: 66.7% open, 30.9% walk-in, 2.4% check, 117 acres no.

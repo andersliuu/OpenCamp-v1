@@ -6,3 +6,7 @@ A planning aid only: boundaries are approximate, and the BLM field office has th
 Spec and plan: `PLAN.md`. Data findings: `docs/data-notes.md`.
 
 Requires Node 22.18+, `brew install tippecanoe pmtiles`, then `npm install`.
+
+## Data
+
+`npm run data:download` fetches the BLM layers (about 30 seconds); `npm run data:process` rebuilds `public/data/` (about 40 seconds). A failed run leaves the existing files alone.

@@ -1,0 +1,191 @@
+import { booleanPointInPolygon } from '@turf/turf';
+import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { LngLat, Restriction, Status } from '../src/types.ts';
+import type { ManifestEntry } from './download.ts';
+import { OFFICES } from './offices.ts';
+import { CA_BBOX, SOURCES } from './sources.ts';
+
+type Poly = Polygon | MultiPolygon;
+type PolyFeature = Feature<Poly, any>;
+export type RestrictionFeature = Feature<Poly, Restriction & { source: string }>;
+type OfficeFeature = Feature<Poly, { name: string; url: string }>;
+export interface Override {
+  match: { source?: string; name?: string; fieldOffice?: string };
+  status?: Status;
+  note: string;
+  sourceUrl: string;
+  checkedOn: string;
+}
+
+const SPECIAL_RULES = 'Special rules may apply here. Check with the field office before camping.';
+
+export function restrictionFor(key: string, props: Record<string, unknown>): Restriction | null {
+  const name = (field: string) => String(props[field] ?? '').trim();
+  switch (key) {
+    case 'wilderness':
+      return { kind: 'wilderness', name: name('NLCS_NAME'), status: 'walk-in', note: 'Wilderness: no motor vehicles.' };
+    case 'wsa':
+      return { kind: 'wsa', name: name('NLCS_NAME'), status: 'walk-in', note: 'Wilderness study area: treat as no motor vehicles.' };
+    case 'acec':
+      return { kind: 'acec', name: name('ACEC_NAME'), status: 'open', note: SPECIAL_RULES };
+    case 'nlcs':
+      return { kind: 'nlcs', name: name('NCA_NAME'), status: 'open', note: SPECIAL_RULES };
+    case 'rma':
+      return props.RMA_DSG === 'SRMA' ? { kind: 'srma', name: name('RMA_Name'), status: 'open', note: SPECIAL_RULES } : null;
+    case 'recs':
+      if (props.FET_SUBTYPE === 'Campground') return { kind: 'recsite', name: name('FET_NAME'), status: 'no', note: 'Developed campground, not dispersed camping.' };
+      if (props.FET_SUBTYPE === 'OHV Designated Area') {
+        return {
+          kind: 'recsite', name: name('FET_NAME'), status: 'check',
+          note: 'Off-road area: camping is usually allowed, but it may need a permit or fee. Check with the field office.',
+          sourceUrl: OFFICES[String(props.ADM_UNIT_CD)]?.url,
+        };
+      }
+      return null; // SRMA and ERMA copies; the rma source covers them
+    default:
+      throw new Error(`No restriction rule for source "${key}"`);
+  }
+}
+
+export function applyOverrides(features: RestrictionFeature[], offices: OfficeFeature[], overrides: Override[]): RestrictionFeature[] {
+  const out = features.map((f) => ({ ...f, properties: { ...f.properties } }));
+  for (const { match, status, note, sourceUrl } of overrides) {
+    const areas = match.fieldOffice ? [] : out.filter((f) => f.properties.source === match.source && f.properties.name === match.name);
+    for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status });
+
+    const matchedOffices = match.fieldOffice ? offices.filter((o) => o.properties.name === match.fieldOffice) : [];
+    for (const o of matchedOffices) {
+      out.push({ ...o, properties: { source: 'override', kind: 'override', name: o.properties.name, status: status ?? 'open', note, sourceUrl } });
+    }
+    // A renamed area would otherwise lose its rule without anyone noticing.
+    if (!areas.length && !matchedOffices.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);
+  }
+  return out;
+}
+
+/** Fast point-in-any-polygon test: splits multipolygons and checks each piece's bounding box first. */
+function containment(features: PolyFeature[]): (p: LngLat) => boolean {
+  const pieces = features.flatMap(({ geometry: g }) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)).map((coordinates) => {
+    let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of coordinates[0]) { w = Math.min(w, x); s = Math.min(s, y); e = Math.max(e, x); n = Math.max(n, y); }
+    return { w, s, e, n, polygon: { type: 'Polygon' as const, coordinates } };
+  });
+  return (p) => pieces.some((b) => p[0] >= b.w && p[0] <= b.e && p[1] >= b.s && p[1] <= b.n && booleanPointInPolygon(p, b.polygon));
+}
+
+/** How many points disagree between "inside input and inside mask" and "inside output". */
+export function countMismatches(input: PolyFeature[], mask: PolyFeature[], output: PolyFeature[], points: LngLat[]): number {
+  const [inInput, inMask, inOutput] = [containment(input), containment(mask), containment(output)];
+  return points.filter((p) => (inInput(p) && inMask(p)) !== inOutput(p)).length;
+}
+
+function samplePoints(n: number): LngLat[] {
+  const [w, s, e, nth] = CA_BBOX;
+  let seed = 1;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: n }, () => [w + rand() * (e - w), s + rand() * (nth - s)]);
+}
+
+function main() {
+  const RAW = 'data/raw', WORK = 'data/build', OUT = 'public/data';
+  rmSync(WORK, { recursive: true, force: true });
+  mkdirSync(WORK, { recursive: true });
+  mkdirSync(OUT, { recursive: true });
+
+  const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+  const feats = (path: string): PolyFeature[] => (read(path) as FeatureCollection).features as PolyFeature[];
+  const save = (path: string, features: Feature[]) => writeFileSync(path, JSON.stringify({ type: 'FeatureCollection', features }));
+  const mapshaper = (...args: string[]) => execFileSync('node_modules/.bin/mapshaper', args, { stdio: ['ignore', 'ignore', 'inherit'] });
+  // Without this repair, mapshaper's -clip silently loses about half of California's BLM land.
+  const REPAIR = ['-clean', 'allow-overlaps', 'gap-fill-area=0', 'sliver-control=0'];
+  const FC = 'geojson-type=FeatureCollection';
+
+  const downloaded: ManifestEntry[] = read(`${RAW}/manifest.json`);
+  for (const src of SOURCES) {
+    const entry = downloaded.find((d) => d.key === src.key);
+    const n = entry && feats(`${RAW}/${src.key}.geojson`).length;
+    if (!entry || n !== entry.featureCount) throw new Error(`${src.key}: file has ${n} features, manifest says ${entry?.featureCount}. Run npm run data:download.`);
+  }
+  const state = `${RAW}/state.geojson`;
+
+  console.log('Clipping BLM land to California');
+  mapshaper(`${RAW}/blm.geojson`, ...REPAIR, '-clip', state, '-explode', '-drop', 'fields=*', '-o', `${WORK}/blm.geojson`, FC);
+
+  console.log('Field offices');
+  mapshaper(`${RAW}/offices.geojson`, ...REPAIR, '-clip', state, '-o', `${WORK}/offices-raw.geojson`, FC);
+  const offices: OfficeFeature[] = [];
+  for (const f of feats(`${WORK}/offices-raw.geojson`)) {
+    const office = OFFICES[f.properties.ADM_UNIT_CD];
+    if (office) offices.push({ ...f, properties: office });
+    else console.log(`  skipped ${f.properties.ADMU_NAME}: only a sliver of border overlap, not in pipeline/offices.ts`);
+  }
+  save(`${WORK}/offices.geojson`, offices);
+
+  console.log('Restrictions');
+  let restrictions: RestrictionFeature[] = [];
+  for (const source of ['wilderness', 'wsa', 'acec', 'nlcs', 'rma', 'recs']) {
+    for (const f of feats(`${RAW}/${source}.geojson`)) {
+      const r = restrictionFor(source, f.properties);
+      if (r) restrictions.push({ type: 'Feature', geometry: f.geometry, properties: { source, ...r } });
+    }
+  }
+  // Area overrides that match nothing inside the bounding box are an error, so apply before clipping.
+  restrictions = applyOverrides(restrictions, offices, existsSync('rules/overrides.json') ? read('rules/overrides.json') : []);
+  save(`${WORK}/restrictions-raw.geojson`, restrictions);
+  // Each area becomes its own layer (-split) because -clip drops pieces of areas that overlap within a layer.
+  mapshaper(`${WORK}/restrictions-raw.geojson`, ...REPAIR, '-each', 'fid=this.id', '-split', 'fid', '-clip', `${WORK}/blm.geojson`, 'target=*',
+    '-merge-layers', 'target=*', 'force', '-drop', 'fields=fid', '-explode', '-o', `${WORK}/restrictions.geojson`, FC);
+
+  console.log('Recreation site points');
+  mapshaper(`${RAW}/recpts.geojson`, '-clip', state, '-each', 'name=FET_NAME, type=FET_SUBTYPE', '-filter-fields', 'name,type', '-o', `${WORK}/recsites.geojson`, FC);
+
+  console.log('Index');
+  for (const layer of ['blm', 'restrictions', 'offices']) {
+    mapshaper(`${WORK}/${layer}.geojson`, '-simplify', 'dp', 'interval=10', 'keep-shapes', '-o', `${WORK}/${layer}-s.geojson`, FC, 'precision=0.00001');
+    // Rounding to about 1 m collapses sub-metre slivers to nothing.
+    save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry));
+  }
+  const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
+  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')}}`);
+
+  console.log('Checking output against the downloads at 100,000 points');
+  const points = samplePoints(100_000);
+  const blm = feats(`${WORK}/blm-s.geojson`);
+  const check = (label: string, input: PolyFeature[], mask: PolyFeature[], output: PolyFeature[]) => {
+    const bad = countMismatches(input, mask, output, points);
+    console.log(`  ${label}: ${bad} mismatches`);
+    // About 9% of the points fall on BLM land. A handful may sit within the 10 m simplification tolerance of an edge.
+    if (bad > 8) throw new Error(`${label}: output disagrees with the download at ${bad} of ${points.length} points. Geometry was lost; nothing was published.`);
+  };
+  check('blm', feats(`${RAW}/blm.geojson`), feats(state), blm);
+  const clipped = feats(`${WORK}/restrictions-s.geojson`);
+  for (const source of new Set(restrictions.map((r) => r.properties.source))) {
+    check(source, restrictions.filter((r) => r.properties.source === source), blm, clipped.filter((r) => r.properties.source === source));
+  }
+  check('offices', offices, feats(state), feats(`${WORK}/offices-s.geojson`));
+
+  console.log('Tiles');
+  execFileSync('tippecanoe', [
+    '-o', `${WORK}/blm.pmtiles`, '--force', '--quiet', '-Z5', '-z13',
+    '-r1', '--coalesce-densest-as-needed', '--no-tiny-polygon-reduction', '--simplify-only-low-zooms',
+    ...['blm', 'restrictions', 'offices', 'recsites'].flatMap((l) => ['-L', `${l}:${WORK}/${l}.geojson`]),
+  ], { stdio: 'inherit' });
+
+  // builtAt is shown as "BLM data downloaded ...", so it is the oldest download, not the time of this run.
+  const manifest = {
+    builtAt: downloaded.map((d) => d.downloadedAt).sort()[0],
+    sources: downloaded.map(({ key, url, featureCount }) => ({ key, url, featureCount })),
+  };
+  writeFileSync(`${WORK}/manifest.json`, JSON.stringify(manifest, null, 2));
+
+  // Publish only now that every step has succeeded.
+  for (const file of ['blm.pmtiles', 'index.json', 'manifest.json']) {
+    renameSync(`${WORK}/${file}`, `${OUT}/${file}`);
+    console.log(`  ${OUT}/${file}: ${(statSync(`${OUT}/${file}`).size / 1e6).toFixed(1)} MB`);
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

@@ -1,0 +1,55 @@
+{
+  "builtAt": "2026-12-11T01:28:58.159Z",
+  "sources": [
+    {
+      "key": "state",
+      "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0",
+      "featureCount": 1
+    },
+    {
+      "key": "blm",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_BLM_Only/MapServer/2",
+      "featureCount": 26
+    },
+    {
+      "key": "offices",
+      "url": "https://gis.blm.gov/natl/rest/services/admin_boundaries/BLM_Natl_AdminUnit/MapServer/3",
+      "featureCount": 43
+    },
+    {
+      "key": "wilderness",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_NLCS_WLD_WSA/MapServer/0",
+      "featureCount": 162
+    },
+    {
+      "key": "wsa",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_NLCS_WLD_WSA/MapServer/1",
+      "featureCount": 178
+    },
+    {
+      "key": "acec",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_ACEC/MapServer/0",
+      "featureCount": 304
+    },
+    {
+      "key": "nlcs",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_NLCS_NM_NCA/MapServer/0",
+      "featureCount": 21
+    },
+    {
+      "key": "rma",
+      "url": "https://gis.blm.gov/caarcgis/rest/services/Recreation/BLM_CA_RMA/FeatureServer/0",
+      "featureCount": 79
+    },
+    {
+      "key": "recs",
+      "url": "https://gis.blm.gov/caarcgis/rest/services/Recreation/BLM_CA_RECS/FeatureServer/1",
+      "featureCount": 90
+    },
+    {
+      "key": "recpts",
+      "url": "https://gis.blm.gov/caarcgis/rest/services/Recreation/BLM_CA_RECS/FeatureServer/0",
+      "featureCount": 622
+    }
+  ]
+}
