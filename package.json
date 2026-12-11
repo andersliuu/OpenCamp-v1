@@ -1,0 +1,34 @@
+{
+  "name": "blm-camp-map",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "data:download": "node pipeline/download.ts",
+    "data:process": "node pipeline/process.ts",
+    "data:gnis": "node pipeline/gnis.ts",
+    "data:all": "npm run data:download && npm run data:gnis && npm run data:process"
+  },
+  "dependencies": {
+    "@turf/turf": "7.5.1",
+    "flatbush": "4.9.0",
+    "maplibre-gl": "6.22.0",
+    "minisearch": "7.2.0",
+    "pmtiles": "4.5.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "7946.0.16",
+    "@types/node": "22.20.8",
+    "jsdom": "31.1.0",
+    "mapshaper": "0.8.21",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

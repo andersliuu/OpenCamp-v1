@@ -1,0 +1,52 @@
+# Data notes
+
+Checked 2026-12-10 against the live services. "Count" is features intersecting the
+California bounding box (west -124.48, south 32.53, east -114.13, north 42.01).
+
+## Services
+
+| Key | Layer | Count | Name field | Notes |
+|---|---|---|---|---|
+| `state` | Census TIGERweb `State_County/MapServer/0` | 1 | `NAME` | California border, `STUSAB='CA'`. Added so land is clipped to the real border. |
+| `blm` | `BLM_Natl_SMA_Cached_BLM_Only/MapServer/2` | 26 (20 CA, 2 AZ, 2 NV, 1 ID, 1 OR) | `ADMIN_UNIT_NAME` | See "BLM polygons" below. |
+| `offices` | `BLM_Natl_AdminUnit/MapServer/3` ("Field Boundary") | 43 (14 CA) | `ADMU_NAME` | Layers: 0 office points, 1 state, 2 district, **3 field**, 4 other. `ADMU_ST_URL` is only the state page, so office URLs need a hand-made table. |
+| `wilderness` | `BLM_Natl_NLCS_WLD_WSA/MapServer/0` | 162 (101 CA) | `NLCS_NAME` | |
+| `wsa` | `BLM_Natl_NLCS_WLD_WSA/MapServer/1` | 178 (63 CA) | `NLCS_NAME` | |
+| `acec` | `BLM_Natl_ACEC/MapServer/0` ("Designated") | 304 (238 CA) | `ACEC_NAME` | Used instead of the plan's CA layer: the 238 CA records are identical, and it adds Arizona-run ACECs inside California (e.g. Big Marias). |
+| `nlcs` | `BLM_Natl_NLCS_NM_NCA/MapServer/0` | 21 (12 CA) | `NCA_NAME` | State field `STATE_ADMN`. `BLM_Natl_NLCS_NM_NCA_poly` is the same areas in 983 pieces. Does not include the California Desert Conservation Area. |
+| `rma` | `BLM_CA_RMA/FeatureServer/0` | 79 | `RMA_Name` | `RMA_DSG` = `SRMA` (59, 3.73M acres) or `ERMA` (20, 1.23M acres). CA-administered only. |
+| `recs` | `BLM_CA_RECS/FeatureServer/1` (polygons) | 90 | `FET_NAME` | See "Recreation polygons". CA-administered only. |
+| `recpts` | `BLM_CA_RECS/FeatureServer/0` (points) | 622 | `FET_NAME` | Type in `FET_SUBTYPE`; `LAT`/`LONG` attributes are 0 for some records, so use the geometry. |
+
+All layers support pagination, `f=geojson`, and have `maxRecordCount` 2000 except TIGERweb (100000). Object id field is `OBJECTID` everywhere.
+
+## Findings that changed the plan (user decisions, 2026-12-10)
+
+**Recreation polygons.** The plan made every polygon in `recs` red. By `FET_SUBTYPE` the 90 polygons are:
+
+| Subtype | Polygons | Acres (sum of `GIS_ACRES`, overlaps counted twice) | Treatment |
+|---|---|---|---|
+| Campground | 14 | 120 | `no` |
+| OHV Designated Area | 10 | 455,212 | `check`, with a note: camping usually allowed, may need a permit or fee |
+| SRMA | 54 | 4,147,039 | ignored; `rma` covers it |
+| ERMA | 12 | 1,182,082 | ignored; `rma` covers it |
+
+Standing rule from the user: any other layer that would paint large areas red or amber where dispersed camping is actually allowed must be raised before it is applied.
+
+**State filter.** `ADMIN_ST='CA'` means California-*administered*: it includes part of northwest Nevada and drops California land run by Arizona offices (Imperial Dam is `ADMIN_ST='AZ'`, Yuma Field Office). So: download by bounding box, clip to the California border, and name whichever office manages the land.
+
+**Base map.** `USGSImageryTopo` returns 404 and is not in the server's list (`USGSHydroCached`, `USGSImageryOnly`, `USGSShadedReliefOnly`, `USGSTopo`). Using `USGSImageryOnly`.
+
+## Other findings
+
+- **BLM polygons.** Not parcels: one California record holds 6,492 separate pieces (about 250,000 vertices). They must be split into single polygons. `ADMIN_UNIT_NAME` is always "Bureau of Land Management", so the field office has to come from the `offices` polygons.
+- **LTVAs.** No attribute marks them. In `rma` they are four SRMAs with "LTVA" in the name (Midland, Hot Spring, Tamarisk, Pilot Knob). Imperial Dam LTVA (Arizona-run) is in none of these layers.
+- **Campgrounds.** 54 of the points have subtype "Campground" but only 14 campground polygons exist, so most campgrounds have no red area, only a symbol.
+- **Coverage gap.** `rma` and `recs` hold nothing for the Arizona- and Nevada-run land inside California.
+- **`sma_all`** cached tiles respond at `/MapServer/tile/{z}/{y}/{x}` (JPEG, levels 0-23).
+- **Nominatim** responds (200).
+- **GNIS**: `https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_CA_Text.zip` (2.8 MB, dated 2026-12-08) contains `Text/DomesticNames_CA.txt`: 52,725 rows, pipe-delimited, UTF-8 with BOM and CRLF. Columns used: `feature_name`, `feature_class`, `county_name`, `state_name`, `prim_lat_dec`, `prim_long_dec`. Some rows have a primary point in Arizona or Nevada.
+
+## Tools
+
+Node 22.23.5, tippecanoe 2.79.0, pmtiles (Homebrew), mapshaper 0.8.21.

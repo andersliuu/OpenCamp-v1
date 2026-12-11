@@ -25,9 +25,11 @@ There is **no official dataset of "dispersed camping allowed"**. BLM's rule is t
 |---|---|---|---|
 | `open` | BLM-managed surface land with no known restriction layer on top | SMA "BLM only" polygons minus everything below | solid green |
 | `walk-in` | Camping generally allowed, but no motor vehicles | BLM Wilderness and Wilderness Study Areas | green with blue hatch |
-| `check` | Allowed in places but with special rules, permits or designated sites | ACECs, Special Recreation Management Areas, national monuments/NLCS units, and any area listed in `rules/overrides.json` | amber |
-| `no` | Not dispersed camping: developed campgrounds and recreation sites, fee Long-Term Visitor Areas, areas listed as closed in `rules/overrides.json` | BLM CA Recreation Sites polygons, overrides | red |
+| `check` | Allowed in places but with special rules, permits or designated sites | ACECs, Special Recreation Management Areas, national monuments/NLCS units, off-road (OHV) areas in the BLM CA Recreation Sites polygons, and any area listed in `rules/overrides.json` | amber |
+| `no` | Not dispersed camping: developed campgrounds and recreation sites, fee Long-Term Visitor Areas, areas listed as closed in `rules/overrides.json` | Campground polygons in BLM CA Recreation Sites, overrides | red |
 | (none) | Not BLM land | everything else | unshaded |
+
+**Changed 2026-12-10 (user decision):** only campground polygons are `no`. The recreation-sites layer also holds SRMA, ERMA and off-road polygons covering millions of acres, so treating every polygon as `no` was wrong. The goal is finding places to pull off a road and camp: **any layer that would paint large areas red or amber where dispersed camping is actually allowed must be raised with the user before it is applied.**
 
 When layers overlap, the most restrictive wins: `no` > `check` > `walk-in` > `open`.
 
@@ -70,8 +72,10 @@ BLM is moving national services from `https://gis.blm.gov/arcgis/rest/services/`
 | `rma` | `https://gis.blm.gov/caarcgis/rest/services/Recreation/BLM_CA_RMA/FeatureServer/0` | Recreation Management Areas, name field `RMA_Name`. **VERIFY** the field that separates Special (SRMA) from Extensive (ERMA); only SRMAs count as `check`. |
 | `nlcs` | **VERIFY**: find the BLM national monuments / national conservation areas layer under `https://gis.blm.gov/natl/rest/services/` and add it. | Counts as `check`. |
 | `gnis` | USGS GNIS "Domestic Names" state file for California, from the USGS National Map downloads. **VERIFY** current download URL and column names. | Offline gazetteer. |
-| Base maps (online) | USGS Topo: `https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}`; USGS Imagery Topo: same path with `USGSImageryTopo`. | Public domain, no key. **VERIFY** both respond. |
+| Base maps (online) | USGS Topo: `https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}`; USGS Imagery: same path with `USGSImageryOnly`. | Public domain, no key. Both respond (2026-12-10). `USGSImageryTopo` no longer exists; user chose `USGSImageryOnly`. |
 | Geocoder (online) | `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=us&viewbox=-124.48,42.01,-114.13,32.53&bounded=1&q=` | Query only on Enter, never per keystroke; max one request per second; show the OSM attribution. |
+
+Coverage (user decision): all BLM land physically inside the California border, whichever office runs it. Download by bounding box, then clip to the state polygon from Census TIGERweb (source key `state`). Land run by an out-of-state office still names that office and links to its page.
 
 California bounding box used for all downloads: west `-124.48`, south `32.53`, east `-114.13`, north `42.01`.
 
@@ -187,7 +191,7 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 
 **Produces:** `public/data/blm.pmtiles`, `public/data/index.json`, `public/data/manifest.json`.
 
-- [ ] Write a failing test for the pure function `restrictionFor(key: string, props: Record<string, unknown>): Restriction | null`: wilderness -> `walk-in`; WSA -> `walk-in`; ACEC -> `check`; RMA with SRMA type -> `check`, ERMA -> `null`; recreation site polygon -> `no`; NLCS unit -> `check`.
+- [ ] Write a failing test for the pure function `restrictionFor(key: string, props: Record<string, unknown>): Restriction | null`: wilderness -> `walk-in`; WSA -> `walk-in`; ACEC -> `check`; RMA with SRMA type -> `check`, ERMA -> `null`; recreation site polygon by `FET_SUBTYPE`: `Campground` -> `no`, `OHV Designated Area` -> `check` with a note saying camping is usually allowed but the area may need a permit or fee (the field office link comes from `fieldOffice` in the readout), `SRMA`/`ERMA` -> `null` (the `rma` source covers them); NLCS unit -> `check`.
 - [ ] Implement `restrictionFor`, then the pipeline steps using mapshaper:
   1. `blm`: keep name and admin unit fields; dissolve nothing (keep parcels separate).
   2. Each restriction source: map features through `restrictionFor`, then **clip to the `blm` polygons** so nothing is drawn or reported outside BLM land.
@@ -256,7 +260,7 @@ interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 
 - [ ] Register the PMTiles protocol; add `blm.pmtiles` as a vector source.
 - [ ] Layers, bottom to top: base map raster; optional `sma_all` raster overlay at 50% opacity (off by default, labelled "Other public land (online)"); `blm` fill green; `restrictions` fill by `status` (amber, red, blue hatch for `walk-in`); BLM outline from zoom 9; field office boundary lines and labels; `recsites` symbols from zoom 9; pin and nearest-line layers.
 - [ ] Colours must be distinguishable for red-green colour blindness: vary pattern as well as hue (hatch for `walk-in`, dots or cross-hatch for `no`).
-- [ ] Base map switcher: USGS Topo (default), USGS Imagery Topo, None. On tile errors show "Base map unavailable (offline?)" once.
+- [ ] Base map switcher: USGS Topo (default), USGS Imagery, None. On tile errors show "Base map unavailable (offline?)" once.
 - [ ] Initial view fits California. Controls: zoom, scale bar in miles, geolocate.
 - [ ] Legend: the four statuses with one-line meanings, the disclaimer from the Spec, and "BLM data downloaded <builtAt>".
 - [ ] Manual check with `npm run dev`: pan to the Mojave and to the Eastern Sierra; the checkerboard pattern is crisp at zoom 12 to 14; turning the network off keeps the BLM layers drawn.

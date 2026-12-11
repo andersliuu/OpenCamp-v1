@@ -1,0 +1,21 @@
+export interface Source { key: string; url: string; where: string; outFields: string[]; nameField: string }
+
+const NATL = 'https://gis.blm.gov/natl/rest/services';
+const CA = 'https://gis.blm.gov/caarcgis/rest/services';
+
+export const CA_BBOX: [number, number, number, number] = [-124.48, 32.53, -114.13, 42.01];
+
+// No source filters on administering state: everything is fetched by bounding box and
+// clipped to the `state` polygon, so land run by out-of-state offices is kept.
+export const SOURCES: Source[] = [
+  { key: 'state', url: 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0', where: "STUSAB='CA'", outFields: ['OBJECTID', 'NAME'], nameField: 'NAME' },
+  { key: 'blm', url: `${NATL}/lands/BLM_Natl_SMA_Cached_BLM_Only/MapServer/2`, where: '1=1', outFields: ['OBJECTID', 'ADMIN_ST', 'ADMIN_UNIT_NAME', 'HOLD_AGENCY_CODE'], nameField: 'ADMIN_UNIT_NAME' },
+  { key: 'offices', url: `${NATL}/admin_boundaries/BLM_Natl_AdminUnit/MapServer/3`, where: '1=1', outFields: ['OBJECTID', 'ADM_UNIT_CD', 'ADMU_NAME', 'ADMIN_ST'], nameField: 'ADMU_NAME' },
+  { key: 'wilderness', url: `${NATL}/lands/BLM_Natl_NLCS_WLD_WSA/MapServer/0`, where: '1=1', outFields: ['OBJECTID', 'NLCS_NAME', 'ADMIN_ST'], nameField: 'NLCS_NAME' },
+  { key: 'wsa', url: `${NATL}/lands/BLM_Natl_NLCS_WLD_WSA/MapServer/1`, where: '1=1', outFields: ['OBJECTID', 'NLCS_NAME', 'ADMIN_ST'], nameField: 'NLCS_NAME' },
+  { key: 'acec', url: `${NATL}/lands/BLM_Natl_ACEC/MapServer/0`, where: '1=1', outFields: ['OBJECTID', 'ACEC_NAME', 'ADMIN_ST'], nameField: 'ACEC_NAME' },
+  { key: 'nlcs', url: `${NATL}/lands/BLM_Natl_NLCS_NM_NCA/MapServer/0`, where: '1=1', outFields: ['OBJECTID', 'NCA_NAME', 'STATE_ADMN'], nameField: 'NCA_NAME' },
+  { key: 'rma', url: `${CA}/Recreation/BLM_CA_RMA/FeatureServer/0`, where: '1=1', outFields: ['OBJECTID', 'RMA_Name', 'RMA_DSG', 'RMA_OHV_DSG'], nameField: 'RMA_Name' },
+  { key: 'recs', url: `${CA}/Recreation/BLM_CA_RECS/FeatureServer/1`, where: '1=1', outFields: ['OBJECTID', 'FET_NAME', 'FET_SUBTYPE', 'ADM_UNIT_CD'], nameField: 'FET_NAME' },
+  { key: 'recpts', url: `${CA}/Recreation/BLM_CA_RECS/FeatureServer/0`, where: '1=1', outFields: ['OBJECTID', 'FET_NAME', 'FET_SUBTYPE'], nameField: 'FET_NAME' },
+];
