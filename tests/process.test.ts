@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, countMismatches, restrictionFor, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, countMismatches, missingAreas, officeFor, restrictionFor, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -61,6 +61,38 @@ describe('applyOverrides', () => {
 
   test.each([[{ source: 'acec', name: 'Renamed' }], [{ source: 'rma', name: 'Afton Canyon' }], [{ fieldOffice: 'Nowhere' }]])('an override matching nothing (%o) is an error', (match) => {
     expect(() => applyOverrides([acec()], offices, [{ ...base, match }])).toThrow(/override/i);
+  });
+});
+
+test('an override with a misspelled status is an error, not an uncoloured area', () => {
+  const area = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [] }, properties: { source: 'acec', kind: 'acec', name: 'A', status: 'open' } } as RestrictionFeature;
+  const override = { match: { source: 'acec', name: 'A' }, status: 'closed' as any, note: 'n', sourceUrl: 'u', checkedOn: 'd' };
+  expect(() => applyOverrides([area], [], [override])).toThrow(/closed/);
+});
+
+describe('missingAreas', () => {
+  const area = (name: string, status: string) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [] }, properties: { source: 'recs', name, status } }) as unknown as RestrictionFeature;
+
+  test('names every red or amber area that is gone from the output', () => {
+    expect(missingAreas([area('Camp', 'no'), area('Dunes', 'check'), area('Kept', 'no')], [area('Kept', 'no')])).toEqual(['recs: Camp', 'recs: Dunes']);
+  });
+
+  test('ignores green areas, which may lie wholly outside California', () => {
+    expect(missingAreas([area('Elsewhere', 'open'), area('Far', 'walk-in')], [])).toEqual([]);
+  });
+});
+
+describe('officeFor', () => {
+  test('gives the name and page of a known office', () => {
+    expect(officeFor({ ADM_UNIT_CD: 'AZC02000', ADMU_NAME: 'YUMA FIELD OFFICE', ADMIN_ST: 'AZ' })).toEqual({ name: 'Yuma Field Office (Arizona)', url: 'https://www.blm.gov/office/yuma-field-office' });
+  });
+
+  test('skips an out-of-state office that only touches the border', () => {
+    expect(officeFor({ ADM_UNIT_CD: 'ORL05000', ADMU_NAME: 'LAKEVIEW', ADMIN_ST: 'OR' })).toBeNull();
+  });
+
+  test('an unknown California office is an error', () => {
+    expect(() => officeFor({ ADM_UNIT_CD: 'CAD99999', ADMU_NAME: 'New Office', ADMIN_ST: 'CA' })).toThrow(/New Office/);
   });
 });
 

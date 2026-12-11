@@ -1,6 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { fetchAllFeatures } from './esri.ts';
 import { CA_BBOX, SOURCES, type Source } from './sources.ts';
 
@@ -22,7 +21,7 @@ export async function downloadSource(src: Source, dir: string, fetchFn: typeof f
   return entry;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   mkdirSync('data/raw', { recursive: true });
   for (const src of SOURCES) {
     const { featureCount } = await downloadSource(src, 'data/raw');

@@ -2,7 +2,6 @@ import { booleanPointInPolygon } from '@turf/turf';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import type { LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
 import { OFFICES } from './offices.ts';
@@ -20,6 +19,7 @@ export interface Override {
   checkedOn: string;
 }
 
+const STATUSES: Status[] = ['open', 'walk-in', 'check', 'no'];
 const SPECIAL_RULES = 'Special rules may apply here. Check with the field office before camping.';
 
 export function restrictionFor(key: string, props: Record<string, unknown>): Restriction | null {
@@ -53,6 +53,7 @@ export function restrictionFor(key: string, props: Record<string, unknown>): Res
 export function applyOverrides(features: RestrictionFeature[], offices: OfficeFeature[], overrides: Override[]): RestrictionFeature[] {
   const out = features.map((f) => ({ ...f, properties: { ...f.properties } }));
   for (const { match, status, note, sourceUrl } of overrides) {
+    if (status && !STATUSES.includes(status)) throw new Error(`Override has unknown status "${status}": ${JSON.stringify(match)}`);
     const areas = match.fieldOffice ? [] : out.filter((f) => f.properties.source === match.source && f.properties.name === match.name);
     for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status });
 
@@ -64,6 +65,20 @@ export function applyOverrides(features: RestrictionFeature[], offices: OfficeFe
     if (!areas.length && !matchedOffices.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);
   }
   return out;
+}
+
+/** Red and amber areas with nothing left in the output. The point check below is too coarse to notice a lost campground. */
+export function missingAreas(input: RestrictionFeature[], output: RestrictionFeature[]): string[] {
+  const label = (f: RestrictionFeature) => `${f.properties.source}: ${f.properties.name}`;
+  const kept = new Set(output.map(label));
+  return [...new Set(input.filter((f) => ['no', 'check'].includes(f.properties.status)).map(label))].filter((l) => !kept.has(l));
+}
+
+/** The office's name and page, or null for an out-of-state office that only touches the border. */
+export function officeFor(props: Record<string, unknown>): { name: string; url: string } | null {
+  const office = OFFICES[String(props.ADM_UNIT_CD)];
+  if (!office && props.ADMIN_ST === 'CA') throw new Error(`Add ${props.ADMU_NAME} (${props.ADM_UNIT_CD}) to pipeline/offices.ts`);
+  return office ?? null;
 }
 
 /** Fast point-in-any-polygon test: splits multipolygons and checks each piece's bounding box first. */
@@ -118,9 +133,8 @@ function main() {
   mapshaper(`${RAW}/offices.geojson`, ...REPAIR, '-clip', state, '-o', `${WORK}/offices-raw.geojson`, FC);
   const offices: OfficeFeature[] = [];
   for (const f of feats(`${WORK}/offices-raw.geojson`)) {
-    const office = OFFICES[f.properties.ADM_UNIT_CD];
+    const office = officeFor(f.properties);
     if (office) offices.push({ ...f, properties: office });
-    else console.log(`  skipped ${f.properties.ADMU_NAME}: only a sliver of border overlap, not in pipeline/offices.ts`);
   }
   save(`${WORK}/offices.geojson`, offices);
 
@@ -157,11 +171,13 @@ function main() {
   const check = (label: string, input: PolyFeature[], mask: PolyFeature[], output: PolyFeature[]) => {
     const bad = countMismatches(input, mask, output, points);
     console.log(`  ${label}: ${bad} mismatches`);
-    // About 9% of the points fall on BLM land. A handful may sit within the 10 m simplification tolerance of an edge.
+    // About 6% of the points fall on BLM land, so each stands for some 2,400 acres. A handful may sit within the 10 m simplification tolerance of an edge.
     if (bad > 8) throw new Error(`${label}: output disagrees with the download at ${bad} of ${points.length} points. Geometry was lost; nothing was published.`);
   };
   check('blm', feats(`${RAW}/blm.geojson`), feats(state), blm);
-  const clipped = feats(`${WORK}/restrictions-s.geojson`);
+  const clipped = feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[];
+  const missing = missingAreas(restrictions, clipped);
+  if (missing.length) throw new Error(`Areas missing from the output, nothing was published: ${missing.join('; ')}`);
   for (const source of new Set(restrictions.map((r) => r.properties.source))) {
     check(source, restrictions.filter((r) => r.properties.source === source), blm, clipped.filter((r) => r.properties.source === source));
   }
@@ -188,4 +204,4 @@ function main() {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+if (import.meta.main) main();
