@@ -13,7 +13,7 @@
     "data:download": "node pipeline/download.ts",
     "data:process": "node pipeline/process.ts",
     "data:gnis": "node pipeline/gnis.ts",
-    "data:all": "npm run data:download && npm run data:gnis && npm run data:process"
+    "data:all": "npm run data:download && npm run data:process && npm run data:gnis"
   },
   "dependencies": {
     "@turf/turf": "7.5.1",

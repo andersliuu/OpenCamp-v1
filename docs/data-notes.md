@@ -106,3 +106,13 @@ Vector tiles were built at first and then dropped: drawing `index.json` directly
 ## Land index (Task 5, 2026-12-10)
 
 `index.json` grew to 13.6 MB when the rules and the `open` layer were added. Parsing takes about 56 ms and a click about 2 ms (worst 9 ms) in Node on an M5 Pro, so no spatial index or worker is used. With Task 4's rules, BLM land is about 58% open, 30% walk-in, 12% check and 0.4% no (sampled).
+
+## Gazetteer (Task 6, 2026-12-10)
+
+`public/data/gazetteer.json`: 47,052 places, 2.0 MB (target under 8). From the California GNIS file, minus:
+
+- classes **Canal, Channel, Gut, Levee** (waterworks nobody navigates to), **Civil** (counties, city limits, reservations) and **Census** (repeats each town's name);
+- names ending "(historical)";
+- points outside the California bounding box.
+
+Current GNIS has no campgrounds or parks, and calls the Trona Pinnacles just "The Pinnacles". So the BLM names the app already has (areas, recreation sites other than toilets) are added, which is why `data:gnis` runs after `data:process`.
