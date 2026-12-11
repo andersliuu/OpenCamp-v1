@@ -7,8 +7,10 @@ import { searchNominatim } from './nominatim.ts';
 let gazetteer: Promise<Gazetteer> | null = null;
 
 function loadGazetteer(): Promise<Gazetteer> {
-  gazetteer ??= fetch('/data/gazetteer.json').then(async (res) => new Gazetteer(await res.json()));
-  gazetteer.catch(() => (gazetteer = null)); // so the next search tries again
+  gazetteer ??= fetch('/data/gazetteer.json').then(async (res) => new Gazetteer(await res.json())).catch(() => {
+    gazetteer = null; // so the next search tries again
+    throw new Error('Could not load the place names. Is the map server still running?');
+  });
   return gazetteer;
 }
 

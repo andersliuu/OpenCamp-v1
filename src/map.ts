@@ -113,5 +113,5 @@ export function setNearestLine(from: LngLat, to: LngLat | null): void {
 
 export function fitTo(points: LngLat[]): void {
   const [lngs, lats] = [points.map((p) => p[0]), points.map((p) => p[1])];
-  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 80, maxZoom: 13 });
+  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: { top: 80, right: 80, bottom: 80, left: innerWidth >= 700 ? 300 : 80 }, maxZoom: 13 }); // the legend covers the left side
 }

@@ -50,16 +50,17 @@ export function createSearchBox(onChoose: (result: SearchResult) => void): HTMLE
     onChoose(result);
   }
 
-  async function run(online: boolean) {
+  async function run(submitted: boolean) {
+    const online = submitted && navigator.onLine;
     const id = ++latest;
     const query = input.value;
     try {
       const found = await search(query, { online });
       if (id !== latest) return;
-      if (online && found.length === 1 && found[0].source === 'coords') return choose(found[0]);
+      if (submitted && found.length === 1 && found[0].source === 'coords') return choose(found[0]);
       if (found.length) show(found, found.some((r) => r.source === 'nominatim') ? el('span', {}, 'Online results © ', link('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors')) : '');
-      else show([], query.trim() && (online ? 'Nothing found.' : 'Nothing found yet. Press Enter to search online.'));
-      if (online && found.length) highlight(0);
+      else show([], query.trim() && (submitted ? 'Nothing found.' : 'Nothing found yet. Press Enter to search online.'));
+      if (submitted && found.length) highlight(0);
     } catch (error) {
       if (id === latest) show([], (error as Error).message);
     }
@@ -75,7 +76,7 @@ export function createSearchBox(onChoose: (result: SearchResult) => void): HTMLE
     if (e.key === 'Enter' && !e.isComposing) {
       clearTimeout(timer);
       if (active >= 0) choose(results[active]);
-      else run(navigator.onLine);
+      else run(true);
     } else if (e.key === 'Escape') show([]);
     else if (n && e.key === 'ArrowDown') highlight((active + 1) % n);
     else if (n && e.key === 'ArrowUp') highlight((active + n - 1 + (active < 0 ? 1 : 0)) % n);

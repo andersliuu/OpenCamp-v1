@@ -36,7 +36,7 @@ test('online search adds Nominatim results, leaving out the same place', async (
 
 test('a gazetteer that failed to load is tried again on the next search', async () => {
   fetchFn.mockImplementationOnce(async () => { throw new TypeError('gone'); });
-  await expect(search('lone pine', { online: false })).rejects.toThrow('gone');
+  await expect(search('lone pine', { online: false })).rejects.toThrow('Could not load the place names');
   expect(await search('lone pine', { online: false })).toHaveLength(1);
 });
 
