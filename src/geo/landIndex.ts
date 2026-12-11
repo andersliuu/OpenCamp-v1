@@ -1,0 +1,72 @@
+import { bearing, distance } from '@turf/turf';
+import type { FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
+import type { LngLat, PointReport, Restriction, Status } from '../types.ts';
+import { contains, toPieces, type Piece } from './pieces.ts';
+
+type Areas<P> = FeatureCollection<Polygon | MultiPolygon, P>;
+export interface IndexFile {
+  blm: Areas<any>;
+  open: Areas<any>;
+  restrictions: Areas<Restriction>;
+  offices: Areas<{ name: string; url: string }>;
+  recsites: FeatureCollection<Point, { name: string; type: string }>;
+}
+
+const SEVERITY: Status[] = ['open', 'walk-in', 'check', 'no'];
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+
+export class LandIndex {
+  #blm; #open; #restrictions; #offices; #campgrounds;
+
+  constructor(data: IndexFile) {
+    this.#blm = toPieces(data.blm.features);
+    this.#open = toPieces(data.open.features);
+    this.#restrictions = toPieces(data.restrictions.features);
+    this.#offices = toPieces(data.offices.features);
+    this.#campgrounds = data.recsites.features.filter((f) => /^Camp(ground|site)/.test(f.properties.type));
+  }
+
+  report(p: LngLat): PointReport {
+    const onBlm = this.#blm.some((b) => contains(b, p));
+    const found = new Map<string, Restriction>();
+    if (onBlm) {
+      for (const piece of this.#restrictions) {
+        if (!contains(piece, p)) continue;
+        const { kind, name, status, note, sourceUrl } = piece.properties;
+        found.set(kind + name, { kind, name, status, ...(note && { note }), ...(sourceUrl && { sourceUrl }) });
+      }
+    }
+    const restrictions = [...found.values()];
+    const status = onBlm ? SEVERITY[Math.max(0, ...restrictions.map((r) => SEVERITY.indexOf(r.status)))] : null;
+    return {
+      onBlm,
+      status,
+      fieldOffice: this.#offices.find((o) => contains(o, p))?.properties ?? null,
+      restrictions,
+      campground: this.#campgrounds.find((c) => distance(p, c, { units: 'meters' }) <= 200)?.properties.name ?? null,
+      nearestBlm: onBlm ? null : nearest(this.#blm, p),
+      nearestOpen: status === 'open' ? null : nearest(this.#open, p),
+    };
+  }
+}
+
+/** The closest point on any edge. Assumes p is outside all the pieces. */
+function nearest(pieces: Piece<unknown>[], p: LngLat): PointReport['nearestBlm'] {
+  // shortcut: flat-earth distances pick the closest edge, so far-off ones (100+ miles) may be slightly wrong; use turf if that matters
+  const k = Math.cos((p[1] * Math.PI) / 180);
+  const gap = ({ w, s, e, n }: Piece<unknown>) => Math.hypot(Math.max(w - p[0], 0, p[0] - e) * k, Math.max(s - p[1], 0, p[1] - n));
+  let best = Infinity, point: LngLat | null = null;
+  for (const { piece, d } of pieces.map((piece) => ({ piece, d: gap(piece) })).sort((a, b) => a.d - b.d)) {
+    if (d >= best) break;
+    for (const ring of piece.polygon.coordinates) {
+      for (let i = 1; i < ring.length; i++) {
+        const [ax, ay] = [(ring[i - 1][0] - p[0]) * k, ring[i - 1][1] - p[1]];
+        const [dx, dy] = [(ring[i][0] - p[0]) * k - ax, ring[i][1] - p[1] - ay];
+        const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+        const [x, y] = [ax + t * dx, ay + t * dy];
+        if (Math.hypot(x, y) < best) { best = Math.hypot(x, y); point = [p[0] + x / k, p[1] + y]; }
+      }
+    }
+  }
+  return point && { point, miles: distance(p, point, { units: 'miles' }), bearing: COMPASS[Math.round((bearing(p, point) + 360) / 45) % 8] };
+}

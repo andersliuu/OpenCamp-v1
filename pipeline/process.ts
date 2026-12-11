@@ -1,7 +1,8 @@
-import { bbox, bboxClip, booleanPointInPolygon, polygon } from '@turf/turf';
+import { bbox, bboxClip, booleanPointInPolygon, difference, featureCollection, polygon } from '@turf/turf';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { contains, toPieces } from '../src/geo/pieces.ts';
 import type { LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
 import { OFFICES } from './offices.ts';
@@ -105,14 +106,19 @@ export function closureAreas(habitat: PolyFeature[]): PolyFeature[] {
     .map((f) => bboxClip(f, [-118.5, 33.9, -115.563, 35.5]) as PolyFeature);
 }
 
-/** Fast point-in-any-polygon test: splits multipolygons and checks each piece's bounding box first. */
-function containment(features: PolyFeature[]): (p: LngLat) => boolean {
-  const pieces = features.flatMap(({ geometry: g }) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)).map((coordinates) => {
-    let [w, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const [x, y] of coordinates[0]) { w = Math.min(w, x); s = Math.min(s, y); e = Math.max(e, x); n = Math.max(n, y); }
-    return { w, s, e, n, polygon: { type: 'Polygon' as const, coordinates } };
+/** Green land: the part of each BLM polygon that no walk-in, amber or red area covers. */
+export function openLand(blm: PolyFeature[], restrictions: RestrictionFeature[]): PolyFeature[] {
+  const restricted = restrictions.filter((r) => r.properties.status !== 'open').map((f) => ({ f, box: bbox(f) }));
+  return blm.flatMap((land) => {
+    const [w, s, e, n] = bbox(land);
+    const over = restricted.filter(({ box: b }) => b[0] <= e && b[2] >= w && b[1] <= n && b[3] >= s).map(({ f }) => f);
+    return over.length ? difference(featureCollection([land, ...over])) ?? [] : land;
   });
-  return (p) => pieces.some((b) => p[0] >= b.w && p[0] <= b.e && p[1] >= b.s && p[1] <= b.n && booleanPointInPolygon(p, b.polygon));
+}
+
+function containment(features: PolyFeature[]): (p: LngLat) => boolean {
+  const pieces = toPieces(features);
+  return (p) => pieces.some((piece) => contains(piece, p));
 }
 
 /** How many points disagree between "inside input and inside mask" and "inside output". */
@@ -189,8 +195,9 @@ function main() {
     // Rounding to about 1 m collapses sub-metre slivers to nothing, or to a shape with no coordinates.
     save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry?.coordinates.length));
   }
+  const open = openLand(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[]);
   const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
-  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')}}`);
+  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')},"open":${JSON.stringify(featureCollection(open))}}`);
 
   console.log('Checking output against the downloads at 100,000 points');
   const points = samplePoints(100_000);
@@ -208,6 +215,9 @@ function main() {
   for (const source of new Set(restrictions.map((r) => r.properties.source))) {
     check(source, restrictions.filter((r) => r.properties.source === source), blm, clipped.filter((r) => r.properties.source === source));
   }
+  const restricted = clipped.filter((r) => r.properties.status !== 'open');
+  check('open land plus restricted land', blm, blm, [...open, ...restricted]);
+  check('open land inside restricted land', open, restricted, []);
   check('offices', offices, feats(state), feats(`${WORK}/offices-s.geojson`));
 
   // builtAt is shown as "BLM data downloaded ...", so it is the oldest download, not the time of this run.

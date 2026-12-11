@@ -1,0 +1,75 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { LandIndex } from '../src/geo/landIndex.ts';
+
+const index = new LandIndex(JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8')));
+// 100 m is 0.0011 degrees of longitude and 0.0009 of latitude here.
+
+describe('on BLM land', () => {
+  test('100 m inside, clear of restrictions: open, nothing nearer to point at', () => {
+    expect(index.report([-116.9831, 36.004])).toEqual({
+      onBlm: true, status: 'open', restrictions: [], campground: null, nearestBlm: null, nearestOpen: null,
+      fieldOffice: { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' },
+    });
+  });
+
+  test('an area that only carries a note is listed once and stays open', () => {
+    const r = index.report([-116.986, 36.01]);
+    expect(r.status).toBe('open');
+    expect(r.restrictions).toEqual([{ kind: 'srma', name: 'Test SRMA', status: 'open', note: 'Special rules may apply here.' }]);
+  });
+
+  test('overlapping areas: the most restrictive wins and all are listed', () => {
+    const r = index.report([-116.9945, 36.002]);
+    expect(r.status).toBe('check');
+    expect(r.restrictions.map((x) => x.name).sort()).toEqual(['Test ACEC', 'Test Wilderness']);
+  });
+
+  test('in a wilderness: walk-in, with the nearest open land to the east', () => {
+    const r = index.report([-116.9965, 36.01]);
+    expect(r.status).toBe('walk-in');
+    expect(r.nearestBlm).toBeNull();
+    expect(r.nearestOpen!.point[0]).toBeCloseTo(-116.991, 4);
+    expect(r.nearestOpen!.bearing).toBe('E');
+    expect(r.nearestOpen!.miles).toBeCloseTo(0.307, 2);
+  });
+
+  test('in a campground polygon: no, with open land in the same square', () => {
+    const r = index.report([-116.884, 36.0085]);
+    expect(r.status).toBe('no');
+    expect(r.nearestOpen!.point[1]).toBeCloseTo(36.009, 4);
+    expect(r.nearestOpen!.miles).toBeLessThan(0.05);
+  });
+});
+
+describe('off BLM land', () => {
+  test('100 m outside the edge: distance and direction back to it', () => {
+    const r = index.report([-117.0011, 36.004]);
+    expect(r).toMatchObject({ onBlm: false, status: null, restrictions: [] });
+    expect(r.nearestBlm!.miles).toBeCloseTo(0.06, 2);
+    expect(r.nearestBlm!.bearing).toBe('E');
+    expect(r.nearestOpen!.miles).toBeGreaterThan(r.nearestBlm!.miles);
+    expect(r.fieldOffice!.name).toBe('Test Field Office');
+  });
+
+  test('a point hundreds of miles away still gets an answer', () => {
+    const r = index.report([-122, 41]);
+    expect(r.nearestBlm!.miles).toBeGreaterThan(400);
+    expect(r.nearestBlm!.bearing).toBe('SE');
+    expect(r.fieldOffice).toBeNull();
+  });
+});
+
+describe('campgrounds that exist only as points', () => {
+  test('one within 200 m is named', () => {
+    expect(index.report([-116.9865, 36.003]).campground).toBe('Point Camp');
+  });
+
+  test('one farther away is not', () => {
+    expect(index.report([-116.9885, 36.003]).campground).toBeNull();
+  });
+
+  test('other recreation sites are not campgrounds', () => {
+    expect(index.report([-116.877, 36.002]).campground).toBeNull();
+  });
+});

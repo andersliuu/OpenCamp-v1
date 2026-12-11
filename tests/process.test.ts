@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, closureAreas, countMismatches, missingAreas, officeFor, restrictionFor, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, closureAreas, countMismatches, missingAreas, officeFor, openLand, restrictionFor, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -136,4 +136,11 @@ describe('countMismatches', () => {
   test('counts points whose land went missing from the output', () => {
     expect(countMismatches([sq(0), sq(5)], [sq(0), sq(5)], [sq(0)], [[0.5, 0.5], [5.5, 0.5]])).toBe(1);
   });
+});
+
+test('openLand is BLM land minus everything that is not green', () => {
+  const poly = (status: string, ring: number[][]) => ({ type: 'Feature', properties: { status }, geometry: { type: 'Polygon', coordinates: [ring] } }) as any;
+  const sq = (x0: number, x1: number) => [[x0, 0], [x1, 0], [x1, 1], [x0, 1], [x0, 0]];
+  const open = openLand([poly('', sq(0, 2)), poly('', sq(5, 6))], [poly('check', sq(1, 2)), poly('open', sq(0, 1)), poly('no', sq(5, 6))]);
+  expect(countMismatches(open, open, [poly('', sq(0, 1))], [[0.5, 0.5], [1.5, 0.5], [5.5, 0.5]])).toBe(0);
 });

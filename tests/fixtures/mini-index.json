@@ -1,0 +1,27 @@
+{
+  "blm": { "type": "FeatureCollection", "features": [
+    { "type": "Feature", "properties": null, "geometry": { "type": "Polygon", "coordinates": [[[-117, 36], [-116.982, 36], [-116.982, 36.0145], [-117, 36.0145], [-117, 36]]] } },
+    { "type": "Feature", "properties": null, "geometry": { "type": "Polygon", "coordinates": [[[-116.893, 36], [-116.875, 36], [-116.875, 36.0145], [-116.893, 36.0145], [-116.893, 36]]] } }
+  ] },
+  "open": { "type": "FeatureCollection", "features": [
+    { "type": "Feature", "properties": null, "geometry": { "type": "Polygon", "coordinates": [[[-116.991, 36], [-116.982, 36], [-116.982, 36.0145], [-116.991, 36.0145], [-116.991, 36]]] } },
+    { "type": "Feature", "properties": null, "geometry": { "type": "Polygon", "coordinates": [
+      [[-116.893, 36], [-116.875, 36], [-116.875, 36.0145], [-116.893, 36.0145], [-116.893, 36]],
+      [[-116.886, 36.006], [-116.886, 36.009], [-116.882, 36.009], [-116.882, 36.006], [-116.886, 36.006]]
+    ] } }
+  ] },
+  "restrictions": { "type": "FeatureCollection", "features": [
+    { "type": "Feature", "properties": { "source": "wilderness", "kind": "wilderness", "name": "Test Wilderness", "status": "walk-in" }, "geometry": { "type": "Polygon", "coordinates": [[[-117, 36], [-116.991, 36], [-116.991, 36.0145], [-117, 36.0145], [-117, 36]]] } },
+    { "type": "Feature", "properties": { "source": "acec", "kind": "acec", "name": "Test ACEC", "status": "check", "note": "Designated sites only." }, "geometry": { "type": "Polygon", "coordinates": [[[-116.996, 36], [-116.993, 36], [-116.993, 36.005], [-116.996, 36.005], [-116.996, 36]]] } },
+    { "type": "Feature", "properties": { "source": "rma", "kind": "srma", "name": "Test SRMA", "status": "open", "note": "Special rules may apply here." }, "geometry": { "type": "Polygon", "coordinates": [[[-116.988, 36.008], [-116.982, 36.008], [-116.982, 36.0145], [-116.988, 36.0145], [-116.988, 36.008]]] } },
+    { "type": "Feature", "properties": { "source": "rma", "kind": "srma", "name": "Test SRMA", "status": "open", "note": "Special rules may apply here." }, "geometry": { "type": "Polygon", "coordinates": [[[-116.988, 36.008], [-116.984, 36.008], [-116.984, 36.012], [-116.988, 36.012], [-116.988, 36.008]]] } },
+    { "type": "Feature", "properties": { "source": "recs", "kind": "recsite", "name": "Test Campground", "status": "no" }, "geometry": { "type": "Polygon", "coordinates": [[[-116.886, 36.006], [-116.882, 36.006], [-116.882, 36.009], [-116.886, 36.009], [-116.886, 36.006]]] } }
+  ] },
+  "offices": { "type": "FeatureCollection", "features": [
+    { "type": "Feature", "properties": { "name": "Test Field Office", "url": "https://www.blm.gov/office/test" }, "geometry": { "type": "Polygon", "coordinates": [[[-117.2, 35.9], [-116.7, 35.9], [-116.7, 36.1], [-117.2, 36.1], [-117.2, 35.9]]] } }
+  ] },
+  "recsites": { "type": "FeatureCollection", "features": [
+    { "type": "Feature", "properties": { "name": "Point Camp", "type": "Campground" }, "geometry": { "type": "Point", "coordinates": [-116.985, 36.003] } },
+    { "type": "Feature", "properties": { "name": "Lone Toilet", "type": "Toilet" }, "geometry": { "type": "Point", "coordinates": [-116.877, 36.002] } }
+  ] }
+}

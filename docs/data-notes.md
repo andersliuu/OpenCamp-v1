@@ -102,3 +102,7 @@ The plan as first written would have been 23% open, 19% walk-in, 57% check. With
 Resulting split of BLM land: 66.7% open, 30.9% walk-in, 2.4% check, 117 acres no.
 
 Vector tiles were built at first and then dropped: drawing `index.json` directly took 0.36 s for the whole state, versus 0.32 to 0.51 s with tiles (Chrome, M5 Pro).
+
+## Land index (Task 5, 2026-12-10)
+
+`index.json` grew to 13.6 MB when the rules and the `open` layer were added. Parsing takes about 56 ms and a click about 2 ms (worst 9 ms) in Node on an M5 Pro, so no spatial index or worker is used. With Task 4's rules, BLM land is about 58% open, 30% walk-in, 12% check and 0.4% no (sampled).
