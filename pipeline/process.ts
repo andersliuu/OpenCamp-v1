@@ -21,7 +21,7 @@ export interface Override {
 }
 
 const STATUSES: Status[] = ['open', 'walk-in', 'check', 'no'];
-const SPECIAL_RULES = 'Special rules may apply here. Check with the field office before camping.';
+const SPECIAL_RULES = 'Special rules may apply here. Rules not confirmed, call the field office.';
 
 export function restrictionFor(key: string, props: Record<string, unknown>): Restriction | null {
   const name = (field: string) => String(props[field] ?? '').trim();

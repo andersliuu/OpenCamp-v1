@@ -23,8 +23,8 @@ describe('restrictionFor', () => {
     expect(restrictionFor(key, props)).toBeNull();
   });
 
-  test.each([['acec', { ACEC_NAME: 'A' }], ['rma', { RMA_Name: 'A', RMA_DSG: 'SRMA' }], ['nlcs', { NCA_NAME: 'A' }]])('%s notes that special rules may apply', (key, props) => {
-    expect(restrictionFor(key, props)!.note).toMatch(/special rules may apply/i);
+  test.each([['acec', { ACEC_NAME: 'A' }], ['rma', { RMA_Name: 'A', RMA_DSG: 'SRMA' }], ['nlcs', { NCA_NAME: 'A' }]])('%s says its rules are not confirmed until an override says otherwise', (key, props) => {
+    expect(restrictionFor(key, props)!.note).toMatch(/special rules may apply.*rules not confirmed, call the field office/i);
   });
 
   test('an off-road area notes the likely permit or fee and links the office that manages it', () => {

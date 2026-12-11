@@ -349,5 +349,32 @@
     "note": "Off-road area: camping is allowed anywhere in the open area, 14-day limit. A vehicle pass is needed.",
     "sourceUrl": "https://www.blm.gov/visit/dumont-dunes-ohv-area",
     "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Chuckwalla National Monument"
+    },
+    "note": "BLM's page lists camping here and gives no special limits. Other areas listed here may add some.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/chuckwalla",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Sand to Snow National Monument"
+    },
+    "note": "BLM's page lists camping here and points to its general dispersed camping rules.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/sand-to-snow-national-monument",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Stoddard/Johnson"
+    },
+    "note": "In the Stoddard Valley riding area, camping is allowed anywhere that does not block a road, 14-day limit. Rules elsewhere not confirmed, call the field office.",
+    "sourceUrl": "https://www.blm.gov/visit/stoddard-valley-ohv-area",
+    "checkedOn": "2026-12-10"
   }
 ]

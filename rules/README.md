@@ -49,6 +49,8 @@ Both files were filled from BLM pages on 2026-12-10. Re-check them when refreshi
 
 ## Could not confirm: ask the office
 
+Every ACEC, SRMA and monument without its own entry here, including the smaller ones nobody has checked, shows "Special rules may apply here. Rules not confirmed, call the field office." with a link to the office.
+
 - **Desert ACECs and SRMAs** (Barstow, Needles, Palm Springs-South Coast, Ridgecrest). Their rules are in the DRECP plan's Appendices B and C on eplanning.blm.gov, which was not serving files. Ask about vehicle camping distance from routes.
 - **Cascade-Siskiyou** and **Avi Kwa Ame** (small California pieces): no BLM page responded.
 - **McCain Valley** (El Centro): designated campsites only, but no boundary was found. The note on Eastern San Diego County says so.
