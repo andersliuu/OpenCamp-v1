@@ -1,4 +1,4 @@
-import { booleanPointInPolygon } from '@turf/turf';
+import { bbox, bboxClip, booleanPointInPolygon, polygon } from '@turf/turf';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -35,6 +35,13 @@ export function restrictionFor(key: string, props: Record<string, unknown>): Res
       return { kind: 'nlcs', name: name('NCA_NAME'), status: 'open', note: SPECIAL_RULES };
     case 'rma':
       return props.RMA_DSG === 'SRMA' ? { kind: 'srma', name: name('RMA_Name'), status: 'open', note: SPECIAL_RULES } : null;
+    case 'closure':
+      return {
+        kind: 'closure', name: 'West Mojave court-ordered route closure', status: 'check',
+        note: 'BLM routes here are closed to recreational driving by court order (since March 24, 2026). County roads and highways remain open. Check the BLM page before driving in. '
+          + 'The boundary is federal tortoise habitat and is approximate at its east end near Twentynine Palms, where it was read off a BLM map. Checked December 10, 2026.',
+        sourceUrl: 'https://www.blm.gov/california/wmrnp',
+      };
     case 'recs':
       if (props.FET_SUBTYPE === 'Campground') return { kind: 'recsite', name: name('FET_NAME'), status: 'no', note: 'Developed campground, not dispersed camping.' };
       if (props.FET_SUBTYPE === 'OHV Designated Area') {
@@ -79,6 +86,23 @@ export function officeFor(props: Record<string, unknown>): { name: string; url: 
   const office = OFFICES[String(props.ADM_UNIT_CD)];
   if (!office && props.ADMIN_ST === 'CA') throw new Error(`Add ${props.ADMU_NAME} (${props.ADM_UNIT_CD}) to pipeline/offices.ts`);
   return office ?? null;
+}
+
+/**
+ * Desert tortoise critical habitat inside the West Mojave planning area, where a court closed BLM's routes.
+ * shortcut: the planning boundary is the line read off BLM's map; use BLM_CA_WEMO_Final on eplanning.blm.gov once it responds.
+ */
+export function closureAreas(habitat: PolyFeature[]): PolyFeature[] {
+  const pieces = habitat.flatMap(({ geometry: g }) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)).map((c) => polygon(c));
+  // The service sends each hole as a polygon of its own, nested inside the real one.
+  const inside = (a: Feature<Polygon>, b: Feature<Polygon>) => a !== b && booleanPointInPolygon(a.geometry.coordinates[0][0], b);
+  return pieces
+    .filter((a) => !pieces.some((b) => inside(a, b)))
+    .map((b) => polygon([...b.geometry.coordinates, ...pieces.filter((a) => inside(a, b)).map((a) => a.geometry.coordinates[0])]))
+    // Units starting east of -116 or south of 33.91 are in other planning areas.
+    .filter((f) => { const [w, s] = bbox(f); return w < -116 && w > -118.5 && s > 33.91; })
+    // Only the Pinto Mountains unit crosses the boundary.
+    .map((f) => bboxClip(f, [-118.5, 33.9, -115.563, 35.5]) as PolyFeature);
 }
 
 /** Fast point-in-any-polygon test: splits multipolygons and checks each piece's bounding box first. */
@@ -140,8 +164,9 @@ function main() {
 
   console.log('Restrictions');
   let restrictions: RestrictionFeature[] = [];
-  for (const source of ['wilderness', 'wsa', 'acec', 'nlcs', 'rma', 'recs']) {
-    for (const f of feats(`${RAW}/${source}.geojson`)) {
+  for (const source of ['wilderness', 'wsa', 'acec', 'nlcs', 'rma', 'recs', 'closure']) {
+    const raw = feats(`${RAW}/${source}.geojson`);
+    for (const f of source === 'closure' ? closureAreas(raw) : raw) {
       const r = restrictionFor(source, f.properties);
       if (r) restrictions.push({ type: 'Feature', geometry: f.geometry, properties: { source, ...r } });
     }

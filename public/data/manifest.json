@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-11T01:28:58.159Z",
+  "builtAt": "2026-12-11T01:58:25.683Z",
   "sources": [
     {
       "key": "state",
@@ -50,6 +50,11 @@
       "key": "recpts",
       "url": "https://gis.blm.gov/caarcgis/rest/services/Recreation/BLM_CA_RECS/FeatureServer/0",
       "featureCount": 622
+    },
+    {
+      "key": "closure",
+      "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0",
+      "featureCount": 1
     }
   ]
 }

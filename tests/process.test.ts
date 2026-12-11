@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, countMismatches, missingAreas, officeFor, restrictionFor, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, closureAreas, countMismatches, missingAreas, officeFor, restrictionFor, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -80,6 +80,36 @@ describe('missingAreas', () => {
   test('ignores green areas, which may lie wholly outside California', () => {
     expect(missingAreas([area('Elsewhere', 'open'), area('Far', 'walk-in')], [])).toEqual([]);
   });
+});
+
+describe('closureAreas', () => {
+  const box = (w: number, s: number, e: number, n: number) => [[[w, s], [e, s], [e, n], [w, n], [w, s]]];
+  const habitat = (...coordinates: number[][][][]) => [{ type: 'Feature' as const, properties: {}, geometry: { type: 'MultiPolygon' as const, coordinates } }];
+  const lons = (fs: any[]) => fs.flatMap((f) => f.geometry.coordinates.flat(Infinity).filter((_: number, i: number) => i % 2 === 0));
+
+  test('keeps West Mojave habitat whole', () => {
+    expect(closureAreas(habitat(box(-117.8, 34.7, -116.4, 35.4))).map((f) => f.geometry.coordinates)).toEqual([box(-117.8, 34.7, -116.4, 35.4)]);
+  });
+
+  test('treats a piece nested inside another as a hole, which is how the service sends holes', () => {
+    const [outer, hole] = [box(-117.8, 34.7, -116.4, 35.4), box(-117.68, 35.3, -117.6, 35.37)];
+    expect(closureAreas(habitat(outer, hole)).map((f) => f.geometry.coordinates)).toEqual([[...outer, ...hole]]);
+  });
+
+  test('leaves out habitat in the east and south deserts, which the order does not cover', () => {
+    expect(closureAreas(habitat(box(-115.9, 34.9, -115.3, 35.6), box(-116.1, 33, -114.8, 33.9)))).toEqual([]);
+  });
+
+  test('cuts the Pinto Mountains unit at the planning boundary', () => {
+    expect(Math.max(...lons(closureAreas(habitat(box(-116.03, 33.92, -115.3, 34.1)))))).toBe(-115.563);
+  });
+});
+
+test('the court closure is amber, with the agreed wording and the BLM page', () => {
+  const r = restrictionFor('closure', {})!;
+  expect(r).toMatchObject({ kind: 'closure', status: 'check', sourceUrl: 'https://www.blm.gov/california/wmrnp' });
+  expect(r.note).toContain('BLM routes here are closed to recreational driving by court order (since March 24, 2026). County roads and highways remain open. Check the BLM page before driving in.');
+  expect(r.note).toMatch(/approximate/);
 });
 
 describe('officeFor', () => {

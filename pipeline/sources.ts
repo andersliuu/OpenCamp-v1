@@ -18,4 +18,6 @@ export const SOURCES: Source[] = [
   { key: 'rma', url: `${CA}/Recreation/BLM_CA_RMA/FeatureServer/0`, where: '1=1', outFields: ['OBJECTID', 'RMA_Name', 'RMA_DSG', 'RMA_OHV_DSG'], nameField: 'RMA_Name' },
   { key: 'recs', url: `${CA}/Recreation/BLM_CA_RECS/FeatureServer/1`, where: '1=1', outFields: ['OBJECTID', 'FET_NAME', 'FET_SUBTYPE', 'ADM_UNIT_CD'], nameField: 'FET_NAME' },
   { key: 'recpts', url: `${CA}/Recreation/BLM_CA_RECS/FeatureServer/0`, where: '1=1', outFields: ['OBJECTID', 'FET_NAME', 'FET_SUBTYPE'], nameField: 'FET_NAME' },
+  // Desert tortoise critical habitat: the area of the West Mojave court-ordered route closure. Re-check the order at every refresh.
+  { key: 'closure', url: 'https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0', where: "sciname='Gopherus agassizii'", outFields: ['OBJECTID', 'comname'], nameField: 'comname' },
 ];
