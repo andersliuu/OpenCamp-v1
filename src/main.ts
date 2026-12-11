@@ -1,7 +1,8 @@
 import './style.css';
 import type { IndexFile } from './geo/landIndex.ts';
-import { createMap, showLand } from './map.ts';
+import { createMap, flyTo, setPin, showLand } from './map.ts';
 import { createLegend } from './ui/legend.ts';
+import { createSearchBox } from './ui/searchBox.ts';
 
 const mapEl = document.getElementById('map')!;
 createMap(mapEl);
@@ -14,7 +15,10 @@ async function load<T>(file: string): Promise<T> {
 
 try {
   const [index, manifest] = await Promise.all([load<IndexFile>('index.json'), load<{ builtAt: string }>('manifest.json')]);
-  mapEl.append(createLegend(manifest.builtAt));
+  mapEl.append(createLegend(manifest.builtAt), createSearchBox(({ lngLat }) => {
+    setPin(lngLat);
+    flyTo(lngLat);
+  }));
   await showLand(index);
 } catch (error) {
   console.error(error);

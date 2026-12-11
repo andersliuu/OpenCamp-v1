@@ -1,11 +1,6 @@
 import { onBaseMapError, setBaseMap, setOtherLand, type BaseMap } from '../map.ts';
 import { STATUS } from '../style.ts';
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
+import { el } from './el.ts';
 
 /** builtAt is the ISO date the BLM data was downloaded. */
 export function createLegend(builtAt: string): HTMLElement {

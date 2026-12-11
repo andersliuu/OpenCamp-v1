@@ -92,6 +92,10 @@ export function setPin(lngLat: LngLat): void {
   pin.setLngLat(lngLat).addTo(map);
 }
 
+export function flyTo(lngLat: LngLat): void {
+  map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 12) });
+}
+
 export function setNearestLine(from: LngLat, to: LngLat | null): void {
   map.getSource<GeoJSONSource>('nearest')!.setData(to ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [from, to] } } : EMPTY);
 }

@@ -8,6 +8,15 @@ body { display: flex; font: 14px/1.4 system-ui, sans-serif; color: #222; }
   width: 270px; max-width: calc(100% - 20px); max-height: calc(100% - 80px); overflow: auto;
   padding: 10px 12px; background: #fff; border-radius: 6px; box-shadow: 0 1px 4px #0005;
 }
+#search { position: absolute; left: 10px; top: 10px; z-index: 3; width: 320px; max-width: calc(100% - 70px); }
+#search input { width: 100%; padding: 9px 12px; font: inherit; font-size: 16px; border: 1px solid #0003; border-radius: 6px; box-shadow: 0 1px 4px #0005; }
+#search ul { max-height: 50vh; margin: 4px 0 0; padding: 4px 0; overflow: auto; list-style: none; background: #fff; border-radius: 6px; box-shadow: 0 1px 4px #0005; }
+#search li { padding: 5px 12px; cursor: pointer; }
+#search li:hover, #search li[aria-selected=true] { background: #e3efe7; }
+#search li b, #search li span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#search li span { font-size: 12px; color: #555; }
+#search .message { margin: 4px 0 0; padding: 6px 12px; font-size: 13px; background: #fff; border-radius: 6px; box-shadow: 0 1px 4px #0005; }
+
 #legend summary { font-weight: 600; cursor: pointer; }
 #legend ul { margin: 8px 0; padding: 0; list-style: none; }
 #legend li { display: flex; gap: 8px; margin-bottom: 6px; }

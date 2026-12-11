@@ -1,0 +1,92 @@
+import { search } from '../search/search.ts';
+import type { SearchResult } from '../types.ts';
+import { el, link } from './el.ts';
+
+export function createSearchBox(onChoose: (result: SearchResult) => void): HTMLElement {
+  const input = el('input', { type: 'search', placeholder: 'Place or coordinates  ( / )', autocomplete: 'off' });
+  const list = el('ul', { id: 'results', hidden: true });
+  const message = el('p', { className: 'message', hidden: true });
+  for (const [node, attrs] of [
+    [input, { role: 'combobox', 'aria-label': 'Search for a place or coordinates', 'aria-controls': 'results', 'aria-expanded': 'false' }],
+    [list, { role: 'listbox', 'aria-label': 'Search results' }],
+    [message, { role: 'status' }],
+  ] as [HTMLElement, Record<string, string>][]) for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+
+  let results: SearchResult[] = [];
+  let active = -1;
+  let latest = 0; // a slow search must not overwrite a newer one
+  let timer = 0;
+
+  function show(next: SearchResult[], text: string | Node = '') {
+    results = next;
+    list.replaceChildren(...results.map((r, i) => {
+      const item = el('li', { id: `result-${i}`, onclick: () => choose(r) }, el('b', { textContent: r.label }), el('span', { textContent: r.detail }));
+      item.setAttribute('role', 'option');
+      return item;
+    }));
+    list.hidden = !results.length;
+    input.setAttribute('aria-expanded', String(!list.hidden));
+    message.replaceChildren(text);
+    message.hidden = text === '';
+    highlight(-1);
+  }
+
+  function highlight(i: number) {
+    active = i;
+    [...list.children].forEach((item, j) => item.setAttribute('aria-selected', String(j === i)));
+    if (i < 0) input.removeAttribute('aria-activedescendant');
+    else {
+      input.setAttribute('aria-activedescendant', `result-${i}`);
+      list.children[i].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function choose(result: SearchResult) {
+    clearTimeout(timer);
+    latest++;
+    input.value = result.label;
+    show([]);
+    input.blur();
+    onChoose(result);
+  }
+
+  async function run(online: boolean) {
+    const id = ++latest;
+    const query = input.value;
+    try {
+      const found = await search(query, { online });
+      if (id !== latest) return;
+      if (online && found.length === 1 && found[0].source === 'coords') return choose(found[0]);
+      if (found.length) show(found, found.some((r) => r.source === 'nominatim') ? el('span', {}, 'Online results © ', link('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors')) : '');
+      else show([], query.trim() && (online ? 'Nothing found.' : 'Nothing found yet. Press Enter to search online.'));
+      if (online && found.length) highlight(0);
+    } catch (error) {
+      if (id === latest) show([], (error as Error).message);
+    }
+  }
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    latest++;
+    timer = window.setTimeout(run, 150, false);
+  });
+  input.addEventListener('keydown', (e) => {
+    const n = results.length;
+    if (e.key === 'Enter' && !e.isComposing) {
+      clearTimeout(timer);
+      if (active >= 0) choose(results[active]);
+      else run(navigator.onLine);
+    } else if (e.key === 'Escape') show([]);
+    else if (n && e.key === 'ArrowDown') highlight((active + 1) % n);
+    else if (n && e.key === 'ArrowUp') highlight((active + n - 1 + (active < 0 ? 1 : 0)) % n);
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
+    e.preventDefault();
+    input.select();
+  });
+
+  return el('div', { id: 'search' }, input, list, message);
+}
