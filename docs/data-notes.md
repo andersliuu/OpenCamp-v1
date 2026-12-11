@@ -50,3 +50,20 @@ Standing rule from the user: any other layer that would paint large areas red or
 ## Tools
 
 Node 22.23.5, tippecanoe 2.79.0, pmtiles (Homebrew), mapshaper 0.8.21.
+
+## First download (2026-12-10, 26 seconds, 82 MB in `data/raw/`)
+
+| File | Features | Size |
+|---|---|---|
+| state | 1 | 0.3 MB |
+| blm | 26 | 24.8 MB |
+| offices | 43 | 12.2 MB |
+| wilderness | 162 | 14.6 MB |
+| wsa | 178 | 11.9 MB |
+| acec | 304 | 6.2 MB |
+| nlcs | 21 | 8.4 MB |
+| rma | 79 | 1.6 MB |
+| recs | 90 | 1.5 MB |
+| recpts | 622 | 0.1 MB |
+
+These are whole features that touch the bounding box (so they include other states' land); clipping to California happens in `process.ts`.
