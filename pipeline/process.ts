@@ -1,7 +1,7 @@
 import { bbox, bboxClip, booleanPointInPolygon, polygon } from '@turf/turf';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import type { LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
 import { OFFICES } from './offices.ts';
@@ -60,7 +60,6 @@ export function restrictionFor(key: string, props: Record<string, unknown>): Res
 export function applyOverrides(features: RestrictionFeature[], offices: OfficeFeature[], overrides: Override[]): RestrictionFeature[] {
   const out = features.map((f) => ({ ...f, properties: { ...f.properties } }));
   for (const { match, status, note, sourceUrl } of overrides) {
-    if (status && !STATUSES.includes(status)) throw new Error(`Override has unknown status "${status}": ${JSON.stringify(match)}`);
     const areas = match.fieldOffice ? [] : out.filter((f) => f.properties.source === match.source && f.properties.name === match.name);
     for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status });
 
@@ -71,6 +70,7 @@ export function applyOverrides(features: RestrictionFeature[], offices: OfficeFe
     // A renamed area would otherwise lose its rule without anyone noticing.
     if (!areas.length && !matchedOffices.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);
   }
+  for (const { properties: p } of out) if (!STATUSES.includes(p.status)) throw new Error(`Unknown status "${p.status}" for ${p.name}`);
   return out;
 }
 
@@ -171,8 +171,10 @@ function main() {
       if (r) restrictions.push({ type: 'Feature', geometry: f.geometry, properties: { source, ...r } });
     }
   }
+  // Areas BLM publishes no polygon for.
+  for (const f of feats('rules/areas.geojson')) restrictions.push({ ...f, properties: { source: 'override', kind: 'override', ...f.properties } });
   // Area overrides that match nothing inside the bounding box are an error, so apply before clipping.
-  restrictions = applyOverrides(restrictions, offices, existsSync('rules/overrides.json') ? read('rules/overrides.json') : []);
+  restrictions = applyOverrides(restrictions, offices, read('rules/overrides.json'));
   save(`${WORK}/restrictions-raw.geojson`, restrictions);
   // Each area becomes its own layer (-split) because -clip drops pieces of areas that overlap within a layer.
   mapshaper(`${WORK}/restrictions-raw.geojson`, ...REPAIR, '-each', 'fid=this.id', '-split', 'fid', '-clip', `${WORK}/blm.geojson`, 'target=*',
@@ -184,8 +186,8 @@ function main() {
   console.log('Index');
   for (const layer of ['blm', 'restrictions', 'offices', 'recsites']) {
     mapshaper(`${WORK}/${layer}.geojson`, '-simplify', 'dp', 'interval=10', 'keep-shapes', '-o', `${WORK}/${layer}-s.geojson`, FC, 'precision=0.00001');
-    // Rounding to about 1 m collapses sub-metre slivers to nothing.
-    save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry));
+    // Rounding to about 1 m collapses sub-metre slivers to nothing, or to a shape with no coordinates.
+    save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry?.coordinates.length));
   }
   const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
   writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')}}`);

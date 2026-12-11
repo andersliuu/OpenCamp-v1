@@ -1,0 +1,353 @@
+[
+  {
+    "match": {
+      "fieldOffice": "Bishop Field Office"
+    },
+    "note": "Dispersed camping is limited to 14 days per year in this field office.",
+    "sourceUrl": "https://www.blm.gov/office/bishop-field-office",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "fieldOffice": "Mother Lode Field Office"
+    },
+    "note": "Dispersed camping is limited to 14 days in any 90-day period in this field office.",
+    "sourceUrl": "https://www.blm.gov/office/mother-lode-field-office",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "fieldOffice": "Central Coast Field Office"
+    },
+    "note": "Camping is limited to 14 days in any three-month period (stated for the former Hollister area, now part of this office).",
+    "sourceUrl": "https://www.blm.gov/visit/panoche-hills",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "fieldOffice": "El Centro Field Office"
+    },
+    "note": "Park and camp within 300 feet of a designated route. In ACECs the limit is 50 feet (western Imperial County) or 100 feet (eastern). No camping within 300 feet of a developed water source.",
+    "sourceUrl": "https://www.blm.gov/sites/blm.gov/files/docs/2021-03/BLMRouteofTravelforWesternImperialCounty-CA-112020_FINAL_508.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Alabama Hills National Scenic Area"
+    },
+    "status": "check",
+    "note": "Camp only at designated campsites, marked with a tent symbol, and get the free Alabama Hills camping permit first.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/alabama-hills-national-scenic-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Alabama Hills"
+    },
+    "status": "check",
+    "note": "Camp only at designated campsites, marked with a tent symbol, and get the free Alabama Hills camping permit first.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/alabama-hills-national-scenic-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Carrizo Plain National Monument"
+    },
+    "status": "check",
+    "note": "Camp only in the two campgrounds or the designated dispersed areas, mostly in the foothills and mountains. No camping on the valley floor or near Soda Lake.",
+    "sourceUrl": "https://www.blm.gov/sites/default/files/documents/files/media-center-public-room-california-carrizo-plain-national-monument-recreation-map-and-guide.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Headwaters Forest Reserve"
+    },
+    "status": "no",
+    "note": "Day use only. Camping is not allowed.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/headwaters-forest-reserve",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Fort Ord National Monument"
+    },
+    "status": "no",
+    "note": "Closed from half an hour after sunset to half an hour before sunrise.",
+    "sourceUrl": "https://www.federalregister.gov/documents/2019/07/10/2019-14717/notice-of-final-supplementary-rules-for-fort-ord-national-monument-california",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "California Coastal National Monument"
+    },
+    "status": "no",
+    "note": "The mainland units are day use only or ban camping.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/california-coastal",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Piedras Blancas Outstanding Natural Area"
+    },
+    "status": "no",
+    "note": "Open by guided tour only.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/piedras-blancas-light-station",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "wilderness",
+      "name": "King Range Wilderness"
+    },
+    "status": "check",
+    "note": "Walk-in only, and an overnight permit is required all year (recreation.gov).",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/king-range-national-conservation-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "King Range National Conservation Area"
+    },
+    "note": "An overnight permit is required all year in the King Range Wilderness part. Special rules may apply elsewhere.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/king-range-national-conservation-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Mojave Trails National Monument"
+    },
+    "note": "Dispersed camping is allowed on BLM land here, except in the Afton Canyon ACEC and the main Amboy Crater parking lot. Use disturbed sites, at least 1/4 mile from wildlife water.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/mojave-trails-national-monument",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Santa Rosa-San Jacinto Mountains National Monument"
+    },
+    "note": "Camping is allowed on BLM land here, at least 1/4 mile from wildlife water.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/santa-rosa-and-san-jacinto-mountains-national-monument",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Berryessa Snow Mountain National Monument"
+    },
+    "note": "Dispersed camping is allowed. A campfire permit is required.",
+    "sourceUrl": "https://www.blm.gov/sites/default/files/docs/2021-07/BSMNM_Brochure_508_small_JP.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Afton Canyon"
+    },
+    "status": "no",
+    "note": "No dispersed camping in this ACEC. Use Afton Canyon Campground.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/mojave-trails-national-monument",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Yuha Basin"
+    },
+    "status": "check",
+    "note": "Camp only in designated areas.",
+    "sourceUrl": "https://www.blm.gov/sites/blm.gov/files/docs/2021-03/BLMRouteofTravelforWesternImperialCounty-CA-112020_FINAL_508.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "West Mesa"
+    },
+    "note": "Park and camp within 50 feet of a designated route.",
+    "sourceUrl": "https://www.blm.gov/sites/blm.gov/files/docs/2021-03/BLMRouteofTravelforWesternImperialCounty-CA-112020_FINAL_508.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Picacho"
+    },
+    "note": "Park and camp within 100 feet of a designated route.",
+    "sourceUrl": "https://www.blm.gov/sites/blm.gov/files/docs/2021-03/EasternImperialCountyNECO-REV2020-121820_508.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Chuckwalla"
+    },
+    "note": "Park or camp only in previously disturbed spots. In Imperial County, stay within 100 feet of a designated route.",
+    "sourceUrl": "https://www.blm.gov/sites/default/files/documents/files/media-public-room-california-chuckwalla-acec-ohv-routes.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Meccacopia"
+    },
+    "note": "Camping is allowed for up to 14 days, in previously used or disturbed spots.",
+    "sourceUrl": "https://www.blm.gov/sites/blm.gov/files/documents/files/media-public-room-california-chuckwalla-meccacopia-main-ohv-routes.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Jawbone"
+    },
+    "note": "Jawbone Canyon and the public land around it are open to primitive camping.",
+    "sourceUrl": "https://www.blm.gov/visit/jawbone-canyon-ohv-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Western Rand Mountains"
+    },
+    "status": "check",
+    "note": "Camp only in designated areas, and get the free Rand Mountains permit before driving in.",
+    "sourceUrl": "https://www.blm.gov/sites/default/files/docs/2026-03/RandMountainsManagementArea_Brochure_Final_23March2026_saa_508.pdf",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Clear Creek Serpentine"
+    },
+    "status": "check",
+    "note": "A free ACEC permit is required for each person, for one day at a time and at most five a year, plus a vehicle permit.",
+    "sourceUrl": "https://www.blm.gov/visit/clear-creek",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Red Hills"
+    },
+    "status": "no",
+    "note": "Day use only. No camping.",
+    "sourceUrl": "https://www.blm.gov/visit/red-hills",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Ma-le'l Dunes"
+    },
+    "status": "no",
+    "note": "Overnight camping is not allowed.",
+    "sourceUrl": "https://www.blm.gov/visit/ma-lel-dunes-cma",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Samoa Dunes"
+    },
+    "status": "no",
+    "note": "Open during daylight hours only.",
+    "sourceUrl": "https://www.blm.gov/visit/samoa-dunes",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "South Yuba River"
+    },
+    "status": "check",
+    "note": "Dispersed camping is allowed along the South Yuba Trail, but not around Edwards and Purdon Crossings, which are day use only. No campfires.",
+    "sourceUrl": "https://www.blm.gov/visit/south-yuba-recreation-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "San Joaquin River Gorge"
+    },
+    "status": "check",
+    "note": "Fee area with three campgrounds. Ask whether dispersed camping is allowed.",
+    "sourceUrl": "https://www.blm.gov/visit/san-joaquin-river-gorge-special-recreation-management-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Cow Mountain"
+    },
+    "note": "In South Cow Mountain, dispersed camping is allowed at least 300 yards from water. Vehicles must stay on designated routes.",
+    "sourceUrl": "https://www.blm.gov/visit/south-cow-mountain-ohv-management-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Panoche/Coalinga"
+    },
+    "note": "In the Panoche and Tumey Hills, park within 15 feet of the road and camp at least 200 yards from wildlife water.",
+    "sourceUrl": "https://www.blm.gov/visit/panoche-hills",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Hot Spring LTVA"
+    },
+    "status": "check",
+    "note": "Long-Term Visitor Area. September 15 to April 15: permit needed, $180 for the season or $40 for 14 days. April 16 to September 14: free, 14-day limit.",
+    "sourceUrl": "https://www.blm.gov/visit/hot-springs-long-term-visitor-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Pilot Knob LTVA"
+    },
+    "status": "check",
+    "note": "Long-Term Visitor Area. September 15 to April 15: permit needed, $180 for the season or $40 for 14 days. April 16 to September 14: free, 14-day limit.",
+    "sourceUrl": "https://www.blm.gov/visit/pilot-knob-long-term-visitor-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Midland LTVA"
+    },
+    "status": "check",
+    "note": "Long-Term Visitor Area. September 15 to April 15: permit needed, $180 for the season or $40 for 14 days. April 16 to September 14: free, 14-day limit. Self-contained rigs only.",
+    "sourceUrl": "https://www.blm.gov/visit/midland-long-term-visitor-area",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "recs",
+      "name": "Imperial Sand Dunes"
+    },
+    "status": "check",
+    "note": "Off-road area: camping is allowed, 14-day limit. October 1 to April 15: vehicle permit needed, $55 a week in advance or $70 on site. No camping in the posted closure on the east side or at Cement Flats.",
+    "sourceUrl": "https://www.blm.gov/visit/imperial-sand-dunes",
+    "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "recs",
+      "name": "Dumont Dunes"
+    },
+    "status": "check",
+    "note": "Off-road area: camping is allowed anywhere in the open area, 14-day limit. A vehicle pass is needed.",
+    "sourceUrl": "https://www.blm.gov/visit/dumont-dunes-ohv-area",
+    "checkedOn": "2026-12-10"
+  }
+]
