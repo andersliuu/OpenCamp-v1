@@ -7,6 +7,7 @@ type Areas<P> = FeatureCollection<Polygon | MultiPolygon, P>;
 export interface IndexFile {
   blm: Areas<any>;
   open: Areas<any>;
+  zones: Areas<{ status: Status }>;
   restrictions: Areas<Restriction>;
   offices: Areas<{ name: string; url: string }>;
   recsites: FeatureCollection<Point, { name: string; type: string }>;

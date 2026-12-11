@@ -105,7 +105,7 @@ Vector tiles were built at first and then dropped: drawing `index.json` directly
 
 ## Land index (Task 5, 2026-12-10)
 
-`index.json` grew to 13.6 MB when the rules and the `open` layer were added. Parsing takes about 56 ms and a click about 2 ms (worst 9 ms) in Node on an M5 Pro, so no spatial index or worker is used. With Task 4's rules, BLM land is about 58% open, 30% walk-in, 12% check and 0.4% no (sampled).
+`index.json` grew to 14.8 MB when the rules and the `open` and `zones` layers were added; in the production build the land is on screen about 0.75 s after the page starts loading (Chrome). Parsing takes about 56 ms and a click about 2 ms (worst 9 ms) in Node on an M5 Pro, so no spatial index or worker is used. With Task 4's rules, BLM land is about 58% open, 30% walk-in, 12% check and 0.4% no (sampled).
 
 ## Gazetteer (Task 6, 2026-12-10)
 

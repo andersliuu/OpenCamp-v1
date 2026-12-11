@@ -1,5 +1,6 @@
+import { bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, closureAreas, countMismatches, missingAreas, officeFor, openLand, restrictionFor, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, closureAreas, countMismatches, missingAreas, officeFor, openLand, restrictionFor, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -143,4 +144,11 @@ test('openLand is BLM land minus everything that is not green', () => {
   const sq = (x0: number, x1: number) => [[x0, 0], [x1, 0], [x1, 1], [x0, 1], [x0, 0]];
   const open = openLand([poly('', sq(0, 2)), poly('', sq(5, 6))], [poly('check', sq(1, 2)), poly('open', sq(0, 1)), poly('no', sq(5, 6))]);
   expect(countMismatches(open, open, [poly('', sq(0, 1))], [[0.5, 0.5], [1.5, 0.5], [5.5, 0.5]])).toBe(0);
+});
+
+test('zones merges overlapping areas of one status, so they draw in one shade', () => {
+  const area = (status: string, x0: number, x1: number) => ({ type: 'Feature', properties: { status }, geometry: { type: 'Polygon', coordinates: [[[x0, 0], [x1, 0], [x1, 1], [x0, 1], [x0, 0]]] } }) as any;
+  const out = zones([area('check', 0, 2), area('check', 1, 3), area('no', 1, 2), area('open', 5, 6)]);
+  expect(out.map((f) => [f.properties.status, f.geometry.coordinates.length])).toEqual([['check', 1], ['no', 1]]);
+  expect(bboxOf(out[0])).toEqual([0, 0, 3, 1]);
 });

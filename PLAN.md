@@ -14,7 +14,7 @@
 
 ## Changes agreed with the user (these override anything below that still says otherwise)
 
-- **2026-12-10, no vector tiles.** Dropped `blm.pmtiles`, tippecanoe and `pmtiles`. MapLibre draws `public/data/index.json` directly: measured 0.36 s to draw the whole state, versus 0.32 to 0.51 s with tiles. `index.json` is `{ blm, restrictions, offices, recsites, open }`, 13.6 MB; `open` is BLM land minus every walk-in, amber and red area, used to find the nearest open land.
+- **2026-12-10, no vector tiles.** Dropped `blm.pmtiles`, tippecanoe and `pmtiles`. MapLibre draws `public/data/index.json` directly: measured 0.36 s to draw the whole state, versus 0.32 to 0.51 s with tiles. `index.json` is `{ blm, restrictions, offices, recsites, open, zones }`, 14.8 MB. `open` is BLM land minus every walk-in, amber and red area, used for drawing green and finding the nearest open land. `zones` is the walk-in, amber and red land as one shape each, for drawing.
 - **2026-12-10, no `flatbush` and no worker.** `LandIndex` scans bounding boxes on the main thread. Measured on the real data: a click takes about 2 ms (worst 9 ms). `minisearch` stays, for typo tolerance offline.
 - **2026-12-10, West Mojave closure applied.** Boundary: US Fish & Wildlife desert tortoise critical habitat, clipped to the West Mojave planning area (details in `docs/data-notes.md`).
 - **2026-12-10, Task 4 additions.** Check every national monument plus the 10 largest ACECs and 10 largest SRMAs. Mark the Long-Term Visitor Areas, including Imperial Dam as a special case, so they do not show plain green, with season, fee and link.

@@ -1,4 +1,4 @@
-import { bbox, bboxClip, booleanPointInPolygon, difference, featureCollection, polygon } from '@turf/turf';
+import { bbox, bboxClip, booleanPointInPolygon, difference, featureCollection, polygon, union } from '@turf/turf';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -116,6 +116,14 @@ export function openLand(blm: PolyFeature[], restrictions: RestrictionFeature[])
   });
 }
 
+/** Walk-in, amber and red land as one shape each, for drawing: overlapping areas would otherwise show as darker patches. */
+export function zones(restrictions: RestrictionFeature[]): PolyFeature[] {
+  return STATUSES.slice(1).flatMap((status) => {
+    const areas = restrictions.filter((r) => r.properties.status === status);
+    return areas.length > 1 ? union(featureCollection(areas), { properties: { status } })! : areas.map((f) => ({ ...f, properties: { status } }));
+  });
+}
+
 function containment(features: PolyFeature[]): (p: LngLat) => boolean {
   const pieces = toPieces(features);
   return (p) => pieces.some((piece) => contains(piece, p));
@@ -195,9 +203,11 @@ function main() {
     // Rounding to about 1 m collapses sub-metre slivers to nothing, or to a shape with no coordinates.
     save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry?.coordinates.length));
   }
-  const open = openLand(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[]);
+  const simplified = feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[];
+  const open = openLand(feats(`${WORK}/blm-s.geojson`), simplified);
+  const drawn = zones(simplified);
   const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
-  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')},"open":${JSON.stringify(featureCollection(open))}}`);
+  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')},"open":${JSON.stringify(featureCollection(open))},"zones":${JSON.stringify(featureCollection(drawn))}}`);
 
   console.log('Checking output against the downloads at 100,000 points');
   const points = samplePoints(100_000);
@@ -217,6 +227,7 @@ function main() {
   }
   const restricted = clipped.filter((r) => r.properties.status !== 'open');
   check('open land plus restricted land', blm, blm, [...open, ...restricted]);
+  check('zones', restricted, blm, drawn);
   check('open land inside restricted land', open, restricted, []);
   check('offices', offices, feats(state), feats(`${WORK}/offices-s.geojson`));
 
