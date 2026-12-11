@@ -6,6 +6,7 @@ import type { LngLat } from './types.ts';
 import { el } from './ui/el.ts';
 import { renderInfo } from './ui/infoPanel.ts';
 import { createLegend } from './ui/legend.ts';
+import { createRules } from './ui/rulesPanel.ts';
 import { createSearchBox } from './ui/searchBox.ts';
 
 const mapEl = document.getElementById('map')!;
@@ -45,7 +46,9 @@ function start(index: IndexFile, builtAt: string) {
     if (coords && 'lngLat' in coords) select(coords.lngLat, true);
   }
 
-  mapEl.append(createLegend(builtAt), createSearchBox(({ lngLat }) => select(lngLat, true)));
+  const searchBox = createSearchBox(({ lngLat }) => select(lngLat, true));
+  searchBox.append(createRules());
+  mapEl.append(createLegend(builtAt), searchBox);
   onMapClick((lngLat) => select(lngLat, false));
   addEventListener('hashchange', selectFromHash);
   selectFromHash();
