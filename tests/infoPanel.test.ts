@@ -89,3 +89,10 @@ test('"Show both" appears only with somewhere to show', () => {
 test.each([[0.02, 'less than 0.1'], [0.06, '0.1'], [3.24, '3.2'], [9.94, '9.9'], [9.96, '10'], [25.7, '26']])('%f miles reads "%s"', (miles, expected) => {
   expect(formatMiles(miles)).toBe(expected);
 });
+
+test('a saved spot adds its name, lists and note, and links to the place itself', () => {
+  const spot = { name: '<b>Spot</b>', lists: ['One', 'Two'], note: 'bring water', lngLat: [-118.109, 36.6066] as [number, number], url: 'https://www.google.com/maps/place/x', found: 'pin' as const };
+  const panel = renderInfo(base, spot.lngLat, { onShowBoth: () => {}, onClose: () => {} }, spot);
+  for (const s of ['<b>Spot</b>', 'One, Two', 'bring water', 'On BLM land']) expect(panel.textContent).toContain(s);
+  expect([...panel.querySelectorAll('a')].find((a) => a.textContent === 'Open in Google Maps')!.href).toBe(spot.url);
+});

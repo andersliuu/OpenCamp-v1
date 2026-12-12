@@ -4,3 +4,5 @@ data/raw/
 data/build/
 .superpowers/
 .DS_Store
+my-places/
+public/data/my-spots.json

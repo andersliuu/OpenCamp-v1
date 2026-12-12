@@ -1,5 +1,5 @@
 import { STATUS } from '../style.ts';
-import type { LngLat, PointReport, Restriction, Status } from '../types.ts';
+import type { LngLat, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, link } from './el.ts';
 
 const SUMMARY: Record<Status, string> = {
@@ -20,7 +20,7 @@ export function formatMiles(miles: number): string {
 
 const chip = (status: Status) => el('span', { className: `chip ${status}`, textContent: STATUS[status].label });
 
-export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void; onClose: () => void }): HTMLElement {
+export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void; onClose: () => void }, spot?: Spot): HTMLElement {
   const { onBlm, status, fieldOffice, restrictions, campground, nearestBlm, nearestOpen } = report;
   const outside = !onBlm && !fieldOffice; // the offices cover all of California
   const line = (label: string, { miles, bearing }: NonNullable<PointReport['nearestBlm']>, suffix = '') => el('p', { textContent: `${label}: ${formatMiles(miles)} mi ${bearing}${suffix}` });
@@ -35,6 +35,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
 
   return el('div', { className: 'info' },
     close,
+    ...(spot ? [el('div', { className: 'spot' }, el('strong', { textContent: spot.name }), el('div', { className: 'small', textContent: spot.lists.join(', ') }), ...(spot.note ? [el('div', { textContent: spot.note })] : []))] : []),
     el('h2', { textContent: onBlm ? 'On BLM land' : outside ? 'Outside California' : 'Not on BLM land' }),
     ...(outside ? [el('p', { textContent: 'This map only covers BLM land in California.' })] : []),
     ...(status ? [el('p', {}, chip(status), ` ${SUMMARY[status]}`)] : []),
@@ -45,7 +46,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
     ...(onBlm ? [el('h3', { textContent: 'Rules here' }), restrictions.length ? rules(restrictions, fieldOffice) : el('p', { textContent: 'None known.' })] : []),
     ...(fieldOffice ? [el('p', {}, 'Field office: ', link(fieldOffice.url, fieldOffice.name))] : []),
     el('p', {}, `${coords} `, copy),
-    el('p', {}, link(`https://www.google.com/maps?q=${coords.replace(' ', '')}`, 'Open in Google Maps')),
+    el('p', {}, link(spot?.url ?? `https://www.google.com/maps?q=${coords.replace(' ', '')}`, 'Open in Google Maps')),
     el('p', { className: 'small', textContent: 'A planning aid: boundaries are approximate, most local closures and all fire restrictions are not shown, and the field office has the final word.' }),
   );
 }

@@ -1,9 +1,9 @@
-import { onBaseMapError, setBaseMap, setOtherLand, type BaseMap } from '../map.ts';
-import { STATUS } from '../style.ts';
+import { onBaseMapError, setBaseMap, setOtherLand, setSpotsVisible, type BaseMap } from '../map.ts';
+import { NOT_BLM, STATUS } from '../style.ts';
 import { el } from './el.ts';
 
 /** builtAt is the ISO date the BLM data was downloaded. */
-export function createLegend(builtAt: string): HTMLElement {
+export function createLegend(builtAt: string, hasSpots: boolean): HTMLElement {
   const statuses = Object.entries(STATUS).map(([key, { label, meaning }]) =>
     el('li', {}, el('span', { className: `swatch ${key}` }), el('span', {}, el('b', { textContent: label }), `: ${meaning}`)));
 
@@ -11,6 +11,10 @@ export function createLegend(builtAt: string): HTMLElement {
   const choices = baseMaps.map(([value, label]) =>
     el('label', {}, el('input', { type: 'radio', name: 'base', checked: value === 'topo', onchange: () => setBaseMap(value) }), label));
   const other = el('input', { type: 'checkbox', onchange: () => setOtherLand(other.checked) });
+
+  const spots = el('input', { type: 'checkbox', checked: true, onchange: () => setSpotsVisible(spots.checked) });
+  const spotKey = [...Object.entries(STATUS).map(([key, { label }]) => [key, label]), ['not-blm', NOT_BLM.label]].map(([key, label]) =>
+    el('span', {}, el('span', { className: `dot ${key}` }), label));
 
   const offline = el('p', { className: 'offline', hidden: true, textContent: 'Base map unavailable (offline?)' });
   offline.setAttribute('role', 'status');
@@ -23,6 +27,7 @@ export function createLegend(builtAt: string): HTMLElement {
     el('p', { className: 'small', textContent: 'A planning aid: boundaries are approximate, most local closures and fire restrictions are not shown, and the BLM field office has the final word.' }),
     el('fieldset', {}, el('legend', { textContent: 'Base map' }), ...choices),
     el('label', {}, other, 'Other public land (online)'),
+    ...(hasSpots ? [el('label', {}, spots, 'My spots'), el('p', { className: 'small spot-key' }, ...spotKey)] : []),
     offline,
     el('p', { className: 'small', textContent: `BLM data downloaded ${date}` }),
   );

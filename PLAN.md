@@ -67,7 +67,7 @@ The app must say plainly, in the legend and in every status readout, that this i
 - Do **not** invent further exceptions. Task 4 adds more only from BLM pages, each with a URL.
 
 ### Non-goals for v1
-User accounts, saved spots, route planning, fire-restriction feeds, road/route designations, other states, cell coverage.
+User accounts, route planning, fire-restriction feeds, road/route designations, other states, cell coverage.
 
 ---
 

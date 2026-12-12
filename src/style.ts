@@ -8,6 +8,8 @@ export const STATUS: Record<Status, { label: string; meaning: string; colour: st
   no: { label: 'No', meaning: 'not dispersed camping: campgrounds and areas closed to camping', colour: '#b3261e' },
 };
 
+export const NOT_BLM = { label: 'Not BLM', colour: '#555' };
+
 /** Repeating diagonal lines, so walk-in and no-camping areas do not depend on colour alone. */
 export function hatch(colour: string, crossed: boolean): ImageData {
   const size = 16;
@@ -24,6 +26,7 @@ export function hatch(colour: string, crossed: boolean): ImageData {
 
 const byStatus = (status: Status) => ['==', ['get', 'status'], status] as const;
 const isCampground = ['in', 'Camp', ['slice', ['get', 'type'], 0, 4]] as const;
+const spotColour = ['match', ['get', 'status'], ...Object.entries(STATUS).flatMap(([status, { colour }]) => [status, colour]), NOT_BLM.colour];
 const halo = { 'text-color': '#222', 'text-halo-color': '#fff', 'text-halo-width': 1.5 };
 
 /** Bottom to top. Sources are the parts of index.json; the images come from hatch(). */
@@ -43,3 +46,5 @@ export const LAND_LAYERS = [
   { id: 'campgrounds', source: 'recsites', type: 'symbol', minzoom: 9, filter: isCampground, layout: { 'icon-image': 'campground', 'icon-allow-overlap': true } },
   { id: 'recsite-names', source: 'recsites', type: 'symbol', minzoom: 12, layout: { 'text-field': ['get', 'name'], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
 ] as unknown as LayerSpecification[];
+
+export const SPOTS_LAYER = { id: 'spots', source: 'spots', type: 'circle', paint: { 'circle-radius': 8, 'circle-color': spotColour, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } } as unknown as LayerSpecification;

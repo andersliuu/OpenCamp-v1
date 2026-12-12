@@ -10,4 +10,8 @@ export interface PointReport {
   nearestBlm:  { point: LngLat; miles: number; bearing: string } | null;  // null when onBlm
   nearestOpen: { point: LngLat; miles: number; bearing: string } | null;  // null when status === 'open'
 }
+/** A spot with what the BLM data says about it; null is not BLM land. */
+export type PlacedSpot = Spot & { status: Status | null };
 export interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 'coords'|'gazetteer'|'nominatim' }
+/** A place saved in Google Maps. `found` is how its location was found; manual means typed into unresolved.csv. */
+export interface Spot { name: string; lists: string[]; note: string; lngLat: LngLat; url: string; found: 'pin'|'gazetteer'|'nominatim'|'manual' }

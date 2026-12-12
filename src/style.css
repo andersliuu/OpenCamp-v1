@@ -27,6 +27,17 @@ body { display: flex; font: 14px/1.4 system-ui, sans-serif; color: #222; }
 #rules li:hover { background: none; }
 #rules .small { margin: 14px 0; }
 
+#spots-button { margin-top: 6px; }
+#spots { width: 420px; max-width: calc(100vw - 24px); max-height: calc(100vh - 40px); padding: 18px 22px; border: 0; border-radius: 8px; box-shadow: 0 4px 24px #0006; }
+#spots::backdrop { background: #0005; }
+#spots h2 { margin: 0 0 10px; font-size: 18px; }
+#spots label { display: block; margin: 6px 0; }
+#spots select { max-width: 100%; padding: 3px; font: inherit; }
+#spots ul { margin: 10px 0; }
+#spots li { padding: 0; }
+#spots li button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; text-align: left; background: none; border: 0; border-radius: 0; }
+#spots li button > span:last-child { min-width: 0; }
+
 #legend summary { font-weight: 600; cursor: pointer; }
 #legend ul { margin: 8px 0; padding: 0; list-style: none; }
 #legend li { display: flex; gap: 8px; margin-bottom: 6px; }
@@ -46,6 +57,8 @@ body { display: flex; font: 14px/1.4 system-ui, sans-serif; color: #222; }
 }
 .info { position: relative; padding: 14px 16px; overflow-wrap: anywhere; }
 .info h2 { margin: 0 32px 8px 0; font-size: 18px; }
+.info .spot { margin: 0 32px 10px 0; white-space: pre-line; }
+.info .spot strong { font-size: 16px; }
 .info h3 { margin: 16px 0 4px; font-size: 14px; }
 .info p { margin: 8px 0; }
 .info ul { margin: 0; padding: 0; list-style: none; }
@@ -59,6 +72,14 @@ button { padding: 4px 10px; font: inherit; background: #fff; border: 1px solid #
 .chip.walk-in { background: #1f5fbf; }
 .chip.check { background: #f0a000; color: #222; }
 .chip.no { background: #b3261e; }
+
+/* Same colours as the pins in style.ts. */
+.dot { display: inline-block; flex: none; width: 12px; height: 12px; margin-right: 4px; border-radius: 50%; vertical-align: -1px; background: #555; }
+.dot.open { background: #2f9e57; }
+.dot.walk-in { background: #1f5fbf; }
+.dot.check { background: #f0a000; }
+.dot.no { background: #b3261e; }
+.spot-key > span { display: inline-block; margin-right: 10px; }
 
 .swatch { flex: none; width: 22px; height: 16px; margin-top: 2px; border: 1px solid #0004; }
 .dashes { flex: none; width: 22px; height: 0; margin-top: 9px; border-top: 2px dashed #a83800; }

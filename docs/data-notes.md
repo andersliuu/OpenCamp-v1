@@ -122,3 +122,12 @@ Current GNIS has no campgrounds or parks, and calls the Trona Pinnacles just "Th
 Drawn live, not downloaded: `https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer` (USGS) and `https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer` layers 0 and 1 (BLM routes; 6,574 and 15,399 in California).
 
 BLM's layer includes routes the public may not drive. 4,066 carry the explanation "Closed to OHV recreation..." from the West Mojave court order; others are for staff or permit holders. The `DRIVABLE` filter in `src/map.ts` leaves them out. It matches BLM's wording, so check that the wording has not changed at each refresh.
+
+## Acceptance checks
+
+Run in Chrome on 2026-12-10.
+
+1. **Search "Lone Pine":** pin in town; "Not on BLM land"; nearest BLM land 0.7 mi W, with a dashed line to it; nearest open land 0.8 mi NW. Pass.
+2. **Search "Trona Pinnacles":** "On BLM land", Open, Ridgecrest Field Office, with the Trona Pinnacles ACEC listed. Pass.
+3. **Paste `34.0522, -118.2437`:** "Not on BLM land"; nearest BLM land 26 mi N; "Show both" fits the pin and the land. Pass.
+4. **Internet off** (everything but localhost blocked): 1 and 3 gave the same answers, the land stayed drawn, clicking worked, and the legend said "Base map unavailable (offline?)". Pass.

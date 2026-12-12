@@ -4,8 +4,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LngLatBoundsLike } from 'maplibre-gl';
 import type { IndexFile } from './geo/landIndex.ts';
-import { hatch, LAND_LAYERS, STATUS } from './style.ts';
-import type { LngLat } from './types.ts';
+import { hatch, LAND_LAYERS, SPOTS_LAYER, STATUS } from './style.ts';
+import type { LngLat, PlacedSpot } from './types.ts';
 
 setWorkerUrl(workerUrl);
 
@@ -70,6 +70,17 @@ export async function showLand(index: IndexFile): Promise<void> {
   for (const layer of LAND_LAYERS) map.addLayer(layer, 'blm-roads'); // roads stay on top
 }
 
+export function showSpots(spots: PlacedSpot[]): void {
+  map.addSource('spots', { type: 'geojson', data: featureCollection(spots.map(({ lngLat, status }, i) => point(lngLat, { i, status }))) });
+  map.addLayer(SPOTS_LAYER);
+  map.on('mouseenter', 'spots', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'spots', () => (map.getCanvas().style.cursor = ''));
+}
+
+export function setSpotsVisible(visible: boolean): void {
+  map.setLayoutProperty('spots', 'visibility', visible ? 'visible' : 'none');
+}
+
 function tent(): ImageData {
   const ctx = new OffscreenCanvas(36, 36).getContext('2d')!;
   ctx.beginPath();
@@ -103,10 +114,12 @@ export function setPin(lngLat: LngLat | null): void {
   else pin.remove();
 }
 
-export function onMapClick(callback: (lngLat: LngLat) => void): void {
-  map.on('click', ({ lngLat }) => {
+/** spot is the index of the saved spot that was clicked, if any. */
+export function onMapClick(callback: (lngLat: LngLat, spot?: number) => void): void {
+  map.on('click', ({ lngLat, point }) => {
     const { lng, lat } = lngLat.wrap();
-    callback([lng, lat]);
+    const [hit] = map.getLayer('spots') ? map.queryRenderedFeatures(point, { layers: ['spots'] }) : [];
+    callback([lng, lat], hit?.properties.i);
   });
 }
 
