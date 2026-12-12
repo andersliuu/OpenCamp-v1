@@ -17,6 +17,7 @@
     "data:all": "npm run data:download && npm run data:process && npm run data:gnis"
   },
   "dependencies": {
+    "@fontsource/public-sans": "5.3.1",
     "@turf/turf": "7.5.1",
     "maplibre-gl": "6.22.0",
     "minisearch": "7.2.0"

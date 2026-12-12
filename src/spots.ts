@@ -1,3 +1,4 @@
+import { parseCoords } from './geo/coords.ts';
 import type { LandIndex } from './geo/landIndex.ts';
 import type { PlacedSpot, Spot } from './types.ts';
 
@@ -14,10 +15,17 @@ export async function loadSpots(): Promise<Spot[]> {
   }
 }
 
-/** Adds the BLM status, and leaves out spots outside California. */
+/** A dropped pin is named after its coordinates. If it has a note, that is the better title, and the coordinates move to the note. */
+export function withTitle<S extends Pick<Spot, 'name' | 'note'>>(spot: S): S {
+  const [title, ...rest] = spot.note.split('\n');
+  return title && parseCoords(spot.name) ? { ...spot, name: title, note: [spot.name, ...rest].join('\n') } : spot;
+}
+
+/** Picks each spot's pin and title, and leaves out spots outside California. */
 export function placeSpots(spots: Spot[], land: Pick<LandIndex, 'report'>): PlacedSpot[] {
   return spots.flatMap((spot) => {
     const { onBlm, fieldOffice, status } = land.report(spot.lngLat);
-    return onBlm || fieldOffice ? [{ ...spot, status }] : []; // the offices cover all of California
+    // The offices cover all of California.
+    return onBlm || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? status ?? 'not-blm' }] : [];
   });
 }

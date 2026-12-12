@@ -1,0 +1,50 @@
+import type { LngLat } from '../src/types.ts';
+
+/** BLM's military polygons carry no names. These are USGS place-name (GNIS) points; each names the polygon it falls in. */
+export const INSTALLATIONS: [name: string, lng: number, lat: number][] = [
+  ['Air Force Plant 42', -118.08439, 34.62416],
+  ['Beale Air Force Base', -121.39908, 39.12461],
+  ['Camp Michael Monsoor', -116.43879, 32.67144],
+  ['Camp Parks', -121.8936, 37.71111],
+  ['Camp Roberts', -120.77406, 35.77533],
+  ['Chocolate Mountain Aerial Gunnery Range', -115.24109, 33.31159],
+  ['Cuddeback Lake Air Force Gunnery Range', -117.39654, 35.32022],
+  ['Edwards Air Force Base', -117.83233, 34.88517],
+  ['Fort Hunter Liggett', -121.23065, 35.95223],
+  ['Fort Irwin National Training Center', -116.62293, 35.37679],
+  ['Holtville Carrier Landing Site', -115.15083, 32.83278],
+  ['Inkey Barley Range', -115.2292, 32.94306],
+  ['Kitty Baggage Range', -115.28022, 33.03961],
+  ['Loom Lobby Range', -115.88456, 32.86367],
+  ['March Air Reserve Base', -117.26081, 33.89267],
+  ['Marine Corps Air Ground Combat Center Twentynine Palms', -116.11233, 34.42829],
+  ['Marine Corps Air Station Miramar', -117.09298, 32.86602],
+  ['Marine Corps Base Camp Pendleton', -117.42558, 33.35386],
+  ['Marine Corps Logistics Base Barstow', -116.94012, 34.85475],
+  ['Marine Corps Logistics Base Barstow', -116.87002, 34.89039],
+  ['Military Ocean Terminal Concord', -122.0203, 38.0424],
+  ['Naval Air Facility El Centro', -115.67239, 32.82542],
+  ['Naval Air Station Lemoore', -119.9234, 36.31352],
+  ['Naval Air Station North Island', -117.20434, 32.70161],
+  ['Naval Air Weapons Station China Lake', -117.40651, 35.41861],
+  ['Naval Air Weapons Station China Lake', -117.6896, 35.94022],
+  ['Naval Base Ventura County', -119.11038, 34.11265],
+  ['Naval Weapons Station Concord', -121.98286, 37.99413],
+  ['San Clemente Island', -118.48461, 32.88392],
+  ['San Nicolas Island', -119.50027, 33.2445],
+  ['Shade Tree Range', -115.7552, 32.93806],
+  ['Sierra Army Depot', -120.13303, 40.20655],
+  ['Travis Air Force Base', -121.93373, 38.26845],
+  ['Vandenberg Space Force Base', -120.54518, 34.55901],
+];
+
+/** Army Corps of Engineers dams that BLM files under plain "DOD": public lakes, so not closed. The middle of each polygon. */
+export const PUBLIC_LAKES: Record<string, LngLat> = {
+  'Lake Success': [-118.924, 36.08],
+  'Lake Kaweah': [-118.97, 36.409],
+  'Pine Flat Lake': [-119.329, 36.847],
+  'Prado basin, north': [-117.644, 33.935],
+  'Prado basin, south': [-117.623, 33.897],
+  'Mojave River dam': [-117.273, 34.339],
+  'Englebright Lake': [-121.216, 39.302],
+};

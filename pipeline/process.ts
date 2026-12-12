@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } 
 import { contains, isSliver, toPieces } from '../src/geo/pieces.ts';
 import type { LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
+import { INSTALLATIONS, PUBLIC_LAKES } from './installations.ts';
 import { OFFICES } from './offices.ts';
 import { CA_BBOX, SOURCES } from './sources.ts';
 
@@ -106,6 +107,13 @@ export function closureAreas(habitat: PolyFeature[]): PolyFeature[] {
     .map((f) => bboxClip(f, [-118.5, 33.9, -115.563, 35.5]) as PolyFeature);
 }
 
+/** Military land as single polygons, named where an installation's point falls inside, without the public lakes. */
+export function militaryAreas(raw: PolyFeature[]): Feature<Polygon, { name: string | null }>[] {
+  return toPieces(raw)
+    .filter(({ w, s, e, n }) => !Object.values(PUBLIC_LAKES).some((p) => Math.hypot((w + e) / 2 - p[0], (s + n) / 2 - p[1]) < 0.002))
+    .map((piece) => polygon(piece.polygon.coordinates, { name: INSTALLATIONS.find(([, lng, lat]) => contains(piece, [lng, lat]))?.[0] ?? null }));
+}
+
 /** Green land: the part of each BLM polygon that no walk-in, amber or red area covers. */
 export function openLand(blm: PolyFeature[], restrictions: RestrictionFeature[]): PolyFeature[] {
   const restricted = restrictions.filter((r) => r.properties.status !== 'open').map((f) => ({ f, box: bbox(f) }));
@@ -195,11 +203,16 @@ function main() {
   mapshaper(`${WORK}/restrictions-raw.geojson`, ...REPAIR, '-each', 'fid=this.id', '-split', 'fid', '-clip', `${WORK}/blm.geojson`, 'target=*',
     '-merge-layers', 'target=*', 'force', '-drop', 'fields=fid', '-explode', '-o', `${WORK}/restrictions.geojson`, FC);
 
+  console.log('Military land');
+  const military = militaryAreas(feats(`${RAW}/military.geojson`));
+  save(`${WORK}/military-raw.geojson`, military);
+  mapshaper(`${WORK}/military-raw.geojson`, ...REPAIR, '-clip', state, '-explode', '-o', `${WORK}/military.geojson`, FC);
+
   console.log('Recreation site points');
   mapshaper(`${RAW}/recpts.geojson`, '-clip', state, '-each', 'name=FET_NAME, type=FET_SUBTYPE', '-filter-fields', 'name,type', '-o', `${WORK}/recsites.geojson`, FC);
 
   console.log('Index');
-  for (const layer of ['blm', 'restrictions', 'offices', 'recsites']) {
+  for (const layer of ['blm', 'restrictions', 'offices', 'recsites', 'military']) {
     mapshaper(`${WORK}/${layer}.geojson`, '-simplify', 'dp', 'interval=10', 'keep-shapes', '-o', `${WORK}/${layer}-s.geojson`, FC, 'precision=0.00001');
     // Rounding to about 1 m collapses sub-metre slivers to nothing, or to a shape with no coordinates.
     save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry?.coordinates.length));
@@ -208,7 +221,7 @@ function main() {
   const open = openLand(feats(`${WORK}/blm-s.geojson`), simplified);
   const drawn = zones(simplified);
   const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
-  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')},"open":${JSON.stringify(featureCollection(open))},"zones":${JSON.stringify(featureCollection(drawn))}}`);
+  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')},"military":${part('military')},"open":${JSON.stringify(featureCollection(open))},"zones":${JSON.stringify(featureCollection(drawn))}}`);
 
   console.log('Checking output against the downloads at 100,000 points');
   const points = samplePoints(100_000);
@@ -220,6 +233,7 @@ function main() {
     if (bad > 8) throw new Error(`${label}: output disagrees with the download at ${bad} of ${points.length} points. Geometry was lost; nothing was published.`);
   };
   check('blm', feats(`${RAW}/blm.geojson`), feats(state), blm);
+  check('military', military, feats(state), feats(`${WORK}/military-s.geojson`));
   const clipped = feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[];
   const missing = missingAreas(restrictions, clipped);
   if (missing.length) throw new Error(`Areas missing from the output, nothing was published: ${missing.join('; ')}`);

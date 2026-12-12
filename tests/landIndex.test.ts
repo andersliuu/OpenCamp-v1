@@ -8,7 +8,7 @@ const index = new LandIndex(JSON.parse(readFileSync(new URL('./fixtures/mini-ind
 describe('on BLM land', () => {
   test('100 m inside, clear of restrictions: open, nothing nearer to point at', () => {
     expect(index.report([-116.9831, 36.004])).toEqual({
-      onBlm: true, status: 'open', restrictions: [], campground: null, nearestBlm: null, nearestOpen: null,
+      onBlm: true, status: 'open', restrictions: [], military: null, campground: null, nearestBlm: null, nearestOpen: null,
       fieldOffice: { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' },
     });
   });
@@ -67,6 +67,28 @@ test('a strip a few metres wide counts as BLM land, but is never offered as the 
   const withStrip = new LandIndex(data);
   expect(withStrip.report([-117.00148, 36.004]).onBlm).toBe(true);
   expect(withStrip.report([-117.0013, 36.004]).nearestBlm!.bearing).toBe('E');
+});
+
+describe('military land, a strip between the two BLM squares', () => {
+  test('a point on it is named, and the way out crosses it', () => {
+    const r = index.report([-116.94, 36.004]);
+    expect(r).toMatchObject({ onBlm: false, status: null, military: { name: 'Test Range' } });
+    expect(r.nearestBlm).toMatchObject({ bearing: 'W', crossesMilitary: true });
+  });
+
+  test('a point beside it: only a line through it counts as crossing', () => {
+    expect(index.report([-116.97, 36.004])).toMatchObject({ military: null, nearestBlm: { bearing: 'W', crossesMilitary: false } });
+    const narrow = JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
+    narrow.blm.features.shift(); // now the nearest BLM land is on the far side
+    expect(new LandIndex(narrow).report([-116.97, 36.004]).nearestBlm).toMatchObject({ bearing: 'E', crossesMilitary: true });
+  });
+
+  test('BLM land that shares an edge with it is not across it', () => {
+    const data = JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
+    data.military.features[0].geometry.coordinates = [[[-117, 35.9], [-116.982, 35.9], [-116.982, 36], [-117, 36], [-117, 35.9]]]; // directly south of the first square
+    expect(new LandIndex(data).report([-116.99, 36.02]).nearestBlm).toMatchObject({ bearing: 'S', crossesMilitary: false });
+    expect(new LandIndex(data).report([-116.99, 35.89]).nearestBlm).toMatchObject({ bearing: 'N', crossesMilitary: true });
+  });
 });
 
 describe('campgrounds that exist only as points', () => {

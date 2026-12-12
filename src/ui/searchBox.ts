@@ -3,7 +3,7 @@ import type { SearchResult } from '../types.ts';
 import { el, link } from './el.ts';
 
 export function createSearchBox(onChoose: (result: SearchResult) => void): HTMLElement {
-  const input = el('input', { type: 'search', placeholder: 'Place or coordinates  ( / )', autocomplete: 'off' });
+  const input = el('input', { type: 'search', placeholder: 'Place or coordinates', autocomplete: 'off' });
   const list = el('ul', { id: 'results', hidden: true });
   const message = el('p', { className: 'message', hidden: true });
   for (const [node, attrs] of [

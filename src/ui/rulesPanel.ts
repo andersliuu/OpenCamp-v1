@@ -27,7 +27,7 @@ const RULES: [heading: string, items: [text: string, href: string, source: strin
   ]],
 ];
 
-export function createRules(): HTMLElement {
+export function createRules(): HTMLElement[] {
   const dialog = el('dialog', { id: 'rules' });
   dialog.append(
     el('h2', { textContent: 'Camping rules' }),
@@ -36,9 +36,9 @@ export function createRules(): HTMLElement {
       el('ul', {}, ...items.map(([text, href, source]) => el('li', {}, `${text} `, link(href, source)))),
     ]),
     el('p', { className: 'small', textContent: 'Fire restrictions change often and are not shown on this map. Local closures may not be either. Ask the field office: it has the final word.' }),
-    el('button', { type: 'button', textContent: 'Close', onclick: () => dialog.close() }),
+    el('button', { type: 'button', textContent: 'Close', className: 'primary', onclick: () => dialog.close() }),
   );
   // A click on the backdrop lands on the dialog itself.
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  return el('div', { id: 'rules-button' }, el('button', { type: 'button', textContent: 'Camping rules', onclick: () => dialog.showModal() }), dialog);
+  return [el('button', { type: 'button', textContent: 'Camping rules', onclick: () => dialog.showModal() }), dialog];
 }

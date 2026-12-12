@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { loadSpots, placeSpots } from '../src/spots.ts';
+import { loadSpots, placeSpots, withTitle } from '../src/spots.ts';
 import type { PointReport, Spot } from '../src/types.ts';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -25,9 +25,20 @@ test('a broken file: no spots, and the reason in the console', async () => {
   expect(log).toHaveBeenCalledOnce();
 });
 
-test('hides spots outside California, and keeps the status of the rest', () => {
+test('hides spots outside California; the pin shows the land status, or campground if it is one', () => {
   const office = { name: 'O', url: 'https://x' };
-  const reports: Partial<PointReport>[] = [{ onBlm: true, status: 'open', fieldOffice: office }, { onBlm: false, status: null, fieldOffice: office }, { onBlm: false, status: null, fieldOffice: null }];
-  const placed = placeSpots([spot, spot, spot], { report: () => reports.shift() as PointReport });
-  expect(placed.map((s) => s.status)).toEqual(['open', null]);
+  const off: Partial<PointReport> = { onBlm: false, status: null, fieldOffice: office };
+  const reports = [{ onBlm: true, status: 'open', fieldOffice: office }, off, off, { ...off, fieldOffice: null }];
+  const placed = placeSpots([spot, spot, { ...spot, category: 'campground' }, spot], { report: () => reports.shift() as PointReport });
+  expect(placed.map((s) => s.pin)).toEqual(['open', 'not-blm', 'campground']);
+});
+
+test.each([
+  ['a pin with a note: the note', `35°30'00.0"N 117°15'00.0"W`, 'Good pullout', 'Good pullout', `35°30'00.0"N 117°15'00.0"W`],
+  ['only the first line of the note', '35.5, -117.25', 'Good pullout\nbring water', 'Good pullout', '35.5, -117.25\nbring water'],
+  ['outside California too', '48.8584, 2.2945', 'Tower', 'Tower', '48.8584, 2.2945'],
+  ['a pin without a note keeps its coordinates', '35.5, -117.25', '', '35.5, -117.25', ''],
+  ['a named place keeps its name', 'Test Flat', 'windy', 'Test Flat', 'windy'],
+])('title of %s', (_, name, note, title, rest) => {
+  expect(withTitle({ name, note })).toEqual({ name: title, note: rest });
 });

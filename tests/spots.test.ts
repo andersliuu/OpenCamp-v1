@@ -1,6 +1,6 @@
 import { distance } from '@turf/turf';
 import { expect, test } from 'vitest';
-import { bestMatch, googleHint, mergeSaved, parseCsv, parseList, parseStarred, parseUnresolved, pinCoords, toCsv } from '../pipeline/spots.ts';
+import { bestMatch, campgroundRules, googleHint, mergeSaved, parseCsv, parseList, parseStarred, parseUnresolved, pinCoords, toCsv } from '../pipeline/spots.ts';
 import type { LngLat } from '../src/types.ts';
 
 // Invented places: real saved ones do not belong in the repository.
@@ -63,12 +63,12 @@ test.each<[string, string, string, number, boolean]>([
   ['Test Peak', 'Test Peak', 'Summit', 0.5, false], // the same name, 55 km away
 ])('"%s" against "%s" (%s), %f degrees off: %s', (name, candidate, kind, off, accepted) => {
   const lngLat: LngLat = [-118, 35 + off];
-  expect(bestMatch(name, [-118, 35], [{ name: candidate, kind, lngLat }])).toEqual(accepted ? lngLat : null);
+  expect(bestMatch(name, [-118, 35], [{ name: candidate, kind, lngLat }])?.lngLat).toEqual(accepted ? lngLat : undefined);
 });
 
 test('of two good matches, the closer one wins', () => {
   const at = (lat: number) => ({ name: 'Test', kind: '', lngLat: [-118, lat] as LngLat });
-  expect(bestMatch('Test', [-118, 35], [at(35.01), at(35.001)])).toEqual([-118, 35.001]);
+  expect(bestMatch('Test', [-118, 35], [at(35.01), at(35.001)])!.lngLat).toEqual([-118, 35.001]);
 });
 
 test('unresolved.csv: filled rows are read, empty ones skipped, half-filled or impossible ones refused', () => {
@@ -76,4 +76,22 @@ test('unresolved.csv: filled rows are read, empty ones skipped, half-filled or i
   expect(parseUnresolved(file('35.5', '-117.25')).coords).toEqual(new Map([['26', [-117.25, 35.5]]]));
   expect(parseUnresolved(file('', '')).filled).toEqual([]);
   for (const [lat, lon] of [['35.5', ''], ['', '-117'], ['-117', '35.5'], ['x', '1']]) expect(() => parseUnresolved(file(lat, lon))).toThrow(/"A" needs/);
+});
+
+test.each<[string, string | undefined, boolean, string[]]>([
+  ['Test Flat', undefined, true, ['blm-point']],
+  ['Test Flat', 'camp_site', false, ['geocoder']],
+  ['Test Flat', 'caravan_site', false, ['geocoder']],
+  ['Test Flat', 'peak', false, []],
+  ['Test Campground', undefined, false, ['title']],
+  ['Test Campgrounds Area', undefined, false, ['title']],
+  ['Test RV Park', undefined, false, ['title']],
+  ['TEST RV RESORT', undefined, false, ['title']],
+  ['Lower Test Camp', undefined, false, ['title']],
+  ['Test Campus', undefined, false, []], // not a whole word
+  ['Campbell Peak', undefined, false, []],
+  ['Test Campground', 'camp_site', true, ['blm-point', 'geocoder', 'title']],
+  ['Test Dispersed Campground', 'camp_site', true, []], // dispersed beats every rule
+])('campground rules for "%s" (%s, near a BLM campground: %s): %j', (title, kind, near, rules) => {
+  expect(campgroundRules(title, kind, near)).toEqual(rules);
 });

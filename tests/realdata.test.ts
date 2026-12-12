@@ -27,3 +27,16 @@ test.skipIf(!index).each<[[number, number], [number, number]]>([
   expect(index!.report(inside).onBlm).toBe(true);
   expect(index!.report(outside).onBlm).toBe(false);
 });
+
+test.skipIf(!index)('inside China Lake: closed military land, with the way to BLM land crossing it', () => {
+  const r = index!.report([-117.65, 35.85]);
+  expect(r).toMatchObject({ onBlm: false, status: null, restrictions: [], military: { name: 'Naval Air Weapons Station China Lake' } });
+  expect(r.nearestBlm).toMatchObject({ crossesMilitary: true });
+  expect(r.nearestBlm!.miles).toBeGreaterThan(1);
+  expect(r.nearestOpen).toMatchObject({ crossesMilitary: true });
+  expect(index!.report([-117.4, 35.45]).military!.name).toBe('Naval Air Weapons Station China Lake'); // the south range
+});
+
+test.skipIf(!index).each<[string, [number, number]]>([
+  ['Lake Success', [-118.911, 36.08]], ['Lake Kaweah', [-118.978, 36.405]], ['New Hogan Lake', [-120.81, 38.16]], ['Ridgecrest', [-117.67, 35.622]],
+])('%s is not military land', (_, point) => expect(index!.report(point).military).toBeNull());

@@ -131,3 +131,11 @@ Run in Chrome on 2026-12-10.
 2. **Search "Trona Pinnacles":** "On BLM land", Open, Ridgecrest Field Office, with the Trona Pinnacles ACEC listed. Pass.
 3. **Paste `34.0522, -118.2437`:** "Not on BLM land"; nearest BLM land 26 mi N; "Show both" fits the pin and the land. Pass.
 4. **Internet off** (everything but localhost blocked): 1 and 3 gave the same answers, the land stayed drawn, clicking worked, and the legend said "Base map unavailable (offline?)". Pass.
+
+## Military land (2026-12-12)
+
+`military` is `BLM_Natl_SMA_Cached_with_PriUnk/MapServer/21` (Department of Defense), without `ADMIN_AGENCY_CODE = 'USACE'`: that is Army Corps of Engineers dams and lakes, open to the public. One record with the plain code `DOD` holds 301 pieces and also contains such lakes (Success, Kaweah, Pine Flat, Prado, Mojave River dam, Englebright); `pipeline/installations.ts` drops them by position. `ADMIN_UNIT_NAME` is empty on every record, so names come from USGS GNIS points in the same file. None of 736 sampled points on military land were also BLM land.
+
+## First load (2026-12-12)
+
+The land used to wait for MapLibre's `load` event, which needs every visible tile, so it was as slow as the slowest server. USGS's road service (`carto.nationalmap.gov`) takes up to 5 s a tile when busy and sometimes answers `502` without a CORS header, which the browser reports as "Failed to fetch". The land now waits only for the style, and road tiles are tried three times.

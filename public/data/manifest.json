@@ -55,6 +55,11 @@
       "key": "closure",
       "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0",
       "featureCount": 1
+    },
+    {
+      "key": "military",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/21",
+      "featureCount": 35
     }
   ]
 }

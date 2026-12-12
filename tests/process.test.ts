@@ -1,6 +1,6 @@
 import { bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, closureAreas, countMismatches, missingAreas, officeFor, openLand, restrictionFor, zones, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, closureAreas, countMismatches, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -156,4 +156,10 @@ test('zones merges overlapping areas of one status, so they draw in one shade', 
 test('openLand leaves out slivers a few metres wide, left where boundaries do not quite match', () => {
   const box = (status: string, x1: number) => ({ type: 'Feature', properties: { status }, geometry: { type: 'Polygon', coordinates: [[[0, 0], [x1, 0], [x1, 0.01], [0, 0.01], [0, 0]]] } }) as any;
   expect(openLand([box('', 0.01)], [box('check', 0.00996)])).toEqual([]);
+});
+
+test('military land: each piece is named by the installation inside it, and public lakes are dropped', () => {
+  const square = (lng: number, lat: number) => [[[lng - 0.01, lat - 0.01], [lng + 0.01, lat - 0.01], [lng + 0.01, lat + 0.01], [lng - 0.01, lat + 0.01], [lng - 0.01, lat - 0.01]]];
+  const raw = [{ type: 'Feature' as const, properties: {}, geometry: { type: 'MultiPolygon' as const, coordinates: [square(-117.40651, 35.41861), square(-115, 35), square(-118.924, 36.08)] } }];
+  expect(militaryAreas(raw).map((f) => f.properties.name)).toEqual(['Naval Air Weapons Station China Lake', null]);
 });

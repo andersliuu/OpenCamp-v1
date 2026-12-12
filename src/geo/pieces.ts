@@ -13,6 +13,16 @@ export function toPieces<P>(features: Feature<Polygon | MultiPolygon, P>[]): Pie
   }));
 }
 
+/** Whether the straight line from a to b passes over the polygon. */
+export function crosses(piece: Piece<unknown>, a: LngLat, b: LngLat): boolean {
+  const { w, s, e, n, polygon } = piece;
+  if (Math.max(a[0], b[0]) < w || Math.min(a[0], b[0]) > e || Math.max(a[1], b[1]) < s || Math.min(a[1], b[1]) > n) return false;
+  if (contains(piece, a) || contains(piece, b)) return true;
+  // Which side of the line p-q the point r is on.
+  const side = (p: number[], q: number[], r: number[]) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  return polygon.coordinates.some((ring) => ring.some((q, i) => i > 0 && side(a, b, ring[i - 1]) !== side(a, b, q) && side(ring[i - 1], q, a) !== side(ring[i - 1], q, b)));
+}
+
 /** Narrower than 20 m on average: a mismatch between two boundaries, not somewhere to camp. */
 export function isSliver(polygon: Polygon): boolean {
   return (2 * area(polygon)) / length(lineString(polygon.coordinates[0]), { units: 'meters' }) < 20;

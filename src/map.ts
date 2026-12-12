@@ -1,25 +1,33 @@
 import { area, featureCollection, flatten, point, pointOnFeature } from '@turf/turf';
-import { GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import type { Point } from 'geojson';
+import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { LngLatBoundsLike } from 'maplibre-gl';
+import type { LngLatBoundsLike, PointLike } from 'maplibre-gl';
 import type { IndexFile } from './geo/landIndex.ts';
-import { hatch, LAND_LAYERS, SPOTS_LAYER, STATUS } from './style.ts';
+import { fetchRetrying } from './retry.ts';
+import { LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SPOT_LAYERS } from './style.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
 
 setWorkerUrl(workerUrl);
+addProtocol('retry', async ({ url }, { signal }) => ({ data: await fetchRetrying(url.replace('retry://', ''), signal) }));
 
 export type BaseMap = 'topo' | 'imagery' | 'none';
 const CALIFORNIA: LngLatBoundsLike = [[-124.48, 32.53], [-114.13, 42.01]];
 const usgs = (service: string) => ({ type: 'raster' as const, tileSize: 256, maxzoom: 16, attribution: 'Map: USGS The National Map', tiles: [`https://basemap.nationalmap.gov/arcgis/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`] });
 // Twice the pixels, for sharp lines on a Retina screen.
-const drawn = (service: string, params: Record<string, string>) => ({ type: 'raster' as const, tileSize: 512, tiles: [`${service}/export?bbox={bbox-epsg-3857}&${new URLSearchParams({ bboxSR: '3857', imageSR: '3857', size: '1024,1024', dpi: '192', format: 'png32', transparent: 'true', f: 'image', ...params })}`] });
+const drawn = (service: string, params: Record<string, string>) => ({ type: 'raster' as const, tileSize: 512, tiles: [`retry://${service}/export?bbox={bbox-epsg-3857}&${new URLSearchParams({ bboxSR: '3857', imageSR: '3857', size: '1024,1024', dpi: '192', format: 'png32', transparent: 'true', f: 'image', ...params })}`] });
 // BLM's layer also holds routes closed by the West Mojave court order and ones only staff or permit holders may drive.
 const DRIVABLE = "(OHV_DSGNTN_LIM_EXPLAIN IS NULL OR (OHV_DSGNTN_LIM_EXPLAIN NOT LIKE 'Closed%' AND OHV_DSGNTN_LIM_EXPLAIN NOT LIKE 'Limited to BLM%' AND OHV_DSGNTN_LIM_EXPLAIN <> 'Authorized/Permitted')) AND (PLAN_ACCESS_RSTRCT IS NULL OR PLAN_ACCESS_RSTRCT NOT IN ('ADMIN ONLY', 'AUTHORIZED/PERMITTED USER ONLY'))";
-const ONLINE = ['topo', 'imagery', 'other', 'roads', 'blm-roads'];
+// Dark brown dashes on a white casing: unlike the red no-camping pattern and the topo map's red roads, and visible on imagery.
+const ROUTE_LINES = [{ type: 'esriSLS', style: 'esriSLSDash', color: [74, 36, 16, 255], width: 1.7 }, { type: 'esriSLS', style: 'esriSLSSolid', color: [255, 255, 255, 215], width: 3.4 }];
+const ROUTES = ROUTE_LINES.flatMap((symbol, i) => [0, 1].map((mapLayerId) => ({ id: i * 2 + mapLayerId, source: { type: 'mapLayer', mapLayerId }, definitionExpression: DRIVABLE, drawingInfo: { renderer: { type: 'simple', symbol } } })));
+const ONLINE = ['topo', 'imagery', 'other', 'roads', 'blm-roads'] as const;
+export type OnlineLayer = (typeof ONLINE)[number];
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
 let map: MapLibreMap;
+let styleReady: Promise<unknown>;
 let pin: Marker | null = null;
 
 export function createMap(el: HTMLElement): MapLibreMap {
@@ -35,7 +43,7 @@ export function createMap(el: HTMLElement): MapLibreMap {
         other: { type: 'raster', tileSize: 256, attribution: 'Other public land: BLM', tiles: ['https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/tile/{z}/{y}/{x}'] },
         // Road lines only: the topo map already has their names.
         roads: drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: 'show:8,9,29,30,31,32,33,35' }),
-        'blm-roads': drawn('https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer', { layers: 'show:0,1', layerDefs: JSON.stringify({ 0: DRIVABLE, 1: DRIVABLE }) }),
+        'blm-roads': drawn('https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer', { dynamicLayers: JSON.stringify(ROUTES) }),
         nearest: { type: 'geojson', data: EMPTY },
       },
       layers: [
@@ -43,12 +51,13 @@ export function createMap(el: HTMLElement): MapLibreMap {
         { id: 'topo', type: 'raster', source: 'topo' },
         { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' } },
         { id: 'other', type: 'raster', source: 'other', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.5 } },
-        { id: 'blm-roads', type: 'raster', source: 'blm-roads', minzoom: 9 },
         { id: 'roads', type: 'raster', source: 'roads' },
+        { id: 'blm-roads', type: 'raster', source: 'blm-roads', minzoom: 9 },
         { id: 'nearest', type: 'line', source: 'nearest', paint: { 'line-color': '#111', 'line-width': 3, 'line-dasharray': [2, 1.5] } },
       ],
     },
   });
+  styleReady = map.once('style.load');
   map.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
   map.addControl(new GeolocateControl({ trackUserLocation: true }), 'top-right');
   map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-right');
@@ -56,85 +65,96 @@ export function createMap(el: HTMLElement): MapLibreMap {
 }
 
 export async function showLand(index: IndexFile): Promise<void> {
-  if (!map.isStyleLoaded()) await map.once('load');
-  map.addImage('walk-in', hatch(STATUS['walk-in'].colour, false), { pixelRatio: 2 });
-  map.addImage('no', hatch(STATUS.no.colour, true), { pixelRatio: 2 });
-  map.addImage('campground', tent(), { pixelRatio: 2 });
-  for (const key of ['open', 'zones', 'blm', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
+  await styleReady; // not 'load', which waits for every tile of the slowest server
+  await addImages();
+  for (const key of ['military', 'blm', 'zones', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
   // One label per office, on its largest piece, or islands and map tiles would each repeat the name. None for mere border slivers.
   const labels = index.offices.features.flatMap((f) => {
     const main = flatten(f).features.reduce((a, b) => (area(b) > area(a) ? b : a));
     return area(main) > 4e7 ? [point(pointOnFeature(main).geometry.coordinates, f.properties)] : [];
   });
   map.addSource('office-names', { type: 'geojson', data: featureCollection(labels) });
-  for (const layer of LAND_LAYERS) map.addLayer(layer, 'blm-roads'); // roads stay on top
+  for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads'); // roads stay on top
+}
+
+async function addImages(): Promise<void> {
+  await Promise.all(MAP_IMAGES.map(async ([id, src]) => {
+    const image = Object.assign(new Image(), { src });
+    await image.decode();
+    map.addImage(id, image, { pixelRatio: 2 });
+  }));
 }
 
 export function showSpots(spots: PlacedSpot[]): void {
-  map.addSource('spots', { type: 'geojson', data: featureCollection(spots.map(({ lngLat, status }, i) => point(lngLat, { i, status }))) });
-  map.addLayer(SPOTS_LAYER);
-  map.on('mouseenter', 'spots', () => (map.getCanvas().style.cursor = 'pointer'));
-  map.on('mouseleave', 'spots', () => (map.getCanvas().style.cursor = ''));
+  map.addSource('spots', { type: 'geojson', cluster: true, clusterMaxZoom: 7, clusterRadius: 36, data: featureCollection(spots.map(({ lngLat, pin }, i) => point(lngLat, { i, pin }))) });
+  for (const layer of SPOT_LAYERS) map.addLayer(layer);
+  map.on('mouseenter', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = ''));
 }
 
 export function setSpotsVisible(visible: boolean): void {
-  map.setLayoutProperty('spots', 'visibility', visible ? 'visible' : 'none');
-}
-
-function tent(): ImageData {
-  const ctx = new OffscreenCanvas(36, 36).getContext('2d')!;
-  ctx.beginPath();
-  ctx.moveTo(18, 5); ctx.lineTo(33, 31); ctx.lineTo(3, 31); ctx.closePath();
-  ctx.fillStyle = '#7a3e00'; ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
-  return ctx.getImageData(0, 0, 36, 36);
+  for (const { id } of SPOT_LAYERS) setVisible(id, visible);
 }
 
 export function setBaseMap(base: BaseMap): void {
   for (const id of ['topo', 'imagery']) map.setLayoutProperty(id, 'visibility', id === base ? 'visible' : 'none');
+  map.setPaintProperty('land', 'fill-opacity', LAND_OPACITY[base]);
 }
 
-export function setOtherLand(visible: boolean): void {
-  map.setLayoutProperty('other', 'visibility', visible ? 'visible' : 'none');
+export function setVisible(layer: string, visible: boolean): void {
+  map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
 }
 
-/** Calls back once, the first time an online layer fails to load. */
-export function onBaseMapError(callback: () => void): void {
-  const handler = (e: object) => {
-    if (!('sourceId' in e && ONLINE.includes(String(e.sourceId)))) return;
-    map.off('error', handler);
-    callback();
-  };
-  map.on('error', handler);
+/** Reports which online layers had tiles fail since the map last moved. */
+export function onTrouble(callback: (failed: ReadonlySet<OnlineLayer>) => void): void {
+  const failed = new Set<OnlineLayer>();
+  map.on('error', (e: object) => {
+    const id = 'sourceId' in e && ONLINE.find((layer) => layer === e.sourceId);
+    if (id) callback(failed.add(id));
+  });
+  map.on('movestart', () => {
+    if (!failed.size) return;
+    failed.clear();
+    callback(failed);
+  });
 }
 
 export function setPin(lngLat: LngLat | null): void {
-  pin ??= new Marker({ color: '#b3261e' });
+  pin ??= new Marker({ color: '#2b2622' });
   if (lngLat) pin.setLngLat(lngLat).addTo(map);
   else pin.remove();
 }
 
-/** spot is the index of the saved spot that was clicked, if any. */
+/** spot is the index of the saved spot that was clicked, if any. Clicking a cluster zooms in on it instead. */
 export function onMapClick(callback: (lngLat: LngLat, spot?: number) => void): void {
-  map.on('click', ({ lngLat, point }) => {
+  map.on('click', async ({ lngLat, point: { x, y } }) => {
+    const around: [PointLike, PointLike] = [[x - 6, y - 6], [x + 6, y + 6]]; // easier to hit with a finger
+    const [hit] = map.getLayer('spots') ? map.queryRenderedFeatures(around, { layers: ['spots', 'spot-clusters'] }) : [];
+    if (hit?.properties.cluster) {
+      const zoom = await map.getSource<GeoJSONSource>('spots')!.getClusterExpansionZoom(hit.properties.cluster_id);
+      map.easeTo({ center: (hit.geometry as Point).coordinates as LngLat, zoom });
+      return;
+    }
     const { lng, lat } = lngLat.wrap();
-    const [hit] = map.getLayer('spots') ? map.queryRenderedFeatures(point, { layers: ['spots'] }) : [];
     callback([lng, lat], hit?.properties.i);
   });
 }
 
-/** Flies to the point, or just pans if it is hidden. Resizes first, since the panel may have just opened. */
-export function showPoint(lngLat: LngLat, fly: boolean): void {
-  map.resize();
-  if (fly) map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 12) });
-  else if (!map.getBounds().contains(lngLat)) map.easeTo({ center: lngLat });
+/** Flies to the point, or just pans if it is hidden. covered is how many pixels of the map's bottom the phone sheet hides. */
+export function showPoint(lngLat: LngLat, fly: boolean, covered: number): void {
+  map.resize(); // the panel may have just opened
+  const { clientHeight } = map.getContainer();
+  const offset: [number, number] = [0, -covered / 2];
+  if (fly) map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 12), offset });
+  else if (!map.getBounds().contains(lngLat) || map.project(lngLat).y > clientHeight - covered) map.easeTo({ center: lngLat, offset });
 }
 
 export function setNearestLine(from: LngLat, to: LngLat | null): void {
   map.getSource<GeoJSONSource>('nearest')!.setData(to ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [from, to] } } : EMPTY);
 }
 
-export function fitTo(points: LngLat[]): void {
+export function fitTo(points: LngLat[], covered: number): void {
   const [lngs, lats] = [points.map((p) => p[0]), points.map((p) => p[1])];
-  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: { top: 80, right: 80, bottom: 80, left: innerWidth >= 700 ? 300 : 80 }, maxZoom: 13 }); // the legend covers the left side
+  // Clear of the search box and toolbar above, and the legend below.
+  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: { top: 130, right: 60, bottom: 70 + covered, left: 60 }, maxZoom: 13 });
 }

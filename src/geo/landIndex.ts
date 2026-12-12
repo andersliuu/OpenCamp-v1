@@ -1,7 +1,7 @@
 import { bearing, distance } from '@turf/turf';
 import type { FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
-import type { LngLat, PointReport, Restriction, Status } from '../types.ts';
-import { contains, isSliver, toPieces, type Piece } from './pieces.ts';
+import type { LngLat, Nearest, PointReport, Restriction, Status } from '../types.ts';
+import { contains, crosses, isSliver, toPieces, type Piece } from './pieces.ts';
 
 type Areas<P> = FeatureCollection<Polygon | MultiPolygon, P>;
 export interface IndexFile {
@@ -11,13 +11,14 @@ export interface IndexFile {
   restrictions: Areas<Restriction>;
   offices: Areas<{ name: string; url: string }>;
   recsites: FeatureCollection<Point, { name: string; type: string }>;
+  military: Areas<{ name: string | null }>;
 }
 
 const SEVERITY: Status[] = ['open', 'walk-in', 'check', 'no'];
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 export class LandIndex {
-  #blm; #blmToVisit; #open; #restrictions; #offices; #campgrounds;
+  #blm; #blmToVisit; #open; #restrictions; #offices; #campgrounds; #military;
 
   constructor(data: IndexFile) {
     this.#blm = toPieces(data.blm.features);
@@ -25,6 +26,7 @@ export class LandIndex {
     this.#open = toPieces(data.open.features);
     this.#restrictions = toPieces(data.restrictions.features);
     this.#offices = toPieces(data.offices.features);
+    this.#military = toPieces(data.military.features);
     this.#campgrounds = data.recsites.features.filter((f) => /^Camp(ground|site)/.test(f.properties.type));
   }
 
@@ -43,17 +45,28 @@ export class LandIndex {
     return {
       onBlm,
       status,
+      military: onBlm ? null : this.#military.find((m) => contains(m, p))?.properties ?? null,
       fieldOffice: this.#offices.find((o) => contains(o, p))?.properties ?? null,
       restrictions,
       campground: this.#campgrounds.find((c) => distance(p, c, { units: 'meters' }) <= 200)?.properties.name ?? null,
-      nearestBlm: onBlm ? null : nearest(this.#blmToVisit, p),
-      nearestOpen: status === 'open' ? null : nearest(this.#open, p),
+      nearestBlm: onBlm ? null : this.#nearest(this.#blmToVisit, p),
+      nearestOpen: status === 'open' ? null : this.#nearest(this.#open, p),
     };
+  }
+
+  #nearest(pieces: Piece<unknown>[], p: LngLat): Nearest | null {
+    const found = nearest(pieces, p);
+    if (!found) return null;
+    // BLM and military land often share an edge, so stop about 30 m short of it: touching is not crossing.
+    const gap = Math.hypot(found.point[0] - p[0], found.point[1] - p[1]);
+    const t = Math.max(0, 1 - 0.0003 / (gap || 1));
+    const end: LngLat = [p[0] + (found.point[0] - p[0]) * t, p[1] + (found.point[1] - p[1]) * t];
+    return { ...found, crossesMilitary: this.#military.some((m) => crosses(m, p, end)) };
   }
 }
 
 /** The closest point on any edge. Assumes p is outside all the pieces. */
-function nearest(pieces: Piece<unknown>[], p: LngLat): PointReport['nearestBlm'] {
+function nearest(pieces: Piece<unknown>[], p: LngLat): Omit<Nearest, 'crossesMilitary'> | null {
   // shortcut: flat-earth distances pick the closest edge, so far-off ones (100+ miles) may be slightly wrong; use turf if that matters
   const k = Math.cos((p[1] * Math.PI) / 180);
   const gap = ({ w, s, e, n }: Piece<unknown>) => Math.hypot(Math.max(w - p[0], 0, p[0] - e) * k, Math.max(s - p[1], 0, p[1] - n));

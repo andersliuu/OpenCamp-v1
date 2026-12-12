@@ -1,18 +1,23 @@
+import '@fontsource/public-sans/latin-400.css';
+import '@fontsource/public-sans/latin-600.css';
 import './style.css';
 import { parseCoords } from './geo/coords.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { createMap, fitTo, onMapClick, setNearestLine, setPin, showLand, showPoint, showSpots } from './map.ts';
 import { loadSpots, placeSpots } from './spots.ts';
+import { setCssPatterns } from './style.ts';
 import type { LngLat, Spot } from './types.ts';
 import { el } from './ui/el.ts';
 import { renderInfo } from './ui/infoPanel.ts';
+import { createLayersMenu } from './ui/layersMenu.ts';
 import { createLegend } from './ui/legend.ts';
+import { createPanel } from './ui/panel.ts';
 import { createRules } from './ui/rulesPanel.ts';
 import { createSearchBox } from './ui/searchBox.ts';
 import { createSpotList } from './ui/spotList.ts';
 
 const mapEl = document.getElementById('map')!;
-const panel = document.getElementById('panel')!;
+setCssPatterns();
 createMap(mapEl);
 
 async function load<T>(file: string): Promise<T> {
@@ -24,21 +29,19 @@ async function load<T>(file: string): Promise<T> {
 function start(index: IndexFile, builtAt: string, saved: Spot[]) {
   const land = new LandIndex(index);
   const spots = placeSpots(saved, land);
+  const panel = createPanel(document.getElementById('panel')!, clear);
 
   function select(lngLat: LngLat, fly: boolean, spot?: Spot) {
     const report = land.report(lngLat);
     const target = (report.nearestBlm ?? report.nearestOpen)?.point ?? null;
     setPin(lngLat);
     setNearestLine(lngLat, target);
-    panel.replaceChildren(renderInfo(report, lngLat, { onShowBoth: () => fitTo([lngLat, target!]), onClose: clear }, spot));
-    panel.hidden = false;
-    panel.scrollTop = 0;
-    showPoint(lngLat, fly);
+    panel.show(renderInfo(report, lngLat, { onShowBoth: () => fitTo([lngLat, target!], panel.covered()) }, spot));
+    showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
 
   function clear() {
-    panel.hidden = true;
     setPin(null);
     setNearestLine([0, 0], null);
     history.replaceState(null, '', location.pathname);
@@ -49,13 +52,12 @@ function start(index: IndexFile, builtAt: string, saved: Spot[]) {
     if (coords && 'lngLat' in coords) select(coords.lngLat, true);
   }
 
-  const searchBox = createSearchBox(({ lngLat }) => select(lngLat, true));
-  searchBox.append(createRules());
-  if (spots.length) {
-    showSpots(spots);
-    searchBox.append(createSpotList(spots, (spot) => select(spot.lngLat, true, spot)));
-  }
-  mapEl.append(createLegend(builtAt, spots.length > 0), searchBox);
+  if (spots.length) showSpots(spots);
+  const toolbar = el('div', { id: 'toolbar' },
+    ...createLayersMenu(builtAt, spots.length > 0),
+    ...(spots.length ? createSpotList(spots, (spot) => select(spot.lngLat, true, spot)) : []),
+    ...createRules());
+  mapEl.append(el('div', { id: 'tools' }, createSearchBox(({ lngLat }) => select(lngLat, true)), toolbar), createLegend(spots.length > 0));
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
   addEventListener('hashchange', selectFromHash);
   selectFromHash();

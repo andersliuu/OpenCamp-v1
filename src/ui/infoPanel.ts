@@ -1,13 +1,7 @@
-import { STATUS } from '../style.ts';
-import type { LngLat, PointReport, Restriction, Spot, Status } from '../types.ts';
+import { MILITARY, STATUS } from '../style.ts';
+import type { LngLat, Nearest, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, link } from './el.ts';
 
-const SUMMARY: Record<Status, string> = {
-  open: 'Generally open to dispersed camping.',
-  'walk-in': 'Camping is generally allowed, but no motor vehicles.',
-  check: 'Camping may be allowed. Read the rules below first.',
-  no: 'No dispersed camping here.',
-};
 const KIND: Record<Restriction['kind'], string> = {
   wilderness: 'Wilderness', wsa: 'Wilderness study area', acec: 'Area of Critical Environmental Concern', srma: 'Special recreation area',
   nlcs: 'National monument or conservation area', recsite: 'Recreation site', closure: 'Route closure', override: 'Local rule',
@@ -18,36 +12,40 @@ export function formatMiles(miles: number): string {
   return miles < 9.95 ? miles.toFixed(1) : miles.toFixed(0);
 }
 
-const chip = (status: Status) => el('span', { className: `chip ${status}`, textContent: STATUS[status].label });
+const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), STATUS[status].label);
 
-export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void; onClose: () => void }, spot?: Spot): HTMLElement {
-  const { onBlm, status, fieldOffice, restrictions, campground, nearestBlm, nearestOpen } = report;
-  const outside = !onBlm && !fieldOffice; // the offices cover all of California
-  const line = (label: string, { miles, bearing }: NonNullable<PointReport['nearestBlm']>, suffix = '') => el('p', { textContent: `${label}: ${formatMiles(miles)} mi ${bearing}${suffix}` });
+export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void }, spot?: Spot): HTMLElement {
+  const { onBlm, status, military, fieldOffice, restrictions, campground, nearestBlm, nearestOpen } = report;
+  const outside = !onBlm && !fieldOffice && !military; // the offices cover all of California
+  const line = (label: string, { miles, bearing }: Nearest, suffix = '') => el('p', { textContent: `${label}: ${formatMiles(miles)} mi ${bearing}${suffix}` });
   const nearestIsOpen = nearestBlm && nearestOpen && nearestOpen.miles - nearestBlm.miles < 0.05;
+
+  const crossing = nearestBlm?.crossesMilitary ? 'BLM land' : nearestOpen?.crossesMilitary ? 'open land' : null;
 
   const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
   const copy = el('button', { type: 'button', textContent: 'Copy', onclick: async () => {
     try { await navigator.clipboard.writeText(coords); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy failed'; }
   } });
-  const close = el('button', { type: 'button', className: 'close', textContent: '×', onclick: on.onClose });
-  close.setAttribute('aria-label', 'Close');
 
   return el('div', { className: 'info' },
-    close,
-    ...(spot ? [el('div', { className: 'spot' }, el('strong', { textContent: spot.name }), el('div', { className: 'small', textContent: spot.lists.join(', ') }), ...(spot.note ? [el('div', { textContent: spot.note })] : []))] : []),
-    el('h2', { textContent: onBlm ? 'On BLM land' : outside ? 'Outside California' : 'Not on BLM land' }),
-    ...(outside ? [el('p', { textContent: 'This map only covers BLM land in California.' })] : []),
-    ...(status ? [el('p', {}, chip(status), ` ${SUMMARY[status]}`)] : []),
-    ...(campground ? [el('p', { className: 'campground', textContent: `Campground close by: ${campground} (within about 200 m).` })] : []),
-    ...(nearestBlm ? [line('Nearest BLM land', nearestBlm, nearestIsOpen ? ' (open)' : '')] : []),
+    el('div', { className: `band land ${status ?? (military ? 'military' : 'none')}` }, el('div', {},
+      el('strong', { textContent: status ? STATUS[status].band : military ? MILITARY.band : outside ? 'Outside California' : 'Not BLM land' }),
+      ...(status ? [el('p', { textContent: STATUS[status].meaning })] : []),
+      ...(military?.name ? [el('p', { textContent: military.name })] : []),
+      ...(outside ? [el('p', { textContent: 'This map only covers California.' })] : []),
+      ...(nearestBlm ? [line('Nearest BLM land', nearestBlm, nearestIsOpen ? ' (open)' : '')] : []))),
+    ...(spot ? [el('div', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }), ...(spot.note ? [el('p', { textContent: spot.note })] : []))] : []),
+    ...(spot?.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })]
+      : campground ? [el('p', { textContent: `Campground within about 200 m: ${campground}` })] : []),
+    ...(onBlm ? [el('h3', { textContent: 'Rules here' }), restrictions.length ? rules(restrictions, fieldOffice) : el('p', { textContent: 'No local rules on record.' })] : []),
     ...(nearestOpen && !nearestIsOpen ? [line('Nearest open land', nearestOpen)] : []),
-    ...(nearestBlm || nearestOpen ? [el('button', { type: 'button', textContent: 'Show both', onclick: on.onShowBoth })] : []),
-    ...(onBlm ? [el('h3', { textContent: 'Rules here' }), restrictions.length ? rules(restrictions, fieldOffice) : el('p', { textContent: 'None known.' })] : []),
+    ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
+    ...(nearestBlm || nearestOpen ? [el('button', { type: 'button', className: 'primary', textContent: 'Show both', onclick: on.onShowBoth })] : []),
     ...(fieldOffice ? [el('p', {}, 'Field office: ', link(fieldOffice.url, fieldOffice.name))] : []),
-    el('p', {}, `${coords} `, copy),
-    el('p', {}, link(spot?.url ?? `https://www.google.com/maps?q=${coords.replace(' ', '')}`, 'Open in Google Maps')),
-    el('p', { className: 'small', textContent: 'A planning aid: boundaries are approximate, most local closures and all fire restrictions are not shown, and the field office has the final word.' }),
+    el('footer', {},
+      el('p', {}, `${coords} `, copy),
+      el('p', {}, link(spot?.url ?? `https://www.google.com/maps?q=${coords.replace(' ', '')}`, 'Open in Google Maps')),
+      el('p', { textContent: 'A planning aid: boundaries are approximate, most local closures and all fire restrictions are not shown, and the field office has the final word.' })),
   );
 }
 

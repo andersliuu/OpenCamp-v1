@@ -1,0 +1,33 @@
+import { onTrouble, setBaseMap, setSpotsVisible, setVisible, type BaseMap, type OnlineLayer } from '../map.ts';
+import { el } from './el.ts';
+
+/** builtAt is the ISO date the BLM data was downloaded. */
+export function createLayersMenu(builtAt: string, hasSpots: boolean): HTMLElement[] {
+  const toggle = (label: string, checked: boolean, onToggle: (on: boolean) => void) => {
+    const input = el('input', { type: 'checkbox', checked, onchange: () => onToggle(input.checked) });
+    return el('label', {}, input, label);
+  };
+  const baseMaps: [BaseMap, string][] = [['topo', 'Topo'], ['imagery', 'Imagery'], ['none', 'None']];
+  const notes: [OnlineLayer[], string][] = [
+    [['topo', 'imagery'], 'Parts of the base map did not load.'],
+    [['other'], 'Other public land did not load.'],
+    [['blm-roads'], 'Some BLM routes did not load.'],
+    [['roads'], 'Some USGS roads did not load.'],
+  ];
+  const trouble = el('div', { className: 'small' });
+  trouble.setAttribute('role', 'status');
+  onTrouble((failed) => trouble.replaceChildren(...notes.filter(([ids]) => ids.some((id) => failed.has(id))).map(([, text]) => el('p', { textContent: text }))));
+
+  const date = new Date(builtAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const menu = el('div', { id: 'layers', popover: 'auto' },
+    el('fieldset', {}, el('legend', { textContent: 'Base map' }), ...baseMaps.map(([value, label]) =>
+      el('label', {}, el('input', { type: 'radio', name: 'base', checked: value === 'topo', onchange: () => setBaseMap(value) }), label))),
+    el('fieldset', {}, el('legend', { textContent: 'Show' }),
+      ...(hasSpots ? [toggle('My spots', true, setSpotsVisible)] : []),
+      toggle('BLM routes (zoom in)', true, (on) => setVisible('blm-roads', on)),
+      toggle('Other public land', false, (on) => setVisible('other', on))),
+    trouble,
+    el('p', { className: 'small', textContent: `BLM data from ${date}` }),
+  );
+  return [el('button', { type: 'button', textContent: 'Layers', popoverTargetElement: menu }), menu];
+}

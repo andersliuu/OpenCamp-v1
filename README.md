@@ -56,15 +56,20 @@ Spots outside California are in `public/data/my-spots.json` but not on the map. 
 
 ## What the colours mean
 
-| Colour | Status | Meaning |
-|---|---|---|
-| Green | Open | Generally open. A dotted outline means special rules may apply; click to see them. |
-| Green with blue hatching | Walk-in | Camping generally allowed, but no motor vehicles (wilderness and study areas). |
-| Amber | Check first | Permits, fees, designated sites, off-road areas, or the West Mojave route closure. |
-| Red, cross-hatched | No | Campgrounds and areas closed to camping. |
-| No colour | | Not BLM land. |
+BLM land is yellow, as on BLM's own maps. The pattern says what applies:
 
-Your spots are round pins: green, blue (walk-in), amber and red as above, and grey for not on BLM land. Brown triangles are campgrounds. Dashed brown lines are BLM routes listed as open to the public; other road lines are from USGS and may be closed.
+| On the map | Status | Meaning |
+|---|---|---|
+| Plain yellow | Open | The usual BLM rules apply. A dotted edge means local rules may apply too; click to see them. |
+| Violet dots | Walk-in | Wilderness or study area. No motor vehicles. |
+| Ochre diagonal lines | Check first | Permits, set campsites, off-road areas, or the West Mojave route closure. |
+| Red crosshatch | No camping | A campground or a closed area. |
+| Grey with bold diagonal lines | Military | Closed to the public. |
+| Nothing | Not BLM land | |
+
+Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small dark triangles are BLM campgrounds.
+
+Your spots are teardrop pins: yellow with a tick (open), violet (walk-in), ochre (check first), red (no camping) and small grey (not BLM land). A green tent is a developed campground, whoever runs it; click it for the land status underneath. Zoomed out, nearby pins join into a numbered circle.
 
 ## Known limits
 
@@ -74,6 +79,7 @@ Your spots are round pins: green, blue (walk-in), amber and red as above, and gr
 - Most campgrounds are single points, so the land around them is not red. The panel names any campground within about 200 m.
 - Long-Term Visitor Area, Clear Creek, Eastern San Diego County and West Mojave closure boundaries are partly approximate.
 - A saved spot found by name can be up to 2 km off. Check it before relying on its colour.
+- Military land comes from BLM's ownership data, which still includes some closed bases and scattered parcels around Fort Irwin. Army Corps of Engineers lakes are left out because they are open to the public.
 - California only.
 
 ## Tests

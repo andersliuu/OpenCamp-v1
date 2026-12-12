@@ -49,6 +49,8 @@ When layers overlap, the most restrictive wins: `no` > `check` > `walk-in` > `op
 
 The app must say plainly, in the legend and in every status readout, that this is a planning aid: boundaries are approximate, local closures and fire restrictions are not shown, and the field office has the final word. Every readout names the BLM field office and links to its page.
 
+**Changed 2026-12-12 (user decision):** all BLM land is drawn in BLM's map yellow and the statuses differ by pattern: plain (open), violet stipple (walk-in), ochre diagonal (check), red crosshatch (no). This replaces the Colour column above. Military land is a separate grey, hatched layer, closed to the public. The disclaimer is shown once, in the info panel.
+
 ### Requirement 2: search and relate to BLM land
 - One search box that accepts: a place name (town, peak, lake, road, campground), or coordinates (`36.6066, -118.1090` or `36°36'23.8"N 118°06'32.4"W`).
 - Selecting a result drops a pin, flies to it, and opens a panel that says either:
