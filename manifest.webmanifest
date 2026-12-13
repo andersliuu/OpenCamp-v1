@@ -1,0 +1,11 @@
+{
+  "name": "OpenCamp v1",
+  "short_name": "OpenCamp",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1efe8",
+  "theme_color": "#5a3a22",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
