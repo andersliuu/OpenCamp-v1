@@ -1,4 +1,4 @@
-# BLM Camp Map (California) Implementation Plan
+# OpenCamp v1 Implementation Plan
 
 > **For Claude Code:** Build this task by task, in order. Steps use checkbox (`- [ ]`) syntax for tracking. If the superpowers plugin is installed, use `superpowers:executing-plans`. Anything marked **VERIFY** is a fact the plan author could not confirm from the planning session; check it against the live service before relying on it, and record what you found in `docs/data-notes.md`.
 
@@ -100,7 +100,7 @@ California bounding box used for all downloads: west `-124.48`, south `32.53`, e
 ## File structure
 
 ```
-blm-camp-map/
+OpenCamp-v1/
   package.json, vite.config.ts, tsconfig.json, README.md
   docs/data-notes.md            what each service returned: layer ids, fields, counts, download date
   rules/overrides.json          hand-curated exceptions, each with a source URL

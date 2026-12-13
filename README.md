@@ -1,21 +1,16 @@
-# BLM Camp Map (California)
+# OpenCamp v1
 
 A personal map of where dispersed camping is generally allowed on BLM land in California. Search for a place or click the map to see whether that spot is on BLM land, what rules apply, and which field office to call.
 
 ## Quickstart (Mac)
 
-You need [Homebrew](https://brew.sh), Node 22.18 or newer, and the GitHub CLI (the repository is private):
+**Live map:** https://andersliuu.github.io/OpenCamp-v1/
+
+To run it yourself you need Node 22.18 or newer (`brew install node`, with [Homebrew](https://brew.sh)):
 
 ```sh
-brew install node gh
-gh auth login
-```
-
-Then:
-
-```sh
-gh repo clone andersliuu/blm-camp-map
-cd blm-camp-map
+git clone https://github.com/andersliuu/OpenCamp-v1.git
+cd OpenCamp-v1
 npm install
 npm run dev
 ```
