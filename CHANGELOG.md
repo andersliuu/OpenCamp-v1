@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (2026-12-13)
+
+- Fixed the rest of the "did not load" problem. For a few minutes after an update, GitHub can send damaged files, and the browser then keeps reusing them for 10 minutes, even on a good connection. Map tiles, rules and place names are now read again past the browser's copy.
+
 ## 1.3.0 (2026-12-13)
 
 - New logo, browser tab icon and home screen icons. Click the logo to see all of California again.
