@@ -17,6 +17,7 @@ export function createLegend(hasSpots: boolean): HTMLElement {
     el('ul', {},
       ...statuses.map(([key, { label, meaning }]) => row(`land ${key}`, label, meaning)),
       row('land dotted', 'Dotted edge', 'Local rules may apply. Click to see them.'),
+      row('route unmapped', 'Amber dashes', 'Some closures here are not on this map. Click for the source.'),
       row('route', 'BLM route', 'Open to the public. Other roads may be closed.'),
       row('route forest', 'Forest road', 'Open to vehicles. Paler: part of the year only.'),
       row('route far', 'Dotted', 'You may drive or park up to 30 feet off this road.')),

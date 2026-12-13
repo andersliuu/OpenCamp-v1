@@ -6,3 +6,6 @@ data/build/
 .DS_Store
 my-places/
 public/data/my-spots.json
+
+# Design screenshots can show saved spots; keep them out of the public repo
+docs/design/

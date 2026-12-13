@@ -1,17 +1,15 @@
-import { area, featureCollection, flatten, point, pointOnFeature } from '@turf/turf';
+import { featureCollection, point } from '@turf/turf';
 import type { Point } from 'geojson';
 import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LngLatBoundsLike, PointLike } from 'maplibre-gl';
-import { Protocol } from 'pmtiles';
-import type { IndexFile } from './geo/landIndex.ts';
+import { PMTiles, Protocol } from 'pmtiles';
 import { fetchRetrying } from './retry.ts';
-import { FOREST_ROAD_LAYERS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SPOT_LAYERS } from './style.ts';
+import { ABOVE_ROADS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SPOT_LAYERS } from './style.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
 
 setWorkerUrl(workerUrl);
-addProtocol('pmtiles', new Protocol().tile);
 addProtocol('retry', async ({ url }, { signal }) => ({ data: await fetchRetrying(url.replace('retry://', ''), signal) }));
 
 export type BaseMap = 'topo' | 'imagery' | 'none';
@@ -71,19 +69,26 @@ export function createMap(el: HTMLElement): MapLibreMap {
   return map;
 }
 
-export async function showLand(index: IndexFile): Promise<void> {
+/** Draws the land and, empty for now, the saved spots. Throws if the land cannot be read. */
+export async function showLand(): Promise<void> {
   await styleReady; // not 'load', which waits for every tile of the slowest server
-  await addImages();
-  map.addSource('forest-roads', { type: 'vector', url: `pmtiles://${new URL('data/forest-roads.pmtiles', location.href)}`, attribution: 'Forests: USFS' });
-  for (const key of ['parks', 'military', 'land', 'open', 'zones', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
-  // One label per office, on its largest piece, or islands and map tiles would each repeat the name. None for mere border slivers.
-  const labels = index.offices.features.flatMap((f) => {
-    const main = flatten(f).features.reduce((a, b) => (area(b) > area(a) ? b : a));
-    return area(main) > 4e7 ? [point(pointOnFeature(main).geometry.coordinates, f.properties)] : [];
-  });
-  map.addSource('office-names', { type: 'geojson', data: featureCollection(labels) });
+  const protocol = new Protocol();
+  addProtocol('pmtiles', protocol.tile);
+  const archive = (name: string) => {
+    const file = new PMTiles(String(new URL(`data/${name}.pmtiles`, location.href)));
+    protocol.add(file);
+    map.addSource(name, { type: 'vector', url: `pmtiles://${file.source.getKey()}`, attribution: 'Forests: USFS' });
+    return file;
+  };
+  const land = archive('land').getHeader();
+  archive('forest-roads');
+  await Promise.all([land, addImages()]);
   for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads-far'); // roads stay on top
-  for (const layer of FOREST_ROAD_LAYERS) map.addLayer(layer, 'blm-roads');
+  for (const layer of ABOVE_ROADS) map.addLayer(layer, 'blm-roads');
+  map.addSource('spots', { type: 'geojson', cluster: true, clusterMaxZoom: 7, clusterRadius: 36, data: EMPTY });
+  for (const layer of SPOT_LAYERS) map.addLayer(layer);
+  map.on('mouseenter', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = ''));
 }
 
 async function addImages(): Promise<void> {
@@ -95,10 +100,7 @@ async function addImages(): Promise<void> {
 }
 
 export function showSpots(spots: PlacedSpot[]): void {
-  map.addSource('spots', { type: 'geojson', cluster: true, clusterMaxZoom: 7, clusterRadius: 36, data: featureCollection(spots.map(({ lngLat, pin }, i) => point(lngLat, { i, pin }))) });
-  for (const layer of SPOT_LAYERS) map.addLayer(layer);
-  map.on('mouseenter', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = 'pointer'));
-  map.on('mouseleave', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = ''));
+  map.getSource<GeoJSONSource>('spots')!.setData(featureCollection(spots.map(({ lngLat, pin }, i) => point(lngLat, { i, pin }))));
 }
 
 export function setSpotsVisible(visible: boolean): void {
@@ -139,7 +141,7 @@ export function setPin(lngLat: LngLat | null): void {
 export function onMapClick(callback: (lngLat: LngLat, spot?: number) => void): void {
   map.on('click', async ({ lngLat, point: { x, y } }) => {
     const around: [PointLike, PointLike] = [[x - 6, y - 6], [x + 6, y + 6]]; // easier to hit with a finger
-    const [hit] = map.getLayer('spots') ? map.queryRenderedFeatures(around, { layers: ['spots', 'spot-clusters'] }) : [];
+    const [hit] = map.queryRenderedFeatures(around, { layers: ['spots', 'spot-clusters'] });
     if (hit?.properties.cluster) {
       const zoom = await map.getSource<GeoJSONSource>('spots')!.getClusterExpansionZoom(hit.properties.cluster_id);
       map.easeTo({ center: (hit.geometry as Point).coordinates as LngLat, zoom });
@@ -153,7 +155,7 @@ export function onMapClick(callback: (lngLat: LngLat, spot?: number) => void): v
 /** The bare map without its controls, the saved spot under a pixel of it, and its movements: for the hover card. */
 export const surface = () => map.getCanvasContainer();
 export const lngLatAt = (x: number, y: number): LngLat => map.unproject([x, y]).wrap().toArray();
-export const spotAt = (x: number, y: number): number | undefined => (map.getLayer('spots') ? map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['spots'] })[0]?.properties.i : undefined);
+export const spotAt = (x: number, y: number): number | undefined => map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['spots'] })[0]?.properties.i;
 export const onMove = (callback: () => void) => map.on('movestart', callback);
 
 /** Flies to the point, or just pans if it is hidden. covered is how many pixels of the map's bottom the phone sheet hides. */

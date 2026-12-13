@@ -7,7 +7,6 @@ type Areas<P> = FeatureCollection<Polygon | MultiPolygon, P>;
 export interface IndexFile {
   land: Areas<{ agency: Agency }>;
   open: Areas<{ agency: Agency }>;
-  zones: Areas<{ status: Status; agency: Agency }>;
   restrictions: Areas<Restriction & { agency: Agency }>;
   offices: Areas<{ name: string; url: string }>;
   districts: Areas<{ forest: string; district: string; rules?: Restriction[] }>;

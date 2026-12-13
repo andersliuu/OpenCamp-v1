@@ -69,41 +69,42 @@ const isCampground = ['in', 'Camp', ['slice', ['get', 'type'], 0, 4]] as const;
 const FONT = { 'text-font': ['Public Sans'] };
 const halo = { 'text-color': '#2b2622', 'text-halo-color': '#fff', 'text-halo-width': 1.5 };
 // From zoom 7: at state scale the edges of small parcels would bury their patterns.
-const edge = (status: Status, colour: string) => ({ id: `${status}-edge`, source: 'zones', type: 'line', minzoom: 7, filter: byStatus(status), paint: { 'line-color': colour, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 10, 1.8], 'line-opacity': 0.9 } });
+const edge = (status: Status, colour: string) => ({ id: `${status}-edge`, source: 'land', 'source-layer': 'zones', type: 'line', minzoom: 7, filter: byStatus(status), paint: { 'line-color': colour, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 10, 1.8], 'line-opacity': 0.9 } });
 const byAgency = ['match', ['get', 'agency'], 'USFS', FOREST, GREEN];
-const pattern = (status: Status, opacity: number) => ({ id: status, source: 'zones', type: 'fill', filter: byStatus(status), paint: { 'fill-pattern': status, 'fill-opacity': opacity } });
+const pattern = (status: Status, opacity: number) => ({ id: status, source: 'land', 'source-layer': 'zones', type: 'fill', filter: byStatus(status), paint: { 'fill-pattern': status, 'fill-opacity': opacity } });
 
-/** Bottom to top. Sources are the parts of index.json; the images are MAP_IMAGES. */
+/** Bottom to top. The source layers are those of land.pmtiles; the images are MAP_IMAGES. */
 export const LAND_LAYERS = [
-  { id: 'parks', source: 'parks', type: 'fill', paint: { 'fill-color': '#e0559f', 'fill-opacity': 0.3 } },
-  { id: 'parks-edge', source: 'parks', type: 'line', paint: { 'line-color': '#b0307a', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.5] } },
-  { id: 'military-fill', source: 'military', type: 'fill', paint: { 'fill-color': '#7d8087', 'fill-opacity': 0.4 } },
-  { id: 'military', source: 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
-  { id: 'military-edge', source: 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
-  { id: 'open', source: 'open', type: 'fill', paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
-  { id: 'zones', source: 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency], 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'parks', source: 'land', 'source-layer': 'parks', type: 'fill', paint: { 'fill-color': '#e0559f', 'fill-opacity': 0.3 } },
+  { id: 'parks-edge', source: 'land', 'source-layer': 'parks', type: 'line', paint: { 'line-color': '#b0307a', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.5] } },
+  { id: 'military-fill', source: 'land', 'source-layer': 'military', type: 'fill', paint: { 'fill-color': '#7d8087', 'fill-opacity': 0.4 } },
+  { id: 'military', source: 'land', 'source-layer': 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
+  { id: 'military-edge', source: 'land', 'source-layer': 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
+  { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'zones', source: 'land', 'source-layer': 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency], 'fill-opacity': LAND_OPACITY.topo } },
   pattern('walk-in', 0.75),
   pattern('check', 1),
   pattern('no', 0.9),
-  { id: 'land-outline', source: 'land', type: 'line', minzoom: 9, paint: { 'line-color': ['match', ['get', 'agency'], 'USFS', '#4d5f0c', '#0f3f20'], 'line-width': 0.8 } },
+  { id: 'land-outline', source: 'land', 'source-layer': 'land', type: 'line', minzoom: 9, paint: { 'line-color': ['match', ['get', 'agency'], 'USFS', '#4d5f0c', '#0f3f20'], 'line-width': 0.8 } },
   edge('walk-in', VIOLET),
   edge('check', OCHRE),
   edge('no', RED),
-  // Office-wide notes are restrictions too, but outlining a whole office would mean nothing.
-  { id: 'special-rules', source: 'restrictions', type: 'line', minzoom: 7, filter: ['all', byStatus('open'), ['!=', ['get', 'kind'], 'override']], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#143d1c', 'line-width': 2, 'line-dasharray': [0.1, 2] } },
-  { id: 'offices', source: 'offices', type: 'line', paint: { 'line-color': '#6f6a62', 'line-width': 1, 'line-dasharray': [4, 2], 'line-opacity': 0.6 } },
-  { id: 'office-names', source: 'office-names', type: 'symbol', minzoom: 7, maxzoom: 10, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-max-width': 8 }, paint: { ...halo, 'text-color': '#6f6a62', 'text-opacity': 0.85 } },
-  { id: 'recsites', source: 'recsites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
-  { id: 'campgrounds', source: 'recsites', type: 'symbol', minzoom: 9, filter: isCampground, layout: { 'icon-image': 'recsite-camp', 'icon-allow-overlap': true } },
-  { id: 'recsite-names', source: 'recsites', type: 'symbol', minzoom: 12, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
+  { id: 'special-rules', source: 'land', 'source-layer': 'special', type: 'line', minzoom: 7, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#143d1c', 'line-width': 2, 'line-dasharray': [0.1, 2] } },
+  { id: 'unmapped', source: 'land', 'source-layer': 'unmapped', type: 'line', minzoom: 6, paint: { 'line-color': '#d97706', 'line-width': 1.8, 'line-dasharray': [5, 3] } },
+  { id: 'offices', source: 'land', 'source-layer': 'offices', type: 'line', paint: { 'line-color': '#6f6a62', 'line-width': 1, 'line-dasharray': [4, 2], 'line-opacity': 0.6 } },
+  { id: 'office-names', source: 'land', 'source-layer': 'labels', filter: ['==', ['get', 'kind'], 'office'], type: 'symbol', minzoom: 7, maxzoom: 10, layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 12, 'text-max-width': 8 }, paint: { ...halo, 'text-color': '#6f6a62', 'text-opacity': 0.85 } },
+  { id: 'recsites', source: 'land', 'source-layer': 'sites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
+  { id: 'campgrounds', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 9, filter: isCampground, layout: { 'icon-image': 'recsite-camp', 'icon-allow-overlap': true } },
+  { id: 'recsite-names', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 12, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
 ] as unknown as LayerSpecification[];
 
-/** The roads on the Motor Vehicle Use Maps. Above the USGS roads, which often trace the same ones. */
-export const FOREST_ROAD_LAYERS = [
+/** Above the USGS roads, which often trace the same lines: the roads on the Motor Vehicle Use Maps, and the warning about missing closures. */
+export const ABOVE_ROADS = [
   // Dots along the road, as on the printed maps: here a vehicle may leave it by more than its own length.
   { id: 'forest-roads-far', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 10, filter: ['get', 'far'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#c2410c', 'line-width': 7, 'line-dasharray': [0.1, 2.2] } },
   { id: 'forest-roads-case', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 12, 3.6], 'line-opacity': 0.8 } },
   { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 12, 1.7] } },
+  { id: 'unmapped-names', source: 'land', 'source-layer': 'labels', type: 'symbol', minzoom: 8, filter: ['==', ['get', 'kind'], 'unmapped'], layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 13, 'text-max-width': 11 }, paint: { ...halo, 'text-color': '#8a3d06', 'text-halo-width': 2 } },
 ] as unknown as LayerSpecification[];
 
 const isCluster = ['has', 'point_count'];

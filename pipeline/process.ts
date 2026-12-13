@@ -1,4 +1,4 @@
-import { bbox, bboxClip, booleanPointInPolygon, circle, difference, featureCollection, polygon, union } from '@turf/turf';
+import { area, bbox, bboxClip, booleanPointInPolygon, circle, difference, featureCollection, flatten, point, pointOnFeature, polygon, union } from '@turf/turf';
 import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -14,13 +14,15 @@ type Poly = Polygon | MultiPolygon;
 type PolyFeature = Feature<Poly, any>;
 export type RestrictionFeature = Feature<Poly, Restriction & { source: string }>;
 type OfficeFeature = Feature<Poly, { name: string; url: string }>;
-type DistrictFeature = Feature<Poly, { forest: string; district: string; rules?: Restriction[] }>;
+type DistrictFeature = Feature<Poly, { forest: string; district: string; rules?: Restriction[]; unmapped?: true }>;
 export interface Override {
   match: { source?: string; name?: string; fieldOffice?: string; forest?: string; district?: string };
   status?: Status;
   note: string;
   sourceUrl: string;
   checkedOn: string;
+  expires?: string; // the last day of the order, if it has one
+  unmapped?: true; // a closure the map cannot draw; the district gets an outline
 }
 
 const STATUSES: Status[] = ['open', 'walk-in', 'check', 'no'];
@@ -92,12 +94,15 @@ export function developedSites(sites: Feature<Point, any>[], districts: District
  * Closures come back as areas, and leave the forest's wilderness walk-in.
  */
 export function forestOverrides(districts: DistrictFeature[], wilderness: PolyFeature[], overrides: Override[]): RestrictionFeature[] {
-  return overrides.filter(({ match }) => match.forest || match.district).flatMap(({ match, status = 'open', note, sourceUrl }) => {
+  return overrides.filter(({ match }) => match.forest || match.district).flatMap(({ match, status = 'open', note, sourceUrl, unmapped }) => {
     const found = districts.filter(({ properties: p }) => (match.forest ? p.forest === match.forest : p.district === match.district));
     if (!found.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);
     const rule: Restriction = { kind: 'override', name: match.district ?? FORESTS[match.forest!].name, status, note, sourceUrl };
     if (status === 'open') {
-      for (const { properties: p } of found) (p.rules ??= []).push(rule);
+      for (const { properties: p } of found) {
+        (p.rules ??= []).push(rule);
+        if (unmapped) p.unmapped = true;
+      }
       return [];
     }
     return found.flatMap((d) => {
@@ -181,6 +186,11 @@ export function zones(restrictions: RestrictionFeature[], agency: Agency): PolyF
   });
 }
 
+/** Rules whose order has run out: they may have been renewed, changed or dropped. */
+export function expiredRules(rules: { name: string; expires?: string }[], today: string): string[] {
+  return rules.filter((r) => r.expires && r.expires < today).map((r) => `${r.name} (${r.expires})`);
+}
+
 function containment(features: PolyFeature[]): (p: LngLat) => boolean {
   const pieces = toPieces(features);
   return (p) => pieces.some((piece) => contains(piece, p));
@@ -250,10 +260,15 @@ function main() {
     }
   }
   // Areas BLM publishes no polygon for.
-  const drawnAreas = feats('rules/areas.geojson').map((f) => ({ ...f, properties: { source: 'override', kind: 'override', ...f.properties } }) as RestrictionFeature & { properties: { agency?: Agency } });
+  const drawnAreas = feats('rules/areas.geojson').map((f) => ({ ...f, properties: { source: 'override', kind: 'override', ...f.properties } }) as RestrictionFeature & { properties: { agency?: Agency; expires?: string } });
   restrictions.push(...drawnAreas.filter((f) => f.properties.agency !== 'USFS'));
   // Area overrides that match nothing inside the bounding box are an error, so apply before clipping.
   const overrides: Override[] = read('rules/overrides.json');
+  const expired = expiredRules([
+    ...overrides.map(({ match, expires }) => ({ name: Object.values(match).join(' '), expires })),
+    ...drawnAreas.map((f) => ({ name: f.properties.name, expires: f.properties.expires })),
+  ], new Date().toISOString().slice(0, 10));
+  if (expired.length) console.warn(`\nWARNING: these rules have expired. Check their pages, then update rules/ and the Recheck list in docs/data-notes.md:\n  ${expired.join('\n  ')}\n`);
   restrictions = applyOverrides(restrictions, offices, overrides.filter(({ match }) => !match.forest && !match.district));
   clipAreas('restrictions', restrictions, 'blm');
 
@@ -319,7 +334,34 @@ function main() {
   const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
   const by = (agency: Agency, features: PolyFeature[]) => features.map((f) => ({ ...f, properties: { ...f.properties, agency } }));
   const both = (blm: PolyFeature[], usfs: PolyFeature[]) => JSON.stringify(featureCollection([...by('BLM', blm), ...by('USFS', usfs)]));
-  writeFileSync(`${WORK}/index.json`, `{"land":${both(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/usfs-s.geojson`))},"restrictions":${both(simplified, fsSimplified)},"offices":${part('offices')},"districts":${part('districts')},"recsites":${part('recsites')},"military":${part('military')},"parks":${part('parks')},"open":${both(open, fsOpen)},"zones":${JSON.stringify(featureCollection([...drawn, ...fsDrawn]))}}`);
+  writeFileSync(`${WORK}/index.json`, `{"land":${both(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/usfs-s.geojson`))},"restrictions":${both(simplified, fsSimplified)},"offices":${part('offices')},"districts":${part('districts')},"recsites":${part('recsites')},"military":${part('military')},"parks":${part('parks')},"open":${both(open, fsOpen)}}`);
+
+  console.log('Map tiles');
+  // Everything the map draws, so that it can appear before index.json has loaded.
+  const allDistricts = feats(`${WORK}/districts-s.geojson`) as DistrictFeature[];
+  // One label per area, on its largest piece, or islands and tiles would each repeat the name. None for mere border slivers.
+  const label = (f: PolyFeature, kind: string, text: string) => {
+    const main = flatten(f).features.reduce((a, b) => (area(b) > area(a) ? b : a));
+    return area(main) > 4e7 ? [point(pointOnFeature(main).geometry.coordinates, { kind, text })] : [];
+  };
+  const bare = (features: PolyFeature[]) => features.map(({ geometry }) => ({ type: 'Feature' as const, geometry, properties: {} }));
+  const unmapped = allDistricts.filter((f) => f.properties.unmapped);
+  const layers: Record<string, Feature[]> = {
+    open: [...by('BLM', bare(open)), ...by('USFS', bare(fsOpen))],
+    zones: [...drawn, ...fsDrawn],
+    land: [...by('BLM', bare(feats(`${WORK}/blm-s.geojson`))), ...by('USFS', bare(feats(`${WORK}/usfs-s.geojson`)))],
+    // Office-wide notes are restrictions too, but outlining a whole office would mean nothing.
+    special: bare([...simplified, ...fsSimplified].filter(({ properties: p }) => p.status === 'open' && p.kind !== 'override')),
+    military: bare(feats(`${WORK}/military-s.geojson`)),
+    parks: bare(feats(`${WORK}/parks-s.geojson`)),
+    offices: bare(feats(`${WORK}/offices-s.geojson`)),
+    unmapped: bare(unmapped),
+    sites: read(`${WORK}/recsites-s.geojson`).features,
+    labels: [...feats(`${WORK}/offices-s.geojson`).flatMap((f) => label(f, 'office', f.properties.name)), ...unmapped.flatMap((f) => label(f, 'unmapped', 'Closures not mapped, check before you go'))],
+  };
+  for (const [name, features] of Object.entries(layers)) save(`${WORK}/tiles-${name}.geojson`, features);
+  execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/land.pmtiles`, '-Z4', '-z12', '-r1', '--no-feature-limit', '--no-tile-size-limit', '--no-simplification-of-shared-nodes',
+    ...Object.keys(layers).flatMap((name) => ['-L', `${name}:${WORK}/tiles-${name}.geojson`])], { stdio: ['ignore', 'ignore', 'inherit'] });
 
   console.log('Checking output against the downloads at 100,000 points');
   const points = samplePoints(100_000);
@@ -364,7 +406,7 @@ function main() {
   writeFileSync(`${WORK}/manifest.json`, JSON.stringify(manifest, null, 2));
 
   // Publish only now that every step has succeeded.
-  for (const file of ['index.json', 'manifest.json', 'forest-roads.pmtiles']) {
+  for (const file of ['index.json', 'manifest.json', 'land.pmtiles', 'forest-roads.pmtiles']) {
     renameSync(`${WORK}/${file}`, `${OUT}/${file}`);
     console.log(`  ${OUT}/${file}: ${(statSync(`${OUT}/${file}`).size / 1e6).toFixed(1)} MB`);
   }

@@ -45,6 +45,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 .land.usfs.open { border-color: #4d5f0c; }
 #legend .land.dotted { border: 2px dotted #143d1c; }
 #legend .route { flex: none; width: 24px; height: 0; margin-top: 9px; border-top: 2px dashed #4a2410; }
+#legend .route.unmapped { border-top-color: #d97706; }
 #legend .route.forest { border-top-style: solid; }
 #legend .route.far { border-top: 5px dotted #c2410c; }
 
@@ -89,6 +90,9 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 #legend .pins { display: flex; flex-wrap: wrap; gap: 6px 14px; max-width: 440px; padding: 6px 12px 12px; }
 #legend .pins span { display: flex; align-items: center; gap: 5px; }
 #legend .pins img { height: 22px; }
+
+.loading { padding: 16px; }
+[hidden] { display: none !important; }
 
 /* Hover card */
 #hover { position: absolute; z-index: 2; width: 260px; overflow: hidden; font-size: 13px; pointer-events: none; background: #fff; border: 1px solid #a49d92; border-radius: 6px; box-shadow: 0 2px 8px #0003; }

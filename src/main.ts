@@ -6,7 +6,7 @@ import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { createMap, fitTo, lngLatAt, onMapClick, onMove, setNearestLine, setPin, showLand, showPoint, showSpots, spotAt, surface } from './map.ts';
 import { loadSpots, placeSpots } from './spots.ts';
 import { setCssPatterns } from './style.ts';
-import type { LngLat, Spot } from './types.ts';
+import type { LngLat, PlacedSpot, Spot } from './types.ts';
 import { el } from './ui/el.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
 import { renderInfo } from './ui/infoPanel.ts';
@@ -21,30 +21,38 @@ const mapEl = document.getElementById('map')!;
 setCssPatterns();
 createMap(mapEl);
 
-async function load<T>(file: string): Promise<T> {
-  const res = await fetch(`data/${file}`);
+async function load<T>(file: string, priority?: RequestPriority): Promise<T> {
+  const res = await fetch(`data/${file}`, { priority });
   if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
   return res.json();
 }
 
-function start(index: IndexFile, builtAt: string, saved: Spot[]) {
-  const land = new LandIndex(index);
-  const spots = placeSpots(saved, land);
+function start(builtAt: string, details: Promise<[IndexFile, Spot[]]>) {
+  let land: LandIndex | undefined; // undefined until the details have loaded; the map is already usable
+  let spots: PlacedSpot[] = [];
+  let latest = 0;
   const panel = createPanel(document.getElementById('panel')!, clear);
 
-  function select(lngLat: LngLat, fly: boolean, spot?: Spot) {
+  async function select(lngLat: LngLat, fly: boolean, spot?: Spot) {
+    const turn = ++latest;
+    hover.hide();
+    setPin(lngLat);
+    if (!land) {
+      panel.show(el('p', { className: 'loading', textContent: 'Loading the details…' }));
+      await ready;
+      if (turn !== latest || !land) return; // another place was chosen, or the panel closed, meanwhile
+    }
     const report = land.report(lngLat);
     const { nearestBlm, nearestOpen } = report;
     const target = (nearestBlm && !(nearestOpen && nearestOpen.miles < nearestBlm.miles) ? nearestBlm : nearestOpen)?.point ?? null;
-    setPin(lngLat);
     setNearestLine(lngLat, target);
-    hover.hide();
     panel.show(renderInfo(report, lngLat, { onShowBoth: () => fitTo([lngLat, target!], panel.covered()) }, spot));
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
 
   function clear() {
+    latest++;
     setPin(null);
     setNearestLine([0, 0], null);
     history.replaceState(null, '', location.pathname);
@@ -55,31 +63,43 @@ function start(index: IndexFile, builtAt: string, saved: Spot[]) {
     if (coords && 'lngLat' in coords) select(coords.lngLat, true);
   }
 
-  if (spots.length) showSpots(spots);
   const hover = createHoverCard(surface(), mapEl, (x, y) => {
+    if (!land) return null;
     const spot = spots[spotAt(x, y) ?? -1];
     return cardContent(land.report(spot?.lngLat ?? lngLatAt(x, y)), spot);
   }, panel.covered);
   onMove(hover.hide);
-  const toolbar = el('div', { id: 'toolbar' },
-    ...createLayersMenu(builtAt, spots.length > 0, hover.setEnabled),
-    ...(spots.length ? createSpotList(spots, (spot) => select(spot.lngLat, true, spot)) : []),
-    ...createRules());
-  mapEl.append(el('div', { id: 'tools' }, createSearchBox(({ lngLat }) => select(lngLat, true)), toolbar), createLegend(spots.length > 0));
+
+  const rules = createRules();
+  const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(builtAt, hover.setEnabled), ...rules);
+  let legend = createLegend(false);
+  mapEl.append(el('div', { id: 'tools' }, createSearchBox(({ lngLat }) => select(lngLat, true)), toolbar), legend);
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
   addEventListener('hashchange', selectFromHash);
+
+  const ready = details.then(([index, saved]) => {
+    land = new LandIndex(index);
+    spots = placeSpots(saved, land);
+    if (!spots.length) return;
+    showSpots(spots);
+    rules[0].before(...createSpotList(spots, (spot) => select(spot.lngLat, true, spot)));
+    document.getElementById('spots-toggle')!.hidden = false;
+    const withPins = createLegend(true);
+    legend.replaceWith(withPins);
+    legend = withPins;
+  });
   selectFromHash();
+  return ready;
 }
 
 try {
-  const [index, manifest, spots] = await Promise.all([
-    load<IndexFile>('index.json'),
-    load<{ builtAt: string }>('manifest.json'),
-    loadSpots(),
-  ]);
-  await showLand(index);
-  start(index, manifest.builtAt, spots);
+  const details = Promise.all([load<IndexFile>('index.json', 'low'), loadSpots()]);
+  details.catch(() => {}); // reported below, once the map is up
+  const [manifest] = await Promise.all([load<{ builtAt: string }>('manifest.json'), showLand()]);
+  await start(manifest.builtAt, details);
+  // Last, so that saving everything for offline use never slows down the first visit.
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('Offline use is unavailable:', error));
 } catch (error) {
   console.error(error);
-  mapEl.append(el('p', { className: 'error', textContent: 'Could not load the BLM data. Run "npm run data:all", then reload.' }));
+  mapEl.append(el('p', { className: 'error', textContent: 'Could not load the land data. Check your connection and reload. If you run this yourself, see "Refresh the land data" in the README.' }));
 }

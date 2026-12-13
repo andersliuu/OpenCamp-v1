@@ -2,13 +2,14 @@ import { onTrouble, setBaseMap, setSpotsVisible, setVisible, type BaseMap, type 
 import { el } from './el.ts';
 
 /** builtAt is the ISO date the BLM data was downloaded. */
-export function createLayersMenu(builtAt: string, hasSpots: boolean, setPreviews: (on: boolean) => void): HTMLElement[] {
+export function createLayersMenu(builtAt: string, setPreviews: (on: boolean) => void): HTMLElement[] {
   const previews = localStorage.getItem('hover-previews') !== 'off';
   setPreviews(previews);
   const toggle = (label: string, checked: boolean, onToggle: (on: boolean) => void) => {
     const input = el('input', { type: 'checkbox', checked, onchange: () => onToggle(input.checked) });
     return el('label', {}, input, label);
   };
+  const spots = Object.assign(toggle('My spots', true, setSpotsVisible), { id: 'spots-toggle', hidden: true }); // shown once there are any
   const baseMaps: [BaseMap, string][] = [['topo', 'Topo'], ['imagery', 'Imagery'], ['none', 'None']];
   const notes: [OnlineLayer[], string][] = [
     [['topo', 'imagery'], 'Parts of the base map did not load.'],
@@ -25,7 +26,7 @@ export function createLayersMenu(builtAt: string, hasSpots: boolean, setPreviews
     el('fieldset', {}, el('legend', { textContent: 'Base map' }), ...baseMaps.map(([value, label]) =>
       el('label', {}, el('input', { type: 'radio', name: 'base', checked: value === 'topo', onchange: () => setBaseMap(value) }), label))),
     el('fieldset', {}, el('legend', { textContent: 'Show' }),
-      ...(hasSpots ? [toggle('My spots', true, setSpotsVisible)] : []),
+      spots,
       toggle('BLM routes (zoom in)', true, (on) => setVisible('blm-roads', on)),
       toggle('Other public land', false, (on) => setVisible('other', on)),
       toggle('Hover previews', previews, (on) => { localStorage.setItem('hover-previews', on ? 'on' : 'off'); setPreviews(on); })),

@@ -172,10 +172,44 @@ No California forest was found with the 300 ft corridor common elsewhere.
 
 **San Bernardino** is now the John Wayne National Forest on the Forest Service's site; the data still has the old name.
 
-**Sizes.** `index.json` went from 15.3 to 29.5 MB (3.1 to 6.5 MB compressed). The roads are vector tiles (`forest-roads.pmtiles`, 6.5 MB, read in pieces as you zoom in), against 14.9 MB as GeoJSON. Time until the land is drawn, base map blocked:
+**Sizes.** `index.json` went from 15.3 to 29.5 MB (3.1 to 6.5 MB compressed). The roads are vector tiles (`forest-roads.pmtiles`, 6.5 MB, read in pieces as you zoom in), against 14.9 MB as GeoJSON. That made the land appear after 7 s on a slow connection instead of 4 s, so the next day the drawing moved to tiles as well.
 
-| Connection | Before | After |
-|---|---|---|
-| no limit | 0.29 s | 0.41 s |
-| 50 Mbps | 0.89 s | 1.54 s |
-| 10 Mbps, processor slowed 4 times | 4.04 s | 7.09 s |
+## Land tiles and offline use (2026-12-13)
+
+`land.pmtiles` (10.1 MB, read in pieces) holds everything the map draws. `index.json` (26.2 MB, 5.7 MB compressed) only answers clicks, and loads behind the map. Median of three first visits, base map blocked:
+
+| Connection | | Land drawn | Clicks answered |
+|---|---|---|---|
+| 50 Mbps | before | 2.35 s | 2.32 s |
+| | after | 1.11 s | 1.82 s |
+| 10 Mbps, processor slowed 4 times | before | 7.64 s | 7.66 s |
+| | after | 1.52 s | 6.42 s |
+
+`src/sw.js` then saves the whole app, about 47 MB, so it opens without a connection. Its cache is named after the contents of the build, so every new version replaces the old one by itself.
+
+## Recheck
+
+Rules with an end date, soonest first. `npm run data:process` prints a warning once one has passed. The dates are the `expires` fields in `rules/`.
+
+| Ends | Rule |
+|---|---|
+| **2026-12-15** | **Angeles National Forest: stay limits** |
+| 2027-06-05 | Kern River district: Chico Flat |
+| 2027-07-03 | Inyo: stay limits and restriction areas |
+| 2027-07-29 | Mount Shasta Plantation |
+| 2027-08-15 | Six Rivers: stay limits |
+| 2027-09-05 | Nacimiento-Fergusson Road |
+| 2027-09-30 | Shasta-Trinity: stay limits; McCloud River Loop |
+| 2027-10-08 | Mendocino: stay limits |
+| 2027-11-30 | Kings River Scenic Byway |
+| 2027-12-18 | Sierra: stay limits |
+| 2028-06-26 | Lassen: stay limits |
+| 2028-06-30 | Truckee and Sierraville districts: restricted areas |
+| 2028-07-16 | Cleveland: stay limits |
+| 2028-08-20 | Klamath: stay limits |
+| 2028-08-31 | San Bernardino (John Wayne): stay limits |
+| 2029-03-23 | Carson district: staging areas |
+| 2029-04-08 | Humboldt-Toiyabe: stay limits |
+| 2031-03-05 | Twin Lakes, Bridgeport |
+
+No end date, so look at each refresh: the West Mojave route closure.

@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The land data is included. With no internet, the land, clicking, place names, coordinates and your own spots still work; the background map, roads and online search do not.
+Open http://localhost:5173. The land data is included. With no internet, the land, clicking, place names, coordinates and your own spots still work; the background map, USGS roads, BLM routes and online search do not. The live map saves itself (about 47 MB) on the first visit, so it opens offline from then on.
 
 ## Refresh the land data
 
@@ -30,7 +30,7 @@ Takes about five minutes. If a server fails or the result looks wrong, it stops 
 Also check by hand at each refresh:
 
 - **West Mojave route closure** (https://www.blm.gov/california/wmrnp). It is a court order and can change any day. Update the note in `pipeline/process.ts` and the text in `src/ui/rulesPanel.ts`.
-- **Local rules:** see `rules/README.md`.
+- **Local rules:** see `rules/README.md`. The refresh warns about orders that have run out; `docs/data-notes.md` lists their dates under Recheck.
 
 **February 1, 2027:** BLM shuts off its old national map addresses. This project already uses the new ones (`gis.blm.gov/natl/...`), so nothing should change. If a download fails, look at `pipeline/sources.ts`.
 
@@ -74,7 +74,7 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 
 - **Not a legal guarantee.** Boundaries are approximate, and the BLM field office has the final word.
 - **Temporary closures, fire restrictions and road conditions are not shown.** Green can still be closed.
-- **National Forest closures are only partly drawn.** Some are known only from a PDF map or a description. The panel names those for the ranger district; `rules/README.md` lists them.
+- **National Forest closures are only partly drawn.** Some are known only from a PDF map or a description. Those ranger districts have an amber dashed outline, and the panel says what is missing; `rules/README.md` lists them.
 - The Forest Service's road data has almost no roads for Modoc and Six Rivers. Use those forests' own Motor Vehicle Use Maps.
 - Forest Service campgrounds and trailheads are points, so each is drawn as a circle: 200 m, or as wide as the forest's own no-camping distance.
 - Many areas say "Rules not confirmed, call the field office": no BLM page with their camping rules was found.

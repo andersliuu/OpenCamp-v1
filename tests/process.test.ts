@@ -1,6 +1,6 @@
 import { bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, closureAreas, countMismatches, developedSites, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, zones, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, closureAreas, countMismatches, developedSites, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -184,12 +184,19 @@ describe('National Forests', () => {
   const rule = { note: 'N', sourceUrl: 'https://x', checkedOn: '2026-12-12' };
   test('a note goes into the district record; a closure becomes an area, except in wilderness', () => {
     const districts = [square({ forest: 'Sierra National Forest', district: 'A' }), square({ forest: 'Sierra National Forest', district: 'B' }, 1, 2)];
-    const areas = forestOverrides(districts, [square({}, 0, 0.5)], [{ match: { district: 'A' }, ...rule }, { match: { forest: 'Sierra National Forest' }, status: 'no', ...rule }]);
+    const areas = forestOverrides(districts, [square({}, 0, 0.5)], [{ match: { district: 'A' }, unmapped: true, ...rule }, { match: { forest: 'Sierra National Forest' }, status: 'no', ...rule }]);
     expect(districts.map((d) => d.properties.rules?.length)).toEqual([1, undefined]);
+    expect(districts.map((d) => d.properties.unmapped)).toEqual([true, undefined]);
     expect(areas.map((a) => [a.properties.status, bboxOf(a)[0]])).toEqual([['no', 0.5], ['no', 1]]);
   });
 
   test('a rule for an unknown forest or district is an error', () => {
     expect(() => forestOverrides([], [], [{ match: { district: 'Gone' }, ...rule }])).toThrow('matches nothing');
   });
+});
+
+test('a rule is expired from the day after its last day', () => {
+  const rules = [{ name: 'A', expires: '2026-12-15' }, { name: 'B' }, { name: 'C', expires: '2027-01-01' }];
+  expect(expiredRules(rules, '2026-12-15')).toEqual([]);
+  expect(expiredRules(rules, '2026-12-16')).toEqual(['A (2026-12-15)']);
 });

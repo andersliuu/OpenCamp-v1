@@ -2,7 +2,7 @@
 
 The BLM entries were filled from BLM pages on 2026-12-10, the National Forest ones from Forest Service orders and pages on 2026-12-12. Re-check them when refreshing the data, starting with the West Mojave court order (https://www.blm.gov/california/wmrnp).
 
-- `overrides.json` changes an area that is already in the data: `[{ match: { source, name } | { fieldOffice } | { forest } | { district }, status?, note, sourceUrl, checkedOn }]`. `source` is a key from `pipeline/sources.ts`. Without `status`, only the note changes.
+- `overrides.json` changes an area that is already in the data: `[{ match: { source, name } | { fieldOffice } | { forest } | { district }, status?, note, sourceUrl, checkedOn, expires?, unmapped? }]`. `expires` is the last day of the order. `unmapped` marks a district with a closure the map cannot draw, and gives it an amber outline. `source` is a key from `pipeline/sources.ts`. Without `status`, only the note changes.
 - `areas.geojson` holds areas no polygon is published for, with `name`, `status`, `note`, `sourceUrl` and `checkedOn`; National Forest ones also have `agency: "USFS"`.
 
 `npm run data:process` stops if an entry matches nothing or has a status other than `open`, `walk-in`, `check` or `no`.
