@@ -76,7 +76,7 @@ export const LAND_LAYERS = [
   pattern('walk-in', 0.75),
   pattern('check', 1),
   pattern('no', 0.9),
-  { id: 'blm-outline', source: 'blm', type: 'line', minzoom: 9, paint: { 'line-color': '#1c5c33', 'line-width': 0.8 } },
+  { id: 'blm-outline', source: 'blm', type: 'line', minzoom: 9, paint: { 'line-color': '#0f3f20', 'line-width': 0.8 } },
   edge('walk-in', VIOLET),
   edge('check', OCHRE),
   edge('no', RED),
