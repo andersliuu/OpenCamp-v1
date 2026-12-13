@@ -97,6 +97,14 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 - Water and services come from OpenStreetMap volunteers. Some are missing, seasonal or gone; do not rely on a single tap. Only places in California are included, so near the border something closer may be in the next state.
 - California only.
 
+## Publish the live map
+
+```sh
+npm run publish:site
+```
+
+This tests and builds your last commit and puts it on the `gh-pages` branch. Your saved places are never included.
+
 ## Data sources
 
 | What | Source | Licence |
