@@ -4,12 +4,14 @@ import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, 
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LngLatBoundsLike, PointLike } from 'maplibre-gl';
+import { Protocol } from 'pmtiles';
 import type { IndexFile } from './geo/landIndex.ts';
 import { fetchRetrying } from './retry.ts';
-import { LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SPOT_LAYERS } from './style.ts';
+import { FOREST_ROAD_LAYERS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SPOT_LAYERS } from './style.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
 
 setWorkerUrl(workerUrl);
+addProtocol('pmtiles', new Protocol().tile);
 addProtocol('retry', async ({ url }, { signal }) => ({ data: await fetchRetrying(url.replace('retry://', ''), signal) }));
 
 export type BaseMap = 'topo' | 'imagery' | 'none';
@@ -72,7 +74,8 @@ export function createMap(el: HTMLElement): MapLibreMap {
 export async function showLand(index: IndexFile): Promise<void> {
   await styleReady; // not 'load', which waits for every tile of the slowest server
   await addImages();
-  for (const key of ['parks', 'military', 'blm', 'open', 'zones', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
+  map.addSource('forest-roads', { type: 'vector', url: `pmtiles://${new URL('data/forest-roads.pmtiles', location.href)}`, attribution: 'Forests: USFS' });
+  for (const key of ['parks', 'military', 'land', 'open', 'zones', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
   // One label per office, on its largest piece, or islands and map tiles would each repeat the name. None for mere border slivers.
   const labels = index.offices.features.flatMap((f) => {
     const main = flatten(f).features.reduce((a, b) => (area(b) > area(a) ? b : a));
@@ -80,6 +83,7 @@ export async function showLand(index: IndexFile): Promise<void> {
   });
   map.addSource('office-names', { type: 'geojson', data: featureCollection(labels) });
   for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads-far'); // roads stay on top
+  for (const layer of FOREST_ROAD_LAYERS) map.addLayer(layer, 'blm-roads');
 }
 
 async function addImages(): Promise<void> {
@@ -145,6 +149,12 @@ export function onMapClick(callback: (lngLat: LngLat, spot?: number) => void): v
     callback([lng, lat], hit?.properties.i);
   });
 }
+
+/** The bare map without its controls, the saved spot under a pixel of it, and its movements: for the hover card. */
+export const surface = () => map.getCanvasContainer();
+export const lngLatAt = (x: number, y: number): LngLat => map.unproject([x, y]).wrap().toArray();
+export const spotAt = (x: number, y: number): number | undefined => (map.getLayer('spots') ? map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['spots'] })[0]?.properties.i : undefined);
+export const onMove = (callback: () => void) => map.on('movestart', callback);
 
 /** Flies to the point, or just pans if it is hidden. covered is how many pixels of the map's bottom the phone sheet hides. */
 export function showPoint(lngLat: LngLat, fly: boolean, covered: number): void {

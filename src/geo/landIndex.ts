@@ -1,16 +1,17 @@
 import { bearing, distance } from '@turf/turf';
 import type { FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
-import type { LngLat, Nearest, PointReport, Restriction, Status } from '../types.ts';
+import type { Agency, LngLat, Nearest, PointReport, Restriction, Status } from '../types.ts';
 import { contains, crosses, isSliver, toPieces, type Piece } from './pieces.ts';
 
 type Areas<P> = FeatureCollection<Polygon | MultiPolygon, P>;
 export interface IndexFile {
-  blm: Areas<any>;
-  open: Areas<any>;
-  zones: Areas<{ status: Status }>;
-  restrictions: Areas<Restriction>;
+  land: Areas<{ agency: Agency }>;
+  open: Areas<{ agency: Agency }>;
+  zones: Areas<{ status: Status; agency: Agency }>;
+  restrictions: Areas<Restriction & { agency: Agency }>;
   offices: Areas<{ name: string; url: string }>;
-  recsites: FeatureCollection<Point, { name: string; type: string }>;
+  districts: Areas<{ forest: string; district: string; rules?: Restriction[] }>;
+  recsites: FeatureCollection<Point, { name: string; type: string; agency: Agency }>;
   military: Areas<{ name: string | null }>;
   parks: Areas<{ name: string | null }>;
 }
@@ -19,61 +20,65 @@ const SEVERITY: Status[] = ['open', 'walk-in', 'check', 'no'];
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 export class LandIndex {
-  #blm; #blmToVisit; #open; #restrictions; #offices; #campgrounds; #military; #parks;
+  #land; #blmToVisit; #open; #restrictions; #offices; #districts; #campgrounds; #military; #parks;
 
   constructor(data: IndexFile) {
-    this.#blm = toPieces(data.blm.features);
-    this.#blmToVisit = this.#blm.filter((b) => !isSliver(b.polygon));
+    this.#land = toPieces(data.land.features);
+    this.#blmToVisit = this.#land.filter((l) => l.properties.agency === 'BLM' && !isSliver(l.polygon));
     this.#open = toPieces(data.open.features);
     this.#restrictions = toPieces(data.restrictions.features);
     this.#offices = toPieces(data.offices.features);
+    this.#districts = toPieces(data.districts.features);
     this.#military = toPieces(data.military.features);
     this.#parks = toPieces(data.parks.features);
     this.#campgrounds = data.recsites.features.filter((f) => /^Camp(ground|site)/.test(f.properties.type));
   }
 
   report(p: LngLat): PointReport {
-    const onBlm = this.#blm.some((b) => contains(b, p));
+    const agency = this.#land.find((l) => contains(l, p))?.properties.agency ?? null;
+    const district = agency === 'USFS' ? this.#districts.find((d) => contains(d, p))?.properties : undefined;
     const found = new Map<string, Restriction>();
-    if (onBlm) {
+    if (agency) {
       for (const piece of this.#restrictions) {
-        if (!contains(piece, p)) continue;
+        if (piece.properties.agency !== agency || !contains(piece, p)) continue;
         const { kind, name, status, note, sourceUrl } = piece.properties;
         found.set(kind + name, { kind, name, status, ...(note && { note }), ...(sourceUrl && { sourceUrl }) });
       }
     }
-    const restrictions = [...found.values()];
-    const status = onBlm ? SEVERITY[Math.max(0, ...restrictions.map((r) => SEVERITY.indexOf(r.status)))] : null;
+    const restrictions = [...found.values(), ...(district?.rules ?? [])];
+    const status = agency ? SEVERITY[Math.max(0, ...restrictions.map((r) => SEVERITY.indexOf(r.status)))] : null;
     return {
-      onBlm,
+      agency,
       status,
-      military: onBlm ? null : this.#military.find((m) => contains(m, p))?.properties ?? null,
-      park: onBlm ? null : this.#parks.find((k) => contains(k, p))?.properties ?? null,
+      military: agency ? null : this.#military.find((m) => contains(m, p))?.properties ?? null,
+      park: agency ? null : this.#parks.find((k) => contains(k, p))?.properties ?? null,
       fieldOffice: this.#offices.find((o) => contains(o, p))?.properties ?? null,
+      forest: district ? { forest: district.forest, district: district.district } : null,
       restrictions,
       campground: this.#campgrounds.find((c) => distance(p, c, { units: 'meters' }) <= 200)?.properties.name ?? null,
-      nearestBlm: onBlm ? null : this.#nearest(this.#blmToVisit, p),
+      nearestBlm: agency ? null : this.#nearest(this.#blmToVisit, p),
       nearestOpen: status === 'open' ? null : this.#nearest(this.#open, p),
     };
   }
 
-  #nearest(pieces: Piece<unknown>[], p: LngLat): Nearest | null {
+  #nearest(pieces: Piece<{ agency: Agency }>[], p: LngLat): Nearest | null {
     const found = nearest(pieces, p);
     if (!found) return null;
     // BLM and military land often share an edge, so stop about 30 m short of it: touching is not crossing.
     const gap = Math.hypot(found.point[0] - p[0], found.point[1] - p[1]);
     const t = Math.max(0, 1 - 0.0003 / (gap || 1));
     const end: LngLat = [p[0] + (found.point[0] - p[0]) * t, p[1] + (found.point[1] - p[1]) * t];
-    return { ...found, crossesMilitary: this.#military.some((m) => crosses(m, p, end)) };
+    const { piece, ...place } = found;
+    return { ...place, agency: piece.properties.agency, crossesMilitary: this.#military.some((m) => crosses(m, p, end)) };
   }
 }
 
 /** The closest point on any edge. Assumes p is outside all the pieces. */
-function nearest(pieces: Piece<unknown>[], p: LngLat): Omit<Nearest, 'crossesMilitary'> | null {
+function nearest<P>(pieces: Piece<P>[], p: LngLat): (Omit<Nearest, 'crossesMilitary' | 'agency'> & { piece: Piece<P> }) | null {
   // shortcut: flat-earth distances pick the closest edge, so far-off ones (100+ miles) may be slightly wrong; use turf if that matters
   const k = Math.cos((p[1] * Math.PI) / 180);
   const gap = ({ w, s, e, n }: Piece<unknown>) => Math.hypot(Math.max(w - p[0], 0, p[0] - e) * k, Math.max(s - p[1], 0, p[1] - n));
-  let best = Infinity, point: LngLat | null = null;
+  let best = Infinity, point: LngLat | null = null, closest: Piece<P> | null = null;
   for (const { piece, d } of pieces.map((piece) => ({ piece, d: gap(piece) })).sort((a, b) => a.d - b.d)) {
     if (d >= best) break;
     for (const ring of piece.polygon.coordinates) {
@@ -82,9 +87,9 @@ function nearest(pieces: Piece<unknown>[], p: LngLat): Omit<Nearest, 'crossesMil
         const [dx, dy] = [(ring[i][0] - p[0]) * k - ax, ring[i][1] - p[1] - ay];
         const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
         const [x, y] = [ax + t * dx, ay + t * dy];
-        if (Math.hypot(x, y) < best) { best = Math.hypot(x, y); point = [p[0] + x / k, p[1] + y]; }
+        if (Math.hypot(x, y) < best) { best = Math.hypot(x, y); point = [p[0] + x / k, p[1] + y]; closest = piece; }
       }
     }
   }
-  return point && { point, miles: distance(p, point, { units: 'miles' }), bearing: COMPASS[Math.round((bearing(p, point) + 360) / 45) % 8] };
+  return point && closest && { piece: closest, point, miles: distance(p, point, { units: 'miles' }), bearing: COMPASS[Math.round((bearing(p, point) + 360) / 45) % 8] };
 }

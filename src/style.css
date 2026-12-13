@@ -32,6 +32,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 
 /* The four kinds of BLM land: green, yellow or red as in style.ts on a white map, plus a pattern. The tiles are set by setCssPatterns(). */
 .land { background-color: #94c7a7; }
+.land.usfs { background-color: #ced9a0; }
 .land.check { background-color: #fbe8a9; background-image: var(--check); border-color: #a8690f; }
 .land.walk-in { background-image: var(--walk-in); border-color: #4b3fb0; }
 .land.no { background-color: #edacb2; background-image: var(--no); border-color: #cf1f2e; }
@@ -41,8 +42,11 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 .band.military > div { background: #f1f1f2; }
 #legend .land, .chip .land { display: inline-block; flex: none; width: 24px; height: 16px; border-width: 1px; border-style: solid; }
 .land.open, .land.dotted { border-color: #0f3f20; }
+.land.usfs.open { border-color: #4d5f0c; }
 #legend .land.dotted { border: 2px dotted #143d1c; }
 #legend .route { flex: none; width: 24px; height: 0; margin-top: 9px; border-top: 2px dashed #4a2410; }
+#legend .route.forest { border-top-style: solid; }
+#legend .route.far { border-top: 5px dotted #c2410c; }
 
 #map { position: relative; flex: 1; min-height: 0; }
 .error { position: absolute; inset: 10px 10px auto; z-index: 3; padding: 12px; background: #fff; border: 2px solid #cf1f2e; border-radius: 6px; }
@@ -85,6 +89,20 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 #legend .pins { display: flex; flex-wrap: wrap; gap: 6px 14px; max-width: 440px; padding: 6px 12px 12px; }
 #legend .pins span { display: flex; align-items: center; gap: 5px; }
 #legend .pins img { height: 22px; }
+
+/* Hover card */
+#hover { position: absolute; z-index: 2; width: 260px; overflow: hidden; font-size: 13px; pointer-events: none; background: #fff; border: 1px solid #a49d92; border-radius: 6px; box-shadow: 0 2px 8px #0003; }
+#hover .band { padding: 8px 10px; }
+#hover .band strong { display: block; font-size: 14px; line-height: 1.3; }
+#hover .spot { padding: 8px 10px 6px; }
+#hover .spot b, #hover .spot span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hover .spot span, #hover .hint { color: var(--quiet); }
+#hover p, #hover ul { padding: 6px 10px 0; }
+#hover .hint { padding: 4px 10px 7px; font-size: 12px; }
+#hover li { display: flex; align-items: center; gap: 6px; }
+#hover li svg { flex: none; width: 15px; height: 15px; }
+@media (prefers-reduced-motion: no-preference) { #hover { animation: appear .1s; } }
+@keyframes appear { from { opacity: 0; } }
 
 /* Info panel */
 #panel { display: flex; flex-direction: column; width: 360px; background: #fff; border-left: 1px solid #a49d92; }
@@ -137,14 +155,14 @@ dialog > .primary { margin-top: 16px; }
 @media (max-width: 699px) {
   button, select, #layers label, #legend summary, .info footer button { min-height: 44px; }
   #map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
-  #map .maplibregl-ctrl-bottom-right { bottom: 60px; }
+  #map .maplibregl-ctrl-bottom-right { bottom: 68px; }
   #map .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; line-height: 44px; padding: 0 50px 0 14px; border-radius: 22px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; }
   #tools { max-width: calc(100% - 74px); }
   #layers { top: 112px; }
   #legend { right: 10px; }
-  #legend summary { gap: 4px; justify-content: space-between; min-height: 50px; padding: 0 10px; font-size: 12px; }
-  #legend summary > span { flex-direction: column; gap: 3px; }
+  #legend summary { gap: 4px; justify-content: space-between; min-height: 58px; padding: 0 10px; font-size: 12px; }
+  #legend summary > span { flex-direction: column; gap: 3px; align-self: start; padding-top: 7px; white-space: normal; text-align: center; line-height: 1.15; }
   #legend summary .land { height: 14px; }
   #panel { position: fixed; inset: auto 0 0; z-index: 4; width: auto; height: var(--sheet, 50dvh); border: 0; border-top: 1px solid #a49d92; }
   #panel.collapsed { height: auto; }

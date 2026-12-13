@@ -24,8 +24,8 @@ export function withTitle<S extends Pick<Spot, 'name' | 'note'>>(spot: S): S {
 /** Picks each spot's pin and title, and leaves out spots outside California. */
 export function placeSpots(spots: Spot[], land: Pick<LandIndex, 'report'>): PlacedSpot[] {
   return spots.flatMap((spot) => {
-    const { onBlm, fieldOffice, status } = land.report(spot.lngLat);
+    const { agency, fieldOffice, status } = land.report(spot.lngLat);
     // The offices cover all of California.
-    return onBlm || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? status ?? 'not-blm' }] : [];
+    return agency || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? status ?? 'other' }] : [];
   });
 }

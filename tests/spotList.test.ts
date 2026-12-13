@@ -4,7 +4,7 @@ import type { PlacedSpot } from '../src/types.ts';
 import { createSpotList } from '../src/ui/spotList.ts';
 
 const spot = (name: string, lists: string[], pin: PlacedSpot['pin']): PlacedSpot => ({ name, lists, pin, note: '', lngLat: [-117, 35], url: 'https://www.google.com/maps/search/35,-117', found: 'pin' });
-const spots = [spot('B', ['One', 'Two'], 'open'), spot('A', ['One'], 'not-blm'), spot('C', ['Two'], 'campground')];
+const spots = [spot('B', ['One', 'Two'], 'open'), spot('A', ['One'], 'other'), spot('C', ['Two'], 'campground')];
 
 test('filters by list and status together, and reports the chosen spot', () => {
   HTMLDialogElement.prototype.close ??= () => {}; // jsdom may not have it

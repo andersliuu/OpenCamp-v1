@@ -39,7 +39,9 @@ for (const row of lines) {
 
 const index: IndexFile = JSON.parse(readFileSync('public/data/index.json', 'utf8'));
 const largest = new Map<string, (typeof index.restrictions.features)[number]>();
+const sites = new Set(index.recsites.features.map((f) => f.properties.name)); // already added as points below
 for (const f of index.restrictions.features) {
+  if (f.properties.agency === 'USFS' && sites.has(f.properties.name)) continue;
   const key = f.properties.kind + f.properties.name;
   if (AREA_KINDS[f.properties.kind] && area(f) > area(largest.get(key) ?? { type: 'FeatureCollection', features: [] })) largest.set(key, f);
 }

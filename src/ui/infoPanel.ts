@@ -1,4 +1,5 @@
-import { MILITARY, PARK, STATUS } from '../style.ts';
+import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
+import { AGENCY, MILITARY, PARK, STATUS } from '../style.ts';
 import type { LngLat, Nearest, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, link } from './el.ts';
 
@@ -12,13 +13,24 @@ export function formatMiles(miles: number): string {
   return miles < 9.95 ? miles.toFixed(1) : miles.toFixed(0);
 }
 
+/** What the land is, for the top of the panel and the hover card. */
+export function landBand({ agency, status, military, park, fieldOffice }: PointReport): { className: string; title: string } {
+  if (agency && status) return { className: `band land ${agency.toLowerCase()} ${status}`, title: `${AGENCY[agency]}: ${STATUS[status].band}` };
+  if (military) return { className: 'band land military', title: MILITARY.band };
+  if (park) return { className: 'band land park', title: park.name ?? PARK.band };
+  // The offices cover all of California.
+  return { className: 'band land none', title: fieldOffice ? 'Not BLM or National Forest land' : 'Outside California' };
+}
+
 const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), STATUS[status].label);
 
 export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void }, spot?: Spot): HTMLElement {
-  const { onBlm, status, military, park, fieldOffice, restrictions, campground, nearestBlm, nearestOpen } = report;
-  const outside = !onBlm && !fieldOffice && !military && !park; // the offices cover all of California
+  const { agency, status, military, park, fieldOffice, forest, restrictions, campground, nearestBlm, nearestOpen } = report;
+  const { className, title } = landBand(report);
+  const outside = !agency && !fieldOffice && !military && !park;
   const line = (label: string, { miles, bearing }: Nearest, suffix = '') => el('p', { textContent: `${label}: ${formatMiles(miles)} mi ${bearing}${suffix}` });
-  const nearestIsOpen = nearestBlm && nearestOpen && nearestOpen.miles - nearestBlm.miles < 0.05;
+  const nearestIsOpen = nearestBlm && nearestOpen?.agency === 'BLM' && nearestOpen.miles - nearestBlm.miles < 0.05;
+  const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
 
   const crossing = nearestBlm?.crossesMilitary ? 'BLM land' : nearestOpen?.crossesMilitary ? 'open land' : null;
 
@@ -28,8 +40,8 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
   } });
 
   return el('div', { className: 'info' },
-    el('div', { className: `band land ${status ?? (military ? 'military' : park ? 'park' : 'none')}` }, el('div', {},
-      el('strong', { textContent: status ? STATUS[status].band : military ? MILITARY.band : park ? park.name ?? PARK.band : outside ? 'Outside California' : 'Not BLM land' }),
+    el('div', { className }, el('div', {},
+      el('strong', { textContent: title }),
       ...(status ? [el('p', { textContent: STATUS[status].meaning })] : []),
       ...(military?.name ? [el('p', { textContent: military.name })] : []),
       ...(park && !military ? [el('p', { textContent: PARK.meaning })] : []),
@@ -38,15 +50,18 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
     ...(spot ? [el('div', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }), ...(spot.note ? [el('p', { textContent: spot.note })] : []))] : []),
     ...(spot?.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })]
       : campground ? [el('p', { textContent: `Campground within about 200 m: ${campground}` })] : []),
-    ...(onBlm ? [el('h3', { textContent: 'Rules here' }), restrictions.length ? rules(restrictions, fieldOffice) : el('p', { textContent: 'No local rules on record.' })] : []),
-    ...(nearestOpen && !nearestIsOpen ? [line('Nearest open land', nearestOpen)] : []),
+    ...(agency ? [el('h3', { textContent: 'Rules here' }),
+      ...(forest && (status === 'open' || status === 'check') ? [el('p', {}, `${FORESTS[forest.forest].offRoad} `, link(mvumUrl(forest.forest), 'Motor Vehicle Use Maps'))] : []),
+      restrictions.length ? rules(restrictions, office) : el('p', { textContent: 'No local rules on record.' })] : []),
+    ...(nearestOpen && !nearestIsOpen ? [line('Nearest open land', nearestOpen, ` (${AGENCY[nearestOpen.agency]})`)] : []),
     ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
     ...(nearestBlm || nearestOpen ? [el('button', { type: 'button', className: 'primary', textContent: 'Show both', onclick: on.onShowBoth })] : []),
-    ...(fieldOffice ? [el('p', {}, 'Field office: ', link(fieldOffice.url, fieldOffice.name))] : []),
+    ...(forest ? [el('p', {}, link(forestUrl(forest.forest), FORESTS[forest.forest].name), forest.district && `, ${forest.district}`)]
+      : fieldOffice ? [el('p', {}, 'Field office: ', link(fieldOffice.url, fieldOffice.name))] : []),
     el('footer', {},
       el('p', {}, `${coords} `, copy),
       el('p', {}, link(spot?.url ?? `https://www.google.com/maps?q=${coords.replace(' ', '')}`, 'Open in Google Maps')),
-      el('p', { textContent: 'A planning aid: boundaries are approximate, most local closures and all fire restrictions are not shown, and the field office has the final word.' })),
+      el('p', { textContent: 'A planning aid: boundaries are approximate, most local closures and all fire restrictions are not shown, and the local office has the final word.' })),
   );
 }
 
@@ -57,6 +72,6 @@ function rules(restrictions: Restriction[], office: PointReport['fieldOffice']):
       el('div', {}, el('strong', { textContent: name }), ' ', ...(status === 'open' ? [] : [chip(status)])),
       el('div', { className: 'small', textContent: KIND[kind] }),
       ...(note ? [el('div', { textContent: note })] : []),
-      ...(sourceUrl ? [link(sourceUrl, 'BLM page')] : office ? [link(office.url, office.name)] : []),
+      ...(sourceUrl ? [link(sourceUrl, sourceUrl.includes('fs.usda.gov') ? 'Forest Service page' : 'BLM page')] : office ? [link(office.url, office.name)] : []),
     )));
 }

@@ -141,3 +141,41 @@ Run in Chrome on 2026-12-10.
 ## First load (2026-12-12)
 
 The land used to wait for MapLibre's `load` event, which needs every visible tile, so it was as slow as the slowest server. USGS's road service (`carto.nationalmap.gov`) takes up to 5 s a tile when busy and sometimes answers `502` without a CORS header, which the browser reports as "Failed to fetch". The land now waits only for the style, and road tiles are tried three times.
+
+## National Forests (2026-12-12)
+
+Forest Service Enterprise Data Warehouse, `https://apps.fs.usda.gov/arcx/rest/services/EDW/`. It answers with an error 500 now and then; the same query works on a retry.
+
+| Key | Layer | Count | Notes |
+|---|---|---|---|
+| `forests` | `EDW_BasicOwnership_01/0`, `ownerclassification = 'USDA FOREST SERVICE'` | 24 | **Ownership, not `EDW_ForestSystemBoundaries`:** the administrative boundary also takes in private land. Of 8,806 sample points on this layer, 3 were also BLM land, none military or park. |
+| `districts` | `EDW_RangerDistricts_03/1` | 76 | Names only; cut to the land above. The Lake Tahoe Basin has no districts. |
+| `fswild` | `EDW_Wilderness_02/0` | 87 | Walk-in. |
+| `fssites` | `EDW_InfraRecreationSites_01/0` | 2,334 | Points. `development_scale` 0 and 1 are dispersed sites, so only 2 to 5 are used. |
+| `mvum` | `EDW_MVUM_02/1` | 27,429 | Roads. `EDW_MVUM_01` has the same fields. Even `symbol` values are seasonal. Only 7 roads for Modoc and 2 for Six Rivers. |
+| `mvumtrails` | `EDW_MVUM_02/2` | 5,166 | Only trails open to 4x4s (`fourwd_gt50inches`) are drawn. |
+| `inyo` | Mono County's "Camp Like a Pro" map, which the Inyo camping page sends people to | 22 | Inyo's recreation restriction areas, research areas and the bristlecone forest. Entries without a description are left out. |
+
+**No field marks dispersed camping.** The service, its legend and its metadata never mention it. `TA_SYMBOL` looked likely but is the road surface (3 is exactly the 2,103 paved roads). The rule is printed on the PDF maps instead, so it was read from 60 sheets covering all 18 forests in the region's MVUM finder:
+
+| Forest | Parking note on the map |
+|---|---|
+| Modoc | dispersed camping up to 30 ft from the road's centre line, all year |
+| Klamath | park up to 30 ft from the edge of the road |
+| Cleveland | no driving off the road for dispersed camping |
+| Angeles, Inyo, Lassen, Los Padres, Mendocino, Plumas, San Bernardino, Shasta-Trinity, Sierra, Six Rivers, Stanislaus, Tahoe | one vehicle length from the edge of the road |
+| Eldorado | the sheets read are images; its camping page says one vehicle length |
+| Sequoia, Lake Tahoe Basin | no distance found |
+| Humboldt-Toiyabe, Rogue River-Siskiyou, Fremont-Winema | sheets not checked |
+
+No California forest was found with the 300 ft corridor common elsewhere.
+
+**San Bernardino** is now the John Wayne National Forest on the Forest Service's site; the data still has the old name.
+
+**Sizes.** `index.json` went from 15.3 to 29.5 MB (3.1 to 6.5 MB compressed). The roads are vector tiles (`forest-roads.pmtiles`, 6.5 MB, read in pieces as you zoom in), against 14.9 MB as GeoJSON. Time until the land is drawn, base map blocked:
+
+| Connection | Before | After |
+|---|---|---|
+| no limit | 0.29 s | 0.41 s |
+| 50 Mbps | 0.89 s | 1.54 s |
+| 10 Mbps, processor slowed 4 times | 4.04 s | 7.09 s |

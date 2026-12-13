@@ -1,6 +1,6 @@
 import { bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, closureAreas, countMismatches, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, zones, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, closureAreas, countMismatches, developedSites, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -148,7 +148,7 @@ test('openLand is BLM land minus everything that is not green', () => {
 
 test('zones merges overlapping areas of one status, so they draw in one shade', () => {
   const area = (status: string, x0: number, x1: number) => ({ type: 'Feature', properties: { status }, geometry: { type: 'Polygon', coordinates: [[[x0, 0], [x1, 0], [x1, 1], [x0, 1], [x0, 0]]] } }) as any;
-  const out = zones([area('check', 0, 2), area('check', 1, 3), area('no', 1, 2), area('open', 5, 6)]);
+  const out = zones([area('check', 0, 2), area('check', 1, 3), area('no', 1, 2), area('open', 5, 6)], 'BLM');
   expect(out.map((f) => [f.properties.status, f.geometry.coordinates.length])).toEqual([['check', 1], ['no', 1]]);
   expect(bboxOf(out[0])).toEqual([0, 0, 3, 1]);
 });
@@ -162,4 +162,34 @@ test('military land: each piece is named by the installation inside it, and publ
   const square = (lng: number, lat: number) => [[[lng - 0.01, lat - 0.01], [lng + 0.01, lat - 0.01], [lng + 0.01, lat + 0.01], [lng - 0.01, lat + 0.01], [lng - 0.01, lat - 0.01]]];
   const raw = [{ type: 'Feature' as const, properties: {}, geometry: { type: 'MultiPolygon' as const, coordinates: [square(-117.40651, 35.41861), square(-115, 35), square(-118.924, 36.08)] } }];
   expect(militaryAreas(raw).map((f) => f.properties.name)).toEqual(['Naval Air Weapons Station China Lake', null]);
+});
+
+describe('National Forests', () => {
+  const square = (properties: object, x0 = 0, x1 = 1) => ({ type: 'Feature', properties, geometry: { type: 'Polygon', coordinates: [[[x0, 0], [x1, 0], [x1, 1], [x0, 1], [x0, 0]]] } }) as any;
+  const site = (site_subtype: string, x = 0.5) => ({ type: 'Feature', properties: { site_name: 'BIG PINE CAMP', public_site_name: null, site_subtype }, geometry: { type: 'Point', coordinates: [x, 0.5] } }) as any;
+  const width = (f: any) => { const [w, , e] = bboxOf(f); return Math.round((e - w) * 111.3 * 1000 / 100) / 10; }; // km
+
+  test('developed sites become circles as wide as the forest rule, with a readable name', () => {
+    const [sierra] = developedSites([site('CAMPGROUND')], [square({ forest: 'Sierra National Forest', district: 'A' })]);
+    const [mendocino] = developedSites([site('TRAILHEAD')], [square({ forest: 'Mendocino National Forest', district: 'A' })]);
+    expect([width(sierra), width(mendocino)]).toEqual([0.4, 3.2]);
+    expect(sierra.properties).toMatchObject({ name: 'Big Pine Camp', status: 'no', note: expect.stringMatching(/^Developed campground/) });
+    expect(mendocino.properties.note).toContain('no camping within a mile');
+  });
+
+  test('sites off the forests, and kinds with nowhere to camp, are left out', () => {
+    expect(developedSites([site('CAMPGROUND', 5), site('SKI AREA ALPINE')], [square({ forest: 'Sierra National Forest', district: 'A' })])).toEqual([]);
+  });
+
+  const rule = { note: 'N', sourceUrl: 'https://x', checkedOn: '2026-12-12' };
+  test('a note goes into the district record; a closure becomes an area, except in wilderness', () => {
+    const districts = [square({ forest: 'Sierra National Forest', district: 'A' }), square({ forest: 'Sierra National Forest', district: 'B' }, 1, 2)];
+    const areas = forestOverrides(districts, [square({}, 0, 0.5)], [{ match: { district: 'A' }, ...rule }, { match: { forest: 'Sierra National Forest' }, status: 'no', ...rule }]);
+    expect(districts.map((d) => d.properties.rules?.length)).toEqual([1, undefined]);
+    expect(areas.map((a) => [a.properties.status, bboxOf(a)[0]])).toEqual([['no', 0.5], ['no', 1]]);
+  });
+
+  test('a rule for an unknown forest or district is an error', () => {
+    expect(() => forestOverrides([], [], [{ match: { district: 'Gone' }, ...rule }])).toThrow('matches nothing');
+  });
 });

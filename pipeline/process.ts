@@ -1,9 +1,10 @@
-import { bbox, bboxClip, booleanPointInPolygon, difference, featureCollection, polygon, union } from '@turf/turf';
-import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import { bbox, bboxClip, booleanPointInPolygon, circle, difference, featureCollection, polygon, union } from '@turf/turf';
+import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { contains, isSliver, toPieces } from '../src/geo/pieces.ts';
-import type { LngLat, Restriction, Status } from '../src/types.ts';
+import { FORESTS } from '../src/forests.ts';
+import type { Agency, LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
 import { INSTALLATIONS, PUBLIC_LAKES } from './installations.ts';
 import { OFFICES } from './offices.ts';
@@ -13,8 +14,9 @@ type Poly = Polygon | MultiPolygon;
 type PolyFeature = Feature<Poly, any>;
 export type RestrictionFeature = Feature<Poly, Restriction & { source: string }>;
 type OfficeFeature = Feature<Poly, { name: string; url: string }>;
+type DistrictFeature = Feature<Poly, { forest: string; district: string; rules?: Restriction[] }>;
 export interface Override {
-  match: { source?: string; name?: string; fieldOffice?: string };
+  match: { source?: string; name?: string; fieldOffice?: string; forest?: string; district?: string };
   status?: Status;
   note: string;
   sourceUrl: string;
@@ -44,6 +46,12 @@ export function restrictionFor(key: string, props: Record<string, unknown>): Res
           + 'The boundary is federal tortoise habitat and is approximate at its east end near Twentynine Palms, where it was read off a BLM map. Checked December 10, 2026.',
         sourceUrl: 'https://www.blm.gov/california/wmrnp',
       };
+    case 'fswild':
+      return { kind: 'wilderness', name: name('wildernessname'), status: 'walk-in', note: 'Wilderness: no motor vehicles. Many need an overnight permit; ask the ranger district.' };
+    case 'inyo': {
+      const what = name('OwnerDescr');
+      return { kind: 'override', name: what === 'USFS Restricted Recreation Area' ? 'Inyo recreation restriction area' : what, status: 'no', note: 'No dispersed camping here. Camp only in a developed campground or a posted overflow area.', sourceUrl: 'https://www.fs.usda.gov/r05/inyo/alerts/stay-limits-parking-and-developed-recreation-site-use' };
+    }
     case 'recs':
       if (props.FET_SUBTYPE === 'Campground') return { kind: 'recsite', name: name('FET_NAME'), status: 'no', note: 'Developed campground, not dispersed camping.' };
       if (props.FET_SUBTYPE === 'OHV Designated Area') {
@@ -57,6 +65,46 @@ export function restrictionFor(key: string, props: Record<string, unknown>): Res
     default:
       throw new Error(`No restriction rule for source "${key}"`);
   }
+}
+
+const CAMP = /CAMP/, SITES = /CAMPGROUND|CAMPING AREA|HORSE CAMP|PICNIC|DAY USE|TRAILHEAD|BOATING|SWIMMING|FISHING|INTERPRETIVE|OBSERVATION/;
+const title = (s: string) => s.toLowerCase().replace(/(^|[\s(/-])[a-z]/g, (c) => c.toUpperCase());
+export const siteName = (p: Record<string, any>): string => String(p.public_site_name || title(p.site_name)).trim();
+
+/**
+ * Developed Forest Service sites. They are published as points, so each becomes a circle:
+ * as wide as the forest's own rule where it has one, otherwise 200 m to stand for the site itself.
+ */
+export function developedSites(sites: Feature<Point, any>[], districts: DistrictFeature[]): RestrictionFeature[] {
+  const pieces = toPieces(districts);
+  return sites.filter((f) => SITES.test(f.properties.site_subtype)).flatMap((f) => {
+    const forest = pieces.find((d) => contains(d, f.geometry.coordinates as LngLat))?.properties.forest;
+    if (!forest) return [];
+    const { clear } = FORESTS[forest];
+    const camp = CAMP.test(f.properties.site_subtype);
+    const note = `${camp ? 'Developed campground' : 'Developed recreation site'}, not dispersed camping.${clear ? ` This forest allows no camping within ${clear > 1000 ? 'a mile' : 'a quarter mile'} of one.` : ' The area shown is approximate.'}`;
+    return [{ ...circle(f, (clear ?? 200) / 1000, { steps: clear ? 24 : 12 }), properties: { source: 'fssites', kind: 'recsite', name: siteName(f.properties), status: 'no', note } } as RestrictionFeature];
+  });
+}
+
+/**
+ * Rules for whole forests and ranger districts. Notes go into the district's own record, so its outline is not stored twice.
+ * Closures come back as areas, and leave the forest's wilderness walk-in.
+ */
+export function forestOverrides(districts: DistrictFeature[], wilderness: PolyFeature[], overrides: Override[]): RestrictionFeature[] {
+  return overrides.filter(({ match }) => match.forest || match.district).flatMap(({ match, status = 'open', note, sourceUrl }) => {
+    const found = districts.filter(({ properties: p }) => (match.forest ? p.forest === match.forest : p.district === match.district));
+    if (!found.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);
+    const rule: Restriction = { kind: 'override', name: match.district ?? FORESTS[match.forest!].name, status, note, sourceUrl };
+    if (status === 'open') {
+      for (const { properties: p } of found) (p.rules ??= []).push(rule);
+      return [];
+    }
+    return found.flatMap((d) => {
+      const area = difference(featureCollection([d, ...wilderness] as PolyFeature[]));
+      return area ? [{ ...area, properties: { source: 'override', ...rule } } as RestrictionFeature] : [];
+    });
+  });
 }
 
 export function applyOverrides(features: RestrictionFeature[], offices: OfficeFeature[], overrides: Override[]): RestrictionFeature[] {
@@ -114,7 +162,7 @@ export function militaryAreas(raw: PolyFeature[]): Feature<Polygon, { name: stri
     .map((piece) => polygon(piece.polygon.coordinates, { name: INSTALLATIONS.find(([, lng, lat]) => contains(piece, [lng, lat]))?.[0] ?? null }));
 }
 
-/** Green land: the part of each BLM polygon that no walk-in, amber or red area covers. */
+/** Open land: the part of each polygon that no walk-in, amber or red area covers. */
 export function openLand(blm: PolyFeature[], restrictions: RestrictionFeature[]): PolyFeature[] {
   const restricted = restrictions.filter((r) => r.properties.status !== 'open').map((f) => ({ f, box: bbox(f) }));
   const open = blm.flatMap((land) => {
@@ -126,10 +174,10 @@ export function openLand(blm: PolyFeature[], restrictions: RestrictionFeature[])
 }
 
 /** Walk-in, amber and red land as one shape each, for drawing: overlapping areas would otherwise show as darker patches. */
-export function zones(restrictions: RestrictionFeature[]): PolyFeature[] {
+export function zones(restrictions: RestrictionFeature[], agency: Agency): PolyFeature[] {
   return STATUSES.slice(1).flatMap((status) => {
     const areas = restrictions.filter((r) => r.properties.status === status);
-    return areas.length > 1 ? union(featureCollection(areas), { properties: { status } })! : areas.map((f) => ({ ...f, properties: { status } }));
+    return areas.length > 1 ? union(featureCollection(areas), { properties: { status, agency } })! : areas.map((f) => ({ ...f, properties: { status, agency } }));
   });
 }
 
@@ -165,6 +213,13 @@ function main() {
   const REPAIR = ['-clean', 'allow-overlaps', 'gap-fill-area=0', 'sliver-control=0'];
   const FC = 'geojson-type=FeatureCollection';
 
+  /** Cuts areas to an agency's land. Each becomes its own layer (-split) because -clip drops pieces of areas that overlap within a layer. */
+  const clipAreas = (name: string, areas: RestrictionFeature[], land: string) => {
+    save(`${WORK}/${name}-raw.geojson`, areas);
+    mapshaper(`${WORK}/${name}-raw.geojson`, ...REPAIR, '-each', 'fid=this.id', '-split', 'fid', '-clip', `${WORK}/${land}.geojson`, 'target=*',
+      '-merge-layers', 'target=*', 'force', '-drop', 'fields=fid', '-explode', '-o', `${WORK}/${name}.geojson`, FC);
+  };
+
   const downloaded: ManifestEntry[] = read(`${RAW}/manifest.json`);
   for (const src of SOURCES) {
     const entry = downloaded.find((d) => d.key === src.key);
@@ -195,13 +250,39 @@ function main() {
     }
   }
   // Areas BLM publishes no polygon for.
-  for (const f of feats('rules/areas.geojson')) restrictions.push({ ...f, properties: { source: 'override', kind: 'override', ...f.properties } });
+  const drawnAreas = feats('rules/areas.geojson').map((f) => ({ ...f, properties: { source: 'override', kind: 'override', ...f.properties } }) as RestrictionFeature & { properties: { agency?: Agency } });
+  restrictions.push(...drawnAreas.filter((f) => f.properties.agency !== 'USFS'));
   // Area overrides that match nothing inside the bounding box are an error, so apply before clipping.
-  restrictions = applyOverrides(restrictions, offices, read('rules/overrides.json'));
-  save(`${WORK}/restrictions-raw.geojson`, restrictions);
-  // Each area becomes its own layer (-split) because -clip drops pieces of areas that overlap within a layer.
-  mapshaper(`${WORK}/restrictions-raw.geojson`, ...REPAIR, '-each', 'fid=this.id', '-split', 'fid', '-clip', `${WORK}/blm.geojson`, 'target=*',
-    '-merge-layers', 'target=*', 'force', '-drop', 'fields=fid', '-explode', '-o', `${WORK}/restrictions.geojson`, FC);
+  const overrides: Override[] = read('rules/overrides.json');
+  restrictions = applyOverrides(restrictions, offices, overrides.filter(({ match }) => !match.forest && !match.district));
+  clipAreas('restrictions', restrictions, 'blm');
+
+  console.log('National Forests');
+  mapshaper(`${RAW}/forests.geojson`, ...REPAIR, '-clip', state, '-explode', '-drop', 'fields=*', '-o', `${WORK}/usfs.geojson`, FC);
+  // The Lake Tahoe Basin has no ranger districts, so its whole land stands in for one.
+  const rawDistricts = feats(`${RAW}/districts.geojson`);
+  const undivided = feats(`${RAW}/forests.geojson`).filter((f) => !rawDistricts.some((d) => d.properties.forestname === f.properties.forestname));
+  save(`${WORK}/districts-raw.geojson`, [...rawDistricts, ...undivided.map((f) => ({ ...f, properties: { ...f.properties, districtname: '' } }))]);
+  mapshaper(`${WORK}/districts-raw.geojson`, ...REPAIR, '-clip', state, '-each', 'forest=forestname, district=districtname', '-filter-fields', 'forest,district', '-o', `${WORK}/districts.geojson`, FC);
+  const districts = feats(`${WORK}/districts.geojson`) as DistrictFeature[];
+  for (const { properties: { forest } } of districts) if (!FORESTS[forest]) throw new Error(`Add ${forest} to src/forests.ts`);
+  const sites = read(`${RAW}/fssites.geojson`).features as Feature<Point, any>[];
+  const wild = feats(`${RAW}/fswild.geojson`);
+  const fsRestrictions: RestrictionFeature[] = [
+    ...['fswild', 'inyo'].flatMap((source) => feats(`${RAW}/${source}.geojson`).map((f) => ({ type: 'Feature' as const, geometry: f.geometry, properties: { source, ...restrictionFor(source, f.properties)! } }))),
+    ...developedSites(sites, districts),
+    ...drawnAreas.filter((f) => f.properties.agency === 'USFS'),
+    ...forestOverrides(districts, wild, overrides),
+  ];
+  save(`${WORK}/districts.geojson`, districts); // now with their rules
+  clipAreas('fs-restrictions', fsRestrictions, 'usfs');
+
+  console.log('Forest roads open to cars or 4x4s');
+  const lines = [...read(`${RAW}/mvum.geojson`).features, ...read(`${RAW}/mvumtrails.geojson`).features.filter((f: Feature<any, any>) => f.properties.fourwd_gt50inches === 'open')].filter((f) => f.geometry);
+  // On roads, even symbols are the seasonal ones; on 4x4 trails too.
+  save(`${WORK}/roads-raw.geojson`, lines.map(({ geometry, properties: p }) => ({ type: 'Feature', geometry, properties: { seasonal: +p.symbol % 2 === 0, far: !!FORESTS[p.forestname]?.far } })));
+  mapshaper(`${WORK}/roads-raw.geojson`, '-clip', state, '-o', `${WORK}/roads.geojson`, FC);
+  execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/forest-roads.pmtiles`, '-l', 'roads', '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', `${WORK}/roads.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
 
   console.log('Military land');
   const military = militaryAreas(feats(`${RAW}/military.geojson`));
@@ -218,19 +299,27 @@ function main() {
     .filter((piece) => !isSliver(piece.polygon)).map((piece) => polygon(piece.polygon.coordinates, piece.properties)));
 
   console.log('Recreation site points');
-  mapshaper(`${RAW}/recpts.geojson`, '-clip', state, '-each', 'name=FET_NAME, type=FET_SUBTYPE', '-filter-fields', 'name,type', '-o', `${WORK}/recsites.geojson`, FC);
+  mapshaper(`${RAW}/recpts.geojson`, '-clip', state, '-each', 'name=FET_NAME, type=FET_SUBTYPE, agency="BLM"', '-filter-fields', 'name,type,agency', '-o', `${WORK}/blm-sites.geojson`, FC);
+  const inForest = containment(districts);
+  save(`${WORK}/recsites.geojson`, [...read(`${WORK}/blm-sites.geojson`).features, ...sites.filter((f) => CAMP.test(f.properties.site_subtype) && inForest(f.geometry.coordinates as LngLat))
+    .map((f) => ({ ...f, properties: { name: siteName(f.properties), type: 'Campground', agency: 'USFS' } }))]);
 
   console.log('Index');
-  for (const layer of ['blm', 'restrictions', 'offices', 'recsites', 'military', 'parks']) {
+  for (const layer of ['blm', 'usfs', 'districts', 'fs-restrictions', 'restrictions', 'offices', 'recsites', 'military', 'parks']) {
     mapshaper(`${WORK}/${layer}.geojson`, '-simplify', 'dp', 'interval=10', 'keep-shapes', '-o', `${WORK}/${layer}-s.geojson`, FC, 'precision=0.00001');
     // Rounding to about 1 m collapses sub-metre slivers to nothing, or to a shape with no coordinates.
     save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry?.coordinates.length));
   }
   const simplified = feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[];
+  const fsSimplified = feats(`${WORK}/fs-restrictions-s.geojson`) as RestrictionFeature[];
   const open = openLand(feats(`${WORK}/blm-s.geojson`), simplified);
-  const drawn = zones(simplified);
+  const fsOpen = openLand(feats(`${WORK}/usfs-s.geojson`), fsSimplified);
+  const drawn = zones(simplified, 'BLM');
+  const fsDrawn = zones(fsSimplified, 'USFS');
   const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
-  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')},"military":${part('military')},"parks":${part('parks')},"open":${JSON.stringify(featureCollection(open))},"zones":${JSON.stringify(featureCollection(drawn))}}`);
+  const by = (agency: Agency, features: PolyFeature[]) => features.map((f) => ({ ...f, properties: { ...f.properties, agency } }));
+  const both = (blm: PolyFeature[], usfs: PolyFeature[]) => JSON.stringify(featureCollection([...by('BLM', blm), ...by('USFS', usfs)]));
+  writeFileSync(`${WORK}/index.json`, `{"land":${both(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/usfs-s.geojson`))},"restrictions":${both(simplified, fsSimplified)},"offices":${part('offices')},"districts":${part('districts')},"recsites":${part('recsites')},"military":${part('military')},"parks":${part('parks')},"open":${both(open, fsOpen)},"zones":${JSON.stringify(featureCollection([...drawn, ...fsDrawn]))}}`);
 
   console.log('Checking output against the downloads at 100,000 points');
   const points = samplePoints(100_000);
@@ -254,6 +343,17 @@ function main() {
   check('open land plus restricted land', blm, blm, [...open, ...restricted]);
   check('zones', restricted, blm, drawn);
   check('open land inside restricted land', open, restricted, []);
+  const usfs = feats(`${WORK}/usfs-s.geojson`);
+  check('forests', feats(`${RAW}/forests.geojson`), feats(state), usfs);
+  const fsMissing = missingAreas(fsRestrictions, fsSimplified).filter((l) => !l.startsWith('fssites'));
+  if (fsMissing.length) console.log(`  Outside National Forest land, so not shown: ${fsMissing.join('; ')}`);
+  for (const source of new Set(fsRestrictions.map((r) => r.properties.source))) {
+    check(`forest ${source}`, fsRestrictions.filter((r) => r.properties.source === source), usfs, fsSimplified.filter((r) => r.properties.source === source));
+  }
+  const fsRestricted = fsSimplified.filter((r) => r.properties.status !== 'open');
+  check('open forest plus restricted forest', usfs, usfs, [...fsOpen, ...fsRestricted]);
+  check('forest zones', fsRestricted, usfs, fsDrawn);
+  check('open forest inside restricted forest', fsOpen, fsRestricted, []);
   check('offices', offices, feats(state), feats(`${WORK}/offices-s.geojson`));
 
   // builtAt is shown as "BLM data downloaded ...", so it is the oldest download, not the time of this run.
@@ -264,7 +364,7 @@ function main() {
   writeFileSync(`${WORK}/manifest.json`, JSON.stringify(manifest, null, 2));
 
   // Publish only now that every step has succeeded.
-  for (const file of ['index.json', 'manifest.json']) {
+  for (const file of ['index.json', 'manifest.json', 'forest-roads.pmtiles']) {
     renameSync(`${WORK}/${file}`, `${OUT}/${file}`);
     console.log(`  ${OUT}/${file}: ${(statSync(`${OUT}/${file}`).size / 1e6).toFixed(1)} MB`);
   }

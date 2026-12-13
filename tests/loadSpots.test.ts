@@ -27,10 +27,10 @@ test('a broken file: no spots, and the reason in the console', async () => {
 
 test('hides spots outside California; the pin shows the land status, or campground if it is one', () => {
   const office = { name: 'O', url: 'https://x' };
-  const off: Partial<PointReport> = { onBlm: false, status: null, fieldOffice: office };
-  const reports = [{ onBlm: true, status: 'open', fieldOffice: office }, off, off, { ...off, fieldOffice: null }];
+  const off: Partial<PointReport> = { agency: null, status: null, fieldOffice: office };
+  const reports = [{ agency: 'BLM', status: 'open', fieldOffice: office }, off, off, { ...off, fieldOffice: null }];
   const placed = placeSpots([spot, spot, { ...spot, category: 'campground' }, spot], { report: () => reports.shift() as PointReport });
-  expect(placed.map((s) => s.pin)).toEqual(['open', 'not-blm', 'campground']);
+  expect(placed.map((s) => s.pin)).toEqual(['open', 'other', 'campground']);
 });
 
 test.each([

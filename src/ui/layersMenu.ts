@@ -2,7 +2,9 @@ import { onTrouble, setBaseMap, setSpotsVisible, setVisible, type BaseMap, type 
 import { el } from './el.ts';
 
 /** builtAt is the ISO date the BLM data was downloaded. */
-export function createLayersMenu(builtAt: string, hasSpots: boolean): HTMLElement[] {
+export function createLayersMenu(builtAt: string, hasSpots: boolean, setPreviews: (on: boolean) => void): HTMLElement[] {
+  const previews = localStorage.getItem('hover-previews') !== 'off';
+  setPreviews(previews);
   const toggle = (label: string, checked: boolean, onToggle: (on: boolean) => void) => {
     const input = el('input', { type: 'checkbox', checked, onchange: () => onToggle(input.checked) });
     return el('label', {}, input, label);
@@ -25,7 +27,8 @@ export function createLayersMenu(builtAt: string, hasSpots: boolean): HTMLElemen
     el('fieldset', {}, el('legend', { textContent: 'Show' }),
       ...(hasSpots ? [toggle('My spots', true, setSpotsVisible)] : []),
       toggle('BLM routes (zoom in)', true, (on) => setVisible('blm-roads', on)),
-      toggle('Other public land', false, (on) => setVisible('other', on))),
+      toggle('Other public land', false, (on) => setVisible('other', on)),
+      toggle('Hover previews', previews, (on) => { localStorage.setItem('hover-previews', on ? 'on' : 'off'); setPreviews(on); })),
     trouble,
     el('p', { className: 'small', textContent: `BLM data from ${date}` }),
   );

@@ -1,10 +1,21 @@
+import overrides from '../../rules/overrides.json';
+import { FORESTS } from '../forests.ts';
 import { el, link } from './el.ts';
 
 const GENERAL = 'https://www.blm.gov/programs/recreation/recreation-activities/california';
 const CAMPING = 'https://www.blm.gov/programs/recreation/camping';
+const FOREST = 'https://www.fs.usda.gov/r05/recreation/dispersed-camping';
 const N = 'https://www.blm.gov/programs/national-conservation-lands/california/';
 
 const RULES: [heading: string, items: [text: string, href: string, source: string][]][] = [
+  ['Fires and stoves', [
+    ['You need a free California Campfire Permit, all year, for campfires, charcoal, gas stoves and lanterns outside developed sites. Fire restrictions can still ban them.', 'https://permit.preventwildfiresca.org/', 'Get the permit'],
+  ]],
+  ['Anywhere in a National Forest', [
+    ['Camp at least 150 feet from water, and not near campgrounds, picnic areas or trailheads.', FOREST, 'Forest Service California'],
+    ["Cars must stay on the roads shown on the forest's Motor Vehicle Use Map. On most forests you may park within one vehicle length of the road; on Klamath and Modoc, up to 30 feet.", 'https://www.fs.usda.gov/r05/data-tools/interactive-maps/mvum-finder', 'Find the map'],
+  ]],
+  ['National Forest stay limits', overrides.filter(({ match }) => match.forest).map(({ match, note, sourceUrl }) => [`${FORESTS[match.forest!].name}: ${note.replace('Stay limit: ', '')}`, sourceUrl, 'Forest order'])],
   ['Anywhere on BLM land in California', [
     ['Stay up to 14 days in any 28, unless posted otherwise. Then move at least 25 miles away.', GENERAL, 'BLM California'],
     ['Use existing sites, and camp at least 200 feet from water.', 'https://www.blm.gov/sites/blm.gov/files/BLM%20Camping%20Guidelines.pdf', 'BLM Camping Guidelines'],
@@ -35,7 +46,7 @@ export function createRules(): HTMLElement[] {
       el('h3', { textContent: heading }),
       el('ul', {}, ...items.map(([text, href, source]) => el('li', {}, `${text} `, link(href, source)))),
     ]),
-    el('p', { className: 'small', textContent: 'Fire restrictions change often and are not shown on this map. Local closures may not be either. Ask the field office: it has the final word.' }),
+    el('p', { className: 'small', textContent: 'Fire restrictions change often and are not shown on this map. Local closures may not be either. Ask the field office or ranger station: it has the final word.' }),
     el('button', { type: 'button', textContent: 'Close', className: 'primary', onclick: () => dialog.close() }),
   );
   // A click on the backdrop lands on the dialog itself.

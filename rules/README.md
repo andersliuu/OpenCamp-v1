@@ -1,9 +1,9 @@
 # Camping rules
 
-Both files were filled from BLM pages on 2026-12-10. Re-check them when refreshing the data, starting with the West Mojave court order (https://www.blm.gov/california/wmrnp).
+The BLM entries were filled from BLM pages on 2026-12-10, the National Forest ones from Forest Service orders and pages on 2026-12-12. Re-check them when refreshing the data, starting with the West Mojave court order (https://www.blm.gov/california/wmrnp).
 
-- `overrides.json` changes an area that is already in the data: `[{ match: { source, name } | { fieldOffice }, status?, note, sourceUrl, checkedOn }]`. `source` is a key from `pipeline/sources.ts`. Without `status`, only the note changes.
-- `areas.geojson` holds areas BLM publishes no polygon for, with `name`, `status`, `note`, `sourceUrl` and `checkedOn`.
+- `overrides.json` changes an area that is already in the data: `[{ match: { source, name } | { fieldOffice } | { forest } | { district }, status?, note, sourceUrl, checkedOn }]`. `source` is a key from `pipeline/sources.ts`. Without `status`, only the note changes.
+- `areas.geojson` holds areas no polygon is published for, with `name`, `status`, `note`, `sourceUrl` and `checkedOn`; National Forest ones also have `agency: "USFS"`.
 
 `npm run data:process` stops if an entry matches nothing or has a status other than `open`, `walk-in`, `check` or `no`.
 
@@ -62,3 +62,29 @@ Every ACEC, SRMA and monument without its own entry here, including the smaller 
 - **Temporary closures** are not mapped (fires, Osborne Overlook holiday weekends, Walters Camp Road, Mendo-Lake Road, Lacks Creek, Wiley's Well Road). Check the office page.
 
 Approximate shapes: Imperial Dam (half a mile around BLM's site points; about 3,500 acres, which matches BLM's figure), Mule Mountain (a quarter mile around each campground), Clear Creek and Eastern San Diego County (BLM plan areas).
+
+## National Forests, checked 2026-12-12
+
+Stay limits come from each forest's current order and are in `overrides.json`. **Angeles' order ends December 15, 2026.**
+
+**Drawn closures** (approximate, in `areas.geojson`): McCloud River Loop and Mount Shasta Plantation (survey sections named in the orders), San Carpoforo Beach, Twin Lakes near Bridgeport, Highway 180 east of Tenmile Road, Nacimiento-Fergusson Road, Highway 20, Lower Kern River (distance from the road or river). The Lake Tahoe Basin is red outside wilderness, because its order forbids dispersed camping.
+
+**Closed, but not drawn** because only a PDF map or a description exists. The panel names them for the whole ranger district:
+
+- Hume Lake and Stony Creek recreation areas (Hume Lake district)
+- Tule Canyon and Wishon Road (Western Divide)
+- Chico Flat, within 350 ft of the river (Kern River)
+- The restricted areas of the Truckee and Sierraville districts, which are large
+- Lake Almanor (Almanor)
+- Cherry Lake shore and island (Groveland)
+- Dog Valley staging areas (Carson)
+
+**Unclear, ask the ranger station:**
+
+- Sequoia: the off-road parking distance. Its Kern River North map explains a dispersed-camping symbol without giving a distance.
+- Humboldt-Toiyabe (Bridgeport, Carson): the off-road distance was not checked.
+- Rogue River-Siskiyou and Fremont-Winema (small pieces at the Oregon border): no rules checked.
+- Shasta-Trinity: the 7-day area around Mount Shasta City is in the note but not drawn.
+- John Wayne (San Bernardino): no camping within a quarter mile of state highways or private property. Only the part around developed sites and trailheads is drawn.
+- Inyo: the map of restricted areas is the county's, last edited May 2025.
+- Fire, storm and logging closures are not shown for any forest.

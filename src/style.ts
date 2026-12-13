@@ -1,11 +1,13 @@
 import type { LayerSpecification } from 'maplibre-gl';
-import type { PinKind, Status } from './types.ts';
+import type { Agency, PinKind, Status } from './types.ts';
+
+export const AGENCY: Record<Agency, string> = { BLM: 'BLM', USFS: 'National Forest' };
 
 export const STATUS: Record<Status, { label: string; band: string; meaning: string }> = {
-  open: { label: 'Open', band: 'Open to dispersed camping', meaning: 'The usual BLM rules apply.' },
-  'walk-in': { label: 'Walk-in', band: 'Walk-in only', meaning: 'Wilderness or study area. No motor vehicles.' },
-  check: { label: 'Check first', band: 'Check the rules first', meaning: 'Permits, set campsites or a route closure.' },
-  no: { label: 'No camping', band: 'No dispersed camping', meaning: 'A campground or a closed area.' },
+  open: { label: 'Open', band: 'open to dispersed camping', meaning: 'The usual rules apply.' },
+  'walk-in': { label: 'Walk-in', band: 'walk-in only', meaning: 'Wilderness or study area. No motor vehicles.' },
+  check: { label: 'Check first', band: 'check the rules first', meaning: 'Permits, set campsites or a route closure.' },
+  no: { label: 'No camping', band: 'no dispersed camping', meaning: 'A developed site or a closed area.' },
 };
 
 export const MILITARY = { label: 'Military', band: 'Military land: closed to the public', meaning: 'Closed to the public.' };
@@ -14,6 +16,8 @@ export const PARK = { label: 'Park', band: 'National Park Service land', meaning
 
 // Drawn at LAND_OPACITY, so terrain shading shows through. style.css has the same colours as they look on white.
 const GREEN = '#007a2e';
+// National Forest land: the yellow-green of Forest Service maps, so it is neither BLM's green nor the topo map's woodland.
+const FOREST = '#8aa81c';
 const YELLOW = '#f6c945'; // like red, drawn a little fainter than the green
 export const LAND_OPACITY = { topo: 0.42, imagery: 0.37, none: 0.47 };
 const OCHRE = '#a8690f';
@@ -35,14 +39,14 @@ const HEART = 'M14 33C5 25 2 19.5 2 13A6.6 6.6 0 0 1 14 9.2 6.6 6.6 0 0 1 26 13C
 const heart = (inside = '') => `<path d="${HEART}" fill="#fff" stroke="#2b2622" stroke-width="3.6" stroke-linejoin="round"/><path d="${HEART}" fill="#d81b74" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>${inside}`;
 const mark = (d: string) => heart(`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
 
-/** Every saved spot is a pink heart. The mark inside says what applies there; none means not BLM land. */
+/** Every saved spot is a pink heart. The mark inside says what applies there; none means neither BLM nor National Forest land. */
 export const PINS: Record<PinKind, { label: string; svg: string }> = {
   open: { label: STATUS.open.label, svg: mark('M9 17l3.6 3.6 6.6-7.4') },
   'walk-in': { label: STATUS['walk-in'].label, svg: mark('M8.5 17h.01M14 17h.01M19.5 17h.01') },
   check: { label: STATUS.check.label, svg: mark('M14 12.5v6.5M14 23.6v.01') },
   no: { label: STATUS.no.label, svg: mark('M10.2 13.4l7.6 7.6M17.8 13.4l-7.6 7.6') },
   campground: { label: 'Campground', svg: heart('<path d="M14 11.5 21 23H16.4L14 18.6 11.6 23H7Z" fill="#fff"/>') },
-  'not-blm': { label: 'Not BLM', svg: heart() },
+  other: { label: 'Other land', svg: heart() },
 };
 const pinSvg = (kind: PinKind, scale: number) => svg(28, 35, PINS[kind].svg, scale);
 export const pinUrl = (kind: PinKind) => pinSvg(kind, 1);
@@ -66,6 +70,7 @@ const FONT = { 'text-font': ['Public Sans'] };
 const halo = { 'text-color': '#2b2622', 'text-halo-color': '#fff', 'text-halo-width': 1.5 };
 // From zoom 7: at state scale the edges of small parcels would bury their patterns.
 const edge = (status: Status, colour: string) => ({ id: `${status}-edge`, source: 'zones', type: 'line', minzoom: 7, filter: byStatus(status), paint: { 'line-color': colour, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 10, 1.8], 'line-opacity': 0.9 } });
+const byAgency = ['match', ['get', 'agency'], 'USFS', FOREST, GREEN];
 const pattern = (status: Status, opacity: number) => ({ id: status, source: 'zones', type: 'fill', filter: byStatus(status), paint: { 'fill-pattern': status, 'fill-opacity': opacity } });
 
 /** Bottom to top. Sources are the parts of index.json; the images are MAP_IMAGES. */
@@ -75,12 +80,12 @@ export const LAND_LAYERS = [
   { id: 'military-fill', source: 'military', type: 'fill', paint: { 'fill-color': '#7d8087', 'fill-opacity': 0.4 } },
   { id: 'military', source: 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
   { id: 'military-edge', source: 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
-  { id: 'open', source: 'open', type: 'fill', paint: { 'fill-color': GREEN, 'fill-opacity': LAND_OPACITY.topo } },
-  { id: 'zones', source: 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, GREEN], 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'open', source: 'open', type: 'fill', paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'zones', source: 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency], 'fill-opacity': LAND_OPACITY.topo } },
   pattern('walk-in', 0.75),
   pattern('check', 1),
   pattern('no', 0.9),
-  { id: 'blm-outline', source: 'blm', type: 'line', minzoom: 9, paint: { 'line-color': '#0f3f20', 'line-width': 0.8 } },
+  { id: 'land-outline', source: 'land', type: 'line', minzoom: 9, paint: { 'line-color': ['match', ['get', 'agency'], 'USFS', '#4d5f0c', '#0f3f20'], 'line-width': 0.8 } },
   edge('walk-in', VIOLET),
   edge('check', OCHRE),
   edge('no', RED),
@@ -91,6 +96,14 @@ export const LAND_LAYERS = [
   { id: 'recsites', source: 'recsites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
   { id: 'campgrounds', source: 'recsites', type: 'symbol', minzoom: 9, filter: isCampground, layout: { 'icon-image': 'recsite-camp', 'icon-allow-overlap': true } },
   { id: 'recsite-names', source: 'recsites', type: 'symbol', minzoom: 12, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
+] as unknown as LayerSpecification[];
+
+/** The roads on the Motor Vehicle Use Maps. Above the USGS roads, which often trace the same ones. */
+export const FOREST_ROAD_LAYERS = [
+  // Dots along the road, as on the printed maps: here a vehicle may leave it by more than its own length.
+  { id: 'forest-roads-far', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 10, filter: ['get', 'far'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#c2410c', 'line-width': 7, 'line-dasharray': [0.1, 2.2] } },
+  { id: 'forest-roads-case', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 12, 3.6], 'line-opacity': 0.8 } },
+  { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 12, 1.7] } },
 ] as unknown as LayerSpecification[];
 
 const isCluster = ['has', 'point_count'];

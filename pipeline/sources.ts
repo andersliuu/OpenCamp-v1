@@ -2,6 +2,7 @@ export interface Source { key: string; url: string; where: string; outFields: st
 
 const NATL = 'https://gis.blm.gov/natl/rest/services';
 const CA = 'https://gis.blm.gov/caarcgis/rest/services';
+const EDW = 'https://apps.fs.usda.gov/arcx/rest/services/EDW';
 
 export const CA_BBOX: [number, number, number, number] = [-124.48, 32.53, -114.13, 42.01];
 
@@ -23,6 +24,16 @@ export const SOURCES: Source[] = [
   { key: 'parks', url: `${NATL}/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/23`, where: '1=1', outFields: ['OBJECTID', 'ADMIN_AGENCY_CODE', 'ADMIN_ST'], nameField: 'ADMIN_AGENCY_CODE' },
   // The Park Service's own boundaries, only to name that land: they also take in private land.
   { key: 'parknames', url: 'https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2', where: '1=1', outFields: ['OBJECTID', 'UNIT_NAME', 'STATE'], nameField: 'UNIT_NAME' },
+  // National Forests. Basic ownership, not the administrative boundaries: those also take in private land.
+  { key: 'forests', url: `${EDW}/EDW_BasicOwnership_01/MapServer/0`, where: "ownerclassification = 'USDA FOREST SERVICE'", outFields: ['objectid', 'forestname'], nameField: 'forestname' },
+  { key: 'districts', url: `${EDW}/EDW_RangerDistricts_03/MapServer/1`, where: '1=1', outFields: ['objectid', 'forestname', 'districtname'], nameField: 'districtname' },
+  { key: 'fswild', url: `${EDW}/EDW_Wilderness_02/MapServer/0`, where: '1=1', outFields: ['objectid', 'wildernessname'], nameField: 'wildernessname' },
+  // Development scale 0 and 1 are dispersed sites.
+  { key: 'fssites', url: `${EDW}/EDW_InfraRecreationSites_01/MapServer/0`, where: "development_status = 'EXISTING' AND development_scale IN ('2','3','4','5')", outFields: ['objectid', 'site_name', 'public_site_name', 'site_subtype'], nameField: 'site_name' },
+  { key: 'mvum', url: `${EDW}/EDW_MVUM_02/MapServer/1`, where: '1=1', outFields: ['objectid', 'symbol', 'forestname'], nameField: 'forestname' },
+  { key: 'mvumtrails', url: `${EDW}/EDW_MVUM_02/MapServer/2`, where: '1=1', outFields: ['objectid', 'symbol', 'forestname', 'fourwd_gt50inches'], nameField: 'forestname' },
+  // Inyo's "recreation restriction areas" and research areas, from the map the forest itself sends campers to.
+  { key: 'inyo', url: 'https://services.arcgis.com/rQj5FcfuWPllzwY8/arcgis/rest/services/Camp_Like_A_Pro_Mono_County_WFL1/FeatureServer/0', where: "OwnerDescr IN ('USFS Restricted Recreation Area','Research Natural Areas','PROTECTION AREA USFS','EXPERIMENTAL RESEARCH AREA USFS','Ancient Bristlecone Pine Forest','June Mountain Ski Area')", outFields: ['OBJECTID', 'OwnerDescr'], nameField: 'OwnerDescr' },
   // Desert tortoise critical habitat: the area of the West Mojave court-ordered route closure. Re-check the order at every refresh.
   { key: 'closure', url: 'https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0', where: "sciname='Gopherus agassizii'", outFields: ['OBJECTID', 'comname'], nameField: 'comname' },
 ];

@@ -8,7 +8,7 @@ const index = new LandIndex(JSON.parse(readFileSync(new URL('./fixtures/mini-ind
 describe('on BLM land', () => {
   test('100 m inside, clear of restrictions: open, nothing nearer to point at', () => {
     expect(index.report([-116.9831, 36.004])).toEqual({
-      onBlm: true, status: 'open', restrictions: [], military: null, park: null, campground: null, nearestBlm: null, nearestOpen: null,
+      agency: 'BLM', status: 'open', restrictions: [], military: null, park: null, forest: null, campground: null, nearestBlm: null, nearestOpen: null,
       fieldOffice: { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' },
     });
   });
@@ -45,7 +45,7 @@ describe('on BLM land', () => {
 describe('off BLM land', () => {
   test('100 m outside the edge: distance and direction back to it', () => {
     const r = index.report([-117.0011, 36.004]);
-    expect(r).toMatchObject({ onBlm: false, status: null, restrictions: [] });
+    expect(r).toMatchObject({ agency: null, status: null, restrictions: [] });
     expect(r.nearestBlm!.miles).toBeCloseTo(0.06, 2);
     expect(r.nearestBlm!.bearing).toBe('E');
     expect(r.nearestOpen!.miles).toBeGreaterThan(r.nearestBlm!.miles);
@@ -63,23 +63,23 @@ describe('off BLM land', () => {
 test('a strip a few metres wide counts as BLM land, but is never offered as the nearest', () => {
   const data = JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
   const strip = [[-117.0015, 36], [-117.00146, 36], [-117.00146, 36.0145], [-117.0015, 36.0145], [-117.0015, 36]];
-  data.blm.features.push({ type: 'Feature', properties: null, geometry: { type: 'Polygon', coordinates: [strip] } });
+  data.land.features.push({ type: 'Feature', properties: { agency: 'BLM' }, geometry: { type: 'Polygon', coordinates: [strip] } });
   const withStrip = new LandIndex(data);
-  expect(withStrip.report([-117.00148, 36.004]).onBlm).toBe(true);
+  expect(withStrip.report([-117.00148, 36.004]).agency).toBe('BLM');
   expect(withStrip.report([-117.0013, 36.004]).nearestBlm!.bearing).toBe('E');
 });
 
 describe('military land, a strip between the two BLM squares', () => {
   test('a point on it is named, and the way out crosses it', () => {
     const r = index.report([-116.94, 36.004]);
-    expect(r).toMatchObject({ onBlm: false, status: null, military: { name: 'Test Range' } });
+    expect(r).toMatchObject({ agency: null, status: null, military: { name: 'Test Range' } });
     expect(r.nearestBlm).toMatchObject({ bearing: 'W', crossesMilitary: true });
   });
 
   test('a point beside it: only a line through it counts as crossing', () => {
     expect(index.report([-116.97, 36.004])).toMatchObject({ military: null, nearestBlm: { bearing: 'W', crossesMilitary: false } });
     const narrow = JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
-    narrow.blm.features.shift(); // now the nearest BLM land is on the far side
+    narrow.land.features.shift(); // now the nearest BLM land is on the far side
     expect(new LandIndex(narrow).report([-116.97, 36.004]).nearestBlm).toMatchObject({ bearing: 'E', crossesMilitary: true });
   });
 
@@ -102,5 +102,30 @@ describe('campgrounds that exist only as points', () => {
 
   test('other recreation sites are not campgrounds', () => {
     expect(index.report([-116.877, 36.002]).campground).toBeNull();
+  });
+});
+
+describe('National Forest land, a square north of the first BLM square', () => {
+  const data = JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
+  const square = (properties: object, w = -117, e = -116.982) => ({ type: 'Feature', properties, geometry: { type: 'Polygon', coordinates: [[[w, 36.02], [e, 36.02], [e, 36.03], [w, 36.03], [w, 36.02]]] } });
+  data.land.features.push(square({ agency: 'USFS' }));
+  data.open.features.push(square({ agency: 'USFS' }, -116.991));
+  data.districts.features.push(square({ forest: 'Test Forest', district: 'North', rules: [{ kind: 'override', name: 'Test Forest', status: 'open', note: 'Stay limit: 14 days.' }] }));
+  data.restrictions.features.push(square({ agency: 'USFS', kind: 'wilderness', name: 'Forest Wilderness', status: 'walk-in' }, -117, -116.991));
+  const forest = new LandIndex(data);
+
+  test('reports the agency, forest, district and its rules, and no distance to BLM land', () => {
+    expect(forest.report([-116.985, 36.025])).toMatchObject({ agency: 'USFS', status: 'open', forest: { forest: 'Test Forest', district: 'North' }, nearestBlm: null, nearestOpen: null, restrictions: [{ note: 'Stay limit: 14 days.' }] });
+  });
+  test('forest wilderness is walk-in, with the open forest next to it as the nearest open land', () => {
+    expect(forest.report([-116.995, 36.025])).toMatchObject({ agency: 'USFS', status: 'walk-in', nearestOpen: { agency: 'USFS', bearing: 'E' } });
+  });
+  test('off both, the nearest open land can be the forest while the nearest BLM land is farther', () => {
+    const r = forest.report([-116.985, 36.0185]);
+    expect(r).toMatchObject({ agency: null, forest: null, nearestBlm: { agency: 'BLM', bearing: 'S' }, nearestOpen: { agency: 'USFS', bearing: 'N' } });
+  });
+  test('BLM areas do not apply on forest land, or the other way round', () => {
+    data.restrictions.features.push(square({ agency: 'BLM', kind: 'acec', name: 'Stray ACEC', status: 'no' }));
+    expect(new LandIndex(data).report([-116.985, 36.025]).status).toBe('open');
   });
 });

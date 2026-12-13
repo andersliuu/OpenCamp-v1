@@ -376,5 +376,222 @@
     "note": "In the Stoddard Valley riding area, camping is allowed anywhere that does not block a road, 14-day limit. Rules elsewhere not confirmed, call the field office.",
     "sourceUrl": "https://www.blm.gov/visit/stoddard-valley-ohv-area",
     "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "forest": "Angeles National Forest"
+    },
+    "note": "Stay limit: 7 days in a row, and 21 days a year in all. Within 300 feet of a city, county or state road: 3 days a year. The order runs to December 15, 2026.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/angeles/alerts/planning-camp-stay-limits-dispersed-camping-restrictions-until-dec-15-2026",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Cleveland National Forest"
+    },
+    "note": "Stay limit: 14 days a year outside campgrounds. Wood and charcoal fires are never allowed outside developed sites.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/cleveland/alerts/dispersed-camping-and-stay-limits-prohibition",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Eldorado National Forest"
+    },
+    "note": "Stay limit: 10 days a year in each ranger district.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/eldorado/alerts/camping-occupancy-restrictions",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Humboldt-Toiyabe National Forest"
+    },
+    "note": "Stay limit: 14 days in any 30.",
+    "sourceUrl": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/camping-occupancy-and-use-restrictions-forest-wide",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Inyo National Forest"
+    },
+    "note": "Stay limit: 14 days in a row, then move 10 miles; 28 days a year in all.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/inyo/alerts/stay-limits-parking-and-developed-recreation-site-use",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Klamath National Forest"
+    },
+    "note": "Stay limit: 14 days in a row in one place, 30 days a year in all.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/klamath/alerts/camping-stay-limitations-klamath-national-forest",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Lake Tahoe Basin Management Unit"
+    },
+    "status": "no",
+    "note": "Dispersed camping is not allowed in the Lake Tahoe Basin. Camp in campgrounds, in Desolation Wilderness with a permit, or within 300 feet of the Pacific Crest and Tahoe Rim trails (not near roads or trailheads).",
+    "sourceUrl": "https://www.fs.usda.gov/r05/laketahoebasin/alerts/camping-overnight-stay-restriction",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Lassen National Forest"
+    },
+    "note": "Stay limit: 14 days a year within a mile of one spot, 30 days a year in all.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/lassen/alerts/lassen-national-forest-camping-restrictions",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Los Padres National Forest"
+    },
+    "note": "Stay limit: 7 days in a row, 21 days a year in all.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/lospadres/alerts/occupancy-and-use-forest-order-0",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Mendocino National Forest"
+    },
+    "note": "Stay limit: 14 days in any 30 within a mile of one spot, 28 days in 12 months. No camping within a mile of a developed recreation site.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/mendocino/alerts/dispersed-camping-stay-limits",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Modoc National Forest"
+    },
+    "note": "Stay limit: 14 days in a row, 28 days a year in all.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/modoc/alerts/camping-restrictions-0",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Plumas National Forest"
+    },
+    "note": "Stay limit: 14 days a year in each ranger district, 30 days a year in all. At most 8 people and 2 vehicles per site.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/plumas/alerts/plumas-national-forest-camping-stay-and-occupancy-limits",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "San Bernardino National Forest"
+    },
+    "note": "Stay limit: 14 days in any 30. No camping within a quarter mile of state highways, developed sites, trailheads or private property; only the developed sites and trailheads are drawn.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/johnwayne/alerts/occupancy-use-camping-stay-limits",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Sequoia National Forest"
+    },
+    "note": "Stay limit: 14 days in any 30.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/sequoia/alerts/sequoia-national-forest-camping-and-parking-restrictions",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Shasta-Trinity National Forest"
+    },
+    "note": "Stay limit: 15 days in any 30 (7 days a year around Mount Shasta City), 30 days in 12 months. Camp a quarter mile from campgrounds, private property and state highways.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/shasta-trinity/alerts/forest-wide-camping-stay-limits-order",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Sierra National Forest"
+    },
+    "note": "Stay limit: 14 days in any 30 in each ranger district.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/sierra/alerts/occupancy-limitations",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Six Rivers National Forest"
+    },
+    "note": "Stay limit: 14 days in a row, 30 days a year in all.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/sixrivers/alerts/camping-stay-limitations",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Stanislaus National Forest"
+    },
+    "note": "Stay limit: 21 days a year in each ranger district.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/stanislaus/alerts/forest-order-limiting-occupancy-and-use-remains-effect",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "forest": "Tahoe National Forest"
+    },
+    "note": "Stay limit: 14 days a year in each ranger district.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/tahoe/alerts/14-day-camping-occupancy-restrictions-0",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "district": "Hume Lake Ranger District"
+    },
+    "note": "The Hume Lake and Stony Creek recreation areas are closed to dispersed camping. Their boundaries are not on this map.",
+    "sourceUrl": "https://www.fs.usda.gov/media/253158",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "district": "Western Divide Ranger District"
+    },
+    "note": "No dispersed camping in Tule Canyon (Highway 190 from Springville to Moorehouse Creek) or along Wishon Road. These are not drawn on this map.",
+    "sourceUrl": "https://www.fs.usda.gov/media/253179",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "district": "Kern River Ranger District"
+    },
+    "note": "At Chico Flat, no camping within 350 feet of the Kern River until June 5, 2027. This is not drawn on this map.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/sequoia/alerts/chico-flat-dispersed-camping-area-prohibition-26-27",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "district": "Truckee Ranger District"
+    },
+    "note": "This district has large restricted areas where you may camp only in campgrounds and designated dispersed sites. They are not drawn on this map: check the order before you go.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/tahoe/alerts/camping-and-campfire-restrictions-truckee-and-sierraville-districts",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "district": "Sierraville Ranger District"
+    },
+    "note": "This district has large restricted areas where you may camp only in campgrounds and designated dispersed sites. They are not drawn on this map: check the order before you go.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/tahoe/alerts/camping-and-campfire-restrictions-truckee-and-sierraville-districts",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "district": "Almanor Ranger District"
+    },
+    "note": "Around Lake Almanor, camp only in developed sites. The closed area is not drawn on this map.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/lassen/alerts/lake-almanor-area-camping-restriction",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "district": "Groveland Ranger District"
+    },
+    "note": "At Cherry Lake, no camping on the island or within 100 feet above the high-water mark.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/stanislaus/alerts/cherry-lake-camping-restrictions",
+    "checkedOn": "2026-12-12"
+  },
+  {
+    "match": {
+      "district": "Carson Ranger District"
+    },
+    "note": "No camping or fires within half a mile of the Dog Valley Road entrances and the other listed staging areas.",
+    "sourceUrl": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/occupancy-and-use-restrictions-carson-ranger-district",
+    "checkedOn": "2026-12-12"
   }
 ]

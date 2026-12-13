@@ -1,19 +1,21 @@
 export type Status = 'open' | 'walk-in' | 'check' | 'no';
 export type LngLat = [number, number];
+export type Agency = 'BLM' | 'USFS';
 export interface Restriction { kind: 'wilderness'|'wsa'|'acec'|'srma'|'nlcs'|'recsite'|'closure'|'override'; name: string; status: Status; note?: string; sourceUrl?: string }
 export interface PointReport {
   campground: string | null;        // recreation site campground within 200 m of the point
-  onBlm: boolean;
-  status: Status | null;            // null when not on BLM land
+  agency: Agency | null;            // whose land the point is on; null for neither BLM nor National Forest
+  status: Status | null;            // null when agency is
   military: { name: string | null } | null; // closed to the public; null when not on military land
   park: { name: string | null } | null; // National Park Service land, or null
   fieldOffice: { name: string; url: string } | null;
+  forest: { forest: string; district: string } | null; // only on National Forest land; a key of FORESTS
   restrictions: Restriction[];
-  nearestBlm: Nearest | null;       // null when onBlm
+  nearestBlm: Nearest | null;       // null on BLM or National Forest land
   nearestOpen: Nearest | null;      // null when status === 'open'
 }
-export interface Nearest { point: LngLat; miles: number; bearing: string; crossesMilitary: boolean }
-export type PinKind = Status | 'campground' | 'not-blm';
+export interface Nearest { point: LngLat; miles: number; bearing: string; crossesMilitary: boolean; agency: Agency }
+export type PinKind = Status | 'campground' | 'other';
 export type PlacedSpot = Spot & { pin: PinKind };
 export interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 'coords'|'gazetteer'|'nominatim' }
 /** Which rule made a saved spot a campground: BLM's own campground points, the geocoder's match, or the title. */
