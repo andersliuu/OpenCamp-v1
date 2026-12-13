@@ -65,6 +65,11 @@
       "key": "parks",
       "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/23",
       "featureCount": 28
+    },
+    {
+      "key": "parknames",
+      "url": "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2",
+      "featureCount": 31
     }
   ]
 }

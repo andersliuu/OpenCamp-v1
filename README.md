@@ -65,7 +65,7 @@ Green is open, yellow means check first, red means no camping. Patterns say the 
 | Yellow with diagonal lines | Check first | Permits, set campsites, off-road areas, or the West Mojave route closure. |
 | Red crosshatch | No camping | A campground or a closed area. |
 | Grey with bold diagonal lines | Military | Closed to the public. |
-| Plain pink | Park | Run by the National Park Service, with its own camping rules. Includes preserves, seashores and recreation areas. |
+| Plain pink | Park | Run by the National Park Service, with its own camping rules. Includes preserves, seashores and recreation areas. Click to see which one it is. |
 | Nothing | Not BLM land | |
 
 Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small dark triangles are BLM campgrounds.

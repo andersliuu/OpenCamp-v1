@@ -4,7 +4,7 @@ import type { PointReport } from '../src/types.ts';
 import { formatMiles, renderInfo } from '../src/ui/infoPanel.ts';
 
 const office = { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' };
-const base: PointReport = { onBlm: true, status: 'open', military: null, fieldOffice: office, restrictions: [], campground: null, nearestBlm: null, nearestOpen: null };
+const base: PointReport = { onBlm: true, status: 'open', military: null, park: null, fieldOffice: office, restrictions: [], campground: null, nearestBlm: null, nearestOpen: null };
 const near = (miles: number, bearing: string, crossesMilitary = false) => ({ point: [-117, 36] as [number, number], miles, bearing, crossesMilitary });
 const render = (report: Partial<PointReport>, onShowBoth = () => {}) => renderInfo({ ...base, ...report }, [-118.109, 36.6066], { onShowBoth });
 const text = (report: Partial<PointReport>) => render(report).textContent!;
@@ -116,4 +116,11 @@ test('off military land, the warning names the line that crosses it, and is abse
   const off = { onBlm: false, status: null, nearestBlm: near(1, 'W'), nearestOpen: near(12, 'E', true) };
   expect(text(off)).toContain('The direct line to the nearest open land crosses a closed military range.');
   expect(text({ ...off, nearestOpen: near(12, 'E') })).not.toContain('military');
+});
+
+test('park land: says which park, or only whose land it is', () => {
+  const report = { onBlm: false, status: null, park: { name: 'Test National Park' }, nearestBlm: near(9, 'E') };
+  expect(text(report)).toMatch(/^Test National Park.*its own camping rules.*Nearest BLM land: 9.0 mi E/s);
+  expect(text(report)).not.toContain('Not BLM land');
+  expect(text({ ...report, park: { name: null } })).toMatch(/^National Park Service land/);
 });

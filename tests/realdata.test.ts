@@ -1,12 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { LandIndex } from '../src/geo/landIndex.ts';
-import { contains, toPieces } from '../src/geo/pieces.ts';
 
 // Every point was checked against BLM's live service on 2026-12-10.
 const FILE = 'public/data/index.json';
-const data = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : null;
-const index = data && new LandIndex(data);
+const index = existsSync(FILE) ? new LandIndex(JSON.parse(readFileSync(FILE, 'utf8'))) : null;
 
 test.skipIf(!index).each<[string, [number, number], string | null, RegExp]>([
   ['Trona Pinnacles', [-117.373, 35.612], 'open', /Ridgecrest/],
@@ -43,6 +41,7 @@ test.skipIf(!index).each<[string, [number, number]]>([
   ['Lake Success', [-118.911, 36.08]], ['Lake Kaweah', [-118.978, 36.405]], ['New Hogan Lake', [-120.81, 38.16]], ['Ridgecrest', [-117.67, 35.622]],
 ])('%s is not military land', (_, point) => expect(index!.report(point).military).toBeNull());
 
-test.skipIf(!index).each<[string, [number, number], boolean]>([
-  ['Yosemite Valley', [-119.59, 37.74], true], ['Furnace Creek, Death Valley', [-116.87, 36.46], true], ['Kelso, Mojave Preserve', [-115.65, 35.02], true], ['Trona Pinnacles', [-117.373, 35.612], false],
-])('%s: park land %j is %j', (_, point, expected) => expect(toPieces(data.parks.features).some((p) => contains(p, point))).toBe(expected));
+test.skipIf(!index).each<[string | undefined, [number, number]]>([
+  ['Yosemite National Park', [-119.59, 37.74]], ['Death Valley National Park', [-116.87, 36.46]], ['Mojave National Preserve', [-115.65, 35.02]],
+  ['Sequoia National Park', [-118.75, 36.56]], ['Kings Canyon National Park', [-118.58, 36.8]], ['Muir Woods National Monument', [-122.577, 37.895]], [undefined, [-117.373, 35.612]],
+])('park: %s at %j', (name, point) => expect(index!.report(point).park?.name).toBe(name));

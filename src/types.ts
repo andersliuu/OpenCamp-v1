@@ -6,6 +6,7 @@ export interface PointReport {
   onBlm: boolean;
   status: Status | null;            // null when not on BLM land
   military: { name: string | null } | null; // closed to the public; null when not on military land
+  park: { name: string | null } | null; // National Park Service land, or null
   fieldOffice: { name: string; url: string } | null;
   restrictions: Restriction[];
   nearestBlm: Nearest | null;       // null when onBlm

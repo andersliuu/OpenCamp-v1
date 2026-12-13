@@ -1,4 +1,4 @@
-import { MILITARY, STATUS } from '../style.ts';
+import { MILITARY, PARK, STATUS } from '../style.ts';
 import type { LngLat, Nearest, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, link } from './el.ts';
 
@@ -15,8 +15,8 @@ export function formatMiles(miles: number): string {
 const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), STATUS[status].label);
 
 export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void }, spot?: Spot): HTMLElement {
-  const { onBlm, status, military, fieldOffice, restrictions, campground, nearestBlm, nearestOpen } = report;
-  const outside = !onBlm && !fieldOffice && !military; // the offices cover all of California
+  const { onBlm, status, military, park, fieldOffice, restrictions, campground, nearestBlm, nearestOpen } = report;
+  const outside = !onBlm && !fieldOffice && !military && !park; // the offices cover all of California
   const line = (label: string, { miles, bearing }: Nearest, suffix = '') => el('p', { textContent: `${label}: ${formatMiles(miles)} mi ${bearing}${suffix}` });
   const nearestIsOpen = nearestBlm && nearestOpen && nearestOpen.miles - nearestBlm.miles < 0.05;
 
@@ -28,10 +28,11 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
   } });
 
   return el('div', { className: 'info' },
-    el('div', { className: `band land ${status ?? (military ? 'military' : 'none')}` }, el('div', {},
-      el('strong', { textContent: status ? STATUS[status].band : military ? MILITARY.band : outside ? 'Outside California' : 'Not BLM land' }),
+    el('div', { className: `band land ${status ?? (military ? 'military' : park ? 'park' : 'none')}` }, el('div', {},
+      el('strong', { textContent: status ? STATUS[status].band : military ? MILITARY.band : park ? park.name ?? PARK.band : outside ? 'Outside California' : 'Not BLM land' }),
       ...(status ? [el('p', { textContent: STATUS[status].meaning })] : []),
       ...(military?.name ? [el('p', { textContent: military.name })] : []),
+      ...(park && !military ? [el('p', { textContent: PARK.meaning })] : []),
       ...(outside ? [el('p', { textContent: 'This map only covers California.' })] : []),
       ...(nearestBlm ? [line('Nearest BLM land', nearestBlm, nearestIsOpen ? ' (open)' : '')] : []))),
     ...(spot ? [el('div', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }), ...(spot.note ? [el('p', { textContent: spot.note })] : []))] : []),

@@ -12,14 +12,14 @@ export interface IndexFile {
   offices: Areas<{ name: string; url: string }>;
   recsites: FeatureCollection<Point, { name: string; type: string }>;
   military: Areas<{ name: string | null }>;
-  parks: Areas<any>;
+  parks: Areas<{ name: string | null }>;
 }
 
 const SEVERITY: Status[] = ['open', 'walk-in', 'check', 'no'];
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 export class LandIndex {
-  #blm; #blmToVisit; #open; #restrictions; #offices; #campgrounds; #military;
+  #blm; #blmToVisit; #open; #restrictions; #offices; #campgrounds; #military; #parks;
 
   constructor(data: IndexFile) {
     this.#blm = toPieces(data.blm.features);
@@ -28,6 +28,7 @@ export class LandIndex {
     this.#restrictions = toPieces(data.restrictions.features);
     this.#offices = toPieces(data.offices.features);
     this.#military = toPieces(data.military.features);
+    this.#parks = toPieces(data.parks.features);
     this.#campgrounds = data.recsites.features.filter((f) => /^Camp(ground|site)/.test(f.properties.type));
   }
 
@@ -47,6 +48,7 @@ export class LandIndex {
       onBlm,
       status,
       military: onBlm ? null : this.#military.find((m) => contains(m, p))?.properties ?? null,
+      park: onBlm ? null : this.#parks.find((k) => contains(k, p))?.properties ?? null,
       fieldOffice: this.#offices.find((o) => contains(o, p))?.properties ?? null,
       restrictions,
       campground: this.#campgrounds.find((c) => distance(p, c, { units: 'meters' }) <= 200)?.properties.name ?? null,

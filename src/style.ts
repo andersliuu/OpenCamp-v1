@@ -10,7 +10,7 @@ export const STATUS: Record<Status, { label: string; band: string; meaning: stri
 
 export const MILITARY = { label: 'Military', band: 'Military land: closed to the public', meaning: 'Closed to the public.' };
 
-export const PARK = { label: 'Park', meaning: 'Run by the National Park Service, with its own camping rules.' };
+export const PARK = { label: 'Park', band: 'National Park Service land', meaning: 'Run by the National Park Service, with its own camping rules.' };
 
 // Drawn at LAND_OPACITY, so terrain shading shows through. style.css has the same colours as they look on white.
 const GREEN = '#007a2e';

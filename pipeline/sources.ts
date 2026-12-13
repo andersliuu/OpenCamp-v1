@@ -21,6 +21,8 @@ export const SOURCES: Source[] = [
   // Army Corps of Engineers land is left out: it is dams and lakes that are open to the public.
   { key: 'military', url: `${NATL}/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/21`, where: "ADMIN_AGENCY_CODE IS NULL OR ADMIN_AGENCY_CODE <> 'USACE'", outFields: ['OBJECTID', 'ADMIN_AGENCY_CODE', 'ADMIN_ST'], nameField: 'ADMIN_AGENCY_CODE' },
   { key: 'parks', url: `${NATL}/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/23`, where: '1=1', outFields: ['OBJECTID', 'ADMIN_AGENCY_CODE', 'ADMIN_ST'], nameField: 'ADMIN_AGENCY_CODE' },
+  // The Park Service's own boundaries, only to name that land: they also take in private land.
+  { key: 'parknames', url: 'https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2', where: '1=1', outFields: ['OBJECTID', 'UNIT_NAME', 'STATE'], nameField: 'UNIT_NAME' },
   // Desert tortoise critical habitat: the area of the West Mojave court-ordered route closure. Re-check the order at every refresh.
   { key: 'closure', url: 'https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0', where: "sciname='Gopherus agassizii'", outFields: ['OBJECTID', 'comname'], nameField: 'comname' },
 ];

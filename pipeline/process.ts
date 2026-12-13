@@ -209,7 +209,13 @@ function main() {
   mapshaper(`${WORK}/military-raw.geojson`, ...REPAIR, '-clip', state, '-explode', '-o', `${WORK}/military.geojson`, FC);
 
   console.log('National Park Service land');
-  mapshaper(`${RAW}/parks.geojson`, ...REPAIR, '-clip', state, '-explode', '-drop', 'fields=*', '-o', `${WORK}/parks.geojson`, FC);
+  mapshaper(`${RAW}/parks.geojson`, ...REPAIR, '-clip', state, '-drop', 'fields=*', '-o', `${WORK}/parks-raw.geojson`, FC);
+  // Where boundaries overlap, the smaller unit wins: Fort Point lies inside Golden Gate.
+  mapshaper(`${RAW}/parknames.geojson`, '-clean', 'overlap-rule=min-area', 'gap-fill-area=0', 'sliver-control=0', '-each', 'name=UNIT_NAME', '-filter-fields', 'name', '-o', `${WORK}/parknames.geojson`, FC);
+  mapshaper(`${WORK}/parknames.geojson`, '-clip', `${WORK}/parks-raw.geojson`, '-explode', '-o', `${WORK}/parks-named.geojson`, FC);
+  mapshaper(`${WORK}/parks-raw.geojson`, '-erase', `${WORK}/parknames.geojson`, '-explode', '-each', 'name=null', '-o', `${WORK}/parks-unnamed.geojson`, FC);
+  save(`${WORK}/parks.geojson`, toPieces([...feats(`${WORK}/parks-named.geojson`), ...feats(`${WORK}/parks-unnamed.geojson`)])
+    .filter((piece) => !isSliver(piece.polygon)).map((piece) => polygon(piece.polygon.coordinates, piece.properties)));
 
   console.log('Recreation site points');
   mapshaper(`${RAW}/recpts.geojson`, '-clip', state, '-each', 'name=FET_NAME, type=FET_SUBTYPE', '-filter-fields', 'name,type', '-o', `${WORK}/recsites.geojson`, FC);

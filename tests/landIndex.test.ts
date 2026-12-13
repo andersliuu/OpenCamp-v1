@@ -8,7 +8,7 @@ const index = new LandIndex(JSON.parse(readFileSync(new URL('./fixtures/mini-ind
 describe('on BLM land', () => {
   test('100 m inside, clear of restrictions: open, nothing nearer to point at', () => {
     expect(index.report([-116.9831, 36.004])).toEqual({
-      onBlm: true, status: 'open', restrictions: [], military: null, campground: null, nearestBlm: null, nearestOpen: null,
+      onBlm: true, status: 'open', restrictions: [], military: null, park: null, campground: null, nearestBlm: null, nearestOpen: null,
       fieldOffice: { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' },
     });
   });

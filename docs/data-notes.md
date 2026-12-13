@@ -136,7 +136,7 @@ Run in Chrome on 2026-12-10.
 
 `military` is `BLM_Natl_SMA_Cached_with_PriUnk/MapServer/21` (Department of Defense), without `ADMIN_AGENCY_CODE = 'USACE'`: that is Army Corps of Engineers dams and lakes, open to the public. One record with the plain code `DOD` holds 301 pieces and also contains such lakes (Success, Kaweah, Pine Flat, Prado, Mojave River dam, Englebright); `pipeline/installations.ts` drops them by position. `ADMIN_UNIT_NAME` is empty on every record, so names come from USGS GNIS points in the same file. None of 736 sampled points on military land were also BLM land.
 
-`parks` is layer 23 of the same service (National Park Service), also without names. It is only drawn: it changes no status or distance.
+`parks` is layer 23 of the same service (National Park Service), also without names. The names come from the Park Service's own boundary layer, cut to that land because its boundaries include private land. 99.7% of the land is named; the rest lies just outside the published boundaries (mostly around Redwood) and shows as "National Park Service land". Parks change no status or distance.
 
 ## First load (2026-12-12)
 
