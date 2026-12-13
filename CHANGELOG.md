@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-12-13)
+
+- New logo, browser tab icon and home screen icons. Click the logo to see all of California again.
+- The info panel is laid out in blocks: the answer, your spot, weather, what is nearby, the rules and who to call. Tonight and tomorrow sit side by side, with an icon for the sky, an arrow that flies with the wind, and the chance of rain or snow.
+- The nearest spring is listed too, marked "untreated, may be dry". More than two rules are folded away, the strictest staying in view.
+- Fixed: "Some land colours or forest roads did not load" on a good connection. One failed read was remembered, and every tile in that area failed until the page was reloaded. Failed reads are now tried again, and the warning only shows when that does not help.
+
 ## 1.2.0 (2026-12-13)
 
 The first release. Since the first version on GitHub:
