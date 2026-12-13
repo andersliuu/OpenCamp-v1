@@ -7,15 +7,15 @@ import { unpack } from '../src/geo/packed.ts';
 const FILE = 'public/data/index.json';
 const index = existsSync(FILE) ? new LandIndex(unpack(JSON.parse(readFileSync(FILE, 'utf8')))) : null;
 
-test.skipIf(!index).each<[string, [number, number], 'BLM' | null, string | null, RegExp]>([
-  ['Trona Pinnacles', [-117.373, 35.612], 'BLM', 'open', /Ridgecrest/],
-  ['Alabama Hills', [-118.125, 36.606], 'BLM', 'check', /Bishop/],
-  ['Imperial Dam, run from Arizona', [-114.495, 32.905], 'BLM', 'check', /Yuma/],
-  ['Yosemite Valley', [-119.59, 37.74], null, null, /Mother Lode/],
-  ['downtown Los Angeles', [-118.2437, 34.0522], null, null, /Palm Springs/],
-])('%s', (_, point, agency, status, office) => {
+test.skipIf(!index).each<[string, [number, number], string | null, RegExp]>([
+  ['Trona Pinnacles', [-117.373, 35.612], 'open', /Ridgecrest/],
+  ['Alabama Hills', [-118.125, 36.606], 'check', /Bishop/],
+  ['Imperial Dam, run from Arizona', [-114.495, 32.905], 'check', /Yuma/],
+  ['Yosemite Valley', [-119.59, 37.74], null, /Mother Lode/],
+  ['downtown Los Angeles', [-118.2437, 34.0522], null, /Palm Springs/],
+])('%s', (_, point, status, office) => {
   const r = index!.report(point);
-  expect(r.agency).toBe(agency);
+  expect(r.agency).toBe(status === null ? null : 'BLM');
   expect(r.status).toBe(status);
   expect(r.fieldOffice!.name).toMatch(office);
 });
