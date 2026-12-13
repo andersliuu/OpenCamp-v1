@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from
 import { basename, join } from 'node:path';
 import { LandIndex } from '../src/geo/landIndex.ts';
 import type { GazetteerFile } from '../src/search/gazetteer.ts';
+import { elevation } from '../src/online.ts';
 import { withTitle } from '../src/spots.ts';
 import type { CampgroundRule, LngLat, Spot } from '../src/types.ts';
 
@@ -14,6 +15,7 @@ const DIR = 'my-places';
 const OUT = 'public/data/my-spots.json';
 const UNRESOLVED = join(DIR, 'unresolved.csv');
 const CACHE = join(DIR, 'geocode-cache.json');
+const HEIGHTS = join(DIR, 'elevation-cache.json');
 // A match farther than this from where Google has the place may be a different place, so it is left for you to check.
 const MAX_KM = 2;
 
@@ -176,8 +178,11 @@ async function main() {
     if (lngLat && hint && distance(hint, lngLat) > 50) console.warn(`Check "${place.name}" in ${UNRESOLVED}: ${lngLat[1]}, ${lngLat[0]} is over 50 km from where Google has it. Missing minus sign?`);
     if (!lngLat) [lngLat, found] = [place.lngLat, 'pin'];
     let match: Candidate | null = null;
-    if (!lngLat && hint) [match, found] = [bestMatch(place.name, hint, known), 'gazetteer'];
-    if (!lngLat && hint && !match) [match, found] = [bestMatch(place.name, hint, await nominatim(place.name, hint, cache)), 'nominatim'];
+    if (!lngLat && hint) {
+      const online = await nominatim(place.name, hint, cache);
+      match = bestMatch(place.name, hint, [...online, ...known]); // whichever source is closer to where Google has it
+      found = match && online.includes(match) ? 'nominatim' : 'gazetteer';
+    }
     lngLat ??= match?.lngLat ?? null;
     if (!lngLat) { missing.push(place); continue; }
     const { name } = withTitle(place);
@@ -185,6 +190,15 @@ async function main() {
     if (rules.length) campgrounds.push([name, rules]);
     spots.push({ ...place, lngLat, found, ...(rules.length && { category: 'campground', rule: rules[0] }) });
   }
+
+  // USGS, one at a time; answers are kept, so only new spots are looked up. One without an answer is tried again next time.
+  const heights: Record<string, number> = existsSync(HEIGHTS) ? JSON.parse(readFileSync(HEIGHTS, 'utf8')) : {};
+  for (const spot of spots) {
+    const key = spot.lngLat.join();
+    const feet = heights[key] ?? await elevation(spot.lngLat, new AbortController().signal);
+    if (feet !== null) spot.elevation = heights[key] = feet;
+  }
+  writeAtomic(HEIGHTS, JSON.stringify(heights, null, 1));
 
   writeAtomic(OUT, JSON.stringify(spots, null, 1));
   // Filled-in rows stay in the file: it is the only place they are kept.
@@ -194,7 +208,8 @@ async function main() {
   const reports = spots.map((s) => land.report(s.lngLat));
   console.log(`${all.length} saved rows, ${places.size} different places`);
   console.log(`Found ${spots.length}: ${count(spots.map((s) => s.found))}`);
-  console.log(`BLM status: ${count(reports.map((r) => r.status ?? (r.fieldOffice ? 'not BLM' : 'outside California')))}`);
+  console.log(`Elevation found for ${spots.filter((s) => s.elevation !== undefined).length}`);
+  console.log(`Land status: ${count(reports.map((r) => r.status ?? (r.fieldOffice ? 'other land' : 'outside California')))}`);
   console.log(`Campgrounds: ${campgrounds.length} (${count(campgrounds.map(([, rules]) => rules[0]))})`);
   for (const [name, rules] of campgrounds) console.log(`  ${name}: ${rules.join(', ')}`);
   console.log(`Not found: ${missing.length}, listed in ${UNRESOLVED}`);
