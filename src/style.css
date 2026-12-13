@@ -31,7 +31,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 .maplibregl-ctrl-attrib { font-size: 12px; }
 
 /* The four kinds of BLM land: green, yellow or red as in style.ts on a white map, plus a pattern. The tiles are set by setCssPatterns(). */
-.land { background-color: #a1ceb2; }
+.land { background-color: #94c7a7; }
 .land.check { background-color: #fbe8a9; background-image: var(--check); border-color: #a8690f; }
 .land.walk-in { background-image: var(--walk-in); border-color: #4b3fb0; }
 .land.no { background-color: #edacb2; background-image: var(--no); border-color: #cf1f2e; }

@@ -12,8 +12,8 @@ export const MILITARY = { label: 'Military', band: 'Military land: closed to the
 
 // Drawn at LAND_OPACITY, so terrain shading shows through. style.css has the same colours as they look on white.
 const GREEN = '#007a2e';
-const YELLOW = '#f6c945';
-export const LAND_OPACITY = { topo: 0.37, imagery: 0.32, none: 0.42 };
+const YELLOW = '#f6c945'; // like red, drawn a little fainter than the green
+export const LAND_OPACITY = { topo: 0.42, imagery: 0.37, none: 0.47 };
 const OCHRE = '#a8690f';
 const VIOLET = '#4b3fb0';
 const RED = '#cf1f2e';
@@ -72,7 +72,7 @@ export const LAND_LAYERS = [
   { id: 'military', source: 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
   { id: 'military-edge', source: 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
   { id: 'open', source: 'open', type: 'fill', paint: { 'fill-color': GREEN, 'fill-opacity': LAND_OPACITY.topo } },
-  { id: 'zones', source: 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', YELLOW, 'no', RED, GREEN], 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'zones', source: 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, GREEN], 'fill-opacity': LAND_OPACITY.topo } },
   pattern('walk-in', 0.75),
   pattern('check', 1),
   pattern('no', 0.9),
