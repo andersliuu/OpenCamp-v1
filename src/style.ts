@@ -10,6 +10,8 @@ export const STATUS: Record<Status, { label: string; band: string; meaning: stri
 
 export const MILITARY = { label: 'Military', band: 'Military land: closed to the public', meaning: 'Closed to the public.' };
 
+export const PARK = { label: 'Park', meaning: 'Run by the National Park Service, with its own camping rules.' };
+
 // Drawn at LAND_OPACITY, so terrain shading shows through. style.css has the same colours as they look on white.
 const GREEN = '#007a2e';
 const YELLOW = '#f6c945'; // like red, drawn a little fainter than the green
@@ -40,7 +42,7 @@ export const PINS: Record<PinKind, { label: string; svg: string }> = {
   check: { label: STATUS.check.label, svg: body(DROP, '#f2bd1d') + mark('M14 7.5v6.5M14 18.4v.01', '#2b2622') },
   no: { label: STATUS.no.label, svg: body(DROP, RED) + mark('M10 9l8 8M18 9l-8 8') },
   campground: { label: 'Campground', svg: body('M14 8 27 32H1Z', '#14532d') + '<path d="M14 18 20 31H8Z" fill="#fff"/>' },
-  'not-blm': { label: 'Not BLM', svg: body(DROP, '#8b867d') },
+  'not-blm': { label: 'Not BLM', svg: body(DROP, '#57534c') + mark('M9.5 13h9') },
 };
 const pinSvg = (kind: PinKind, scale: number) => svg(28, 35, PINS[kind].svg, scale);
 export const pinUrl = (kind: PinKind) => pinSvg(kind, 1);
@@ -68,6 +70,8 @@ const pattern = (status: Status, opacity: number) => ({ id: status, source: 'zon
 
 /** Bottom to top. Sources are the parts of index.json; the images are MAP_IMAGES. */
 export const LAND_LAYERS = [
+  { id: 'parks', source: 'parks', type: 'fill', paint: { 'fill-color': '#e0559f', 'fill-opacity': 0.3 } },
+  { id: 'parks-edge', source: 'parks', type: 'line', paint: { 'line-color': '#b0307a', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.5] } },
   { id: 'military-fill', source: 'military', type: 'fill', paint: { 'fill-color': '#7d8087', 'fill-opacity': 0.4 } },
   { id: 'military', source: 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
   { id: 'military-edge', source: 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
@@ -89,10 +93,9 @@ export const LAND_LAYERS = [
   { id: 'recsite-names', source: 'recsites', type: 'symbol', minzoom: 12, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
 ] as unknown as LayerSpecification[];
 
-const muted = (value: number, normal: number) => ['match', ['get', 'pin'], 'not-blm', value, normal];
 const isCluster = ['has', 'point_count'];
 export const SPOT_LAYERS = [
-  { id: 'spots', source: 'spots', type: 'symbol', filter: ['!', isCluster], layout: { 'icon-image': ['concat', 'pin-', ['get', 'pin']], 'icon-size': muted(0.6, 1), 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': muted(0, 1) }, paint: { 'icon-opacity': muted(0.8, 1) } },
+  { id: 'spots', source: 'spots', type: 'symbol', filter: ['!', isCluster], layout: { 'icon-image': ['concat', 'pin-', ['get', 'pin']], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
   { id: 'spot-clusters', source: 'spots', type: 'circle', filter: isCluster, paint: { 'circle-radius': ['step', ['get', 'point_count'], 11, 10, 14, 30, 17], 'circle-color': '#fff', 'circle-stroke-color': '#2b2622', 'circle-stroke-width': 2 } },
   { id: 'spot-counts', source: 'spots', type: 'symbol', filter: isCluster, layout: { ...FONT, 'text-field': ['get', 'point_count'], 'text-size': 13, 'text-allow-overlap': true }, paint: { 'text-color': '#2b2622' } },
 ] as unknown as LayerSpecification[];

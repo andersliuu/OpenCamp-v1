@@ -136,6 +136,8 @@ Run in Chrome on 2026-12-10.
 
 `military` is `BLM_Natl_SMA_Cached_with_PriUnk/MapServer/21` (Department of Defense), without `ADMIN_AGENCY_CODE = 'USACE'`: that is Army Corps of Engineers dams and lakes, open to the public. One record with the plain code `DOD` holds 301 pieces and also contains such lakes (Success, Kaweah, Pine Flat, Prado, Mojave River dam, Englebright); `pipeline/installations.ts` drops them by position. `ADMIN_UNIT_NAME` is empty on every record, so names come from USGS GNIS points in the same file. None of 736 sampled points on military land were also BLM land.
 
+`parks` is layer 23 of the same service (National Park Service), also without names. It is only drawn: it changes no status or distance.
+
 ## First load (2026-12-12)
 
 The land used to wait for MapLibre's `load` event, which needs every visible tile, so it was as slow as the slowest server. USGS's road service (`carto.nationalmap.gov`) takes up to 5 s a tile when busy and sometimes answers `502` without a CORS header, which the browser reports as "Failed to fetch". The land now waits only for the style, and road tiles are tried three times.

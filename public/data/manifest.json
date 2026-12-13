@@ -60,6 +60,11 @@
       "key": "military",
       "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/21",
       "featureCount": 35
+    },
+    {
+      "key": "parks",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/23",
+      "featureCount": 28
     }
   ]
 }

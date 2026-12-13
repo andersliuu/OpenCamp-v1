@@ -208,11 +208,14 @@ function main() {
   save(`${WORK}/military-raw.geojson`, military);
   mapshaper(`${WORK}/military-raw.geojson`, ...REPAIR, '-clip', state, '-explode', '-o', `${WORK}/military.geojson`, FC);
 
+  console.log('National Park Service land');
+  mapshaper(`${RAW}/parks.geojson`, ...REPAIR, '-clip', state, '-explode', '-drop', 'fields=*', '-o', `${WORK}/parks.geojson`, FC);
+
   console.log('Recreation site points');
   mapshaper(`${RAW}/recpts.geojson`, '-clip', state, '-each', 'name=FET_NAME, type=FET_SUBTYPE', '-filter-fields', 'name,type', '-o', `${WORK}/recsites.geojson`, FC);
 
   console.log('Index');
-  for (const layer of ['blm', 'restrictions', 'offices', 'recsites', 'military']) {
+  for (const layer of ['blm', 'restrictions', 'offices', 'recsites', 'military', 'parks']) {
     mapshaper(`${WORK}/${layer}.geojson`, '-simplify', 'dp', 'interval=10', 'keep-shapes', '-o', `${WORK}/${layer}-s.geojson`, FC, 'precision=0.00001');
     // Rounding to about 1 m collapses sub-metre slivers to nothing, or to a shape with no coordinates.
     save(`${WORK}/${layer}-s.geojson`, feats(`${WORK}/${layer}-s.geojson`).filter((f) => f.geometry?.coordinates.length));
@@ -221,7 +224,7 @@ function main() {
   const open = openLand(feats(`${WORK}/blm-s.geojson`), simplified);
   const drawn = zones(simplified);
   const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
-  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')},"military":${part('military')},"open":${JSON.stringify(featureCollection(open))},"zones":${JSON.stringify(featureCollection(drawn))}}`);
+  writeFileSync(`${WORK}/index.json`, `{"blm":${part('blm')},"restrictions":${part('restrictions')},"offices":${part('offices')},"recsites":${part('recsites')},"military":${part('military')},"parks":${part('parks')},"open":${JSON.stringify(featureCollection(open))},"zones":${JSON.stringify(featureCollection(drawn))}}`);
 
   console.log('Checking output against the downloads at 100,000 points');
   const points = samplePoints(100_000);
@@ -234,6 +237,7 @@ function main() {
   };
   check('blm', feats(`${RAW}/blm.geojson`), feats(state), blm);
   check('military', military, feats(state), feats(`${WORK}/military-s.geojson`));
+  check('parks', feats(`${RAW}/parks.geojson`), feats(state), feats(`${WORK}/parks-s.geojson`));
   const clipped = feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[];
   const missing = missingAreas(restrictions, clipped);
   if (missing.length) throw new Error(`Areas missing from the output, nothing was published: ${missing.join('; ')}`);

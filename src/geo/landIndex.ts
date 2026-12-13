@@ -12,6 +12,7 @@ export interface IndexFile {
   offices: Areas<{ name: string; url: string }>;
   recsites: FeatureCollection<Point, { name: string; type: string }>;
   military: Areas<{ name: string | null }>;
+  parks: Areas<any>;
 }
 
 const SEVERITY: Status[] = ['open', 'walk-in', 'check', 'no'];

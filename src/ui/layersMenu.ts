@@ -12,7 +12,7 @@ export function createLayersMenu(builtAt: string, hasSpots: boolean): HTMLElemen
     [['topo', 'imagery'], 'Parts of the base map did not load.'],
     [['other'], 'Other public land did not load.'],
     [['blm-roads'], 'Some BLM routes did not load.'],
-    [['roads'], 'Some USGS roads did not load.'],
+    [['roads', 'roads-far'], 'Some USGS roads did not load.'],
   ];
   const trouble = el('div', { className: 'small' });
   trouble.setAttribute('role', 'status');

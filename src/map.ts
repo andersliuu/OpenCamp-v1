@@ -22,7 +22,8 @@ const DRIVABLE = "(OHV_DSGNTN_LIM_EXPLAIN IS NULL OR (OHV_DSGNTN_LIM_EXPLAIN NOT
 // Dark brown dashes on a white casing: unlike the red no-camping pattern and the topo map's red roads, and visible on imagery.
 const ROUTE_LINES = [{ type: 'esriSLS', style: 'esriSLSDash', color: [74, 36, 16, 255], width: 1.7 }, { type: 'esriSLS', style: 'esriSLSSolid', color: [255, 255, 255, 215], width: 3.4 }];
 const ROUTES = ROUTE_LINES.flatMap((symbol, i) => [0, 1].map((mapLayerId) => ({ id: i * 2 + mapLayerId, source: { type: 'mapLayer', mapLayerId }, definitionExpression: DRIVABLE, drawingInfo: { renderer: { type: 'simple', symbol } } })));
-const ONLINE = ['topo', 'imagery', 'other', 'roads', 'blm-roads'] as const;
+const ROADS = 'show:8,9,29,30,31,32,33,35';
+const ONLINE = ['topo', 'imagery', 'other', 'roads', 'roads-far', 'blm-roads'] as const;
 export type OnlineLayer = (typeof ONLINE)[number];
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
@@ -42,7 +43,9 @@ export function createMap(el: HTMLElement): MapLibreMap {
         imagery: usgs('USGSImageryOnly'),
         other: { type: 'raster', tileSize: 256, attribution: 'Other public land: BLM', tiles: ['https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/tile/{z}/{y}/{x}'] },
         // Road lines only: the topo map already has their names.
-        roads: drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: 'show:8,9,29,30,31,32,33,35' }),
+        roads: drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS }),
+        // At 96 dpi the lines are half as thick.
+        'roads-far': drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS, dpi: '96' }),
         'blm-roads': drawn('https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer', { dynamicLayers: JSON.stringify(ROUTES) }),
         nearest: { type: 'geojson', data: EMPTY },
       },
@@ -51,7 +54,9 @@ export function createMap(el: HTMLElement): MapLibreMap {
         { id: 'topo', type: 'raster', source: 'topo' },
         { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' } },
         { id: 'other', type: 'raster', source: 'other', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.5 } },
-        { id: 'roads', type: 'raster', source: 'roads' },
+        // Zoomed out, the topo map's own roads are enough; the other base maps have none.
+        { id: 'roads-far', type: 'raster', source: 'roads-far', maxzoom: 9, layout: { visibility: 'none' } },
+        { id: 'roads', type: 'raster', source: 'roads', minzoom: 9 },
         { id: 'blm-roads', type: 'raster', source: 'blm-roads', minzoom: 9 },
         { id: 'nearest', type: 'line', source: 'nearest', paint: { 'line-color': '#111', 'line-width': 3, 'line-dasharray': [2, 1.5] } },
       ],
@@ -67,14 +72,14 @@ export function createMap(el: HTMLElement): MapLibreMap {
 export async function showLand(index: IndexFile): Promise<void> {
   await styleReady; // not 'load', which waits for every tile of the slowest server
   await addImages();
-  for (const key of ['military', 'blm', 'open', 'zones', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
+  for (const key of ['parks', 'military', 'blm', 'open', 'zones', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
   // One label per office, on its largest piece, or islands and map tiles would each repeat the name. None for mere border slivers.
   const labels = index.offices.features.flatMap((f) => {
     const main = flatten(f).features.reduce((a, b) => (area(b) > area(a) ? b : a));
     return area(main) > 4e7 ? [point(pointOnFeature(main).geometry.coordinates, f.properties)] : [];
   });
   map.addSource('office-names', { type: 'geojson', data: featureCollection(labels) });
-  for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads'); // roads stay on top
+  for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads-far'); // roads stay on top
 }
 
 async function addImages(): Promise<void> {
@@ -98,6 +103,7 @@ export function setSpotsVisible(visible: boolean): void {
 
 export function setBaseMap(base: BaseMap): void {
   for (const id of ['topo', 'imagery']) map.setLayoutProperty(id, 'visibility', id === base ? 'visible' : 'none');
+  setVisible('roads-far', base !== 'topo');
   for (const id of ['open', 'zones']) map.setPaintProperty(id, 'fill-opacity', LAND_OPACITY[base]);
 }
 

@@ -37,6 +37,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 .land.no { background-color: #edacb2; background-image: var(--no); border-color: #cf1f2e; }
 .land.none { background-color: #e9e6e0; }
 .land.military { background-color: #cbccd0; background-image: var(--military); border-color: #3f4247; }
+.land.park { background-color: #f6cce2; border-color: #b0307a; }
 .band.military > div { background: #f1f1f2; }
 #legend .land, .chip .land { display: inline-block; flex: none; width: 24px; height: 16px; border-width: 1px; border-style: solid; }
 .land.open, .land.dotted { border-color: #0f3f20; }
