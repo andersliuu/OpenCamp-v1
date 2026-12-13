@@ -3,6 +3,7 @@ import '@fontsource/public-sans/latin-600.css';
 import './style.css';
 import { parseCoords } from './geo/coords.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
+import { unpack } from './geo/packed.ts';
 import { nearbyServices, type ServicesFile } from './geo/services.ts';
 import { createMap, fitTo, lngLatAt, onMapClick, onMove, setNearestLine, setPin, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
 import { loadSpots, placeSpots } from './spots.ts';
@@ -105,7 +106,7 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
 }
 
 try {
-  const details = Promise.all([load<IndexFile>('index.json', 'low'), loadSpots(), load<ServicesFile>('services.json', 'low').catch((error) => { console.error('Water and services:', error); return null; })]);
+  const details = Promise.all([load<object>('index.json', 'low').then(unpack), loadSpots(), load<ServicesFile>('services.json', 'low').catch((error) => { console.error('Water and services:', error); return null; })]);
   details.catch(() => {}); // reported below, once the map is up
   const [manifest] = await Promise.all([load<{ builtAt: string }>('manifest.json'), showLand()]);
   await start(manifest.builtAt, details);

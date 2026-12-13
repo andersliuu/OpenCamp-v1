@@ -1,6 +1,6 @@
 import { bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, closureAreas, countMismatches, developedSites, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, zones, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, closureAreas, countMismatches, developedSites, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, smallParcels, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -199,4 +199,10 @@ test('a rule is expired from the day after its last day', () => {
   const rules = [{ name: 'A', expires: '2026-12-15' }, { name: 'B' }, { name: 'C', expires: '2027-01-01' }];
   expect(expiredRules(rules, '2026-12-15')).toEqual([]);
   expect(expiredRules(rules, '2026-12-16')).toEqual(['A (2026-12-15)']);
+});
+
+test('forest parcels under 5 acres are marked to check, and only those', () => {
+  const lot = (size: number) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-118, 36], [-118 + size, 36], [-118 + size, 36 + size], [-118, 36 + size], [-118, 36]]] } }) as any;
+  const found = smallParcels([lot(0.0005), lot(0.01)]); // 0.6 and 250 acres
+  expect(found.map((f) => [f.properties.status, f.geometry.coordinates[0][1][0]])).toEqual([['check', -117.9995]]);
 });

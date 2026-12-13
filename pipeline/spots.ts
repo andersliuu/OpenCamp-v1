@@ -2,6 +2,7 @@ import { distance } from '@turf/turf';
 import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { LandIndex } from '../src/geo/landIndex.ts';
+import { unpack } from '../src/geo/packed.ts';
 import type { GazetteerFile } from '../src/search/gazetteer.ts';
 import { elevation } from '../src/online.ts';
 import { withTitle } from '../src/spots.ts';
@@ -167,7 +168,7 @@ async function main() {
   const gazetteer: GazetteerFile = JSON.parse(readFileSync('public/data/gazetteer.json', 'utf8'));
   const known = gazetteer.places.map(([name, kind, , lng, lat]): Candidate => ({ name, kind: gazetteer.kinds[kind], lngLat: [lng, lat] }));
 
-  const land = new LandIndex(JSON.parse(readFileSync('public/data/index.json', 'utf8')));
+  const land = new LandIndex(unpack(JSON.parse(readFileSync('public/data/index.json', 'utf8'))));
   const spots: Spot[] = [];
   const campgrounds: [string, CampgroundRule[]][] = [];
   const missing: Saved[] = [];

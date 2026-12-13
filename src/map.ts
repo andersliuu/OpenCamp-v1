@@ -36,7 +36,7 @@ export function createMap(el: HTMLElement): MapLibreMap {
   map = new MapLibreMap({
     container: el,
     bounds: CALIFORNIA,
-    attributionControl: { customAttribution: 'Land: BLM' },
+    attributionControl: { customAttribution: ['Land: BLM', 'Forests: USFS', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'] },
     style: {
       version: 8,
       sources: {
@@ -78,7 +78,7 @@ export async function showLand(): Promise<void> {
   const archive = (name: string) => {
     const file = new PMTiles(String(new URL(`data/${name}.pmtiles`, location.href)));
     protocol.add(file);
-    map.addSource(name, { type: 'vector', url: `pmtiles://${file.source.getKey()}`, attribution: 'Forests: USFS' });
+    map.addSource(name, { type: 'vector', url: `pmtiles://${file.source.getKey()}` });
     return file;
   };
   const land = archive('land').getHeader();
@@ -86,7 +86,7 @@ export async function showLand(): Promise<void> {
   await Promise.all([land, addImages()]);
   for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads-far'); // roads stay on top
   for (const layer of ABOVE_ROADS) map.addLayer(layer, 'blm-roads');
-  map.addSource('services', { type: 'geojson', data: EMPTY, attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' });
+  map.addSource('services', { type: 'geojson', data: EMPTY });
   for (const layer of SIGN_LAYERS) map.addLayer(layer);
   map.addSource('spots', { type: 'geojson', cluster: true, clusterMaxZoom: 7, clusterRadius: 36, data: EMPTY });
   for (const layer of SPOT_LAYERS) map.addLayer(layer);

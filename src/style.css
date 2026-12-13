@@ -92,6 +92,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 #legend .pins img { height: 22px; }
 
 .loading { padding: 16px; }
+.live h3 { margin-top: 8px; }
 [hidden] { display: none !important; }
 
 #signs label { justify-content: flex-start; }
@@ -165,7 +166,7 @@ dialog > .primary { margin-top: 16px; }
   button, select, #layers label, #legend summary, .info footer button { min-height: 44px; }
   #map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
   #map .maplibregl-ctrl-bottom-right { bottom: 68px; }
-  #map .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; line-height: 44px; padding: 0 50px 0 14px; border-radius: 22px; }
+  #map .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; line-height: 1.5; padding: 13px 50px 13px 14px; border-radius: 22px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; }
   #tools { max-width: calc(100% - 74px); }
   #layers { top: 112px; }

@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { LandIndex } from '../src/geo/landIndex.ts';
+import { unpack } from '../src/geo/packed.ts';
 
 // Every point was checked against BLM's live service on 2026-12-10.
 const FILE = 'public/data/index.json';
-const index = existsSync(FILE) ? new LandIndex(JSON.parse(readFileSync(FILE, 'utf8'))) : null;
+const index = existsSync(FILE) ? new LandIndex(unpack(JSON.parse(readFileSync(FILE, 'utf8')))) : null;
 
 test.skipIf(!index).each<[string, [number, number], 'BLM' | null, string | null, RegExp]>([
   ['Trona Pinnacles', [-117.373, 35.612], 'BLM', 'open', /Ridgecrest/],
@@ -50,6 +51,7 @@ test.skipIf(!index).each<[string, [number, number], string, RegExp]>([
   ['Quaking Aspen Campground', [-118.5475, 36.1208], 'no', /Sequoia/],
   ['Golden Trout Wilderness', [-118.35, 36.3], 'walk-in', /Inyo|Sequoia/],
   ['Lake Tahoe Basin', [-119.97, 38.83], 'no', /Tahoe Basin/],
+  ['the ranger station lot in Lone Pine', [-118.061, 36.6041], 'check', /Inyo/],
   ['Mammoth Lakes basin, an Inyo restriction area', [-119.0, 37.6], 'no', /Inyo/],
 ])('forest: %s', (_, point, status, forest) => {
   expect(index!.report(point)).toMatchObject({ agency: 'USFS', status, forest: { forest: expect.stringMatching(forest) } });

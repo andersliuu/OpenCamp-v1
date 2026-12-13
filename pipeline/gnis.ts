@@ -1,7 +1,7 @@
 import { pointOnFeature, area } from '@turf/turf';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import type { IndexFile } from '../src/geo/landIndex.ts';
+import { unpack } from '../src/geo/packed.ts';
 import type { GazetteerFile } from '../src/search/gazetteer.ts';
 import { CA_BBOX } from './sources.ts';
 
@@ -37,7 +37,7 @@ for (const row of lines) {
   add(row[NAME], row[CLASS], row[COUNTY], lng, lat);
 }
 
-const index: IndexFile = JSON.parse(readFileSync('public/data/index.json', 'utf8'));
+const index = unpack(JSON.parse(readFileSync('public/data/index.json', 'utf8')));
 const largest = new Map<string, (typeof index.restrictions.features)[number]>();
 const sites = new Set(index.recsites.features.map((f) => f.properties.name)); // already added as points below
 for (const f of index.restrictions.features) {

@@ -2,6 +2,7 @@ import { area, bbox, bboxClip, booleanPointInPolygon, circle, difference, featur
 import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { pack } from '../src/geo/packed.ts';
 import { contains, isSliver, toPieces } from '../src/geo/pieces.ts';
 import { FORESTS } from '../src/forests.ts';
 import type { Agency, LngLat, Restriction, Status } from '../src/types.ts';
@@ -67,6 +68,14 @@ export function restrictionFor(key: string, props: Record<string, unknown>): Res
     default:
       throw new Error(`No restriction rule for source "${key}"`);
   }
+}
+
+/** Lots in towns, such as ranger stations, and scraps between roads: owned by the Forest Service, but not somewhere to camp. */
+export function smallParcels(forest: PolyFeature[]): RestrictionFeature[] {
+  return toPieces(forest).map((piece) => polygon(piece.polygon.coordinates, {
+    source: 'small', kind: 'override' as const, name: 'Small National Forest parcel', status: 'check' as const,
+    note: 'Under 5 acres. It may be an office, a work yard or a scrap between roads, not somewhere to camp.',
+  })).filter((f) => area(f) < 20_000);
 }
 
 const CAMP = /CAMP/, SITES = /CAMPGROUND|CAMPING AREA|HORSE CAMP|PICNIC|DAY USE|TRAILHEAD|BOATING|SWIMMING|FISHING|INTERPRETIVE|OBSERVATION/;
@@ -288,6 +297,7 @@ function main() {
     ...developedSites(sites, districts),
     ...drawnAreas.filter((f) => f.properties.agency === 'USFS'),
     ...forestOverrides(districts, wild, overrides),
+    ...smallParcels(feats(`${WORK}/usfs.geojson`)),
   ];
   save(`${WORK}/districts.geojson`, districts); // now with their rules
   clipAreas('fs-restrictions', fsRestrictions, 'usfs');
@@ -331,10 +341,13 @@ function main() {
   const fsOpen = openLand(feats(`${WORK}/usfs-s.geojson`), fsSimplified);
   const drawn = zones(simplified, 'BLM');
   const fsDrawn = zones(fsSimplified, 'USFS');
-  const part = (layer: string) => readFileSync(`${WORK}/${layer}-s.geojson`, 'utf8');
   const by = (agency: Agency, features: PolyFeature[]) => features.map((f) => ({ ...f, properties: { ...f.properties, agency } }));
-  const both = (blm: PolyFeature[], usfs: PolyFeature[]) => JSON.stringify(featureCollection([...by('BLM', blm), ...by('USFS', usfs)]));
-  writeFileSync(`${WORK}/index.json`, `{"land":${both(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/usfs-s.geojson`))},"restrictions":${both(simplified, fsSimplified)},"offices":${part('offices')},"districts":${part('districts')},"recsites":${part('recsites')},"military":${part('military')},"parks":${part('parks')},"open":${both(open, fsOpen)}}`);
+  const both = (blm: PolyFeature[], usfs: PolyFeature[]) => featureCollection([...by('BLM', blm), ...by('USFS', usfs)]);
+  const collection = (layer: string) => read(`${WORK}/${layer}-s.geojson`);
+  writeFileSync(`${WORK}/index.json`, JSON.stringify(pack({
+    land: both(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/usfs-s.geojson`)), restrictions: both(simplified, fsSimplified), open: both(open, fsOpen),
+    ...Object.fromEntries(['offices', 'districts', 'recsites', 'military', 'parks'].map((layer) => [layer, collection(layer)])),
+  })));
 
   console.log('Map tiles');
   // Everything the map draws, so that it can appear before index.json has loaded.
