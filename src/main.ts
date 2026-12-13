@@ -7,6 +7,7 @@ import { unpack } from './geo/packed.ts';
 import { nearbyServices, type ServicesFile } from './geo/services.ts';
 import { createMap, fitTo, lngLatAt, onMapClick, onMove, onTrouble, setNearestLine, setPin, showHome, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
 import { saveForOffline } from './offline.ts';
+import { loadData } from './retry.ts';
 import { loadSpots, placeSpots } from './spots.ts';
 import { setCssPatterns } from './style.ts';
 import type { LngLat, PlacedSpot, Spot } from './types.ts';
@@ -25,12 +26,6 @@ import { createSpotList } from './ui/spotList.ts';
 const mapEl = document.getElementById('map')!;
 setCssPatterns();
 createMap(mapEl);
-
-async function load<T>(file: string, priority?: RequestPriority): Promise<T> {
-  const res = await fetch(`data/${file}`, { priority });
-  if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
-  return res.json();
-}
 
 function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFile | null]>) {
   let land: LandIndex | undefined; // undefined until the details have loaded; the map is already usable
@@ -114,9 +109,9 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
 }
 
 try {
-  const details = Promise.all([load<object>('index.json', 'low').then(unpack), loadSpots(), load<ServicesFile>('services.json', 'low').catch((error) => { console.error('Water and services:', error); return null; })]);
+  const details = Promise.all([loadData<object>('index.json', 'low').then(unpack), loadSpots(), loadData<ServicesFile>('services.json', 'low').catch((error) => { console.error('Water and services:', error); return null; })]);
   details.catch(() => {}); // reported below, once the map is up
-  const [manifest] = await Promise.all([load<{ builtAt: string }>('manifest.json'), showLand()]);
+  const [manifest] = await Promise.all([loadData<{ builtAt: string }>('manifest.json'), showLand()]);
   await start(manifest.builtAt, details);
   // Last, so that saving everything for offline use never slows down the first visit.
   if (import.meta.env.PROD) saveForOffline((text) => { document.getElementById('offline')!.textContent = text; });

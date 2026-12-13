@@ -8,7 +8,7 @@ afterEach(() => vi.unstubAllGlobals());
 /** A server with the real land file. answer() may return another status or ETag for some of the reads. */
 function open(answer: (offset: number, read: number) => { status?: number; etag?: string } | void) {
   let reads = 0;
-  const server = vi.fn(async (_: string, { headers }: { headers: Headers }) => {
+  const server = vi.fn(async (_: string, { headers }: { headers: Headers; cache?: RequestCache }) => {
     const [from, to] = /(\d+)-(\d+)/.exec(headers.get('range')!)!.slice(1).map(Number);
     const { status = 206, etag = '"new"' } = answer(from, reads++) ?? {};
     return new Response(status === 206 ? new Uint8Array(file.subarray(from, to + 1)) : null, { status, headers: { etag } });
@@ -24,6 +24,8 @@ test('a tile is read again when the server fails once, whichever piece it was', 
     const { tile, server } = open((_, read) => (read === failing ? { status: 503 } : undefined));
     expect(size(await tile())).toBeGreaterThan(100);
     expect(server.mock.calls.length).toBeGreaterThan(3);
+    // What failed may be a damaged copy in the browser's cache.
+    expect(server.mock.calls.map(([, { cache }]) => cache)).toEqual([...Array(failing + 1).fill(undefined), 'reload', 'reload', 'reload']);
   }
 });
 

@@ -1,13 +1,14 @@
 import { distance } from '@turf/turf';
 import { parseCoords } from '../geo/coords.ts';
+import { loadData } from '../retry.ts';
 import type { SearchResult } from '../types.ts';
-import { Gazetteer } from './gazetteer.ts';
+import { Gazetteer, type GazetteerFile } from './gazetteer.ts';
 import { searchNominatim } from './nominatim.ts';
 
 let gazetteer: Promise<Gazetteer> | null = null;
 
 function loadGazetteer(): Promise<Gazetteer> {
-  gazetteer ??= fetch('data/gazetteer.json').then(async (res) => new Gazetteer(await res.json())).catch(() => {
+  gazetteer ??= loadData<GazetteerFile>('gazetteer.json').then((file) => new Gazetteer(file)).catch(() => {
     gazetteer = null; // so the next search tries again
     throw new Error('Could not load the place names. Is the map server still running?');
   });
