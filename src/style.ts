@@ -11,7 +11,7 @@ export const STATUS: Record<Status, { label: string; band: string; meaning: stri
 export const MILITARY = { label: 'Military', band: 'Military land: closed to the public', meaning: 'Closed to the public.' };
 
 // Drawn at LAND_OPACITY, so terrain shading shows through. style.css has the same colours as they look on white.
-const GREEN = '#2f9e57';
+const GREEN = '#007a2e';
 const YELLOW = '#f6c945';
 export const LAND_OPACITY = { topo: 0.37, imagery: 0.32, none: 0.42 };
 const OCHRE = '#a8690f';
