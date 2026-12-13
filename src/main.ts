@@ -5,7 +5,7 @@ import { parseCoords } from './geo/coords.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { unpack } from './geo/packed.ts';
 import { nearbyServices, type ServicesFile } from './geo/services.ts';
-import { createMap, fitTo, lngLatAt, onMapClick, onMove, onTrouble, setNearestLine, setPin, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
+import { createMap, fitTo, lngLatAt, onMapClick, onMove, onTrouble, setNearestLine, setPin, showHome, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
 import { saveForOffline } from './offline.ts';
 import { loadSpots, placeSpots } from './spots.ts';
 import { setCssPatterns } from './style.ts';
@@ -16,6 +16,7 @@ import { renderInfo } from './ui/infoPanel.ts';
 import { createLayersMenu } from './ui/layersMenu.ts';
 import { createLegend } from './ui/legend.ts';
 import { createLiveInfo } from './ui/liveInfo.ts';
+import { createLogo } from './ui/logo.ts';
 import { createPanel } from './ui/panel.ts';
 import { createRules } from './ui/rulesPanel.ts';
 import { createSearchBox } from './ui/searchBox.ts';
@@ -86,7 +87,7 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
   const rules = createRules();
   const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(builtAt, hover.setEnabled), ...rules);
   let legend = createLegend(false);
-  mapEl.append(el('div', { id: 'tools' }, createSearchBox(({ lngLat }) => select(lngLat, true)), toolbar), legend);
+  mapEl.append(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true)), toolbar), legend);
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
   addEventListener('hashchange', selectFromHash);
 

@@ -55,6 +55,8 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 
 /* Search and toolbar */
 #tools { position: absolute; left: 10px; top: 10px; z-index: 3; width: 340px; max-width: calc(100% - 66px); }
+#logo { display: block; margin-bottom: 6px; padding: 6px 10px; }
+#logo img { display: block; height: 44px; }
 #search { position: relative; }
 #search input { width: 100%; height: 44px; font-size: 16px; }
 #search input::placeholder { color: var(--quiet); opacity: 1; }
@@ -72,14 +74,14 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 #toolbar > button:last-of-type { border-radius: 0 6px 6px 0; }
 #toolbar > button:focus-visible { z-index: 1; position: relative; }
 
-#layers { position: fixed; inset: 102px auto auto 10px; width: 240px; max-height: calc(100vh - 120px); padding: 12px 14px; overflow: auto; color: inherit; background: #fff; border: 1px solid #a49d92; border-radius: 6px; }
+#layers { position: fixed; inset: 166px auto auto 10px; width: 240px; max-height: calc(100vh - 184px); padding: 12px 14px; overflow: auto; color: inherit; background: #fff; border: 1px solid #a49d92; border-radius: 6px; }
 #layers fieldset { margin: 0 0 12px; padding: 0; border: 0; }
 #layers legend { padding: 0 0 2px; }
 #layers label { display: flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; }
 #layers .small + .small, #layers .small p { margin-top: 4px; }
 
 /* Legend strip */
-#legend { position: absolute; left: 10px; bottom: 30px; z-index: 2; max-width: calc(100% - 20px); max-height: calc(100% - 130px); overflow: auto; font-size: 13px; background: #fff; border: 1px solid #a49d92; border-radius: 6px; }
+#legend { position: absolute; left: 10px; bottom: 30px; z-index: 2; max-width: calc(100% - 20px); max-height: calc(100% - 194px); overflow: auto; font-size: 13px; background: #fff; border: 1px solid #a49d92; border-radius: 6px; }
 #legend summary { display: flex; align-items: center; gap: 14px; min-height: 36px; padding: 0 12px; cursor: pointer; border-radius: 6px; list-style: none; }
 #legend summary::-webkit-details-marker { display: none; }
 #legend summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: 4px 2px 0 auto; border: solid var(--ink); border-width: 2px 0 0 2px; transform: rotate(45deg); }
@@ -172,7 +174,9 @@ dialog > .primary { margin-top: 16px; }
   #map .maplibregl-ctrl-attrib.maplibregl-compact-show { padding: 13px 50px 13px 14px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; }
   #tools { max-width: calc(100% - 74px); }
-  #layers { top: 112px; }
+  #logo { padding: 5px 8px; }
+  #logo img { height: 32px; }
+  #layers { top: 162px; max-height: calc(100vh - 180px); }
   #legend { right: 10px; bottom: 10px; }
   #legend summary { gap: 4px; justify-content: space-between; min-height: 58px; padding: 0 10px; font-size: 12px; }
   #legend summary > span { flex-direction: column; gap: 3px; align-self: start; padding-top: 7px; white-space: normal; text-align: center; line-height: 1.15; }

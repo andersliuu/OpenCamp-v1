@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/opencamp-logo-dark-3000.png">
+  <img src="brand/opencamp-logo-3000.png" alt="OpenCamp: California Edition" width="480">
+</picture>
+
 # OpenCamp v1
 
 A personal map of where dispersed camping is generally allowed on BLM and National Forest land in California. Search for a place, or click or rest the mouse on the map, to see whose land it is, what rules apply, who to call, and where the nearest water, dump station and gas are. Clicking also shows the elevation and the weather forecast. On a phone, press and hold for the short version.

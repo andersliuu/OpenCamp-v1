@@ -168,6 +168,9 @@ export const lngLatAt = (x: number, y: number): LngLat => map.unproject([x, y]).
 export const spotAt = (x: number, y: number): number | undefined => map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['spots'] })[0]?.properties.i;
 export const onMove = (callback: () => void) => map.on('movestart', callback);
 
+/** Back to the whole of California, as on the first visit. */
+export const showHome = (covered: number) => map.fitBounds(CALIFORNIA, { padding: { bottom: covered } });
+
 /** Flies to the point, or just pans if it is hidden. covered is how many pixels of the map's bottom the phone sheet hides. */
 export function showPoint(lngLat: LngLat, fly: boolean, covered: number): void {
   map.resize(); // the panel may have just opened
@@ -183,6 +186,6 @@ export function setNearestLine(from: LngLat, to: LngLat | null): void {
 
 export function fitTo(points: LngLat[], covered: number): void {
   const [lngs, lats] = [points.map((p) => p[0]), points.map((p) => p[1])];
-  // Clear of the search box and toolbar above, and the legend below.
-  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: { top: 130, right: 60, bottom: 70 + covered, left: 60 }, maxZoom: 13 });
+  // Clear of the logo, search box and toolbar above, and the legend below.
+  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: { top: 190, right: 60, bottom: 70 + covered, left: 60 }, maxZoom: 13 });
 }
