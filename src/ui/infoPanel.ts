@@ -1,12 +1,15 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
 import { AGENCY, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
-import type { LngLat, Nearby, Nearest, PointReport, Restriction, Spot, Status } from '../types.ts';
-import { el, link } from './el.ts';
+import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
+import { el, link, row } from './el.ts';
+import type { Icon } from './icons.ts';
 
 const KIND: Record<Restriction['kind'], string> = {
   wilderness: 'Wilderness', wsa: 'Wilderness study area', acec: 'Area of Critical Environmental Concern', srma: 'Special recreation area',
   nlcs: 'National monument or conservation area', recsite: 'Recreation site', closure: 'Route closure', override: 'Local rule',
 };
+
+const NEARBY: Record<Nearby['label'], string> = { water: 'Water', 'dump station': 'Dump station', gas: 'Gas', spring: 'Spring' };
 
 export function formatMiles(miles: number): string {
   if (miles < 0.05) return 'less than 0.1';
@@ -24,16 +27,26 @@ export function landBand({ agency, status, military, park, fieldOffice }: PointR
 
 const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), STATUS[status].label);
 
-/** nearby: water and services. live: the part that goes online, see liveInfo.ts. */
+const OPEN_RULES = 2; // shown before "Show all"
+
+/** Top to bottom: the answer, my spot, weather, what is nearby, the rules, who to call, and the small print. nearby: water and services. live: the part that goes online, see liveInfo.ts. */
 export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void }, spot?: Spot, nearby: Nearby[] = [], live?: HTMLElement): HTMLElement {
   const { agency, status, military, park, fieldOffice, forest, restrictions, campground, nearestBlm, nearestOpen } = report;
   const { className, title } = landBand(report);
   const outside = !agency && !fieldOffice && !military && !park;
-  const line = (label: string, { miles, bearing }: Nearest, suffix = '') => el('p', { textContent: `${label}: ${formatMiles(miles)} mi ${bearing}${suffix}` });
   const nearestIsOpen = nearestBlm && nearestOpen?.agency === 'BLM' && nearestOpen.miles - nearestBlm.miles < 0.05;
   const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
+  const block = (heading: string, ...children: (Node | string)[]) => el('section', {}, el('h3', { textContent: heading }), ...children);
+  const distance = (name: Icon, label: string, detail: string, { miles, bearing }: { miles: number; bearing: string }) => row(name, label, detail, `${formatMiles(miles)} mi`, bearing);
 
   const crossing = nearestBlm?.crossesMilitary ? 'BLM land' : nearestOpen?.crossesMilitary ? 'open land' : null;
+  const around = [
+    ...(nearestOpen ? [distance('open land', 'Open land', AGENCY[nearestOpen.agency], nearestOpen)] : []),
+    ...(campground && !spot?.category ? [row('campground', campground, 'campground', 'within 200 m')] : []),
+    ...nearby.map((place) => distance(place.label, NEARBY[place.label], place.what, place)),
+    ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
+    ...(nearestBlm || nearestOpen ? [el('button', { type: 'button', textContent: 'Show both', onclick: on.onShowBoth })] : []),
+  ];
 
   const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
   const copy = el('button', { type: 'button', textContent: 'Copy', onclick: async () => {
@@ -47,20 +60,14 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
       ...(military?.name ? [el('p', { textContent: military.name })] : []),
       ...(park && !military ? [el('p', { textContent: PARK.meaning })] : []),
       ...(outside ? [el('p', { textContent: 'This map only covers California.' })] : []),
-      ...(nearestBlm ? [line('Nearest BLM land', nearestBlm, nearestIsOpen ? ' (open)' : '')] : []))),
-    ...(spot ? [el('div', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }), ...(spot.note ? [el('p', { textContent: spot.note })] : []))] : []),
-    ...(spot?.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })]
-      : campground ? [el('p', { textContent: `Campground within about 200 m: ${campground}` })] : []),
-    ...(agency ? [el('h3', { textContent: 'Rules here' }),
-      ...(forest && (status === 'open' || status === 'check') ? [el('p', {}, `${FORESTS[forest.forest].offRoad} `, link(mvumUrl(forest.forest), 'Motor Vehicle Use Maps'))] : []),
-      restrictions.length ? rules(restrictions, office) : el('p', { textContent: 'No local rules on record.' })] : []),
-    ...(nearestOpen && !nearestIsOpen ? [line('Nearest open land', nearestOpen, ` (${AGENCY[nearestOpen.agency]})`)] : []),
-    ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
-    ...(nearestBlm || nearestOpen ? [el('button', { type: 'button', className: 'primary', textContent: 'Show both', onclick: on.onShowBoth })] : []),
-    ...(nearby.length ? [el('div', { className: 'nearby' }, ...nearby.map(({ label, what, miles, bearing }) => el('p', { textContent: `Nearest ${label}: ${formatMiles(miles)} mi ${bearing}${what && ` (${what})`}` })))] : []),
+      ...(nearestBlm ? [el('p', { textContent: `Nearest BLM land: ${formatMiles(nearestBlm.miles)} mi ${nearestBlm.bearing}${nearestIsOpen ? ' (open)' : ''}` })] : []))),
+    ...(spot ? [el('section', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }),
+      ...(spot.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })] : []),
+      ...(spot.note ? [el('p', { textContent: spot.note })] : []))] : []),
     ...(live ? [live] : []),
-    ...(forest ? [el('p', {}, link(forestUrl(forest.forest), FORESTS[forest.forest].name), forest.district && `, ${forest.district}`)]
-      : fieldOffice ? [el('p', {}, 'Field office: ', link(fieldOffice.url, fieldOffice.name))] : []),
+    ...(around.length ? [block('Nearby', ...around)] : []),
+    ...(agency ? [block('Rules here', ...rules(report, office))] : []),
+    ...(office ? [block(forest ? 'Forest office' : 'Field office', el('p', {}, link(office.url, office.name), forest?.district ? `, ${forest.district}` : ''))] : []),
     el('footer', {},
       el('p', {}, `${coords} `, copy),
       el('p', {}, link(spot?.url ?? `https://www.google.com/maps?q=${coords.replace(' ', '')}`, 'Open in Google Maps')),
@@ -68,13 +75,27 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
   );
 }
 
-function rules(restrictions: Restriction[], office: PointReport['fieldOffice']): HTMLElement {
+/** The strictest first. */
+function rules({ restrictions, forest, status }: PointReport, office: PointReport['fieldOffice']): HTMLElement[] {
   const severity = Object.keys(STATUS);
-  return el('ul', {}, ...[...restrictions].sort((a, b) => severity.indexOf(b.status) - severity.indexOf(a.status)).map(({ kind, name, status, note, sourceUrl }) =>
-    el('li', {},
-      el('div', {}, el('strong', { textContent: name }), ' ', ...(status === 'open' ? [] : [chip(status)])),
-      el('div', { className: 'small', textContent: KIND[kind] }),
-      ...(note ? [el('div', { textContent: note })] : []),
-      ...(sourceUrl ? [link(sourceUrl, sourceUrl.includes('fs.usda.gov') ? 'Forest Service page' : 'BLM page')] : office ? [link(office.url, office.name)] : []),
-    )));
+  const item = (name: string, kind: string, note: string | undefined, source: HTMLElement | null, limit?: Status) => el('li', {},
+    el('div', {}, el('strong', { textContent: name }), ' ', ...(limit && limit !== 'open' ? [chip(limit)] : [])),
+    el('div', { className: 'small', textContent: kind }),
+    ...(note ? [el('div', { textContent: note })] : []),
+    ...(source ? [source] : []));
+  const items = [...restrictions].sort((a, b) => severity.indexOf(b.status) - severity.indexOf(a.status)).map(({ kind, name, status: limit, note, sourceUrl }) =>
+    item(name, KIND[kind], note, sourceUrl ? link(sourceUrl, sourceUrl.includes('fs.usda.gov') ? 'Forest Service page' : 'BLM page') : office && link(office.url, office.name), limit));
+  if (forest && (status === 'open' || status === 'check')) items.push(item('Driving off the road', 'Forest rule', FORESTS[forest.forest].offRoad, link(mvumUrl(forest.forest), 'Motor Vehicle Use Maps')));
+  if (!items.length) return [el('p', { textContent: 'No local rules on record.' })];
+  const extra = items.slice(OPEN_RULES);
+  if (!extra.length) return [el('ul', {}, ...items)];
+  const more = el('button', { type: 'button' });
+  more.onclick = () => show(more.getAttribute('aria-expanded') === 'false');
+  const show = (all: boolean) => {
+    for (const li of extra) li.hidden = !all;
+    more.textContent = all ? 'Show fewer rules' : `Show all ${items.length} rules`;
+    more.setAttribute('aria-expanded', String(all));
+  };
+  show(false);
+  return [el('ul', {}, ...items), more];
 }

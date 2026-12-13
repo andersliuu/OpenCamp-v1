@@ -20,9 +20,9 @@ test('a building becomes its middle, and is named by its name or brand', () => {
   expect(out).toEqual({ ...none, gas: [[-117.999, 36.001, 'Testco']], spring: [[-117.12346, 35]] });
 });
 
-test('finds the closest of each, with distance and bearing; a spring is not water', () => {
-  const found = nearbyServices({ ...none, water: [[-118, 37]], 'water-point': [[-118, 36.1, 'Tank 4']], spring: [[-118, 36.001]], gas: [[-118.2, 36], [-117.9, 36, 'Testco']] }, [-118, 36]);
-  expect(found.map(({ label, what, bearing }) => [label, what, bearing])).toEqual([['water', 'water point', 'N'], ['gas', 'Testco', 'E']]);
+test('finds the closest of each, with distance and bearing; a spring is not water, and always says so', () => {
+  const found = nearbyServices({ ...none, water: [[-118, 37]], 'water-point': [[-118, 36.1, 'Tank 4']], spring: [[-118, 36.001, 'Cold Spring']], gas: [[-118.2, 36], [-117.9, 36, 'Testco']] }, [-118, 36]);
+  expect(found.map(({ label, what, bearing }) => [label, what, bearing])).toEqual([['water', 'water point', 'N'], ['gas', 'Testco', 'E'], ['spring', 'untreated, may be dry', 'N']]);
   expect(found[0].miles).toBeCloseTo(6.9, 1);
 });
 

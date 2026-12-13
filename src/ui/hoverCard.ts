@@ -1,15 +1,13 @@
-import { AGENCY, signUrl, UNMAPPED } from '../style.ts';
+import { AGENCY, UNMAPPED } from '../style.ts';
 import { FORESTS } from '../forests.ts';
 import type { Nearby, PointReport, Spot } from '../types.ts';
 import { el } from './el.ts';
+import { icon } from './icons.ts';
 import { formatMiles, landBand } from './infoPanel.ts';
 import { formatFeet } from './liveInfo.ts';
 
 const REST = 400, PRESS = 500, SLACK = 4, FINGER = 10; // ms, ms, px, px
 const SEVERITY = ['open', 'walk-in', 'check', 'no'];
-const COMPASS = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.8 5.2 9 9 5.2 10.8 7 7Z" fill="currentColor"/></svg>';
-const PEAK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 13.5 6 4l3 5 1.5-2 4.5 6.5Z" fill="currentColor"/></svg>';
-const SIGN_OF = { water: 'water', 'dump station': 'dump', gas: 'gas' } as const;
 
 /** What the card says. Everything comes from the report, so hovering never goes online. */
 export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = []): HTMLElement {
@@ -18,15 +16,11 @@ export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] =
   // Rules for a whole forest, ranger district or field office apply everywhere around, so they are no news here.
   const everywhere = [forest && FORESTS[forest.forest]?.name, forest?.district, report.fieldOffice?.name];
   const notable = restrictions.filter((r) => r.status !== 'open' || !everywhere.includes(r.name)).sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status))[0];
-  const fact = (icon: string | HTMLElement, text: string, wide = false) => {
-    const item = el('li', { className: wide ? 'wide' : '' }, text);
-    if (typeof icon === 'string') item.insertAdjacentHTML('afterbegin', icon); else item.prepend(icon);
-    return item;
-  };
+  const fact = (picture: SVGSVGElement, text: string, wide = false) => el('li', { className: wide ? 'wide' : '' }, picture, text);
   const facts = [
-    ...(nearestOpen ? [fact(COMPASS, `Open land ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})`, true)] : []),
-    ...nearby.map(({ label, miles, bearing }) => fact(el('img', { src: signUrl(SIGN_OF[label]), alt: `Nearest ${label}:` }), `${formatMiles(miles)} mi ${bearing}`)),
-    ...(spot?.elevation !== undefined ? [fact(PEAK, formatFeet(spot.elevation))] : []),
+    ...(nearestOpen ? [fact(icon('open land'), `Open land ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})`, true)] : []),
+    ...nearby.filter(({ label }) => label !== 'spring').map(({ label, miles, bearing }) => fact(icon(label, `Nearest ${label}:`), `${formatMiles(miles)} mi ${bearing}`)),
+    ...(spot?.elevation !== undefined ? [fact(icon('peak', 'Elevation:'), formatFeet(spot.elevation))] : []),
   ];
   return el('div', {},
     ...(spot ? [el('div', { className: 'spot' }, el('b', { textContent: spot.name }), el('span', { textContent: spot.lists.join(', ') }))] : []),

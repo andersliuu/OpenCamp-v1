@@ -116,11 +116,11 @@ test('never goes online', () => {
   expect([...document.querySelectorAll('#hover [src], #hover [href]')].every((n) => n.getAttribute('src')?.startsWith('data:'))).toBe(true);
 });
 
-test('water, dump station, gas and a spot\'s elevation are small facts with their signs', () => {
-  const nearby = [{ label: 'water', what: 'drinking water tap', miles: 4.2, bearing: 'NE' }, { label: 'dump station', what: '', miles: 21, bearing: 'S' }, { label: 'gas', what: 'Testco', miles: 12, bearing: 'W' }] as const;
+test('water, dump station, gas and a spot\'s elevation are small facts with their icons', () => {
+  const nearby = [{ label: 'water', what: 'drinking water tap', miles: 4.2, bearing: 'NE' }, { label: 'dump station', what: '', miles: 21, bearing: 'S' }, { label: 'gas', what: 'Testco', miles: 12, bearing: 'W' }, { label: 'spring', what: 'untreated, may be dry', miles: 1, bearing: 'N' }] as const;
   const card = cardContent(base, { name: 'A', lists: [], note: '', lngLat: [0, 0], url: '', found: 'pin', elevation: 4321 }, [...nearby]);
   expect([...card.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['4.2 mi NE', '21 mi S', '12 mi W', '4,321 ft']);
-  expect([...card.querySelectorAll('img')].map((i) => [i.alt, i.src.slice(0, 5)])).toEqual([['Nearest water:', 'data:'], ['Nearest dump station:', 'data:'], ['Nearest gas:', 'data:']]);
+  expect([...card.querySelectorAll('li svg')].map((i) => i.getAttribute('aria-label'))).toEqual(['Nearest water:', 'Nearest dump station:', 'Nearest gas:', 'Elevation:']);
 });
 
 test('warns where closures are missing from the map, and names an area rule that is not forest-wide', () => {

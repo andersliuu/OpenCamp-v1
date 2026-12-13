@@ -5,7 +5,7 @@ import { createLiveInfo, forecastAge, weather } from '../src/ui/liveInfo.ts';
 
 const NOON = Date.parse('2026-12-13T12:00:00-08:00'), HOUR = 3_600_000;
 const signal = new AbortController().signal;
-const period = (startTime: string, endTime: string, isDaytime: boolean, temperature: number) => ({ startTime, endTime, isDaytime, temperature, windSpeed: '5 to 10 mph', windDirection: 'W', probabilityOfPrecipitation: { value: isDaytime ? 20 : null } });
+const period = (startTime: string, endTime: string, isDaytime: boolean, temperature: number) => ({ startTime, endTime, isDaytime, temperature, windSpeed: '5 to 10 mph', windDirection: 'W', probabilityOfPrecipitation: { value: isDaytime ? 20 : null }, shortForecast: isDaytime ? 'Slight Chance Rain Showers' : 'Mostly Clear' });
 const PERIODS = [
   period('2026-12-13T06:00:00-08:00', '2026-12-13T18:00:00-08:00', true, 50), period('2026-12-13T18:00:00-08:00', '2026-12-14T06:00:00-08:00', false, 29),
   period('2026-12-14T06:00:00-08:00', '2026-12-14T18:00:00-08:00', true, 41), period('2026-12-14T18:00:00-08:00', '2026-12-15T06:00:00-08:00', false, 22),
@@ -40,6 +40,8 @@ test('without a saved forecast, trouble gives null, and the panel says so quietl
   online.mockResolvedValueOnce(reply({}, 503));
   expect(await forecast([-118.5, 36.1], signal, NOON)).toBeNull();
   expect(weather(null)[0].textContent).toBe('Forecast unavailable');
+  vi.stubGlobal('navigator', { onLine: false });
+  expect(weather(null)[0].textContent).toBe('Forecast unavailable offline');
 });
 
 test('a damaged store is ignored, and old places make room for new ones', async () => {
@@ -64,7 +66,9 @@ test('reads as tonight and tomorrow, with rain and wind; an old one gives its ag
   vi.useFakeTimers({ now: NOON });
   const f = (await forecast([-118.5, 36.1], signal, NOON))!;
   const text = weather(f, NOON).map((n) => n.textContent).join('|');
-  expect(text).toMatch(/^Tonight: low 29°F, wind 5 to 10 mph W\|Tomorrow: high 41°F.*20% chance of rain or snow\|NWS forecast, updated \d+:12 [AP]M$/);
+  expect(text).toMatch(/^Tonight *29°F low 5–10 mph W *Tomorrow *41°F high 5–10 mph W 20%\|NWS forecast, updated \d+:12 [AP]M$/);
+  expect([...weather(f, NOON)[0].querySelectorAll('[role=img]')].map((i) => i.getAttribute('aria-label'))).toEqual(['Mostly Clear', 'Slight Chance Rain Showers', 'Chance of rain or snow:']);
+  expect(weather({ ...f, periods: f.periods.map(({ sky, ...old }) => old) }, NOON)[0].textContent).toContain('41°F'); // saved by an older version
   expect(forecastAge(f, NOON + 5 * HOUR)).toBe('NWS forecast from 5 hours ago');
   expect(forecastAge(f, NOON + 24 * HOUR)).toBe('NWS forecast from 1 day ago');
   expect(forecastAge(f, NOON + 49 * HOUR)).toBe('NWS forecast from 2 days ago');
@@ -73,9 +77,9 @@ test('reads as tonight and tomorrow, with rain and wind; an old one gives its ag
 test('the panel part fills itself in; a saved spot uses its own elevation', async () => {
   const live = createLiveInfo([-118.5, 36.1], signal);
   expect(live.textContent).toContain('Loading the forecast');
-  await vi.waitFor(() => expect(live.textContent).toMatch(/Elevation: 6,964 ft.*Weather.*updated|Elevation: 6,964 ft.*Weather.*unavailable/));
+  await vi.waitFor(() => expect(live.textContent).toMatch(/Weather.*Elevation 6,964 ft.*(updated|from)|Weather.*unavailable.*Elevation 6,964 ft/));
   online.mockClear();
   const own = createLiveInfo([-118.5, 36.1], signal, { name: 'A', lists: [], note: '', lngLat: [-118.5, 36.1], url: '', found: 'pin', elevation: 1234 });
-  expect(own.textContent).toContain('Elevation: 1,234 ft');
+  expect(own.textContent).toContain('Elevation 1,234 ft');
   expect(online.mock.calls.some(([url]) => url.includes('epqs'))).toBe(false);
 });

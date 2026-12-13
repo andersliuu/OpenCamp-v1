@@ -15,8 +15,8 @@ export interface PointReport {
   nearestOpen: Nearest | null;      // null when status === 'open'
 }
 export interface Nearest { point: LngLat; miles: number; bearing: string; crossesMilitary: boolean; agency: Agency }
-/** The closest place of one kind: what is its name, or what kind of water it is, if known. */
-export interface Nearby { label: 'water' | 'dump station' | 'gas'; what: string; miles: number; bearing: string }
+/** The closest place of one kind: what is its name, or for water what to expect of it, if known. */
+export interface Nearby { label: 'water' | 'dump station' | 'gas' | 'spring'; what: string; miles: number; bearing: string }
 export type PinKind = Status | 'campground' | 'other';
 export type PlacedSpot = Spot & { pin: PinKind };
 export interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 'coords'|'gazetteer'|'nominatim' }

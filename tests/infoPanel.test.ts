@@ -15,13 +15,14 @@ test('open land: says so, with the office, and no distances', () => {
   expect(t).toContain('Test Field Office');
   expect(t).toContain('No local rules on record');
   expect(t).not.toContain('Nearest');
+  expect(t).not.toContain('Nearby');
 });
 
 test('off BLM land: distance and direction, and the nearest open land when that is farther', () => {
   const t = text({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(12.4, 'S') });
   expect(t).toContain('Not BLM or National Forest land');
   expect(t).toContain('Nearest BLM land: 3.2 mi NE');
-  expect(t).toContain('Nearest open land: 12 mi S (BLM)');
+  expect(t).toContain('Open land BLM 12 mi S');
 });
 
 test('outside every office, so outside California: does not claim to know', () => {
@@ -31,10 +32,10 @@ test('outside every office, so outside California: does not claim to know', () =
   expect(t).toContain('30 mi W');
 });
 
-test('off BLM land, when the nearest land is open: one distance, not two', () => {
+test('off BLM land, when the nearest land is open: the band says so, and the list has it too', () => {
   const t = text({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(3.24, 'NE') });
   expect(t).toContain('Nearest BLM land: 3.2 mi NE (open)');
-  expect(t).not.toContain('Nearest open land');
+  expect(t).toContain('Open land BLM 3.2 mi NE');
 });
 
 test('restricted land: the status, every rule, and the nearest open land', () => {
@@ -46,12 +47,12 @@ test('restricted land: the status, every rule, and the nearest open land', () =>
     ],
   });
   expect(panel.querySelector('.chip')!.textContent).toBe('Check first');
-  for (const s of ['Test ACEC', 'Designated sites only.', 'Test Wilderness', 'Nearest open land: 0.6 mi E']) expect(panel.textContent).toContain(s);
+  for (const s of ['Test ACEC', 'Designated sites only.', 'Test Wilderness', 'Open land BLM 0.6 mi E']) expect(panel.textContent).toContain(s);
   expect(panel.querySelector('li a')!.getAttribute('href')).toBe('https://www.blm.gov/x');
 });
 
 test('a campground area: no', () => {
-  expect(text({ status: 'no', nearestOpen: near(0.02, 'N') })).toMatch(/No.*Nearest open land: less than 0.1 mi N/s);
+  expect(text({ status: 'no', nearestOpen: near(0.02, 'N') })).toMatch(/no dispersed camping.*Open land BLM less than 0.1 mi N/s);
 });
 
 test('a rule without a page of its own links to the field office', () => {
@@ -61,7 +62,7 @@ test('a rule without a page of its own links to the field office', () => {
 });
 
 test('names the campground when one is close', () => {
-  expect(text({ campground: 'Point Camp' })).toMatch(/200 m: Point Camp/);
+  expect(text({ campground: 'Point Camp' })).toContain('Point Camp campground within 200 m');
 });
 
 test('names from the data are text, never HTML', () => {
@@ -106,7 +107,7 @@ test('a campground spot keeps the real land status, and is named: by BLM if it c
 test('military land: closed, named if known, with the distances and a warning about the direct line', () => {
   const report = { agency: null, status: null, military: { name: 'Test Range' }, nearestBlm: near(9, 'E', true), nearestOpen: near(12, 'S', true) };
   const t = text(report);
-  expect(t).toMatch(/^Military land: closed to the public.*Test Range.*Nearest BLM land: 9.0 mi E.*Nearest open land: 12 mi S/s);
+  expect(t).toMatch(/^Military land: closed to the public.*Test Range.*Nearest BLM land: 9.0 mi E.*Open land BLM 12 mi S/s);
   expect(t).toContain('The direct line to the nearest BLM land crosses a closed military range. The real route may be much longer.');
   expect(t).not.toContain('Not BLM or National Forest land');
   expect(text({ ...report, military: { name: null } })).toMatch(/^Military land: closed to the public/);
@@ -144,12 +145,12 @@ test('the nearest open land says whose it is, even when it is closer than BLM la
   const t = text({ agency: null, status: null, nearestBlm: near(30, 'E'), nearestOpen: near(2, 'N', false, 'USFS') });
   expect(t).toContain('Nearest BLM land: 30 mi E');
   expect(t).not.toContain('30 mi E (open)');
-  expect(t).toContain('Nearest open land: 2.0 mi N (National Forest)');
+  expect(t).toContain('Open land National Forest 2.0 mi N');
 });
 
 test('lists the nearest water, dump station and gas', () => {
   const panel = renderInfo(base, [-118, 36], { onShowBoth: () => {} }, undefined, [{ label: 'water', what: 'drinking water tap', miles: 4.2, bearing: 'NE' }, { label: 'dump station', what: '', miles: 21, bearing: 'S' }]);
-  expect([...panel.querySelectorAll('.nearby p')].map((p) => p.textContent)).toEqual(['Nearest water: 4.2 mi NE (drinking water tap)', 'Nearest dump station: 21 mi S']);
+  expect([...panel.querySelectorAll('.row')].map((p) => p.textContent)).toEqual(['Water drinking water tap 4.2 mi NE', 'Dump station 21 mi S']);
 });
 
 test('open land with local rules says so at the top; a district with closures missing from the map warns there', () => {
@@ -158,4 +159,27 @@ test('open land with local rules says so at the top; a district with closures mi
   expect(band({})).toContain('The usual rules apply.');
   expect(band({ restrictions })).toContain('Local rules apply, see below.');
   expect(band({ restrictions, agency: 'USFS', forest: { forest: 'Tahoe National Forest', district: 'Truckee Ranger District', unmapped: true } })).toContain('Some closures here are not on this map.');
+});
+
+test('the blocks come in order: the answer, my spot, weather, nearby, rules, office, small print', () => {
+  const spot = { name: 'My place', lists: [], note: '', lngLat: [-118, 36] as [number, number], url: 'https://x', found: 'pin' as const };
+  const live = document.createElement('section');
+  live.innerHTML = '<h3>Weather</h3>';
+  const panel = renderInfo(base, spot.lngLat, { onShowBoth: () => {} }, spot, [{ label: 'gas', what: '', miles: 1, bearing: 'N' }], live);
+  expect([...panel.children].map((c) => c.querySelector('h3')?.textContent ?? c.className)).toEqual(['band land blm open', 'My place', 'Weather', 'Nearby', 'Rules here', 'Field office', '']);
+  expect(panel.lastElementChild!.tagName).toBe('FOOTER');
+});
+
+test('more than two rules are folded away, the strictest staying in view', () => {
+  const rule = (name: string, status: 'open' | 'check' | 'no') => ({ kind: 'acec' as const, name, status });
+  const panel = render({ status: 'no', restrictions: [rule('A', 'open'), rule('B', 'check'), rule('C', 'no')] });
+  const shown = () => [...panel.querySelectorAll('li')].filter((li) => !li.hidden).map((li) => li.querySelector('strong')!.textContent);
+  const more = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Show all 3 rules')!;
+  expect(shown()).toEqual(['C', 'B']);
+  more.click();
+  expect(shown()).toEqual(['C', 'B', 'A']);
+  expect([more.textContent, more.getAttribute('aria-expanded')]).toEqual(['Show fewer rules', 'true']);
+  more.click();
+  expect(shown()).toEqual(['C', 'B']);
+  expect(render({ restrictions: [rule('A', 'open'), rule('B', 'open')] }).textContent).not.toContain('Show all');
 });

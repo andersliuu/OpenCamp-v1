@@ -7,7 +7,7 @@ export type ServiceKind = 'water' | 'water-point' | 'dump' | 'gas' | 'propane' |
 export type Place = [number, number, string?];
 export type ServicesFile = Record<ServiceKind, Place[]>;
 
-/** The closest tap or water point, dump station and gas to p. Springs are not counted as water: they are untreated and may be dry. */
+/** The closest tap or water point, dump station, gas and spring to p. Springs are never counted as water: they are untreated and may be dry. */
 export function nearbyServices(services: ServicesFile, p: LngLat): Nearby[] {
   // Flat-earth distances are good enough to pick the closest; the result is measured properly.
   const k = Math.cos((p[1] * Math.PI) / 180);
@@ -16,7 +16,7 @@ export function nearbyServices(services: ServicesFile, p: LngLat): Nearby[] {
     for (const [places, text] of candidates) {
       for (const place of places) {
         const d = ((place[0] - p[0]) * k) ** 2 + (place[1] - p[1]) ** 2;
-        if (d < best) [best, found, what] = [d, place, place[2] && label !== 'water' ? place[2] : text];
+        if (d < best) [best, found, what] = [d, place, text || (place[2] ?? '')];
       }
     }
     if (!found) return [];
@@ -27,5 +27,6 @@ export function nearbyServices(services: ServicesFile, p: LngLat): Nearby[] {
     ...closest('water', [[services.water, 'drinking water tap'], [services['water-point'], 'water point']]),
     ...closest('dump station', [[services.dump, '']]),
     ...closest('gas', [[services.gas, '']]),
+    ...closest('spring', [[services.spring, 'untreated, may be dry']]),
   ];
 }
