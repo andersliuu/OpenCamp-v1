@@ -78,12 +78,13 @@ Stay limits come from each forest's current order and are in `overrides.json`. *
 - Lake Almanor (Almanor)
 - Cherry Lake shore and island (Groveland)
 - Dog Valley staging areas (Carson)
+- Within a quarter mile of state highways and private property, in the whole John Wayne (San Bernardino) and Shasta-Trinity forests
 
 **Unclear, ask the ranger station:**
 
 - Sequoia: the off-road parking distance. Its Kern River North map explains a dispersed-camping symbol without giving a distance.
 - Humboldt-Toiyabe (Bridgeport, Carson): the off-road distance was not checked.
-- Rogue River-Siskiyou and Fremont-Winema (small pieces at the Oregon border): no rules checked.
+- Rogue River-Siskiyou and Fremont-Winema (small pieces at the Oregon border): no rules checked, and the panel says so.
 - Shasta-Trinity: the 7-day area around Mount Shasta City is in the note but not drawn.
 - John Wayne (San Bernardino): no camping within a quarter mile of state highways or private property. Only the part around developed sites and trailheads is drawn.
 - Inyo: the map of restricted areas is the county's, last edited May 2025.

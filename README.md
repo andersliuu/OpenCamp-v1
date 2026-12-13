@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The land data is included. With no internet, the land, clicking, place names, coordinates and your own spots still work; water and services also work. The background map, USGS roads, BLM routes and online search do not. Elevation and weather are looked up online; your own spots keep their elevation, and a place you have looked at keeps its last forecast, with its age. The live map saves itself (about 50 MB) on the first visit, so it opens offline from then on.
+Open http://localhost:5173. The land data is included. With no internet, the land, clicking, place names, coordinates and your own spots still work; water and services also work. The background map, USGS roads, BLM routes and online search do not. Elevation and weather are looked up online; your own spots keep their elevation, and a place you have looked at keeps its last forecast, with its age. The live map saves itself (about 35 MB) on the first visit, so it opens offline from then on. Keep the page open until the Layers menu says "Saved for offline use". On an iPhone, add it to the home screen as well: Safari may otherwise clear it after a week without use. A new version takes over after the app has been closed and opened again.
 
 ## Refresh the land data
 
@@ -75,6 +75,8 @@ Green is open, yellow means check first, red means no camping. Patterns say the 
 Solid dark brown lines are roads on the National Forests' Motor Vehicle Use Maps; paler ones are open only part of the year. An orange dotted edge means you may drive or park up to 30 feet off the road. Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small dark triangles are BLM and Forest Service campgrounds.
 
 An amber dashed outline is a ranger district with closures this map does not show.
+
+Forest lots under 5 acres are marked "check first": most are offices, work yards or scraps between roads.
 
 From zoom 10, small square signs show drinking water (blue), RV dump stations (brown), gas (black), propane (orange), trash (green) and springs (white with a blue outline: untreated, and may be dry). Each can be switched off under Layers.
 

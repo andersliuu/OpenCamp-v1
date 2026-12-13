@@ -115,10 +115,15 @@ export function forestOverrides(districts: DistrictFeature[], wilderness: PolyFe
       return [];
     }
     return found.flatMap((d) => {
-      const area = difference(featureCollection([d, ...wilderness] as PolyFeature[]));
+      const area = wilderness.length ? difference(featureCollection([d, ...wilderness] as PolyFeature[])) : d; // turf needs two to compare
       return area ? [{ ...area, properties: { source: 'override', ...rule } } as RestrictionFeature] : [];
     });
   });
+}
+
+/** An unknown status would be drawn as nothing and answered as open. */
+export function checkStatuses(features: RestrictionFeature[]): void {
+  for (const { properties: p } of features) if (!STATUSES.includes(p.status)) throw new Error(`Unknown status "${p.status}" for ${p.name}`);
 }
 
 export function applyOverrides(features: RestrictionFeature[], offices: OfficeFeature[], overrides: Override[]): RestrictionFeature[] {
@@ -134,7 +139,7 @@ export function applyOverrides(features: RestrictionFeature[], offices: OfficeFe
     // A renamed area would otherwise lose its rule without anyone noticing.
     if (!areas.length && !matchedOffices.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);
   }
-  for (const { properties: p } of out) if (!STATUSES.includes(p.status)) throw new Error(`Unknown status "${p.status}" for ${p.name}`);
+  checkStatuses(out);
   return out;
 }
 
@@ -299,6 +304,7 @@ function main() {
     ...forestOverrides(districts, wild, overrides),
     ...smallParcels(feats(`${WORK}/usfs.geojson`)),
   ];
+  checkStatuses(fsRestrictions);
   save(`${WORK}/districts.geojson`, districts); // now with their rules
   clipAreas('fs-restrictions', fsRestrictions, 'usfs');
 
@@ -401,7 +407,7 @@ function main() {
   const usfs = feats(`${WORK}/usfs-s.geojson`);
   check('forests', feats(`${RAW}/forests.geojson`), feats(state), usfs);
   const fsMissing = missingAreas(fsRestrictions, fsSimplified).filter((l) => !l.startsWith('fssites'));
-  if (fsMissing.length) console.log(`  Outside National Forest land, so not shown: ${fsMissing.join('; ')}`);
+  if (fsMissing.length) throw new Error(`National Forest areas missing from the output, nothing was published: ${fsMissing.join('; ')}`);
   for (const source of new Set(fsRestrictions.map((r) => r.properties.source))) {
     check(`forest ${source}`, fsRestrictions.filter((r) => r.properties.source === source), usfs, fsSimplified.filter((r) => r.properties.source === source));
   }

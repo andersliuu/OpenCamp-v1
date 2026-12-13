@@ -5,7 +5,8 @@ import { parseCoords } from './geo/coords.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { unpack } from './geo/packed.ts';
 import { nearbyServices, type ServicesFile } from './geo/services.ts';
-import { createMap, fitTo, lngLatAt, onMapClick, onMove, setNearestLine, setPin, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
+import { createMap, fitTo, lngLatAt, onMapClick, onMove, onTrouble, setNearestLine, setPin, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
+import { saveForOffline } from './offline.ts';
 import { loadSpots, placeSpots } from './spots.ts';
 import { setCssPatterns } from './style.ts';
 import type { LngLat, PlacedSpot, Spot } from './types.ts';
@@ -48,7 +49,8 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
     setPin(lngLat);
     if (!land) {
       panel.show(el('p', { className: 'loading', textContent: 'Loading the details…' }));
-      await ready;
+      await ready.catch(() => {}); // reported where start() is called
+      if (turn === latest && !land) panel.show(el('p', { className: 'loading', textContent: 'The details could not be loaded. Check your connection and reload.' }));
       if (turn !== latest || !land) return; // another place was chosen, or the panel closed, meanwhile
     }
     const report = land.report(lngLat);
@@ -101,6 +103,11 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
     legend.replaceWith(withPins);
     legend = withPins;
   });
+  const missing = el('p', { className: 'error mild', hidden: true, textContent: 'Some land colours or forest roads did not load. Check your connection, then move the map or reload.' });
+  missing.setAttribute('role', 'status');
+  mapEl.append(missing);
+  onTrouble((failed) => { missing.hidden = !failed.has('land') && !failed.has('forest-roads'); });
+
   selectFromHash();
   return ready;
 }
@@ -111,7 +118,7 @@ try {
   const [manifest] = await Promise.all([load<{ builtAt: string }>('manifest.json'), showLand()]);
   await start(manifest.builtAt, details);
   // Last, so that saving everything for offline use never slows down the first visit.
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('Offline use is unavailable:', error));
+  if (import.meta.env.PROD) saveForOffline((text) => { document.getElementById('offline')!.textContent = text; });
 } catch (error) {
   console.error(error);
   mapEl.append(el('p', { className: 'error', textContent: 'Could not load the land data. Check your connection and reload. If you run this yourself, see "Refresh the land data" in the README.' }));

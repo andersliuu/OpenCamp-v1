@@ -488,7 +488,8 @@
     "note": "Stay limit: 14 days in any 30. No camping within a quarter mile of state highways, developed sites, trailheads or private property; only the developed sites and trailheads are drawn.",
     "sourceUrl": "https://www.fs.usda.gov/r05/johnwayne/alerts/occupancy-use-camping-stay-limits",
     "checkedOn": "2026-12-12",
-    "expires": "2028-08-31"
+    "expires": "2028-08-31",
+    "unmapped": true
   },
   {
     "match": {
@@ -505,7 +506,8 @@
     "note": "Stay limit: 15 days in any 30 (7 days a year around Mount Shasta City), 30 days in 12 months. Camp a quarter mile from campgrounds, private property and state highways.",
     "sourceUrl": "https://www.fs.usda.gov/r05/shasta-trinity/alerts/forest-wide-camping-stay-limits-order",
     "checkedOn": "2026-12-12",
-    "expires": "2027-09-30"
+    "expires": "2027-09-30",
+    "unmapped": true
   },
   {
     "match": {
@@ -616,5 +618,21 @@
     "checkedOn": "2026-12-12",
     "expires": "2029-03-23",
     "unmapped": true
+  },
+  {
+    "match": {
+      "forest": "Rogue River-Siskiyou National Forests"
+    },
+    "note": "Stay limit and local rules not confirmed. Ask the ranger station.",
+    "sourceUrl": "https://www.fs.usda.gov/r06/rogue-siskiyou",
+    "checkedOn": "2026-12-13"
+  },
+  {
+    "match": {
+      "forest": "Fremont-Winema National Forest"
+    },
+    "note": "Stay limit and local rules not confirmed. Ask the ranger station.",
+    "sourceUrl": "https://www.fs.usda.gov/r06/fremont-winema",
+    "checkedOn": "2026-12-13"
   }
 ]

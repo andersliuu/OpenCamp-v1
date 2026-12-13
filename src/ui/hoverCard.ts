@@ -1,4 +1,5 @@
-import { AGENCY, signUrl } from '../style.ts';
+import { AGENCY, signUrl, UNMAPPED } from '../style.ts';
+import { FORESTS } from '../forests.ts';
 import type { Nearby, PointReport, Spot } from '../types.ts';
 import { el } from './el.ts';
 import { formatMiles, landBand } from './infoPanel.ts';
@@ -14,8 +15,9 @@ const SIGN_OF = { water: 'water', 'dump station': 'dump', gas: 'gas' } as const;
 export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = []): HTMLElement {
   const { className, title } = landBand(report);
   const { nearestOpen, forest, restrictions } = report;
-  // Whole-forest and district notes apply everywhere, so they are no news here.
-  const notable = restrictions.filter((r) => r.kind !== 'override' || r.status !== 'open').sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status))[0];
+  // Rules for a whole forest, ranger district or field office apply everywhere around, so they are no news here.
+  const everywhere = [forest && FORESTS[forest.forest]?.name, forest?.district, report.fieldOffice?.name];
+  const notable = restrictions.filter((r) => r.status !== 'open' || !everywhere.includes(r.name)).sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status))[0];
   const fact = (icon: string | HTMLElement, text: string, wide = false) => {
     const item = el('li', { className: wide ? 'wide' : '' }, text);
     if (typeof icon === 'string') item.insertAdjacentHTML('afterbegin', icon); else item.prepend(icon);
@@ -30,6 +32,7 @@ export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] =
     ...(spot ? [el('div', { className: 'spot' }, el('b', { textContent: spot.name }), el('span', { textContent: spot.lists.join(', ') }))] : []),
     el('div', { className }, el('div', {}, el('strong', { textContent: title }))),
     ...(notable ? [el('p', { textContent: notable.name })] : forest?.district ? [el('p', { textContent: forest.district })] : []),
+    ...(forest?.unmapped ? [el('p', { className: 'caution', textContent: UNMAPPED })] : []),
     ...(facts.length ? [el('ul', {}, ...facts)] : []),
     el('p', { className: 'hint', textContent: matchMedia('(hover: hover)').matches ? 'Click for details' : 'Tap for details' }),
   );

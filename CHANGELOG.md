@@ -18,7 +18,7 @@ The first release. Since the first version on GitHub:
 **Using it**
 - Hover over the map, or press and hold on a phone, for a short preview.
 - Works offline after one visit, and can be added to the home screen.
-- On a slow connection the land appears in about 1.5 seconds instead of 7.6.
+- On a slow connection the land appears in under 2 seconds instead of 7.6.
 - New look: green for open, yellow for check first, red for no camping, each with its own pattern.
 - Saved Google Maps places as pink hearts, with a separate mark for campgrounds. They stay on your own computer.
 

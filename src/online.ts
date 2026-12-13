@@ -1,7 +1,7 @@
 import type { LngLat } from './types.ts';
 
 /** A day or a night of the forecast. Times are ISO strings with the place's own UTC offset. */
-export interface Period { start: string; end: string; day: boolean; temperature: number; wind: string; rain: number }
+export interface Period { start: string; end: string; day: boolean; temperature: number; wind: string; rain: number | null }
 export interface Forecast { updated: string; fetched: number; periods: Period[] }
 
 const STORE = 'forecasts', KEEP = 100, FRESH = 60 * 60 * 1000;
@@ -37,7 +37,7 @@ export async function forecast([lng, lat]: LngLat, signal: AbortSignal, now = Da
     const { properties: p } = await json(url, signal);
     const fresh: Forecast = {
       updated: p.updateTime, fetched: now,
-      periods: p.periods.map((x: any): Period => ({ start: x.startTime, end: x.endTime, day: x.isDaytime, temperature: x.temperature, wind: `${x.windSpeed} ${x.windDirection}`.trim(), rain: x.probabilityOfPrecipitation?.value ?? 0 })),
+      periods: p.periods.map((x: any): Period => ({ start: x.startTime, end: x.endTime, day: x.isDaytime, temperature: x.temperature, wind: `${x.windSpeed} ${x.windDirection}`.trim(), rain: x.probabilityOfPrecipitation?.value ?? null })),
     };
     const all = Object.entries({ ...saved(), [key]: fresh }).sort((a, b) => b[1].fetched - a[1].fetched).slice(0, KEEP);
     try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(all))); } catch { /* full or blocked: it just will not be there offline */ }

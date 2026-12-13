@@ -176,20 +176,26 @@ No California forest was found with the 300 ft corridor common elsewhere.
 
 ## Land tiles and offline use (2026-12-13)
 
-`land.pmtiles` (10.1 MB, read in pieces) holds everything the map draws. `index.json` (26.2 MB, 5.7 MB compressed) only answers clicks, and loads behind the map. Median of three first visits, base map blocked:
+`land.pmtiles` (10.1 MB, read in pieces) holds everything the map draws. `index.json` only answers clicks, and loads behind the map. It stores coordinates as steps from one point to the next (`src/geo/packed.ts`), which took it from 5.7 to 3.2 MB compressed. Median of three first visits, base map blocked:
 
 | Connection | | Land drawn | Clicks answered |
 |---|---|---|---|
 | 50 Mbps | before | 2.35 s | 2.32 s |
-| | after | 1.11 s | 1.82 s |
+| | after | 1.17 s | 1.48 s |
 | 10 Mbps, processor slowed 4 times | before | 7.64 s | 7.66 s |
-| | after | 1.52 s | 6.42 s |
+| | after | 1.74 s | 5.46 s |
 
-`src/sw.js` then saves the whole app, about 47 MB, so it opens without a connection. Its cache is named after the contents of the build, so every new version replaces the old one by itself.
+`src/sw.js` then saves the whole app, about 35 MB, so it opens without a connection. Every file is checked against its hash, because browsers can hand over an older copy or only part of a tile file. Each build has a cache of its own name; a new version is saved in the background and takes over once the app has been closed.
+
+## Decisions on National Forest land (2026-12-13)
+
+- **Parcels under 5 acres** are "check first". There are about 1,100: ranger station lots in towns, such as the one in Lone Pine, and scraps between roads.
+- **Military land wins where it overlaps** forest land. The records overlap by about 245 acres at Fort Hunter Liggett.
+- **BLM wilderness study areas are not applied to forest land.** The outline of the Casa Diablo study area covers about 4,300 acres of Inyo National Forest, which stay open. The study is BLM's and covers BLM land; not confirmed with either agency.
 
 ## Water and services (2026-12-13)
 
-OpenStreetMap, Geofabrik's California extract of 2026-12-12 (1.3 GB, checked against its published MD5), filtered with osmium. `services.json` is 0.8 MB: 5,598 drinking water taps, 118 water points, 151 RV dump stations, 12,281 gas stations, 181 propane sellers, 3,339 trash containers, 6,060 springs. Left out: anything tagged private, closed to the public, disused or abandoned. Buildings are shown at the middle of their outline. Springs are never offered as the nearest water.
+OpenStreetMap, Geofabrik's California extract of 2026-12-12 (1.3 GB, checked against its published MD5), filtered with osmium. `services.json` is 0.6 MB: 5,525 drinking water taps, 115 water points, 144 RV dump stations, 8,082 gas stations, 147 propane sellers, 2,818 trash containers, 6,044 springs. Left out: anything tagged private, closed to the public, disused, abandoned or broken, and water tagged not for drinking. osmium gives each building outline twice, so places are told apart by position. Buildings are shown at the middle of their outline. Springs are never offered as the nearest water.
 
 One Overpass request was tried first; the server answered 502.
 

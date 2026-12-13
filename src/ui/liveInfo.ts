@@ -15,7 +15,7 @@ export function forecastAge({ updated, fetched }: Forecast, now: number): string
 export function weather(found: Forecast | null, now = Date.now()): HTMLElement[] {
   const next = found && nextNightAndDay(found, now);
   if (!next) return [el('p', { className: 'small', textContent: 'Forecast unavailable' })];
-  const line = (when: string, what: string, p: Period) => el('p', {}, el('b', { textContent: when }), ` ${what} ${p.temperature}°F, wind ${p.wind}, ${p.rain}% chance of rain`);
+  const line = (when: string, what: string, p: Period) => el('p', {}, el('b', { textContent: when }), ` ${what} ${p.temperature}°F, wind ${p.wind}${p.rain === null ? '' : `, ${p.rain}% chance of rain or snow`}`);
   const [night, day] = next;
   const isToday = new Date(day.start).toDateString() === new Date(now).toDateString(); // after midnight
   return [line('Tonight:', 'low', night), line(isToday ? 'Today:' : 'Tomorrow:', 'high', day), el('p', { className: 'small', textContent: forecastAge(found, now) })];

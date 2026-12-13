@@ -1,5 +1,5 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
-import { AGENCY, MILITARY, PARK, STATUS } from '../style.ts';
+import { AGENCY, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, Nearest, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, link } from './el.ts';
 
@@ -43,7 +43,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
   return el('div', { className: 'info' },
     el('div', { className }, el('div', {},
       el('strong', { textContent: title }),
-      ...(status ? [el('p', { textContent: STATUS[status].meaning })] : []),
+      ...(status ? [el('p', { textContent: forest?.unmapped ? UNMAPPED : status === 'open' && restrictions.length ? 'Local rules apply, see below.' : STATUS[status].meaning })] : []),
       ...(military?.name ? [el('p', { textContent: military.name })] : []),
       ...(park && !military ? [el('p', { textContent: PARK.meaning })] : []),
       ...(outside ? [el('p', { textContent: 'This map only covers California.' })] : []),

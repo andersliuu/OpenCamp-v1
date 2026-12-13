@@ -1,6 +1,6 @@
 import { bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, closureAreas, countMismatches, developedSites, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, smallParcels, zones, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, checkStatuses, closureAreas, countMismatches, developedSites, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, smallParcels, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -205,4 +205,10 @@ test('forest parcels under 5 acres are marked to check, and only those', () => {
   const lot = (size: number) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-118, 36], [-118 + size, 36], [-118 + size, 36 + size], [-118, 36 + size], [-118, 36]]] } }) as any;
   const found = smallParcels([lot(0.0005), lot(0.01)]); // 0.6 and 250 acres
   expect(found.map((f) => [f.properties.status, f.geometry.coordinates[0][1][0]])).toEqual([['check', -117.9995]]);
+});
+
+test('a misspelled status on a forest rule stops the run instead of reading as open', () => {
+  const district = { type: 'Feature', properties: { forest: 'Sierra National Forest', district: 'A' }, geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] } } as any;
+  const areas = forestOverrides([district], [], [{ match: { district: 'A' }, status: 'closed' as any, note: 'N', sourceUrl: 'https://x', checkedOn: '2026-12-13' }]);
+  expect(() => checkStatuses(areas)).toThrow('Unknown status "closed" for A');
 });

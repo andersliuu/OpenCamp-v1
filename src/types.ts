@@ -9,7 +9,7 @@ export interface PointReport {
   military: { name: string | null } | null; // closed to the public; null when not on military land
   park: { name: string | null } | null; // National Park Service land, or null
   fieldOffice: { name: string; url: string } | null;
-  forest: { forest: string; district: string } | null; // only on National Forest land; a key of FORESTS
+  forest: { forest: string; district: string; unmapped: boolean } | null; // only on National Forest land; forest is a key of FORESTS; unmapped: has closures the map does not show
   restrictions: Restriction[];
   nearestBlm: Nearest | null;       // null on BLM or National Forest land
   nearestOpen: Nearest | null;      // null when status === 'open'

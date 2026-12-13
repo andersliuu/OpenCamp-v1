@@ -24,7 +24,7 @@ const DRIVABLE = "(OHV_DSGNTN_LIM_EXPLAIN IS NULL OR (OHV_DSGNTN_LIM_EXPLAIN NOT
 const ROUTE_LINES = [{ type: 'esriSLS', style: 'esriSLSDash', color: [74, 36, 16, 255], width: 1.7 }, { type: 'esriSLS', style: 'esriSLSSolid', color: [255, 255, 255, 215], width: 3.4 }];
 const ROUTES = ROUTE_LINES.flatMap((symbol, i) => [0, 1].map((mapLayerId) => ({ id: i * 2 + mapLayerId, source: { type: 'mapLayer', mapLayerId }, definitionExpression: DRIVABLE, drawingInfo: { renderer: { type: 'simple', symbol } } })));
 const ROADS = 'show:8,9,29,30,31,32,33,35';
-const ONLINE = ['topo', 'imagery', 'other', 'roads', 'roads-far', 'blm-roads'] as const;
+const ONLINE = ['land', 'forest-roads', 'topo', 'imagery', 'other', 'roads', 'roads-far', 'blm-roads'] as const;
 export type OnlineLayer = (typeof ONLINE)[number];
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
@@ -128,7 +128,7 @@ export function setVisible(layer: string, visible: boolean): void {
   map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
 }
 
-/** Reports which online layers had tiles fail since the map last moved. */
+/** Reports which layers had tiles fail since the map last moved. */
 export function onTrouble(callback: (failed: ReadonlySet<OnlineLayer>) => void): void {
   const failed = new Set<OnlineLayer>();
   map.on('error', (e: object) => {

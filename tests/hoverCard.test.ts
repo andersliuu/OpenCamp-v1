@@ -122,3 +122,12 @@ test('water, dump station, gas and a spot\'s elevation are small facts with thei
   expect([...card.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['4.2 mi NE', '21 mi S', '12 mi W', '4,321 ft']);
   expect([...card.querySelectorAll('img')].map((i) => [i.alt, i.src.slice(0, 5)])).toEqual([['Nearest water:', 'data:'], ['Nearest dump station:', 'data:'], ['Nearest gas:', 'data:']]);
 });
+
+test('warns where closures are missing from the map, and names an area rule that is not forest-wide', () => {
+  const forest = { forest: 'Tahoe National Forest', district: 'Truckee Ranger District', unmapped: true };
+  const rule = (name: string) => ({ kind: 'override' as const, name, status: 'open' as const });
+  const t = text({ agency: 'USFS', forest, restrictions: [rule('Tahoe National Forest'), rule('Truckee Ranger District')] });
+  expect(t).toContain('Some closures here are not on this map.');
+  expect(text({ restrictions: [rule('Office'), rule('Eastern Test County')] })).toContain('Eastern Test County');
+  expect(text({ restrictions: [rule('Office')] })).not.toContain('Office');
+});

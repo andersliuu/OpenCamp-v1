@@ -51,6 +51,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 
 #map { position: relative; flex: 1; min-height: 0; }
 .error { position: absolute; inset: 10px 10px auto; z-index: 3; padding: 12px; background: #fff; border: 2px solid #cf1f2e; border-radius: 6px; }
+.error.mild { inset: auto 10px 90px; border-color: #d97706; }
 
 /* Search and toolbar */
 #tools { position: absolute; left: 10px; top: 10px; z-index: 3; width: 340px; max-width: calc(100% - 66px); }
@@ -106,6 +107,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 #hover .spot b, #hover .spot span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #hover .spot span, #hover .hint { color: var(--quiet); }
 #hover p, #hover ul { padding: 6px 10px 0; }
+#hover .caution { color: #8a3d06; }
 #hover .hint { padding: 4px 10px 7px; font-size: 12px; }
 #hover li { display: flex; align-items: center; gap: 6px; }
 #hover ul { display: flex; flex-wrap: wrap; gap: 4px 12px; }

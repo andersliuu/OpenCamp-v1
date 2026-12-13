@@ -9,7 +9,7 @@ export interface IndexFile {
   open: Areas<{ agency: Agency }>;
   restrictions: Areas<Restriction & { agency: Agency }>;
   offices: Areas<{ name: string; url: string }>;
-  districts: Areas<{ forest: string; district: string; rules?: Restriction[] }>;
+  districts: Areas<{ forest: string; district: string; rules?: Restriction[]; unmapped?: true }>;
   recsites: FeatureCollection<Point, { name: string; type: string; agency: Agency }>;
   military: Areas<{ name: string | null }>;
   parks: Areas<{ name: string | null }>;
@@ -34,7 +34,9 @@ export class LandIndex {
   }
 
   report(p: LngLat): PointReport {
-    const agency = this.#land.find((l) => contains(l, p))?.properties.agency ?? null;
+    // Where the records overlap, as at the edge of Fort Hunter Liggett, take the one that keeps people out.
+    const military = this.#military.find((m) => contains(m, p))?.properties ?? null;
+    const agency = military ? null : this.#land.find((l) => contains(l, p))?.properties.agency ?? null;
     const district = agency === 'USFS' ? this.#districts.find((d) => contains(d, p))?.properties : undefined;
     const found = new Map<string, Restriction>();
     if (agency) {
@@ -49,10 +51,10 @@ export class LandIndex {
     return {
       agency,
       status,
-      military: agency ? null : this.#military.find((m) => contains(m, p))?.properties ?? null,
+      military,
       park: agency ? null : this.#parks.find((k) => contains(k, p))?.properties ?? null,
       fieldOffice: this.#offices.find((o) => contains(o, p))?.properties ?? null,
-      forest: district ? { forest: district.forest, district: district.district } : null,
+      forest: district ? { forest: district.forest, district: district.district, unmapped: !!district.unmapped } : null,
       restrictions,
       campground: this.#campgrounds.find((c) => distance(p, c, { units: 'meters' }) <= 200)?.properties.name ?? null,
       nearestBlm: agency ? null : this.#nearest(this.#blmToVisit, p),

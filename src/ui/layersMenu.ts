@@ -4,7 +4,8 @@ import { el } from './el.ts';
 
 /** builtAt is the ISO date the land data was downloaded. */
 export function createLayersMenu(builtAt: string, setPreviews: (on: boolean) => void): HTMLElement[] {
-  const previews = localStorage.getItem('hover-previews') !== 'off';
+  let previews = true;
+  try { previews = localStorage.getItem('hover-previews') !== 'off'; } catch { /* storage is blocked: keep the default */ }
   setPreviews(previews);
   const toggle = (label: string, checked: boolean, onToggle: (on: boolean) => void) => {
     const input = el('input', { type: 'checkbox', checked, onchange: () => onToggle(input.checked) });
@@ -30,7 +31,10 @@ export function createLayersMenu(builtAt: string, setPreviews: (on: boolean) => 
       spots,
       toggle('BLM routes (zoom in)', true, (on) => setVisible('blm-roads', on)),
       toggle('Other public land', false, (on) => setVisible('other', on)),
-      toggle('Hover previews', previews, (on) => { localStorage.setItem('hover-previews', on ? 'on' : 'off'); setPreviews(on); })),
+      toggle('Hover previews', previews, (on) => {
+        setPreviews(on);
+        try { localStorage.setItem('hover-previews', on ? 'on' : 'off'); } catch { /* not remembered */ }
+      })),
     el('fieldset', { id: 'signs' }, el('legend', { textContent: 'Water and services (zoom in)' }), ...SIGNS.map((sign) => {
       const row = toggle(signLabel(sign), true, (on) => setSignVisible(sign, on));
       row.append(el('img', { src: signUrl(sign), alt: '' }));
@@ -38,6 +42,7 @@ export function createLayersMenu(builtAt: string, setPreviews: (on: boolean) => 
     })),
     trouble,
     el('p', { className: 'small', textContent: `Land data from ${date}` }),
+    el('p', { className: 'small', id: 'offline' }),
   );
   return [el('button', { type: 'button', textContent: 'Layers', popoverTargetElement: menu }), menu];
 }

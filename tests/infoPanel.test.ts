@@ -126,7 +126,7 @@ test('park land: says which park, or only whose land it is', () => {
 });
 
 test('National Forest land: names the agency, forest and district, with the off-road rule and its source', () => {
-  const panel = render({ agency: 'USFS', forest: { forest: 'Modoc National Forest', district: 'Big Valley Ranger District' }, restrictions: [{ kind: 'override', name: 'Modoc National Forest', status: 'open', note: 'Stay limit: 14 days.', sourceUrl: 'https://www.fs.usda.gov/x' }] });
+  const panel = render({ agency: 'USFS', forest: { forest: 'Modoc National Forest', district: 'Big Valley Ranger District', unmapped: false }, restrictions: [{ kind: 'override', name: 'Modoc National Forest', status: 'open', note: 'Stay limit: 14 days.', sourceUrl: 'https://www.fs.usda.gov/x' }] });
   const t = panel.textContent!;
   expect(t).toMatch(/^National Forest: open to dispersed camping/);
   for (const s of ['You may drive up to 30 feet', 'Stay limit: 14 days.', 'Forest Service page', 'Modoc National Forest, Big Valley Ranger District']) expect(t).toContain(s);
@@ -135,7 +135,7 @@ test('National Forest land: names the agency, forest and district, with the off-
 });
 
 test('a forest whose map gives no distance says to check it, and a closed area says nothing about parking', () => {
-  const forest = { forest: 'Sequoia National Forest', district: 'Hume Lake Ranger District' };
+  const forest = { forest: 'Sequoia National Forest', district: 'Hume Lake Ranger District', unmapped: false };
   expect(text({ agency: 'USFS', forest })).toContain("check the forest's Motor Vehicle Use Map for off-road distance");
   expect(text({ agency: 'USFS', forest, status: 'no' })).not.toContain('off-road distance');
 });
@@ -150,4 +150,12 @@ test('the nearest open land says whose it is, even when it is closer than BLM la
 test('lists the nearest water, dump station and gas', () => {
   const panel = renderInfo(base, [-118, 36], { onShowBoth: () => {} }, undefined, [{ label: 'water', what: 'drinking water tap', miles: 4.2, bearing: 'NE' }, { label: 'dump station', what: '', miles: 21, bearing: 'S' }]);
   expect([...panel.querySelectorAll('.nearby p')].map((p) => p.textContent)).toEqual(['Nearest water: 4.2 mi NE (drinking water tap)', 'Nearest dump station: 21 mi S']);
+});
+
+test('open land with local rules says so at the top; a district with closures missing from the map warns there', () => {
+  const restrictions = [{ kind: 'acec' as const, name: 'A', status: 'open' as const }];
+  const band = (report: Partial<PointReport>) => render(report).querySelector('.band')!.textContent;
+  expect(band({})).toContain('The usual rules apply.');
+  expect(band({ restrictions })).toContain('Local rules apply, see below.');
+  expect(band({ restrictions, agency: 'USFS', forest: { forest: 'Tahoe National Forest', district: 'Truckee Ranger District', unmapped: true } })).toContain('Some closures here are not on this map.');
 });

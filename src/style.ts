@@ -10,6 +10,8 @@ export const STATUS: Record<Status, { label: string; band: string; meaning: stri
   no: { label: 'No camping', band: 'no dispersed camping', meaning: 'A developed site or a closed area.' },
 };
 
+export const UNMAPPED = 'Some closures here are not on this map. Check before you go.';
+
 export const MILITARY = { label: 'Military', band: 'Military land: closed to the public', meaning: 'Closed to the public.' };
 
 export const PARK = { label: 'Park', band: 'National Park Service land', meaning: 'Run by the National Park Service, with its own camping rules.' };
@@ -93,14 +95,14 @@ const pattern = (status: Status, opacity: number) => ({ id: status, source: 'lan
 export const LAND_LAYERS = [
   { id: 'parks', source: 'land', 'source-layer': 'parks', type: 'fill', paint: { 'fill-color': '#e0559f', 'fill-opacity': 0.3 } },
   { id: 'parks-edge', source: 'land', 'source-layer': 'parks', type: 'line', paint: { 'line-color': '#b0307a', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.5] } },
-  { id: 'military-fill', source: 'land', 'source-layer': 'military', type: 'fill', paint: { 'fill-color': '#7d8087', 'fill-opacity': 0.4 } },
-  { id: 'military', source: 'land', 'source-layer': 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
-  { id: 'military-edge', source: 'land', 'source-layer': 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
   { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
   { id: 'zones', source: 'land', 'source-layer': 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency], 'fill-opacity': LAND_OPACITY.topo } },
   pattern('walk-in', 0.75),
   pattern('check', 1),
   pattern('no', 0.9),
+  { id: 'military-fill', source: 'land', 'source-layer': 'military', type: 'fill', paint: { 'fill-color': '#7d8087', 'fill-opacity': 0.4 } },
+  { id: 'military', source: 'land', 'source-layer': 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
+  { id: 'military-edge', source: 'land', 'source-layer': 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
   { id: 'land-outline', source: 'land', 'source-layer': 'land', type: 'line', minzoom: 9, paint: { 'line-color': ['match', ['get', 'agency'], 'USFS', '#4d5f0c', '#0f3f20'], 'line-width': 0.8 } },
   edge('walk-in', VIOLET),
   edge('check', OCHRE),

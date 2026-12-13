@@ -7,13 +7,14 @@ const none: ServicesFile = { water: [], 'water-point': [], dump: [], gas: [], pr
 test.each([
   [{ amenity: 'drinking_water' }, ['water']], [{ amenity: 'water_point' }, ['water-point']], [{ amenity: 'sanitary_dump_station' }, ['dump']],
   [{ amenity: 'fuel', 'fuel:lpg': 'yes' }, ['gas', 'propane']], [{ shop: 'gas' }, ['propane']], [{ amenity: 'waste_disposal' }, ['trash']], [{ natural: 'spring' }, ['spring']],
-  [{ amenity: 'fuel', access: 'private' }, []], [{ amenity: 'drinking_water', disused: 'yes' }, []], [{ amenity: 'cafe' }, []],
+  [{ amenity: 'fuel', access: 'private' }, []], [{ amenity: 'water_point', drinking_water: 'no' }, []], [{ amenity: 'drinking_water', operational_status: 'broken' }, []], [{ amenity: 'drinking_water', disused: 'yes' }, []], [{ amenity: 'cafe' }, []],
 ])('%j offers %j', (tags, kinds) => expect(kindsOf(tags as unknown as Record<string, string>)).toEqual(kinds));
 
 test('a building becomes its middle, and is named by its name or brand', () => {
   const ring = [[-118, 36], [-117.998, 36], [-117.998, 36.002], [-118, 36.002], [-118, 36]];
   const out = toServices([
     { type: 'Feature', properties: { amenity: 'fuel', brand: 'Testco' }, geometry: { type: 'Polygon', coordinates: [ring] } },
+    { type: 'Feature', properties: { amenity: 'fuel', brand: 'Testco' }, geometry: { type: 'LineString', coordinates: ring } }, // the same outline again
     { type: 'Feature', properties: { natural: 'spring' }, geometry: { type: 'Point', coordinates: [-117.1234567, 35] } },
   ]);
   expect(out).toEqual({ ...none, gas: [[-117.999, 36.001, 'Testco']], spring: [[-117.12346, 35]] });

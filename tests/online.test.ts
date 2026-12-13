@@ -29,7 +29,7 @@ test('elevation is rounded feet; no data or an error is null', async () => {
 test('gets the forecast in two steps, then keeps it for an hour and for offline use', async () => {
   const first = (await forecast([-118.5475, 36.1208], signal, NOON))!;
   expect(online.mock.calls.map(([url]) => url)).toEqual(['https://api.weather.gov/points/36.1208,-118.5475', 'https://api.weather.gov/grid']);
-  expect(first.periods[1]).toMatchObject({ temperature: 29, wind: '5 to 10 mph W', rain: 0 });
+  expect(first.periods[1]).toMatchObject({ temperature: 29, wind: '5 to 10 mph W', rain: null });
   await forecast([-118.5475, 36.1208], signal, NOON + HOUR / 2);
   expect(online).toHaveBeenCalledTimes(2);
   online.mockRejectedValueOnce(new TypeError('Failed to fetch'));
@@ -64,7 +64,7 @@ test('reads as tonight and tomorrow, with rain and wind; an old one gives its ag
   vi.useFakeTimers({ now: NOON });
   const f = (await forecast([-118.5, 36.1], signal, NOON))!;
   const text = weather(f, NOON).map((n) => n.textContent).join('|');
-  expect(text).toMatch(/^Tonight: low 29°F, wind 5 to 10 mph W, 0% chance of rain\|Tomorrow: high 41°F.*20% chance of rain\|NWS forecast, updated \d+:12 [AP]M$/);
+  expect(text).toMatch(/^Tonight: low 29°F, wind 5 to 10 mph W\|Tomorrow: high 41°F.*20% chance of rain or snow\|NWS forecast, updated \d+:12 [AP]M$/);
   expect(forecastAge(f, NOON + 5 * HOUR)).toBe('NWS forecast from 5 hours ago');
   expect(forecastAge(f, NOON + 24 * HOUR)).toBe('NWS forecast from 1 day ago');
   expect(forecastAge(f, NOON + 49 * HOUR)).toBe('NWS forecast from 2 days ago');

@@ -115,7 +115,7 @@ describe('National Forest land, a square north of the first BLM square', () => {
   const forest = new LandIndex(data);
 
   test('reports the agency, forest, district and its rules, and no distance to BLM land', () => {
-    expect(forest.report([-116.985, 36.025])).toMatchObject({ agency: 'USFS', status: 'open', forest: { forest: 'Test Forest', district: 'North' }, nearestBlm: null, nearestOpen: null, restrictions: [{ note: 'Stay limit: 14 days.' }] });
+    expect(forest.report([-116.985, 36.025])).toMatchObject({ agency: 'USFS', status: 'open', forest: { forest: 'Test Forest', district: 'North', unmapped: false }, nearestBlm: null, nearestOpen: null, restrictions: [{ note: 'Stay limit: 14 days.' }] });
   });
   test('forest wilderness is walk-in, with the open forest next to it as the nearest open land', () => {
     expect(forest.report([-116.995, 36.025])).toMatchObject({ agency: 'USFS', status: 'walk-in', nearestOpen: { agency: 'USFS', bearing: 'E' } });
@@ -127,5 +127,9 @@ describe('National Forest land, a square north of the first BLM square', () => {
   test('BLM areas do not apply on forest land, or the other way round', () => {
     data.restrictions.features.push(square({ agency: 'BLM', kind: 'acec', name: 'Stray ACEC', status: 'no' }));
     expect(new LandIndex(data).report([-116.985, 36.025]).status).toBe('open');
+  });
+  test('where military land overlaps, the closed one wins', () => {
+    data.military.features.push(square({ name: 'Overlap Range' }, -116.99, -116.984));
+    expect(new LandIndex(data).report([-116.985, 36.025])).toMatchObject({ agency: null, status: null, military: { name: 'Overlap Range' } });
   });
 });
