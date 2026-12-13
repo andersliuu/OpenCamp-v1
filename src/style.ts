@@ -31,18 +31,18 @@ const TILES: Record<Exclude<Status, 'open'> | 'military', [size: number, body: s
   military: [14, '<path d="M-4 10 4 18M-3-3 17 17M10-4 18 4" stroke="#3f4247" stroke-width="3.4" opacity=".62"/>'],
 };
 
-const DROP = 'M14 33C14 33 25 20.5 25 13A11 11 0 1 0 3 13C3 20.5 14 33 14 33Z';
-const mark = (d: string, colour = '#fff') => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-const body = (d: string, colour: string) => `<path d="${d}" fill="#fff" stroke="#2b2622" stroke-width="3.6" stroke-linejoin="round"/><path d="${d}" fill="${colour}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;
+const HEART = 'M14 33C5 25 2 19.5 2 13A6.6 6.6 0 0 1 14 9.2 6.6 6.6 0 0 1 26 13C26 19.5 23 25 14 33Z';
+const heart = (inside = '') => `<path d="${HEART}" fill="#fff" stroke="#2b2622" stroke-width="3.6" stroke-linejoin="round"/><path d="${HEART}" fill="#d81b74" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>${inside}`;
+const mark = (d: string) => heart(`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
 
-/** Teardrops with a mark in them, so a pin never looks like a land swatch or depends on colour alone. Campgrounds are tents. */
+/** Every saved spot is a pink heart. The mark inside says what applies there; none means not BLM land. */
 export const PINS: Record<PinKind, { label: string; svg: string }> = {
-  open: { label: STATUS.open.label, svg: body(DROP, '#23874a') + mark('M9 13.5l3.6 3.6 6.6-7.4') },
-  'walk-in': { label: STATUS['walk-in'].label, svg: body(DROP, VIOLET) + mark('M9 13h.01M14 13h.01M19 13h.01') },
-  check: { label: STATUS.check.label, svg: body(DROP, '#f2bd1d') + mark('M14 7.5v6.5M14 18.4v.01', '#2b2622') },
-  no: { label: STATUS.no.label, svg: body(DROP, RED) + mark('M10 9l8 8M18 9l-8 8') },
-  campground: { label: 'Campground', svg: body('M14 8 27 32H1Z', '#14532d') + '<path d="M14 18 20 31H8Z" fill="#fff"/>' },
-  'not-blm': { label: 'Not BLM', svg: body(DROP, '#57534c') + mark('M9.5 13h9') },
+  open: { label: STATUS.open.label, svg: mark('M9 17l3.6 3.6 6.6-7.4') },
+  'walk-in': { label: STATUS['walk-in'].label, svg: mark('M8.5 17h.01M14 17h.01M19.5 17h.01') },
+  check: { label: STATUS.check.label, svg: mark('M14 12.5v6.5M14 23.6v.01') },
+  no: { label: STATUS.no.label, svg: mark('M10.2 13.4l7.6 7.6M17.8 13.4l-7.6 7.6') },
+  campground: { label: 'Campground', svg: heart('<path d="M14 11.5 21 23H16.4L14 18.6 11.6 23H7Z" fill="#fff"/>') },
+  'not-blm': { label: 'Not BLM', svg: heart() },
 };
 const pinSvg = (kind: PinKind, scale: number) => svg(28, 35, PINS[kind].svg, scale);
 export const pinUrl = (kind: PinKind) => pinSvg(kind, 1);
