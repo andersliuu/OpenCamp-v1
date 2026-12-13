@@ -4,10 +4,10 @@ import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, 
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LngLatBoundsLike, PointLike } from 'maplibre-gl';
-import { PMTiles, Protocol } from 'pmtiles';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
 import { ABOVE_ROADS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
 
 setWorkerUrl(workerUrl);
@@ -26,6 +26,9 @@ const ROUTES = ROUTE_LINES.flatMap((symbol, i) => [0, 1].map((mapLayerId) => ({ 
 const ROADS = 'show:8,9,29,30,31,32,33,35';
 const ONLINE = ['land', 'forest-roads', 'topo', 'imagery', 'other', 'roads', 'roads-far', 'blm-roads'] as const;
 export type OnlineLayer = (typeof ONLINE)[number];
+/** The tiles that come from this site itself. */
+const PACKED = ['land', 'forest-roads'] as const;
+const packedUrl = (name: string) => `pmtiles://${new URL(`data/${name}.pmtiles`, location.href)}`;
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
 let map: MapLibreMap;
@@ -73,16 +76,10 @@ export function createMap(el: HTMLElement): MapLibreMap {
 /** Draws the land and, empty for now, the saved spots. Throws if the land cannot be read. */
 export async function showLand(): Promise<void> {
   await styleReady; // not 'load', which waits for every tile of the slowest server
-  const protocol = new Protocol();
-  addProtocol('pmtiles', protocol.tile);
-  const archive = (name: string) => {
-    const file = new PMTiles(String(new URL(`data/${name}.pmtiles`, location.href)));
-    protocol.add(file);
-    map.addSource(name, { type: 'vector', url: `pmtiles://${file.source.getKey()}` });
-    return file;
-  };
-  const land = archive('land').getHeader();
-  archive('forest-roads');
+  const readTile = createTileReader();
+  addProtocol('pmtiles', readTile);
+  for (const name of PACKED) map.addSource(name, { type: 'vector', url: packedUrl(name) });
+  const land = readTile({ url: packedUrl('land'), type: 'json' }, new AbortController());
   await Promise.all([land, addImages()]);
   for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads-far'); // roads stay on top
   for (const layer of ABOVE_ROADS) map.addLayer(layer, 'blm-roads');
@@ -131,12 +128,14 @@ export function setVisible(layer: string, visible: boolean): void {
 /** Reports which layers had tiles fail since the map last moved. */
 export function onTrouble(callback: (failed: ReadonlySet<OnlineLayer>) => void): void {
   const failed = new Set<OnlineLayer>();
-  map.on('error', (e: object) => {
+  map.on('error', (e) => {
     const id = 'sourceId' in e && ONLINE.find((layer) => layer === e.sourceId);
+    console.warn('Map:', id, e.error);
     if (id) callback(failed.add(id));
   });
   map.on('movestart', () => {
     if (!failed.size) return;
+    for (const id of PACKED) if (failed.has(id)) map.refreshTiles(id); // MapLibre leaves a failed tile blank as long as it is in view
     failed.clear();
     callback(failed);
   });
