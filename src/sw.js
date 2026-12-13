@@ -1,8 +1,20 @@
 // Keeps the whole app for use offline. vite.config.ts fills in the two constants, so every build gets a cache of its own.
 const CACHE = 'opencamp-__VERSION__';
-const FILES = __FILES__;
+const FILES = __FILES__; // path: size in bytes
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(save().then(() => self.skipWaiting())));
+
+/** Fails, to be tried again on the next visit, unless every file arrived whole. */
+async function save() {
+  const cache = await caches.open(CACHE);
+  await Promise.all(Object.entries(FILES).map(async ([path, size]) => {
+    // The page has already read pieces of the .pmtiles files, and Chrome would hand over one of those as if it were the file.
+    const res = await fetch(path, { cache: path.endsWith('.pmtiles') ? 'reload' : 'default' });
+    const body = await res.blob();
+    if (!res.ok || body.size !== size) throw new Error(`${path}: HTTP ${res.status}, ${body.size} of ${size} bytes`);
+    await cache.put(path, new Response(body, { headers: { 'Content-Type': res.headers.get('Content-Type') ?? '' } }));
+  }));
+}
 
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('opencamp-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

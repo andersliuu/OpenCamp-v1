@@ -4,11 +4,11 @@ import { expect, test, vi } from 'vitest';
 /** Runs the service worker with a stand-in for the browser's cache. */
 function worker(stored: Record<string, string>, names = ['opencamp-v2']) {
   const on: Record<string, (e: any) => void> = {};
-  const cache = { match: async (url: string) => (stored[url] === undefined ? undefined : new Response(stored[url])), addAll: vi.fn(async () => {}) };
+  const cache = { match: async (url: string) => (stored[url] === undefined ? undefined : new Response(stored[url])), put: vi.fn(async () => {}) };
   const caches = { open: async () => cache, keys: async () => names, delete: vi.fn(async () => true) };
   const self = { addEventListener: (type: string, f: (e: any) => void) => (on[type] = f), skipWaiting: vi.fn(), clients: { claim: vi.fn() } };
-  const fetch = vi.fn(async () => new Response('network'));
-  const code = readFileSync('src/sw.js', 'utf8').replace('__VERSION__', 'v2').replace('__FILES__', '["./","./data/index.json"]');
+  const fetch = vi.fn(async (_: unknown, __?: RequestInit) => new Response('network'));
+  const code = readFileSync('src/sw.js', 'utf8').replace('__VERSION__', 'v2').replace('__FILES__', '{"./":7,"./a.pmtiles":7}');
   new Function('self', 'caches', 'fetch', 'location', code)(self, caches, fetch, { origin: 'https://x.test' });
   const get = async (url: string, headers = {}, mode = 'cors') => {
     let answer: Promise<Response> | undefined;
@@ -41,4 +41,14 @@ test('a new version drops the old caches and nobody else\'s', async () => {
   on.activate({ waitUntil: (p: Promise<unknown>) => (done = p) });
   await done!;
   expect(caches.delete.mock.calls).toEqual([['opencamp-v1']]);
+});
+
+test('saves every file, reading tile archives afresh, and refuses one that arrived cut short', async () => {
+  const { on, cache, fetch } = worker({});
+  const install = () => new Promise((resolve, reject) => on.install({ waitUntil: (p: Promise<unknown>) => p.then(resolve, reject) }));
+  await install();
+  expect(fetch.mock.calls).toEqual([['./', { cache: 'default' }], ['./a.pmtiles', { cache: 'reload' }]]);
+  expect(cache.put).toHaveBeenCalledTimes(2);
+  fetch.mockResolvedValueOnce(new Response('netw'));
+  await expect(install()).rejects.toThrow('./: HTTP 200, 4 of 7 bytes');
 });

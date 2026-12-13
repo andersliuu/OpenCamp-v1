@@ -19,7 +19,7 @@ function offline(): Plugin {
       for (const f of ['index.html', ...files]) hash.update(f).update(readFileSync(join(dir, f)));
       const worker = readFileSync('src/sw.js', 'utf8');
       hash.update(worker);
-      writeFileSync(join(dir, 'sw.js'), worker.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(['./', ...files.map((f) => `./${f}`)])));
+      writeFileSync(join(dir, 'sw.js'), worker.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(Object.fromEntries([['./', 'index.html'], ...files.map((f) => [`./${f}`, f])].map(([url, f]) => [url, statSync(join(dir, f)).size])))));
     },
   };
 }
