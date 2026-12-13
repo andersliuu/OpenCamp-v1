@@ -166,7 +166,8 @@ dialog > .primary { margin-top: 16px; }
   button, select, #layers label, #legend summary, .info footer button { min-height: 44px; }
   #map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
   #map .maplibregl-ctrl-bottom-right { bottom: 68px; }
-  #map .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; line-height: 1.5; padding: 13px 50px 13px 14px; border-radius: 22px; }
+  #map .maplibregl-ctrl-attrib.maplibregl-compact { min-width: 44px; min-height: 44px; line-height: 1.5; padding: 0; border-radius: 22px; }
+  #map .maplibregl-ctrl-attrib.maplibregl-compact-show { padding: 13px 50px 13px 14px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; }
   #tools { max-width: calc(100% - 74px); }
   #layers { top: 112px; }
