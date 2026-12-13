@@ -56,20 +56,20 @@ Spots outside California are in `public/data/my-spots.json` but not on the map. 
 
 ## What the colours mean
 
-BLM land is yellow, as on BLM's own maps. The pattern says what applies:
+Green is open, yellow means check first, red means no camping. Patterns say the same without relying on colour:
 
 | On the map | Status | Meaning |
 |---|---|---|
-| Plain yellow | Open | The usual BLM rules apply. A dotted edge means local rules may apply too; click to see them. |
-| Violet dots | Walk-in | Wilderness or study area. No motor vehicles. |
-| Ochre diagonal lines | Check first | Permits, set campsites, off-road areas, or the West Mojave route closure. |
+| Plain green | Open | The usual BLM rules apply. A dotted edge means local rules may apply too; click to see them. |
+| Green with violet dots | Walk-in | Wilderness or study area. No motor vehicles. |
+| Yellow with diagonal lines | Check first | Permits, set campsites, off-road areas, or the West Mojave route closure. |
 | Red crosshatch | No camping | A campground or a closed area. |
 | Grey with bold diagonal lines | Military | Closed to the public. |
 | Nothing | Not BLM land | |
 
 Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small dark triangles are BLM campgrounds.
 
-Your spots are teardrop pins: yellow with a tick (open), violet (walk-in), ochre (check first), red (no camping) and small grey (not BLM land). A green tent is a developed campground, whoever runs it; click it for the land status underneath. Zoomed out, nearby pins join into a numbered circle.
+Your spots are teardrop pins: green with a tick (open), violet (walk-in), yellow (check first), red (no camping) and small grey (not BLM land). A dark green tent is a developed campground, whoever runs it; click it for the land status underneath. Zoomed out, nearby pins join into a numbered circle.
 
 ## Known limits
 

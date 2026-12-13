@@ -10,8 +10,9 @@ export const STATUS: Record<Status, { label: string; band: string; meaning: stri
 
 export const MILITARY = { label: 'Military', band: 'Military land: closed to the public', meaning: 'Closed to the public.' };
 
-// The yellow of BLM's own maps. Drawn at LAND_OPACITY over white it comes out near #FCE8A6, and terrain shading shows through.
-const LAND = '#f6c945';
+// Drawn at LAND_OPACITY, so terrain shading shows through. style.css has the same colours as they look on white.
+const GREEN = '#2f9e57';
+const YELLOW = '#f6c945';
 export const LAND_OPACITY = { topo: 0.37, imagery: 0.32, none: 0.42 };
 const OCHRE = '#a8690f';
 const VIOLET = '#4b3fb0';
@@ -34,9 +35,9 @@ const body = (d: string, colour: string) => `<path d="${d}" fill="#fff" stroke="
 
 /** Teardrops with a mark in them, so a pin never looks like a land swatch or depends on colour alone. Campgrounds are tents. */
 export const PINS: Record<PinKind, { label: string; svg: string }> = {
-  open: { label: STATUS.open.label, svg: body(DROP, '#f2bd1d') + mark('M9 13.5l3.6 3.6 6.6-7.4', '#2b2622') },
+  open: { label: STATUS.open.label, svg: body(DROP, '#23874a') + mark('M9 13.5l3.6 3.6 6.6-7.4') },
   'walk-in': { label: STATUS['walk-in'].label, svg: body(DROP, VIOLET) + mark('M9 13h.01M14 13h.01M19 13h.01') },
-  check: { label: STATUS.check.label, svg: body(DROP, OCHRE) + mark('M14 7.5v6.5M14 18.4v.01') },
+  check: { label: STATUS.check.label, svg: body(DROP, '#f2bd1d') + mark('M14 7.5v6.5M14 18.4v.01', '#2b2622') },
   no: { label: STATUS.no.label, svg: body(DROP, RED) + mark('M10 9l8 8M18 9l-8 8') },
   campground: { label: 'Campground', svg: body('M14 8 27 32H1Z', '#14532d') + '<path d="M14 18 20 31H8Z" fill="#fff"/>' },
   'not-blm': { label: 'Not BLM', svg: body(DROP, '#8b867d') },
@@ -70,16 +71,17 @@ export const LAND_LAYERS = [
   { id: 'military-fill', source: 'military', type: 'fill', paint: { 'fill-color': '#7d8087', 'fill-opacity': 0.4 } },
   { id: 'military', source: 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
   { id: 'military-edge', source: 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
-  { id: 'land', source: 'blm', type: 'fill', paint: { 'fill-color': LAND, 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'open', source: 'open', type: 'fill', paint: { 'fill-color': GREEN, 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'zones', source: 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', YELLOW, 'no', RED, GREEN], 'fill-opacity': LAND_OPACITY.topo } },
   pattern('walk-in', 0.75),
   pattern('check', 1),
   pattern('no', 0.9),
-  { id: 'blm-outline', source: 'blm', type: 'line', minzoom: 9, paint: { 'line-color': '#8a6d1f', 'line-width': 0.8 } },
+  { id: 'blm-outline', source: 'blm', type: 'line', minzoom: 9, paint: { 'line-color': '#1c5c33', 'line-width': 0.8 } },
   edge('walk-in', VIOLET),
   edge('check', OCHRE),
   edge('no', RED),
   // Office-wide notes are restrictions too, but outlining a whole office would mean nothing.
-  { id: 'special-rules', source: 'restrictions', type: 'line', minzoom: 7, filter: ['all', byStatus('open'), ['!=', ['get', 'kind'], 'override']], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#4a3d14', 'line-width': 2, 'line-dasharray': [0.1, 2] } },
+  { id: 'special-rules', source: 'restrictions', type: 'line', minzoom: 7, filter: ['all', byStatus('open'), ['!=', ['get', 'kind'], 'override']], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#143d1c', 'line-width': 2, 'line-dasharray': [0.1, 2] } },
   { id: 'offices', source: 'offices', type: 'line', paint: { 'line-color': '#6f6a62', 'line-width': 1, 'line-dasharray': [4, 2], 'line-opacity': 0.6 } },
   { id: 'office-names', source: 'office-names', type: 'symbol', minzoom: 7, maxzoom: 10, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-max-width': 8 }, paint: { ...halo, 'text-color': '#6f6a62', 'text-opacity': 0.85 } },
   { id: 'recsites', source: 'recsites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },

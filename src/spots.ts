@@ -5,7 +5,7 @@ import type { PlacedSpot, Spot } from './types.ts';
 /** My spots are optional: without the file, or with a broken one, the map works as usual. */
 export async function loadSpots(): Promise<Spot[]> {
   try {
-    const res = await fetch('/data/my-spots.json');
+    const res = await fetch('data/my-spots.json');
     // For a missing file Vite answers 200 with the app's own page.
     if (!res.ok || !res.headers.get('content-type')?.includes('json')) return [];
     return await res.json();

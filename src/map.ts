@@ -67,7 +67,7 @@ export function createMap(el: HTMLElement): MapLibreMap {
 export async function showLand(index: IndexFile): Promise<void> {
   await styleReady; // not 'load', which waits for every tile of the slowest server
   await addImages();
-  for (const key of ['military', 'blm', 'zones', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
+  for (const key of ['military', 'blm', 'open', 'zones', 'restrictions', 'offices', 'recsites'] as const) map.addSource(key, { type: 'geojson', data: index[key] });
   // One label per office, on its largest piece, or islands and map tiles would each repeat the name. None for mere border slivers.
   const labels = index.offices.features.flatMap((f) => {
     const main = flatten(f).features.reduce((a, b) => (area(b) > area(a) ? b : a));
@@ -98,7 +98,7 @@ export function setSpotsVisible(visible: boolean): void {
 
 export function setBaseMap(base: BaseMap): void {
   for (const id of ['topo', 'imagery']) map.setLayoutProperty(id, 'visibility', id === base ? 'visible' : 'none');
-  map.setPaintProperty('land', 'fill-opacity', LAND_OPACITY[base]);
+  for (const id of ['open', 'zones']) map.setPaintProperty(id, 'fill-opacity', LAND_OPACITY[base]);
 }
 
 export function setVisible(layer: string, visible: boolean): void {

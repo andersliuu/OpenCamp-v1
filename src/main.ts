@@ -21,7 +21,7 @@ setCssPatterns();
 createMap(mapEl);
 
 async function load<T>(file: string): Promise<T> {
-  const res = await fetch(`/data/${file}`);
+  const res = await fetch(`data/${file}`);
   if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
   return res.json();
 }
