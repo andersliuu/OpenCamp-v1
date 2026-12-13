@@ -1,7 +1,8 @@
-import { onTrouble, setBaseMap, setSpotsVisible, setVisible, type BaseMap, type OnlineLayer } from '../map.ts';
+import { onTrouble, setBaseMap, setSignVisible, setSpotsVisible, setVisible, type BaseMap, type OnlineLayer } from '../map.ts';
+import { SIGNS, signLabel, signUrl } from '../style.ts';
 import { el } from './el.ts';
 
-/** builtAt is the ISO date the BLM data was downloaded. */
+/** builtAt is the ISO date the land data was downloaded. */
 export function createLayersMenu(builtAt: string, setPreviews: (on: boolean) => void): HTMLElement[] {
   const previews = localStorage.getItem('hover-previews') !== 'off';
   setPreviews(previews);
@@ -30,8 +31,13 @@ export function createLayersMenu(builtAt: string, setPreviews: (on: boolean) => 
       toggle('BLM routes (zoom in)', true, (on) => setVisible('blm-roads', on)),
       toggle('Other public land', false, (on) => setVisible('other', on)),
       toggle('Hover previews', previews, (on) => { localStorage.setItem('hover-previews', on ? 'on' : 'off'); setPreviews(on); })),
+    el('fieldset', { id: 'signs' }, el('legend', { textContent: 'Water and services (zoom in)' }), ...SIGNS.map((sign) => {
+      const row = toggle(signLabel(sign), true, (on) => setSignVisible(sign, on));
+      row.append(el('img', { src: signUrl(sign), alt: '' }));
+      return row;
+    })),
     trouble,
-    el('p', { className: 'small', textContent: `BLM data from ${date}` }),
+    el('p', { className: 'small', textContent: `Land data from ${date}` }),
   );
   return [el('button', { type: 'button', textContent: 'Layers', popoverTargetElement: menu }), menu];
 }

@@ -146,3 +146,8 @@ test('the nearest open land says whose it is, even when it is closer than BLM la
   expect(t).not.toContain('30 mi E (open)');
   expect(t).toContain('Nearest open land: 2.0 mi N (National Forest)');
 });
+
+test('lists the nearest water, dump station and gas', () => {
+  const panel = renderInfo(base, [-118, 36], { onShowBoth: () => {} }, undefined, [{ label: 'water', what: 'drinking water tap', miles: 4.2, bearing: 'NE' }, { label: 'dump station', what: '', miles: 21, bearing: 'S' }]);
+  expect([...panel.querySelectorAll('.nearby p')].map((p) => p.textContent)).toEqual(['Nearest water: 4.2 mi NE (drinking water tap)', 'Nearest dump station: 21 mi S']);
+});

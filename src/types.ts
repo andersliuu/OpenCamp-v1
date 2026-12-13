@@ -15,10 +15,12 @@ export interface PointReport {
   nearestOpen: Nearest | null;      // null when status === 'open'
 }
 export interface Nearest { point: LngLat; miles: number; bearing: string; crossesMilitary: boolean; agency: Agency }
+/** The closest place of one kind: what is its name, or what kind of water it is, if known. */
+export interface Nearby { label: 'water' | 'dump station' | 'gas'; what: string; miles: number; bearing: string }
 export type PinKind = Status | 'campground' | 'other';
 export type PlacedSpot = Spot & { pin: PinKind };
 export interface SearchResult { label: string; detail: string; lngLat: LngLat; source: 'coords'|'gazetteer'|'nominatim' }
-/** Which rule made a saved spot a campground: BLM's own campground points, the geocoder's match, or the title. */
+/** Which rule made a saved spot a campground: BLM's or the Forest Service's own campground points, the geocoder's match, or the title. */
 export type CampgroundRule = 'blm-point' | 'geocoder' | 'title';
-/** A place saved in Google Maps. `found` is how its location was found; manual means typed into unresolved.csv. */
-export interface Spot { name: string; lists: string[]; note: string; lngLat: LngLat; url: string; found: 'pin'|'gazetteer'|'nominatim'|'manual'; category?: 'campground'; rule?: CampgroundRule }
+/** A place saved in Google Maps. elevation is in feet. `found` is how its location was found; manual means typed into unresolved.csv. */
+export interface Spot { name: string; lists: string[]; note: string; lngLat: LngLat; url: string; found: 'pin'|'gazetteer'|'nominatim'|'manual'; category?: 'campground'; rule?: CampgroundRule; elevation?: number }

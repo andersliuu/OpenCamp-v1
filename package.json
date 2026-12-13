@@ -13,6 +13,7 @@
     "data:download": "node pipeline/download.ts",
     "data:process": "node pipeline/process.ts",
     "data:gnis": "node pipeline/gnis.ts",
+    "data:services": "node pipeline/services.ts",
     "spots:import": "node pipeline/spots.ts",
     "data:all": "npm run data:download && npm run data:process && npm run data:gnis"
   },

@@ -51,10 +51,26 @@ export const PINS: Record<PinKind, { label: string; svg: string }> = {
 const pinSvg = (kind: PinKind, scale: number) => svg(28, 35, PINS[kind].svg, scale);
 export const pinUrl = (kind: PinKind) => pinSvg(kind, 1);
 
+/** Water and services: white marks on small square signs, unlike anything else on the map. Springs are only an outline, as they may be dry. */
+const SIGN: Record<'water' | 'dump' | 'gas' | 'propane' | 'trash' | 'spring', { label: string; colour: string; mark: string }> = {
+  water: { label: 'Drinking water', colour: '#1667b7', mark: '<path d="M10 4.2c2.6 3.3 3.9 5.4 3.9 7.4a3.9 3.9 0 0 1-7.8 0c0-2 1.3-4.1 3.9-7.4Z" fill="#fff"/>' },
+  dump: { label: 'RV dump stations', colour: '#6b4a2b', mark: '<path d="M4 6h8v6H4ZM12 8h2.6l1.4 2v2h-4" fill="#fff"/><circle cx="7" cy="13" r="1.5" fill="#fff"/><circle cx="13.5" cy="13" r="1.5" fill="#fff"/>' },
+  gas: { label: 'Gas', colour: '#333', mark: '<path d="M5.5 15V5.5h6V15M4.5 15h8M11.5 9h1.6v3.6a1.1 1.1 0 0 0 2.2 0V8L13.6 6.2M7.2 7.4h2.6" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' },
+  propane: { label: 'Propane', colour: '#a8480b', mark: '<path d="M10.4 4c.5 2.6 3.6 4 3.6 7.4A4 4 0 0 1 6 11.6c0-1.9 1-2.7 1.6-4 .6.7 1 1.2 1.2 2 .9-1.5 1.5-3.2 1.6-5.6Z" fill="#fff"/>' },
+  trash: { label: 'Trash', colour: '#4c6b3a', mark: '<path d="M5.5 6.5h9M8.5 6.3V5h3v1.3M6.5 6.5l.6 8.5h5.8l.6-8.5M8.8 9v3.6M11.2 9v3.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' },
+  spring: { label: 'Springs', colour: '#fff', mark: '<path d="M10 4.6c2.4 3.1 3.6 5 3.6 6.9a3.6 3.6 0 0 1-7.2 0c0-1.9 1.2-3.8 3.6-6.9Z" fill="none" stroke="#1667b7" stroke-width="1.5"/>' },
+};
+export type Sign = keyof typeof SIGN;
+export const SIGNS = Object.keys(SIGN) as Sign[];
+export const signLabel = (sign: Sign) => SIGN[sign].label;
+const signSvg = (sign: Sign, scale: number) => svg(20, 20, `<rect x="1" y="1" width="18" height="18" rx="4" fill="${SIGN[sign].colour}" stroke="${sign === 'spring' ? '#1667b7' : '#fff'}" stroke-width="1.5"/>${SIGN[sign].mark}`, scale);
+export const signUrl = (sign: Sign) => signSvg(sign, 1);
+
 /** Drawn at twice the size, for Retina screens. BLM's own campgrounds are small plain triangles. */
 export const MAP_IMAGES: [id: string, url: string][] = [
   ...Object.entries(TILES).map(([status, [size, tile]]): [string, string] => [status, svg(size, size, tile, 2)]),
   ...(Object.keys(PINS) as PinKind[]).map((kind): [string, string] => [`pin-${kind}`, pinSvg(kind, 2)]),
+  ...SIGNS.map((sign): [string, string] => [`sign-${sign}`, signSvg(sign, 2)]),
   ['recsite-camp', svg(16, 15, '<path d="M8 2 14.5 13.5H1.5Z" fill="#4a443c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>', 2)],
 ];
 
@@ -106,6 +122,13 @@ export const ABOVE_ROADS = [
   { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 12, 1.7] } },
   { id: 'unmapped-names', source: 'land', 'source-layer': 'labels', type: 'symbol', minzoom: 8, filter: ['==', ['get', 'kind'], 'unmapped'], layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 13, 'text-max-width': 11 }, paint: { ...halo, 'text-color': '#8a3d06', 'text-halo-width': 2 } },
 ] as unknown as LayerSpecification[];
+
+/** One layer per kind, so that each can be switched off. Where signs would overlap, the more important ones win. */
+export const SIGN_LAYERS = [...SIGNS].reverse().map((sign) => ({
+  id: `sign-${sign}`, source: 'services', type: 'symbol', minzoom: 10, filter: ['==', ['get', 'sign'], sign],
+  layout: { ...FONT, 'icon-image': `sign-${sign}`, 'text-field': ['step', ['zoom'], '', 13, sign === 'spring' ? 'Spring (untreated, may be dry)' : ['get', 'name']], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 1], 'text-optional': true, 'text-max-width': 8 },
+  paint: halo,
+})) as unknown as LayerSpecification[];
 
 const isCluster = ['has', 'point_count'];
 export const SPOT_LAYERS = [

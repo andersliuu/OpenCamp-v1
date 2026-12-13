@@ -78,7 +78,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 #layers .small + .small, #layers .small p { margin-top: 4px; }
 
 /* Legend strip */
-#legend { position: absolute; left: 10px; bottom: 10px; z-index: 2; max-width: calc(100% - 20px); max-height: calc(100% - 130px); overflow: auto; font-size: 13px; background: #fff; border: 1px solid #a49d92; border-radius: 6px; }
+#legend { position: absolute; left: 10px; bottom: 30px; z-index: 2; max-width: calc(100% - 20px); max-height: calc(100% - 130px); overflow: auto; font-size: 13px; background: #fff; border: 1px solid #a49d92; border-radius: 6px; }
 #legend summary { display: flex; align-items: center; gap: 14px; min-height: 36px; padding: 0 12px; cursor: pointer; border-radius: 6px; list-style: none; }
 #legend summary::-webkit-details-marker { display: none; }
 #legend summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: 4px 2px 0 auto; border: solid var(--ink); border-width: 2px 0 0 2px; transform: rotate(45deg); }
@@ -94,6 +94,9 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 .loading { padding: 16px; }
 [hidden] { display: none !important; }
 
+#signs label { justify-content: flex-start; }
+#signs img { width: 18px; height: 18px; margin-left: auto; }
+
 /* Hover card */
 #hover { position: absolute; z-index: 2; width: 260px; overflow: hidden; font-size: 13px; pointer-events: none; background: #fff; border: 1px solid #a49d92; border-radius: 6px; box-shadow: 0 2px 8px #0003; }
 #hover .band { padding: 8px 10px; }
@@ -104,7 +107,9 @@ input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px;
 #hover p, #hover ul { padding: 6px 10px 0; }
 #hover .hint { padding: 4px 10px 7px; font-size: 12px; }
 #hover li { display: flex; align-items: center; gap: 6px; }
-#hover li svg { flex: none; width: 15px; height: 15px; }
+#hover ul { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+#hover li.wide { flex: 1 0 100%; }
+#hover li svg, #hover li img { flex: none; width: 16px; height: 16px; }
 @media (prefers-reduced-motion: no-preference) { #hover { animation: appear .1s; } }
 @keyframes appear { from { opacity: 0; } }
 
@@ -164,7 +169,7 @@ dialog > .primary { margin-top: 16px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; }
   #tools { max-width: calc(100% - 74px); }
   #layers { top: 112px; }
-  #legend { right: 10px; }
+  #legend { right: 10px; bottom: 10px; }
   #legend summary { gap: 4px; justify-content: space-between; min-height: 58px; padding: 0 10px; font-size: 12px; }
   #legend summary > span { flex-direction: column; gap: 3px; align-self: start; padding-top: 7px; white-space: normal; text-align: center; line-height: 1.15; }
   #legend summary .land { height: 14px; }

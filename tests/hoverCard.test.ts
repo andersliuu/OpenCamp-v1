@@ -17,7 +17,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 function setup() {
   const [box, surface] = [document.getElementById('map')!, document.getElementById('surface')!];
-  const content = vi.fn(() => cardContent(base));
+  const content = vi.fn(() => cardContent(base, undefined, [{ label: 'gas', what: '', miles: 1, bearing: 'N' }]));
   const hover = createHoverCard(surface, box, content, () => 0);
   const fire = (type: string, x = 0, y = 0, pointerType = 'mouse') =>
     surface.dispatchEvent(Object.assign(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true }), { pointerType, isPrimary: true }));
@@ -113,5 +113,12 @@ test('never goes online', () => {
   vi.advanceTimersByTime(1000);
   expect(document.getElementById('hover')!.hidden).toBe(false);
   expect(fetch).not.toHaveBeenCalled();
-  expect(document.querySelector('#hover img, #hover [src], #hover [href]')).toBeNull();
+  expect([...document.querySelectorAll('#hover [src], #hover [href]')].every((n) => n.getAttribute('src')?.startsWith('data:'))).toBe(true);
+});
+
+test('water, dump station, gas and a spot\'s elevation are small facts with their signs', () => {
+  const nearby = [{ label: 'water', what: 'drinking water tap', miles: 4.2, bearing: 'NE' }, { label: 'dump station', what: '', miles: 21, bearing: 'S' }, { label: 'gas', what: 'Testco', miles: 12, bearing: 'W' }] as const;
+  const card = cardContent(base, { name: 'A', lists: [], note: '', lngLat: [0, 0], url: '', found: 'pin', elevation: 4321 }, [...nearby]);
+  expect([...card.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['4.2 mi NE', '21 mi S', '12 mi W', '4,321 ft']);
+  expect([...card.querySelectorAll('img')].map((i) => [i.alt, i.src.slice(0, 5)])).toEqual([['Nearest water:', 'data:'], ['Nearest dump station:', 'data:'], ['Nearest gas:', 'data:']]);
 });

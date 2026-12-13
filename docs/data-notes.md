@@ -187,6 +187,17 @@ No California forest was found with the 300 ft corridor common elsewhere.
 
 `src/sw.js` then saves the whole app, about 47 MB, so it opens without a connection. Its cache is named after the contents of the build, so every new version replaces the old one by itself.
 
+## Water and services (2026-12-13)
+
+OpenStreetMap, Geofabrik's California extract of 2026-12-12 (1.3 GB, checked against its published MD5), filtered with osmium. `services.json` is 0.8 MB: 5,598 drinking water taps, 118 water points, 151 RV dump stations, 12,281 gas stations, 181 propane sellers, 3,339 trash containers, 6,060 springs. Left out: anything tagged private, closed to the public, disused or abandoned. Buildings are shown at the middle of their outline. Springs are never offered as the nearest water.
+
+One Overpass request was tried first; the server answered 502.
+
+## Elevation and weather (2026-12-13)
+
+- **Elevation:** `https://epqs.nationalmap.gov/v1/json?x=LNG&y=LAT&units=Feet&wkid=4326`, no key, allows browsers. Outside its coverage it answers with plain text or -1000000, both treated as no elevation.
+- **Weather:** `https://api.weather.gov/points/LAT,LNG` gives the address of the forecast for that 2.5 km square. No key, allows browsers. Answers are reused for an hour, and the last 100 are kept for offline use. Tonight and tomorrow are picked by the clock, so a forecast from two days ago still gives the right night.
+
 ## Recheck
 
 Rules with an end date, soonest first. `npm run data:process` prints a warning once one has passed. The dates are the `expires` fields in `rules/`.

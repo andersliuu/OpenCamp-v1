@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { elevation, forecast, nextNightAndDay } from '../src/online.ts';
+import { createLiveInfo, forecastAge, weather } from '../src/ui/liveInfo.ts';
+
+const NOON = Date.parse('2026-12-13T12:00:00-08:00'), HOUR = 3_600_000;
+const signal = new AbortController().signal;
+const period = (startTime: string, endTime: string, isDaytime: boolean, temperature: number) => ({ startTime, endTime, isDaytime, temperature, windSpeed: '5 to 10 mph', windDirection: 'W', probabilityOfPrecipitation: { value: isDaytime ? 20 : null } });
+const PERIODS = [
+  period('2026-12-13T06:00:00-08:00', '2026-12-13T18:00:00-08:00', true, 50), period('2026-12-13T18:00:00-08:00', '2026-12-14T06:00:00-08:00', false, 29),
+  period('2026-12-14T06:00:00-08:00', '2026-12-14T18:00:00-08:00', true, 41), period('2026-12-14T18:00:00-08:00', '2026-12-15T06:00:00-08:00', false, 22),
+  period('2026-12-15T06:00:00-08:00', '2026-12-15T18:00:00-08:00', true, 38),
+];
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const online = vi.fn(async (url: string) =>
+  url.includes('epqs') ? reply({ value: '6963.56' }) : url.includes('/points/') ? reply({ properties: { forecast: 'https://api.weather.gov/grid' } }) : reply({ properties: { updateTime: '2026-12-13T19:12:00+00:00', periods: PERIODS } }));
+
+beforeEach(() => { localStorage.clear(); online.mockClear(); vi.stubGlobal('fetch', online); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+test('elevation is rounded feet; no data or an error is null', async () => {
+  expect(await elevation([-118.5, 36.1], signal)).toBe(6964);
+  for (const bad of [reply({ value: -1000000 }), reply({}), new Response('Invalid or missing input parameters.'), reply({}, 500)]) {
+    online.mockResolvedValueOnce(bad);
+    expect(await elevation([-118.5, 36.1], signal)).toBeNull();
+  }
+});
+
+test('gets the forecast in two steps, then keeps it for an hour and for offline use', async () => {
+  const first = (await forecast([-118.5475, 36.1208], signal, NOON))!;
+  expect(online.mock.calls.map(([url]) => url)).toEqual(['https://api.weather.gov/points/36.1208,-118.5475', 'https://api.weather.gov/grid']);
+  expect(first.periods[1]).toMatchObject({ temperature: 29, wind: '5 to 10 mph W', rain: 0 });
+  await forecast([-118.5475, 36.1208], signal, NOON + HOUR / 2);
+  expect(online).toHaveBeenCalledTimes(2);
+  online.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  expect(await forecast([-118.5475, 36.1208], signal, NOON + 20 * HOUR)).toEqual(first);
+});
+
+test('without a saved forecast, trouble gives null, and the panel says so quietly', async () => {
+  online.mockResolvedValueOnce(reply({}, 503));
+  expect(await forecast([-118.5, 36.1], signal, NOON)).toBeNull();
+  expect(weather(null)[0].textContent).toBe('Forecast unavailable');
+});
+
+test('a damaged store is ignored, and old places make room for new ones', async () => {
+  localStorage.setItem('forecasts', '{oops');
+  expect(await forecast([-118.5, 36.1], signal, NOON)).not.toBeNull();
+  for (let i = 0; i < 105; i++) await forecast([-118, 30 + i / 10], signal, NOON + i);
+  const kept = Object.keys(JSON.parse(localStorage.getItem('forecasts')!));
+  expect(kept).toHaveLength(100);
+  expect(kept).not.toContain('36.10,-118.50');
+});
+
+test('picks the coming night and day by the clock, even from an old forecast', async () => {
+  const f = (await forecast([-118.5, 36.1], signal, NOON))!;
+  const temperatures = (hours: number) => nextNightAndDay(f, NOON + hours * HOUR)?.map((p) => p.temperature) ?? null;
+  expect(temperatures(0)).toEqual([29, 41]);
+  expect(temperatures(16)).toEqual([29, 41]); // 4 AM: still the same night
+  expect(temperatures(24)).toEqual([22, 38]);
+  expect(temperatures(72)).toBeNull();
+});
+
+test('reads as tonight and tomorrow, with rain and wind; an old one gives its age', async () => {
+  vi.useFakeTimers({ now: NOON });
+  const f = (await forecast([-118.5, 36.1], signal, NOON))!;
+  const text = weather(f, NOON).map((n) => n.textContent).join('|');
+  expect(text).toMatch(/^Tonight: low 29°F, wind 5 to 10 mph W, 0% chance of rain\|Tomorrow: high 41°F.*20% chance of rain\|NWS forecast, updated \d+:12 [AP]M$/);
+  expect(forecastAge(f, NOON + 5 * HOUR)).toBe('NWS forecast from 5 hours ago');
+  expect(forecastAge(f, NOON + 24 * HOUR)).toBe('NWS forecast from 1 day ago');
+  expect(forecastAge(f, NOON + 49 * HOUR)).toBe('NWS forecast from 2 days ago');
+});
+
+test('the panel part fills itself in; a saved spot uses its own elevation', async () => {
+  const live = createLiveInfo([-118.5, 36.1], signal);
+  expect(live.textContent).toContain('Loading the forecast');
+  await vi.waitFor(() => expect(live.textContent).toMatch(/Elevation: 6,964 ft.*Weather.*updated|Elevation: 6,964 ft.*Weather.*unavailable/));
+  online.mockClear();
+  const own = createLiveInfo([-118.5, 36.1], signal, { name: 'A', lists: [], note: '', lngLat: [-118.5, 36.1], url: '', found: 'pin', elevation: 1234 });
+  expect(own.textContent).toContain('Elevation: 1,234 ft');
+  expect(online.mock.calls.some(([url]) => url.includes('epqs'))).toBe(false);
+});

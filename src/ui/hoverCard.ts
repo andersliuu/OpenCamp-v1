@@ -1,28 +1,36 @@
-import { AGENCY } from '../style.ts';
-import type { PointReport, Spot } from '../types.ts';
+import { AGENCY, signUrl } from '../style.ts';
+import type { Nearby, PointReport, Spot } from '../types.ts';
 import { el } from './el.ts';
 import { formatMiles, landBand } from './infoPanel.ts';
+import { formatFeet } from './liveInfo.ts';
 
 const REST = 400, PRESS = 500, SLACK = 4, FINGER = 10; // ms, ms, px, px
 const SEVERITY = ['open', 'walk-in', 'check', 'no'];
 const COMPASS = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.8 5.2 9 9 5.2 10.8 7 7Z" fill="currentColor"/></svg>';
+const PEAK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 13.5 6 4l3 5 1.5-2 4.5 6.5Z" fill="currentColor"/></svg>';
+const SIGN_OF = { water: 'water', 'dump station': 'dump', gas: 'gas' } as const;
 
 /** What the card says. Everything comes from the report, so hovering never goes online. */
-export function cardContent(report: PointReport, spot?: Spot): HTMLElement {
+export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = []): HTMLElement {
   const { className, title } = landBand(report);
   const { nearestOpen, forest, restrictions } = report;
   // Whole-forest and district notes apply everywhere, so they are no news here.
   const notable = restrictions.filter((r) => r.kind !== 'override' || r.status !== 'open').sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status))[0];
-  const fact = (icon: string, text: string) => {
-    const item = el('li', {}, text);
-    item.insertAdjacentHTML('afterbegin', icon);
+  const fact = (icon: string | HTMLElement, text: string, wide = false) => {
+    const item = el('li', { className: wide ? 'wide' : '' }, text);
+    if (typeof icon === 'string') item.insertAdjacentHTML('afterbegin', icon); else item.prepend(icon);
     return item;
   };
+  const facts = [
+    ...(nearestOpen ? [fact(COMPASS, `Open land ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})`, true)] : []),
+    ...nearby.map(({ label, miles, bearing }) => fact(el('img', { src: signUrl(SIGN_OF[label]), alt: `Nearest ${label}:` }), `${formatMiles(miles)} mi ${bearing}`)),
+    ...(spot?.elevation !== undefined ? [fact(PEAK, formatFeet(spot.elevation))] : []),
+  ];
   return el('div', {},
     ...(spot ? [el('div', { className: 'spot' }, el('b', { textContent: spot.name }), el('span', { textContent: spot.lists.join(', ') }))] : []),
     el('div', { className }, el('div', {}, el('strong', { textContent: title }))),
     ...(notable ? [el('p', { textContent: notable.name })] : forest?.district ? [el('p', { textContent: forest.district })] : []),
-    ...(nearestOpen ? [el('ul', {}, fact(COMPASS, `Open land ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})`))] : []),
+    ...(facts.length ? [el('ul', {}, ...facts)] : []),
     el('p', { className: 'hint', textContent: matchMedia('(hover: hover)').matches ? 'Click for details' : 'Tap for details' }),
   );
 }

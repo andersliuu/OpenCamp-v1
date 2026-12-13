@@ -1,6 +1,6 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
 import { AGENCY, MILITARY, PARK, STATUS } from '../style.ts';
-import type { LngLat, Nearest, PointReport, Restriction, Spot, Status } from '../types.ts';
+import type { LngLat, Nearby, Nearest, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, link } from './el.ts';
 
 const KIND: Record<Restriction['kind'], string> = {
@@ -24,7 +24,8 @@ export function landBand({ agency, status, military, park, fieldOffice }: PointR
 
 const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), STATUS[status].label);
 
-export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void }, spot?: Spot): HTMLElement {
+/** nearby: water and services. live: the part that goes online, see liveInfo.ts. */
+export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowBoth: () => void }, spot?: Spot, nearby: Nearby[] = [], live?: HTMLElement): HTMLElement {
   const { agency, status, military, park, fieldOffice, forest, restrictions, campground, nearestBlm, nearestOpen } = report;
   const { className, title } = landBand(report);
   const outside = !agency && !fieldOffice && !military && !park;
@@ -56,6 +57,8 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
     ...(nearestOpen && !nearestIsOpen ? [line('Nearest open land', nearestOpen, ` (${AGENCY[nearestOpen.agency]})`)] : []),
     ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
     ...(nearestBlm || nearestOpen ? [el('button', { type: 'button', className: 'primary', textContent: 'Show both', onclick: on.onShowBoth })] : []),
+    ...(nearby.length ? [el('div', { className: 'nearby' }, ...nearby.map(({ label, what, miles, bearing }) => el('p', { textContent: `Nearest ${label}: ${formatMiles(miles)} mi ${bearing}${what && ` (${what})`}` })))] : []),
+    ...(live ? [live] : []),
     ...(forest ? [el('p', {}, link(forestUrl(forest.forest), FORESTS[forest.forest].name), forest.district && `, ${forest.district}`)]
       : fieldOffice ? [el('p', {}, 'Field office: ', link(fieldOffice.url, fieldOffice.name))] : []),
     el('footer', {},

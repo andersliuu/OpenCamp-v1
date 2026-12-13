@@ -5,8 +5,9 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LngLatBoundsLike, PointLike } from 'maplibre-gl';
 import { PMTiles, Protocol } from 'pmtiles';
+import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SPOT_LAYERS } from './style.ts';
+import { ABOVE_ROADS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
 
 setWorkerUrl(workerUrl);
@@ -85,6 +86,8 @@ export async function showLand(): Promise<void> {
   await Promise.all([land, addImages()]);
   for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads-far'); // roads stay on top
   for (const layer of ABOVE_ROADS) map.addLayer(layer, 'blm-roads');
+  map.addSource('services', { type: 'geojson', data: EMPTY, attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' });
+  for (const layer of SIGN_LAYERS) map.addLayer(layer);
   map.addSource('spots', { type: 'geojson', cluster: true, clusterMaxZoom: 7, clusterRadius: 36, data: EMPTY });
   for (const layer of SPOT_LAYERS) map.addLayer(layer);
   map.on('mouseenter', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = 'pointer'));
@@ -98,6 +101,14 @@ async function addImages(): Promise<void> {
     map.addImage(id, image, { pixelRatio: 2 });
   }));
 }
+
+/** Draws water and services. A tap and a water point get the same sign. */
+export function showServices(services: ServicesFile): void {
+  map.getSource<GeoJSONSource>('services')!.setData(featureCollection(Object.entries(services).flatMap(([kind, places]) =>
+    places.map(([lng, lat, name]) => point([lng, lat], { sign: kind === 'water-point' ? 'water' : kind, name: name ?? '' })))));
+}
+
+export const setSignVisible = (sign: Sign, visible: boolean) => setVisible(`sign-${sign}`, visible);
 
 export function showSpots(spots: PlacedSpot[]): void {
   map.getSource<GeoJSONSource>('spots')!.setData(featureCollection(spots.map(({ lngLat, pin }, i) => point(lngLat, { i, pin }))));

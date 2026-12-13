@@ -16,7 +16,7 @@ export interface IndexFile {
 }
 
 const SEVERITY: Status[] = ['open', 'walk-in', 'check', 'no'];
-const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+export const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 export class LandIndex {
   #land; #blmToVisit; #open; #restrictions; #offices; #districts; #campgrounds; #military; #parks;
