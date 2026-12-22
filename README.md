@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The land data is included. With no internet, the land, clicking, place names, coordinates and your own spots still work; water and services also work. The background map, USGS roads, BLM routes and online search do not. Elevation and weather are looked up online; your own spots keep their elevation, and a place you have looked at keeps its last forecast, with its age. The live map saves itself (about 35 MB) on the first visit, so it opens offline from then on. Keep the page open until the Layers menu says "Saved for offline use". On an iPhone, add it to the home screen as well: Safari may otherwise clear it after a week without use. A new version takes over after the app has been closed and opened again.
+Open http://localhost:5173. The land data is included. With no internet, the land, clicking, place names, coordinates and your own spots still work; water and services also work. The background map, USGS roads, BLM routes and online search do not. Elevation and weather are looked up online; your own spots keep their elevation, and a place you have looked at keeps its last forecast, with its age. The live map saves itself (about 35 MB) on the first visit, so it opens offline from then on. Keep the page open until the Layers menu says "Saved for offline use". On an iPhone, add it to the home screen as well: Safari may otherwise clear it after a week without use. When a new version is ready, a bar offers to reload; it also takes over after the app has been closed and opened again.
 
 ## Refresh the land data
 
@@ -108,7 +108,9 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 npm run publish:site
 ```
 
-This tests and builds your last commit and puts it on the `gh-pages` branch. Your saved places are never included.
+This tests and builds your last commit and puts it on the `gh-pages` branch. Your saved places are never included. It then waits for GitHub to deploy it and downloads every file of the live site five times over, comparing each with the build (`scripts/check-live.ts`, which needs the `gh` command). A publish is finished when that passes.
+
+If the live site sends empty or damaged files although nothing changed, deploy it afresh with `npm run publish:site -- --force`. To check the live site at any time: `node scripts/check-live.ts`.
 
 ## Data sources
 

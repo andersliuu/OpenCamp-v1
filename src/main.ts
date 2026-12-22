@@ -26,6 +26,15 @@ import { createSpotList } from './ui/spotList.ts';
 const mapEl = document.getElementById('map')!;
 setCssPatterns();
 createMap(mapEl);
+// Tells the timer in index.html that the app's own script arrived whole.
+document.documentElement.dataset.started = '';
+document.getElementById('stuck')!.hidden = true;
+
+const reload = el('button', { type: 'button', textContent: 'Reload' });
+const update = el('p', { className: 'notice', hidden: true }, 'New version ready', reload);
+update.setAttribute('role', 'status');
+const notices = el('div', { id: 'notices' }, update);
+mapEl.append(notices);
 
 function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFile | null]>) {
   let land: LandIndex | undefined; // undefined until the details have loaded; the map is already usable
@@ -99,9 +108,9 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
     legend.replaceWith(withPins);
     legend = withPins;
   });
-  const missing = el('p', { className: 'error mild', hidden: true, textContent: 'Some land colours or forest roads did not load. Check your connection, then move the map or reload.' });
+  const missing = el('p', { className: 'notice', hidden: true, textContent: 'Some land colours or forest roads did not load. Check your connection, then move the map or reload.' });
   missing.setAttribute('role', 'status');
-  mapEl.append(missing);
+  notices.append(missing);
   onTrouble((failed) => { missing.hidden = !failed.has('land') && !failed.has('forest-roads'); });
 
   selectFromHash();
@@ -113,9 +122,12 @@ try {
   details.catch(() => {}); // reported below, once the map is up
   const [manifest] = await Promise.all([loadData<{ builtAt: string }>('manifest.json'), showLand()]);
   await start(manifest.builtAt, details);
-  // Last, so that saving everything for offline use never slows down the first visit.
-  if (import.meta.env.PROD) saveForOffline((text) => { document.getElementById('offline')!.textContent = text; });
 } catch (error) {
   console.error(error);
   mapEl.append(el('p', { className: 'error', textContent: 'Could not load the land data. Check your connection and reload. If you run this yourself, see "Refresh the land data" in the README.' }));
 }
+// Last, so that saving everything for offline use never slows down the first visit. Also after a failed start: the saved copy is what repairs it.
+if (import.meta.env.PROD) saveForOffline((text) => { const line = document.getElementById('offline'); if (line) line.textContent = text; }, (apply) => {
+  reload.onclick = apply;
+  update.hidden = false;
+});
