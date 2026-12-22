@@ -8,11 +8,31 @@
   <link rel="icon" href="./favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script type="module" crossorigin src="./assets/index-nVQ1tmFL.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-ZZDrz62O.css">
+  <script type="module" crossorigin src="./assets/index-D_JwY95W.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-cpbgN0Xv.css">
 </head>
 <body>
   <main id="map"></main>
   <aside id="panel" aria-label="About this spot" hidden></aside>
+  <div id="stuck" role="alert" hidden style="position:fixed;inset:0;z-index:9;padding:30vh 24px 0;font:16px/1.5 system-ui,sans-serif;text-align:center;color:#1b2420;background:#fff">
+    <p style="margin:0 0 4px;font-weight:600">OpenCamp didn't load fully</p>
+    <p style="margin:0 0 16px">The server sent an incomplete file. It usually works on the next try.</p>
+    <button type="button" style="min-height:44px;padding:0 20px;font:inherit;color:#fff;background:#14583b;border:0;border-radius:6px;cursor:pointer">Reload</button>
+  </div>
+  <script>
+    // Inline, so that it runs even when the app's own files arrive empty.
+    setTimeout(function () {
+      var styled = [].some.call(document.styleSheets, function (sheet) { try { return sheet.cssRules.length; } catch (e) { return true; } });
+      if ('started' in document.documentElement.dataset && styled) return;
+      var stuck = document.getElementById('stuck');
+      stuck.hidden = false;
+      stuck.querySelector('button').onclick = function () {
+        // The browser keeps a damaged file for 10 minutes, so each is asked for again before the page is.
+        Promise.all([].map.call(document.querySelectorAll('script[src], link[rel=stylesheet]'), function (file) {
+          return fetch(file.src || file.href, { cache: 'reload' }).catch(function () {});
+        })).then(function () { location.reload(); });
+      };
+    }, 10000);
+  </script>
 </body>
 </html>
