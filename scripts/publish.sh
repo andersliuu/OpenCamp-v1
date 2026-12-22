@@ -4,6 +4,9 @@
 # --snapshot YYYY-MM-DD publishes with the data of that day's snapshot, to put an older one back.
 set -eu
 root=$(git rev-parse --show-toplevel)
+# The build happens in a bare copy, outside any repository, so gh is told which one this is.
+GH_REPO=$(cd "$root" && gh repo view --json nameWithOwner --jq .nameWithOwner)
+export GH_REPO
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 force= snapshot=latest
