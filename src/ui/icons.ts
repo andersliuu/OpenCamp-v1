@@ -1,4 +1,4 @@
-/** Line icons on a 24 px grid, drawn in the colour of the text around them. */
+/** Line icons on a 24 px grid, drawn in the colour of the text around them, with a stroke that matches its weight. */
 const ICONS = {
   // Weather
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
@@ -32,7 +32,7 @@ export type Icon = keyof typeof ICONS;
 /** label is for screen readers; leave it out where the text next to the icon says the same. */
 export function icon(name: Icon, label?: string): SVGSVGElement {
   const holder = document.createElement('template');
-  holder.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+  holder.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
   const svg = holder.content.firstElementChild as SVGSVGElement;
   if (label) {
     svg.setAttribute('role', 'img');

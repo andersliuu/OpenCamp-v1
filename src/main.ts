@@ -39,7 +39,7 @@ const reload = el('button', { type: 'button', textContent: 'Reload' });
 const update = el('p', { className: 'notice', hidden: true }, 'New version ready', reload);
 update.setAttribute('role', 'status');
 // An uncoloured map beside a full map key reads as "no public land here", so say that the colours are on their way.
-const loading = el('p', { className: 'notice plain', textContent: 'Loading land colours' });
+const loading = el('p', { className: 'notice plain', textContent: 'Loading land colours…' });
 loading.setAttribute('role', 'status');
 onLandDrawn(() => loading.remove());
 const notices = el('div', { id: 'notices' }, loading, update);

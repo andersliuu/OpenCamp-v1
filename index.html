@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Can I camp here? A map of California's BLM and National Forest land: where dispersed camping is open, where to check first, and where it is not allowed. Works offline.">
   <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#171c19">
   <script>
     // Before the first paint, so the page never flashes the wrong theme. Dark unless Light or System was chosen in Layers.
     (function () {
       var theme = 'dark';
       try { theme = localStorage.getItem('theme') || theme; } catch (e) {}
-      document.documentElement.dataset.theme = theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : theme;
+      theme = theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : theme;
+      document.documentElement.dataset.theme = theme;
+      if (theme === 'light') document.querySelector('meta[name=theme-color]').content = '#ffffff';
     })();
   </script>
   <style>html { background: #171c19; } html[data-theme=light] { background: #fff; }</style>

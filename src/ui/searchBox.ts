@@ -6,7 +6,7 @@ import { icon } from './icons.ts';
 
 /** swatchOf gives the class of the land a result sits on, so each one shows it before it is chosen; null while the land is still loading. */
 export function createSearchBox(onChoose: (result: SearchResult) => void, swatchOf: (lngLat: LngLat) => string | null = () => null): HTMLElement {
-  const input = el('input', { type: 'search', placeholder: 'Search place or coordinates', autocomplete: 'off' });
+  const input = el('input', { type: 'search', name: 'place', placeholder: 'Search place or coordinates', autocomplete: 'off', spellcheck: false });
   const list = el('ul', { id: 'results', hidden: true });
   const message = el('p', { className: 'message', hidden: true });
   for (const [node, attrs] of [

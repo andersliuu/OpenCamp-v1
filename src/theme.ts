@@ -7,7 +7,10 @@ export function savedTheme(): Theme {
 }
 
 function apply(theme: Theme): void {
-  document.documentElement.dataset.theme = theme === 'system' ? (light.matches ? 'light' : 'dark') : theme;
+  const shown = theme === 'system' ? (light.matches ? 'light' : 'dark') : theme;
+  document.documentElement.dataset.theme = shown;
+  // The browser's own bars take the page's colour.
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', shown === 'light' ? '#ffffff' : '#171c19');
 }
 
 export function setTheme(theme: Theme): void {

@@ -3,6 +3,8 @@
 html, body { height: 100%; margin: 0; }
 body { display: flex; }
 h2, h3, p, ul { margin: 0; padding: 0; }
+h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
 h3 { font-size: 15px; line-height: 1.35; }
 h3, b, strong, legend { font-weight: 600; }
 ul { list-style: none; }
@@ -15,6 +17,8 @@ a:hover { color: var(--accent); text-decoration-thickness: 2px; }
 /* Controls */
 button, select, .button, #search input { min-height: 36px; padding: 0 12px; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-control); }
 button, .button { cursor: pointer; }
+/* No double-tap delay and no grey flash on touch: every control has its own pressed state. */
+button, a, input, select, summary, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .button { display: inline-flex; align-items: center; text-decoration: none; }
 button:hover, .button:hover { color: inherit; background: var(--hover); }
 button:active, .button:active { background: var(--press); }
@@ -34,7 +38,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px;
 #map .maplibregl-ctrl-group button:hover { background: var(--hover); }
 #map .maplibregl-ctrl-scale { border-color: var(--ink); }
 #map .maplibregl-ctrl-attrib a { color: inherit; }
-.maplibregl-ctrl-attrib, .maplibregl-ctrl-scale { font-size: 12px; }
+#map .maplibregl-ctrl-attrib, #map .maplibregl-ctrl-scale { font-size: 12px; }
 
 /* The land as on the map: its colour, plus a pattern set by setCssPatterns(). */
 .land { flex: none; background-color: var(--blm); border: 1px solid var(--blm-edge); border-radius: var(--r-swatch); }
@@ -55,17 +59,18 @@ input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px;
 /* Messages on the map */
 .error { position: absolute; inset: 12px 12px auto; z-index: 3; padding: 12px; background: var(--surface); border: 2px solid var(--danger); border-radius: var(--r-control); }
 #notices { position: absolute; inset: auto 12px 64px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
-.notice { display: flex; align-items: center; gap: 12px; padding: 8px 12px; pointer-events: auto; background: var(--surface); border-radius: var(--r-float); box-shadow: 0 0 0 2px var(--notice), var(--float); }
+.notice { display: flex; align-items: center; gap: 12px; padding: 8px 12px; pointer-events: auto; background: var(--surface); border-radius: var(--r-float); box-shadow: var(--float); }
 .notice:not(p) { display: block; }
-.notice.plain { box-shadow: var(--float); }
+/* A source is down, or an update waits: a small amber dot, as on a dashboard light. */
+.notice:not(.plain) > :first-child::before, p.notice:not(.plain)::before { content: ''; display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 8px; background: var(--notice); border-radius: 50%; }
 
 /* Top left: the name, search and the three tools on one surface */
 #tools { position: absolute; left: 12px; top: 12px; z-index: 3; width: 336px; max-width: calc(100% - 72px); background: var(--surface); border-radius: var(--r-float); box-shadow: var(--float); }
 #logo { display: block; width: 100%; min-height: 0; padding: 12px 12px 8px; text-align: left; background: none; border: 0; border-radius: var(--r-float) var(--r-float) 0 0; }
 #logo img { display: block; height: 36px; }
-#search { position: relative; padding: 0 8px 8px; }
+#search { position: relative; padding: 0 4px 4px; }
 #search .field { position: relative; }
-#search .field > svg { position: absolute; left: 12px; top: 12px; width: 20px; height: 20px; color: var(--quiet); pointer-events: none; }
+#search .field > svg { position: absolute; left: 12px; top: 13px; width: 18px; height: 18px; color: var(--quiet); pointer-events: none; }
 #search input { width: 100%; height: 44px; padding: 0 40px; font-size: 16px; background: var(--fill); border-color: transparent; }
 #search input:hover { border-color: var(--edge); }
 #search input::placeholder { color: var(--quiet); opacity: 1; }
@@ -74,7 +79,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px;
 kbd { position: absolute; right: 12px; top: 10px; min-width: 24px; padding: 0 8px; font: 13px/22px var(--text); color: var(--quiet); text-align: center; border: 1px solid var(--hairline); border-radius: 4px; pointer-events: none; }
 #search input:focus ~ kbd, #search input:not(:placeholder-shown) ~ kbd { display: none; }
 /* Over the map, so the buttons below stay where they are. */
-#search ul, #search .message { position: absolute; inset: 48px 8px auto; z-index: 1; background: var(--raised); border-radius: var(--r-control); box-shadow: var(--float); }
+#search ul, #search .message { position: absolute; inset: 48px 4px auto; z-index: 1; background: var(--raised); border-radius: var(--r-control); box-shadow: var(--float); }
 #search ul { max-height: 50dvh; overflow: auto; }
 #search li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; cursor: pointer; }
 #search li .land { width: 20px; height: 20px; }
@@ -83,12 +88,11 @@ kbd { position: absolute; right: 12px; top: 10px; min-width: 24px; padding: 0 8p
 #search li b, #search li span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #search li span { font-size: 13px; color: var(--quiet); }
 #search .message { padding: 8px 12px; font-size: 13px; }
-#toolbar { display: flex; border-top: 1px solid var(--hairline); }
-#toolbar > button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 8px; white-space: nowrap; background: none; border: 0; border-radius: 0; }
+#toolbar { display: flex; gap: 1px; padding-top: 1px; background: var(--hairline); border-radius: 0 0 var(--r-float) var(--r-float); }
+#toolbar > button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 8px; white-space: nowrap; background: var(--surface); border: 0; border-radius: 0; }
 #toolbar svg, .actions svg { flex: none; width: 18px; height: 18px; }
-#toolbar > button:hover { background: var(--hover); }
-#toolbar > button:active { background: var(--press); }
-#toolbar > button:not(:first-child) { border-left: 1px solid var(--hairline); }
+#toolbar > button:hover { background-image: linear-gradient(var(--hover), var(--hover)); }
+#toolbar > button:active { background-image: linear-gradient(var(--press), var(--press)); }
 #toolbar > button:first-child { border-bottom-left-radius: var(--r-float); }
 #toolbar > button:last-of-type { border-bottom-right-radius: var(--r-float); }
 #toolbar > button:focus-visible { position: relative; z-index: 1; outline-offset: -3px; box-shadow: none; }
@@ -134,7 +138,7 @@ kbd { position: absolute; right: 12px; top: 10px; min-width: 24px; padding: 0 8p
 #hover li { display: flex; align-items: center; gap: 8px; }
 #hover ul { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 #hover li.wide { flex: 1 0 100%; }
-#hover li svg { flex: none; width: 16px; height: 16px; }
+#hover li svg { flex: none; width: 18px; height: 18px; }
 /* Motion only when something opens, and none for people who ask for less. */
 @media (prefers-reduced-motion: no-preference) {
   #hover { animation: appear .1s; }
@@ -149,6 +153,8 @@ kbd { position: absolute; right: 12px; top: 10px; min-width: 24px; padding: 0 8p
 #panel .close:hover { background: var(--hover); }
 #panel .handle { display: none; }
 .content { flex: 1; min-height: 0; overflow: auto; overflow-wrap: anywhere; }
+/* Scrolling to the end of a panel must not start scrolling the page behind it. */
+.content, dialog, #layers, #legend, #search ul, #spots ul { overscroll-behavior: contain; }
 .info > * { padding: 12px 16px; }
 .info > * + * { border-top: 1px solid var(--hairline); }
 .answer { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; align-items: center; padding: 16px; }
@@ -165,14 +171,14 @@ kbd { position: absolute; right: 12px; top: 10px; min-width: 24px; padding: 0 8p
 .info .spot h3 { font-size: 15px; color: inherit; }
 .info section button { min-height: 32px; margin: 8px 8px 0 0; }
 .row { display: flex; align-items: baseline; gap: 12px; padding: 4px 0; }
-.row svg { flex: none; align-self: center; width: 20px; height: 20px; color: var(--quiet); }
+.row svg { flex: none; align-self: center; width: 18px; height: 18px; color: var(--quiet); }
 .row > span:not(.number) { flex: 1; min-width: 0; }
 .number, .days { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .number span { display: inline-block; width: 1.75em; }
 .days { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; min-height: 104px; margin-bottom: 8px; }
 .days.usual { min-height: 0; }
 .days p { display: flex; align-items: center; gap: 8px; min-height: 24px; }
-.days svg { flex: none; width: 16px; height: 16px; color: var(--quiet); }
+.days svg { flex: none; width: 18px; height: 18px; color: var(--quiet); }
 .days .temperature { min-height: 36px; font-size: 24px; font-weight: 600; }
 .days .temperature svg { width: 32px; height: 32px; color: var(--ink); }
 .days small { font-size: 13px; font-weight: 400; color: var(--quiet); }
@@ -205,6 +211,7 @@ dialog > .primary { margin-top: 16px; }
 #spots > p { margin: 12px 0 8px; }
 #spots ul { max-height: 50dvh; overflow: auto; border: solid var(--hairline); border-width: 1px 0; }
 #spots li + li { border-top: 1px solid var(--hairline); }
+#spots li { content-visibility: auto; contain-intrinsic-size: auto 60px; } /* a long list: rows off screen are not laid out */
 #spots li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px; text-align: left; border: 0; border-radius: 0; }
 #spots li button:focus-visible { outline-offset: -3px; box-shadow: none; }
 #spots li img { flex: none; height: 28px; }
@@ -220,22 +227,24 @@ dialog > .primary { margin-top: 16px; }
   #map .maplibregl-ctrl-attrib.maplibregl-compact-show { padding: 12px 52px 12px 16px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; }
   /* One row for the mark and the search field, then the buttons. */
-  #tools { display: grid; grid-template-columns: auto 1fr; left: 8px; top: 8px; max-width: calc(100% - 68px); }
-  #logo { width: auto; padding: 8px 4px 8px 8px; border-radius: var(--r-float) 0 0 0; }
+  /* Clear of the notch and the home bar. */
+  #tools { display: grid; grid-template-columns: auto 1fr; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); max-width: calc(100% - 68px); }
+  #map .maplibregl-ctrl-top-right { top: calc(2px + env(safe-area-inset-top)); }
+  #logo { width: auto; padding: 4px 8px; border-radius: var(--r-float) 0 0 0; }
   #logo img { height: 44px; }
-  #search { padding: 8px 8px 8px 4px; }
-  #search ul, #search .message { inset: 56px 8px auto -52px; }
+  #search { padding: 4px 4px 4px 0; }
+  #search ul, #search .message { inset: 52px 4px auto -56px; }
   #toolbar { grid-column: 1 / -1; }
   #toolbar > button { min-height: 44px; }
   /* Seven swatches in one row, their names in one line each, 48 px tall. */
-  #legend { left: 8px; right: 8px; bottom: 8px; max-width: none; }
+  #legend { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: none; }
   #legend summary { gap: 4px; min-height: 48px; padding: 0 8px; font-size: 12px; }
   #legend .keys { flex: 1; gap: 0; justify-content: space-between; }
   #legend .keys > span { flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
   #legend .long { display: none; }
   #legend .short { display: block; }
   #legend summary .land { width: 24px; height: 14px; }
-  #notices { inset: auto 8px 64px; }
+  #notices { inset: auto 8px calc(64px + env(safe-area-inset-bottom)); }
   #panel { position: fixed; inset: auto 0 0; z-index: 4; width: auto; height: var(--sheet, 50dvh); padding-bottom: env(safe-area-inset-bottom); border: 0; border-radius: var(--r-float) var(--r-float) 0 0; box-shadow: var(--float); }
   #panel.collapsed { height: auto; }
   /* Folded down, the sheet is the answer, its rule and the two buttons. */
