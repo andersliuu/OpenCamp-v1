@@ -4,6 +4,10 @@ const NATL = 'https://gis.blm.gov/natl/rest/services';
 const CA = 'https://gis.blm.gov/caarcgis/rest/services';
 const EDW = 'https://apps.fs.usda.gov/arcx/rest/services/EDW';
 
+// BLM's route layer also holds routes closed by the West Mojave court order and ones only staff or permit holders may drive.
+const DRIVABLE = "(OHV_DSGNTN_LIM_EXPLAIN IS NULL OR (OHV_DSGNTN_LIM_EXPLAIN NOT LIKE 'Closed%' AND OHV_DSGNTN_LIM_EXPLAIN NOT LIKE 'Limited to BLM%' AND OHV_DSGNTN_LIM_EXPLAIN <> 'Authorized/Permitted')) AND (PLAN_ACCESS_RSTRCT IS NULL OR PLAN_ACCESS_RSTRCT NOT IN ('ADMIN ONLY', 'AUTHORIZED/PERMITTED USER ONLY'))";
+const ROUTES = `${NATL}/transportation/BLM_Natl_GTLF_Public_Display/MapServer`;
+
 export const CA_BBOX: [number, number, number, number] = [-124.48, 32.53, -114.13, 42.01];
 
 // No source filters on administering state: everything is fetched by bounding box and
@@ -32,6 +36,9 @@ export const SOURCES: Source[] = [
   { key: 'fssites', url: `${EDW}/EDW_InfraRecreationSites_01/MapServer/0`, where: "development_status = 'EXISTING' AND development_scale IN ('2','3','4','5')", outFields: ['objectid', 'site_name', 'public_site_name', 'site_subtype'], nameField: 'site_name' },
   { key: 'mvum', url: `${EDW}/EDW_MVUM_02/MapServer/1`, where: '1=1', outFields: ['objectid', 'symbol', 'forestname'], nameField: 'forestname' },
   { key: 'mvumtrails', url: `${EDW}/EDW_MVUM_02/MapServer/2`, where: '1=1', outFields: ['objectid', 'symbol', 'forestname', 'fourwd_gt50inches'], nameField: 'forestname' },
+  // BLM roads managed for public, and for limited public, motorized use.
+  { key: 'routes', url: `${ROUTES}/0`, where: DRIVABLE, outFields: ['OBJECTID'], nameField: 'OBJECTID' },
+  { key: 'routeslimited', url: `${ROUTES}/1`, where: DRIVABLE, outFields: ['OBJECTID'], nameField: 'OBJECTID' },
   // Inyo's "recreation restriction areas" and research areas, from the map the forest itself sends campers to.
   { key: 'inyo', url: 'https://services.arcgis.com/rQj5FcfuWPllzwY8/arcgis/rest/services/Camp_Like_A_Pro_Mono_County_WFL1/FeatureServer/0', where: "OwnerDescr IN ('USFS Restricted Recreation Area','Research Natural Areas','PROTECTION AREA USFS','EXPERIMENTAL RESEARCH AREA USFS','Ancient Bristlecone Pine Forest','June Mountain Ski Area')", outFields: ['OBJECTID', 'OwnerDescr'], nameField: 'OwnerDescr' },
   // Desert tortoise critical habitat: the area of the West Mojave court-ordered route closure. Re-check the order at every refresh.

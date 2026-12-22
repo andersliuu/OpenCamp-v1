@@ -116,13 +116,30 @@ export const LAND_LAYERS = [
   { id: 'recsite-names', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 12, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
 ] as unknown as LayerSpecification[];
 
+// Dark brown dashes on a white casing, as BLM's own server drew them: unlike the red no-camping pattern and the topo map's red roads, and visible on imagery.
+const ROUTES = [
+  { id: 'blm-roads-case', source: 'blm-routes', 'source-layer': 'routes', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 12, 4.2], 'line-opacity': 0.84 } },
+  { id: 'blm-roads', source: 'blm-routes', 'source-layer': 'routes', type: 'line', minzoom: 9, paint: { 'line-color': '#4a2410', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 12, 2.1], 'line-dasharray': [2.6, 1.6] } },
+];
+
 /** Above the USGS roads, which often trace the same lines: the roads on the Motor Vehicle Use Maps, and the warning about missing closures. */
 export const ABOVE_ROADS = [
   // Dots along the road, as on the printed maps: here a vehicle may leave it by more than its own length.
   { id: 'forest-roads-far', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 10, filter: ['get', 'far'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#c2410c', 'line-width': 7, 'line-dasharray': [0.1, 2.2] } },
   { id: 'forest-roads-case', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 12, 3.6], 'line-opacity': 0.8 } },
   { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 12, 1.7] } },
+  ...ROUTES,
   { id: 'unmapped-names', source: 'land', 'source-layer': 'labels', type: 'symbol', minzoom: 8, filter: ['==', ['get', 'kind'], 'unmapped'], layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 13, 'text-max-width': 11 }, paint: { ...halo, 'text-color': '#8a3d06', 'text-halo-width': 2 } },
+] as unknown as LayerSpecification[];
+
+/** Main roads and town names from OpenStreetMap, shown only while the USGS servers do not answer. Hidden until then. */
+const ROAD_WIDTH = ['match', ['get', 'highway'], ['motorway', 'trunk'], 2.4, 'primary', 1.9, 'secondary', 1.4, 1];
+const hidden = { visibility: 'none' };
+export const SAVED_LAYERS = [
+  { id: 'saved-roads-case', source: 'roads-saved', 'source-layer': 'roads', type: 'line', layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['+', ROAD_WIDTH, 2], 'line-opacity': 0.8 } },
+  { id: 'saved-roads', source: 'roads-saved', 'source-layer': 'roads', type: 'line', layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'highway'], ['motorway', 'trunk'], '#8a2a1c', '#55504a'], 'line-width': ROAD_WIDTH } },
+  { id: 'saved-road-numbers', source: 'roads-saved', 'source-layer': 'roads', type: 'symbol', minzoom: 7, filter: ['has', 'ref'], layout: { ...hidden, ...FONT, 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['get', 'ref'], 'text-size': 12 }, paint: halo },
+  { id: 'saved-places', source: 'roads-saved', 'source-layer': 'places', type: 'symbol', minzoom: 11, layout: { ...hidden, ...FONT, 'text-field': ['get', 'name'], 'text-size': ['match', ['get', 'place'], 'city', 16, 'town', 14, 13], 'text-max-width': 8 }, paint: { ...halo, 'text-halo-width': 2 } },
 ] as unknown as LayerSpecification[];
 
 /** One layer per kind, so that each can be switched off. Where signs would overlap, the more important ones win. */

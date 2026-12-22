@@ -105,6 +105,21 @@
       "key": "mvum",
       "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer/1",
       "featureCount": 27429
+    },
+    {
+      "key": "routes",
+      "url": "https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer/0",
+      "featureCount": 15506
+    },
+    {
+      "key": "routeslimited",
+      "url": "https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer/1",
+      "featureCount": 13656
     }
-  ]
+  ],
+  "dates": {
+    "roads": "2026-12-12T21:21:21Z",
+    "topo": "2026-12-22T06:54:14.848Z",
+    "land": "2026-12-11T02:50:09.841Z"
+  }
 }

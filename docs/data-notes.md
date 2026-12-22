@@ -206,27 +206,44 @@ One Overpass request was tried first; the server answered 502.
 
 ## Recheck
 
-Rules with an end date, soonest first. `npm run data:process` prints a warning once one has passed. The dates are the `expires` fields in `rules/`.
+Rules with an end date, soonest first, as read from each order on 2026-12-21. The dates are the `expires` fields in `rules/`. Past its date a rule stays on the map, as strict as before, and the app says the order has ended. `npm run data:process` prints a warning, and the monthly refresh opens an issue 45 days ahead (`scripts/watch-rules.ts`). Bold: ended, or ending within 45 days of 2026-12-21.
 
 | Ends | Rule |
 |---|---|
-| **2026-12-15** | **Angeles National Forest: stay limits** |
-| 2027-06-05 | Kern River district: Chico Flat |
-| 2027-07-03 | Inyo: stay limits and restriction areas |
+| **2023-03-17** | **Modoc National Forest** |
+| **2026-12-31** | **Groveland Ranger District** |
+| 2027-03-06 | Lower Kern River |
+| 2027-04-07 | San Carpoforo Beach |
+| 2027-04-30 | Plumas National Forest |
+| 2027-06-05 | Kern River Ranger District |
+| 2027-06-30 | Sequoia National Forest |
+| 2027-07-03 | Inyo National Forest |
 | 2027-07-29 | Mount Shasta Plantation |
-| 2027-08-15 | Six Rivers: stay limits |
+| 2027-08-15 | Six Rivers National Forest |
 | 2027-09-05 | Nacimiento-Fergusson Road |
-| 2027-09-30 | Shasta-Trinity: stay limits; McCloud River Loop |
-| 2027-10-08 | Mendocino: stay limits |
+| 2027-09-30 | McCloud River Loop |
+| 2027-09-30 | Shasta-Trinity National Forest |
+| 2027-10-08 | Mendocino National Forest |
 | 2027-11-30 | Kings River Scenic Byway |
-| 2027-12-18 | Sierra: stay limits |
-| 2028-06-26 | Lassen: stay limits |
-| 2028-06-30 | Truckee and Sierraville districts: restricted areas |
-| 2028-07-16 | Cleveland: stay limits |
-| 2028-08-20 | Klamath: stay limits |
-| 2028-08-31 | San Bernardino (John Wayne): stay limits |
-| 2029-03-23 | Carson district: staging areas |
-| 2029-04-08 | Humboldt-Toiyabe: stay limits |
+| 2027-12-01 | Lake Tahoe Basin Management Unit |
+| 2027-12-18 | Sierra National Forest |
+| 2028-03-24 | Los Padres National Forest |
+| 2028-04-05 | Tahoe National Forest |
+| 2028-05-02 | Highway 20 |
+| 2028-06-26 | Almanor Ranger District |
+| 2028-06-26 | Lassen National Forest |
+| 2028-06-30 | Sierraville Ranger District |
+| 2028-06-30 | Truckee Ranger District |
+| 2028-07-16 | Cleveland National Forest |
+| 2028-08-20 | Klamath National Forest |
+| 2028-08-31 | San Bernardino National Forest |
+| 2028-10-16 | Eldorado National Forest |
+| 2028-12-15 | Angeles National Forest |
+| 2029-03-23 | Carson Ranger District |
+| 2029-04-08 | Humboldt-Toiyabe National Forest |
+| 2029-07-30 | Stanislaus National Forest |
 | 2031-03-05 | Twin Lakes, Bridgeport |
+
+Modoc's order ended in 2023 by its own text; its page is still up and lists no newer one, so ask the forest. Cherry Lake (Groveland district) ends 2026-12-31 with no replacement posted yet. The Hume Lake and Western Divide rules come from brochures (2022 and 2025), not orders, and have no end date.
 
 No end date, so look at each refresh: the West Mojave route closure.

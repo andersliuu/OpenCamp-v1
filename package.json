@@ -15,6 +15,10 @@
     "data:gnis": "node pipeline/gnis.ts",
     "data:services": "node pipeline/services.ts",
     "spots:import": "node pipeline/spots.ts",
+    "data:roads": "node pipeline/roads.ts",
+    "data:basemap": "node pipeline/basemap.ts",
+    "data:normals": "node pipeline/normals.ts",
+    "data:refresh": "node scripts/refresh.ts",
     "data:all": "npm run data:download && npm run data:process && npm run data:gnis",
     "publish:site": "sh scripts/publish.sh"
   },

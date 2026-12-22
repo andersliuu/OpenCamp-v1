@@ -22,8 +22,33 @@ test('elevation is rounded feet; no data or an error is null', async () => {
   expect(await elevation([-118.5, 36.1], signal)).toBe(6964);
   for (const bad of [reply({ value: -1000000 }), reply({}), new Response('Invalid or missing input parameters.'), reply({}, 500)]) {
     online.mockResolvedValueOnce(bad);
-    expect(await elevation([-118.5, 36.1], signal)).toBeNull();
+    expect(await elevation([-118.6, 36.2], signal)).toBeNull();
   }
+});
+
+test('an elevation already received is kept: the same spot is not asked for again, and it is there when USGS is not', async () => {
+  expect(await elevation([-118.5, 36.1], signal)).toBe(6964);
+  const offline = vi.fn(async () => { throw new TypeError('Failed to fetch'); });
+  vi.stubGlobal('fetch', offline);
+  expect(await elevation([-118.50001, 36.10001], signal)).toBe(6964); // the same 10 m
+  expect(offline).not.toHaveBeenCalled();
+  expect(await elevation([-118.6, 36.2], signal)).toBeNull();
+  const live = createLiveInfo([-118.6, 36.2], signal);
+  await vi.waitFor(() => expect(live.textContent).toContain('Elevation unavailable'));
+});
+
+test('with no forecast, or once all its days have passed, the month\'s typical low and high from the nearest station, labelled as no forecast', async () => {
+  const stations: [number, number, number, string, number[], number[]][] = [
+    [-118.36, 37.37, 4102, 'Bishop Airport', [22, 26, 31, 36, 44, 51, 56, 54, 47, 37, 27, 21], [54, 58, 66, 73, 82, 92, 98, 96, 88, 76, 63, 53]],
+    [-117.0, 34.0, 100, 'Far Away', Array(12).fill(50), Array(12).fill(80)],
+  ];
+  const text = weather(null, NOON, stations, [-118.4, 37.4]).map((n) => n.textContent).join('|');
+  expect(text).toMatch(/^Typical for December, not a forecastNights *21°F low *Days *53°F high\|Forecast unavailable( offline)?\. Averages for 1991–2020 at Bishop Airport, 3 mi away, at 4,102 ft\. Higher ground is colder\.$/);
+  vi.useFakeTimers({ now: NOON });
+  const old = (await forecast([-118.5, 36.1], signal, NOON))!;
+  expect(weather(old, NOON + 80 * HOUR, stations, [-118.4, 37.4])[0].textContent).toContain('Typical for December, not a forecast');
+  expect(weather(old, NOON, stations, [-118.4, 37.4])[0].textContent).not.toContain('Typical');
+  expect(weather(null, NOON)[0].textContent).toMatch(/^Forecast unavailable/); // no stations loaded either
 });
 
 test('gets the forecast in two steps, then keeps it for an hour and for offline use', async () => {

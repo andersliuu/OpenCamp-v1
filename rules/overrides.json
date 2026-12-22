@@ -381,10 +381,10 @@
     "match": {
       "forest": "Angeles National Forest"
     },
-    "note": "Stay limit: 7 days in a row, and 21 days a year in all. Within 300 feet of a city, county or state road: 3 days a year. The order runs to December 15, 2026.",
-    "sourceUrl": "https://www.fs.usda.gov/r05/angeles/alerts/planning-camp-stay-limits-dispersed-camping-restrictions-until-dec-15-2026",
-    "checkedOn": "2026-12-12",
-    "expires": "2026-12-15"
+    "note": "Stay limit: 7 days in a row, and 21 days a year in all. Within 300 feet of a city, county or state road: 3 days a year. The order runs to December 15, 2028.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/angeles/alerts/planning-camp-stay-limits-dispersed-camping-restrictions-until-dec-15-2028",
+    "checkedOn": "2026-12-21",
+    "expires": "2028-12-15"
   },
   {
     "match": {
@@ -401,7 +401,8 @@
     },
     "note": "Stay limit: 10 days a year in each ranger district.",
     "sourceUrl": "https://www.fs.usda.gov/r05/eldorado/alerts/camping-occupancy-restrictions",
-    "checkedOn": "2026-12-12"
+    "checkedOn": "2026-12-21",
+    "expires": "2028-10-16"
   },
   {
     "match": {
@@ -437,7 +438,8 @@
     "status": "no",
     "note": "Dispersed camping is not allowed in the Lake Tahoe Basin. Camp in campgrounds, in Desolation Wilderness with a permit, or within 300 feet of the Pacific Crest and Tahoe Rim trails (not near roads or trailheads).",
     "sourceUrl": "https://www.fs.usda.gov/r05/laketahoebasin/alerts/camping-overnight-stay-restriction",
-    "checkedOn": "2026-12-12"
+    "checkedOn": "2026-12-21",
+    "expires": "2027-12-01"
   },
   {
     "match": {
@@ -454,7 +456,8 @@
     },
     "note": "Stay limit: 7 days in a row, 21 days a year in all.",
     "sourceUrl": "https://www.fs.usda.gov/r05/lospadres/alerts/occupancy-and-use-forest-order-0",
-    "checkedOn": "2026-12-12"
+    "checkedOn": "2026-12-21",
+    "expires": "2028-03-24"
   },
   {
     "match": {
@@ -471,7 +474,8 @@
     },
     "note": "Stay limit: 14 days in a row, 28 days a year in all.",
     "sourceUrl": "https://www.fs.usda.gov/r05/modoc/alerts/camping-restrictions-0",
-    "checkedOn": "2026-12-12"
+    "checkedOn": "2026-12-21",
+    "expires": "2023-03-17"
   },
   {
     "match": {
@@ -479,7 +483,8 @@
     },
     "note": "Stay limit: 14 days a year in each ranger district, 30 days a year in all. At most 8 people and 2 vehicles per site.",
     "sourceUrl": "https://www.fs.usda.gov/r05/plumas/alerts/plumas-national-forest-camping-stay-and-occupancy-limits",
-    "checkedOn": "2026-12-12"
+    "checkedOn": "2026-12-21",
+    "expires": "2027-04-30"
   },
   {
     "match": {
@@ -497,7 +502,8 @@
     },
     "note": "Stay limit: 14 days in any 30.",
     "sourceUrl": "https://www.fs.usda.gov/r05/sequoia/alerts/sequoia-national-forest-camping-and-parking-restrictions",
-    "checkedOn": "2026-12-12"
+    "checkedOn": "2026-12-21",
+    "expires": "2027-06-30"
   },
   {
     "match": {
@@ -533,7 +539,8 @@
     },
     "note": "Stay limit: 21 days a year in each ranger district.",
     "sourceUrl": "https://www.fs.usda.gov/r05/stanislaus/alerts/forest-order-limiting-occupancy-and-use-remains-effect",
-    "checkedOn": "2026-12-12"
+    "checkedOn": "2026-12-21",
+    "expires": "2029-07-30"
   },
   {
     "match": {
@@ -541,7 +548,8 @@
     },
     "note": "Stay limit: 14 days a year in each ranger district.",
     "sourceUrl": "https://www.fs.usda.gov/r05/tahoe/alerts/14-day-camping-occupancy-restrictions-0",
-    "checkedOn": "2026-12-12"
+    "checkedOn": "2026-12-21",
+    "expires": "2028-04-05"
   },
   {
     "match": {
@@ -597,8 +605,9 @@
     },
     "note": "Around Lake Almanor, camp only in developed sites. The closed area is not drawn on this map.",
     "sourceUrl": "https://www.fs.usda.gov/r05/lassen/alerts/lake-almanor-area-camping-restriction",
-    "checkedOn": "2026-12-12",
-    "unmapped": true
+    "checkedOn": "2026-12-21",
+    "unmapped": true,
+    "expires": "2028-06-26"
   },
   {
     "match": {
@@ -606,8 +615,9 @@
     },
     "note": "At Cherry Lake, no camping on the island or within 100 feet above the high-water mark.",
     "sourceUrl": "https://www.fs.usda.gov/r05/stanislaus/alerts/cherry-lake-camping-restrictions",
-    "checkedOn": "2026-12-12",
-    "unmapped": true
+    "checkedOn": "2026-12-21",
+    "unmapped": true,
+    "expires": "2026-12-31"
   },
   {
     "match": {

@@ -11,6 +11,15 @@ export function link(href: string, text: string): HTMLAnchorElement {
   return el('a', { href, target: '_blank', rel: 'noopener', textContent: text });
 }
 
+/** "December 15, 2026" for an ISO date or time. A bare date is taken as that day here, not in Greenwich. */
+export const longDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00` : iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD, local
+
+/** For a rule whose order has run out: it stays, as strict as before, and says so. Null while the order is in force or has no end. */
+export function ended(expires: string | undefined, who: string): HTMLElement | null {
+  return expires && expires < today() ? el('div', { className: 'ended', textContent: `This order ended on ${longDate(expires)} and may have been renewed. Check with the ${who}.` }) : null;
+}
+
 /** A fact on one line: an icon, what it is, and a number on the right, with its compass direction if it has one. */
 export function row(name: Icon, label: string, detail: string, number: string, bearing?: string): HTMLElement {
   return el('div', { className: 'row' }, icon(name),

@@ -1,7 +1,7 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
 import { AGENCY, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
-import { el, link, row } from './el.ts';
+import { el, ended, link, row } from './el.ts';
 import type { Icon } from './icons.ts';
 
 const KIND: Record<Restriction['kind'], string> = {
@@ -78,13 +78,14 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
 /** The strictest first. */
 function rules({ restrictions, forest, status }: PointReport, office: PointReport['fieldOffice']): HTMLElement[] {
   const severity = Object.keys(STATUS);
-  const item = (name: string, kind: string, note: string | undefined, source: HTMLElement | null, limit?: Status) => el('li', {},
+  const item = (name: string, kind: string, note: string | undefined, source: HTMLElement | null, limit?: Status, over?: HTMLElement | null) => el('li', {},
     el('div', {}, el('strong', { textContent: name }), ' ', ...(limit && limit !== 'open' ? [chip(limit)] : [])),
     el('div', { className: 'small', textContent: kind }),
     ...(note ? [el('div', { textContent: note })] : []),
+    ...(over ? [over] : []),
     ...(source ? [source] : []));
-  const items = [...restrictions].sort((a, b) => severity.indexOf(b.status) - severity.indexOf(a.status)).map(({ kind, name, status: limit, note, sourceUrl }) =>
-    item(name, KIND[kind], note, sourceUrl ? link(sourceUrl, sourceUrl.includes('fs.usda.gov') ? 'Forest Service page' : 'BLM page') : office && link(office.url, office.name), limit));
+  const items = [...restrictions].sort((a, b) => severity.indexOf(b.status) - severity.indexOf(a.status)).map(({ kind, name, status: limit, note, sourceUrl, expires }) =>
+    item(name, KIND[kind], note, sourceUrl ? link(sourceUrl, sourceUrl.includes('fs.usda.gov') ? 'Forest Service page' : 'BLM page') : office && link(office.url, office.name), limit, ended(expires, forest ? 'forest' : 'field office')));
   if (forest && (status === 'open' || status === 'check')) items.push(item('Driving off the road', 'Forest rule', FORESTS[forest.forest].offRoad, link(mvumUrl(forest.forest), 'Motor Vehicle Use Maps')));
   if (!items.length) return [el('p', { textContent: 'No local rules on record.' })];
   const extra = items.slice(OPEN_RULES);

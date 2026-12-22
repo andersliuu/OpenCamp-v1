@@ -12,25 +12,30 @@ async function json(url: string, signal: AbortSignal): Promise<any> {
   return res.json();
 }
 
-/** Feet above sea level from USGS, or null if it has none or cannot be reached. */
+function saved<T>(store = STORE): Record<string, T> {
+  try { return JSON.parse(localStorage.getItem(store) ?? '{}'); } catch { return {}; }
+}
+
+/** Feet above sea level from USGS, or the answer it gave for this spot before. Null if it has none, or cannot be reached and was never asked. */
 export async function elevation([lng, lat]: LngLat, signal: AbortSignal): Promise<number | null> {
+  const key = `${lat.toFixed(4)},${lng.toFixed(4)}`; // about 10 m
+  const known = saved<number>('elevations');
+  if (key in known) return known[key]; // the ground does not move
   try {
     const { value } = await json(`https://epqs.nationalmap.gov/v1/json?x=${lng}&y=${lat}&units=Feet&wkid=4326`, signal);
     const feet = Number(value ?? NaN);
-    return feet > -1000 ? Math.round(feet) : null; // -1000000 means no data; NaN fails the comparison too
+    if (!(feet > -1000)) return null; // -1000000 means no data; NaN fails the comparison too
+    try { localStorage.setItem('elevations', JSON.stringify(Object.fromEntries([...Object.entries(known).slice(-(KEEP * 2 - 1)), [key, Math.round(feet)]]))); } catch { /* full or blocked: it just will not be there offline */ }
+    return Math.round(feet);
   } catch {
     return null;
   }
 }
 
-function saved(): Record<string, Forecast> {
-  try { return JSON.parse(localStorage.getItem(STORE) ?? '{}'); } catch { return {}; }
-}
-
 /** The National Weather Service forecast, or the last one saved for about the same place. Null if there is neither. */
 export async function forecast([lng, lat]: LngLat, signal: AbortSignal, now = Date.now()): Promise<Forecast | null> {
   const key = `${lat.toFixed(2)},${lng.toFixed(2)}`; // the forecast grid is 2.5 km wide
-  const last = saved()[key];
+  const last = saved<Forecast>()[key];
   if (last && now - last.fetched < FRESH) return last;
   try {
     const { properties: { forecast: url } } = await json(`https://api.weather.gov/points/${lat.toFixed(4)},${lng.toFixed(4)}`, signal);
@@ -39,7 +44,7 @@ export async function forecast([lng, lat]: LngLat, signal: AbortSignal, now = Da
       updated: p.updateTime, fetched: now,
       periods: p.periods.map((x: any): Period => ({ start: x.startTime, end: x.endTime, day: x.isDaytime, temperature: x.temperature, wind: `${x.windSpeed} ${x.windDirection}`.trim(), rain: x.probabilityOfPrecipitation?.value ?? null, sky: x.shortForecast })),
     };
-    const all = Object.entries({ ...saved(), [key]: fresh }).sort((a, b) => b[1].fetched - a[1].fetched).slice(0, KEEP);
+    const all = Object.entries({ ...saved<Forecast>(), [key]: fresh }).sort((a, b) => b[1].fetched - a[1].fetched).slice(0, KEEP);
     try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(all))); } catch { /* full or blocked: it just will not be there offline */ }
     return fresh;
   } catch {

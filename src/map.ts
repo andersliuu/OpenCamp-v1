@@ -6,7 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LngLatBoundsLike, PointLike } from 'maplibre-gl';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { ABOVE_ROADS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
 import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
 
@@ -18,16 +18,13 @@ const CALIFORNIA: LngLatBoundsLike = [[-124.48, 32.53], [-114.13, 42.01]];
 const usgs = (service: string) => ({ type: 'raster' as const, tileSize: 256, maxzoom: 16, attribution: 'Map: USGS The National Map', tiles: [`https://basemap.nationalmap.gov/arcgis/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`] });
 // Twice the pixels, for sharp lines on a Retina screen.
 const drawn = (service: string, params: Record<string, string>) => ({ type: 'raster' as const, tileSize: 512, tiles: [`retry://${service}/export?bbox={bbox-epsg-3857}&${new URLSearchParams({ bboxSR: '3857', imageSR: '3857', size: '1024,1024', dpi: '192', format: 'png32', transparent: 'true', f: 'image', ...params })}`] });
-// BLM's layer also holds routes closed by the West Mojave court order and ones only staff or permit holders may drive.
-const DRIVABLE = "(OHV_DSGNTN_LIM_EXPLAIN IS NULL OR (OHV_DSGNTN_LIM_EXPLAIN NOT LIKE 'Closed%' AND OHV_DSGNTN_LIM_EXPLAIN NOT LIKE 'Limited to BLM%' AND OHV_DSGNTN_LIM_EXPLAIN <> 'Authorized/Permitted')) AND (PLAN_ACCESS_RSTRCT IS NULL OR PLAN_ACCESS_RSTRCT NOT IN ('ADMIN ONLY', 'AUTHORIZED/PERMITTED USER ONLY'))";
-// Dark brown dashes on a white casing: unlike the red no-camping pattern and the topo map's red roads, and visible on imagery.
-const ROUTE_LINES = [{ type: 'esriSLS', style: 'esriSLSDash', color: [74, 36, 16, 255], width: 1.7 }, { type: 'esriSLS', style: 'esriSLSSolid', color: [255, 255, 255, 215], width: 3.4 }];
-const ROUTES = ROUTE_LINES.flatMap((symbol, i) => [0, 1].map((mapLayerId) => ({ id: i * 2 + mapLayerId, source: { type: 'mapLayer', mapLayerId }, definitionExpression: DRIVABLE, drawingInfo: { renderer: { type: 'simple', symbol } } })));
 const ROADS = 'show:8,9,29,30,31,32,33,35';
-const ONLINE = ['land', 'forest-roads', 'topo', 'imagery', 'other', 'roads', 'roads-far', 'blm-roads'] as const;
-export type OnlineLayer = (typeof ONLINE)[number];
-/** The tiles that come from this site itself. */
-const PACKED = ['land', 'forest-roads'] as const;
+/** The tiles that come from this site itself, and work offline. topo-saved and roads-saved stand in for the live map and roads when their servers do not answer. */
+const PACKED = ['land', 'forest-roads', 'blm-routes', 'topo-saved', 'roads-saved'] as const;
+/** The layers other servers draw. */
+const LIVE = ['topo', 'imagery', 'other', 'roads', 'roads-far'] as const;
+export type LiveLayer = (typeof LIVE)[number];
+export type OnlineLayer = LiveLayer | (typeof PACKED)[number];
 const packedUrl = (name: string) => `pmtiles://${new URL(`data/${name}.pmtiles`, location.href)}`;
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
@@ -39,7 +36,7 @@ export function createMap(el: HTMLElement): MapLibreMap {
   map = new MapLibreMap({
     container: el,
     bounds: CALIFORNIA,
-    attributionControl: { customAttribution: ['Land: BLM', 'Forests: USFS', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'] },
+    attributionControl: { customAttribution: ['Land: BLM', 'Forests: USFS', 'Typical weather: NOAA', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'] },
     style: {
       version: 8,
       sources: {
@@ -50,7 +47,6 @@ export function createMap(el: HTMLElement): MapLibreMap {
         roads: drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS }),
         // At 96 dpi the lines are half as thick.
         'roads-far': drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS, dpi: '96' }),
-        'blm-roads': drawn('https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer', { dynamicLayers: JSON.stringify(ROUTES) }),
         nearest: { type: 'geojson', data: EMPTY },
       },
       layers: [
@@ -61,7 +57,6 @@ export function createMap(el: HTMLElement): MapLibreMap {
         // Zoomed out, the topo map's own roads are enough; the other base maps have none.
         { id: 'roads-far', type: 'raster', source: 'roads-far', maxzoom: 9, layout: { visibility: 'none' } },
         { id: 'roads', type: 'raster', source: 'roads', minzoom: 9 },
-        { id: 'blm-roads', type: 'raster', source: 'blm-roads', minzoom: 9 },
         { id: 'nearest', type: 'line', source: 'nearest', paint: { 'line-color': '#111', 'line-width': 3, 'line-dasharray': [2, 1.5] } },
       ],
     },
@@ -78,17 +73,23 @@ export async function showLand(): Promise<void> {
   await styleReady; // not 'load', which waits for every tile of the slowest server
   const readTile = createTileReader();
   addProtocol('pmtiles', readTile);
-  for (const name of PACKED) map.addSource(name, { type: 'vector', url: packedUrl(name) });
+  for (const name of PACKED) map.addSource(name, name === 'topo-saved' ? { type: 'raster', tileSize: 256, url: packedUrl('topo') } : { type: 'vector', url: packedUrl(name.replace('-saved', '')) });
+  // Under the live map, so it shows through wherever a live tile is missing. Past its last zoom level it is stretched.
+  map.addLayer({ id: 'topo-saved', type: 'raster', source: 'topo-saved' }, 'topo');
   const land = readTile({ url: packedUrl('land'), type: 'json' }, new AbortController());
   await Promise.all([land, addImages()]);
   for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads-far'); // roads stay on top
-  for (const layer of ABOVE_ROADS) map.addLayer(layer, 'blm-roads');
+  for (const layer of ABOVE_ROADS) map.addLayer(layer, 'nearest');
+  // Town names go in last, on top: where names collide, the topmost layer wins, and a town matters more than the gas station in it.
+  for (const layer of SAVED_LAYERS) if (layer.id !== 'saved-places') map.addLayer(layer, 'blm-roads-case');
   map.addSource('services', { type: 'geojson', data: EMPTY });
   for (const layer of SIGN_LAYERS) map.addLayer(layer);
   map.addSource('spots', { type: 'geojson', cluster: true, clusterMaxZoom: 7, clusterRadius: 36, data: EMPTY });
   for (const layer of SPOT_LAYERS) map.addLayer(layer);
+  map.addLayer(SAVED_LAYERS.find((layer) => layer.id === 'saved-places')!);
   map.on('mouseenter', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = ''));
+  showBase();
 }
 
 async function addImages(): Promise<void> {
@@ -115,29 +116,57 @@ export function setSpotsVisible(visible: boolean): void {
   for (const { id } of SPOT_LAYERS) setVisible(id, visible);
 }
 
-export function setBaseMap(base: BaseMap): void {
-  for (const id of ['topo', 'imagery']) map.setLayoutProperty(id, 'visibility', id === base ? 'visible' : 'none');
+let base: BaseMap = 'topo';
+const down = new Set<LiveLayer>();
+
+export function setBaseMap(next: BaseMap): void {
+  base = next;
+  showBase();
   setVisible('roads-far', base !== 'topo');
   for (const id of ['open', 'zones']) map.setPaintProperty(id, 'fill-opacity', LAND_OPACITY[base]);
 }
 
-export function setVisible(layer: string, visible: boolean): void {
-  map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
+/** The chosen base map, and the saved copies in place of whatever is not answering: topo under failing imagery, main roads and town names for the USGS ones. */
+function showBase(): void {
+  const topo = base === 'topo' || (base === 'imagery' && down.has('imagery'));
+  setVisible('imagery', base === 'imagery');
+  for (const id of ['topo', 'topo-saved']) setVisible(id, topo);
+  for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : down.has('roads') || down.has('roads-far'));
 }
 
-/** Reports which layers had tiles fail since the map last moved. */
+export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads']) setVisible(id, visible); };
+
+export function setVisible(layer: string, visible: boolean): void {
+  // A server can fail before the land layers are in; showLand() calls showBase() again once they are.
+  if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
+}
+
+/**
+ * Reports what is not loading. The site's own tiles: which failed since the map last moved.
+ * Live layers: which are down, until a tile of theirs arrives again, with the saved copies shown meanwhile.
+ */
 export function onTrouble(callback: (failed: ReadonlySet<OnlineLayer>) => void): void {
-  const failed = new Set<OnlineLayer>();
+  const failed = new Set<OnlineLayer>(), sinceMove = new Set<string>();
+  const report = () => { showBase(); callback(new Set([...failed, ...down])); };
   map.on('error', (e) => {
-    const id = 'sourceId' in e && ONLINE.find((layer) => layer === e.sourceId);
+    const id = 'sourceId' in e && [...PACKED, ...LIVE].find((layer) => layer === e.sourceId);
     console.warn('Map:', id, e.error);
-    if (id) callback(failed.add(id));
+    if (!id) return;
+    sinceMove.add(id);
+    if ((LIVE as readonly string[]).includes(id)) down.add(id as LiveLayer); else failed.add(id);
+    report();
+  });
+  map.on('sourcedata', (e) => {
+    // One tile from the browser's own cache proves nothing while others of this view are failing.
+    if (!e.tile || e.tile.state !== 'loaded' || sinceMove.has(e.sourceId) || !down.delete(e.sourceId as LiveLayer)) return;
+    report();
   });
   map.on('movestart', () => {
+    sinceMove.clear();
     if (!failed.size) return;
     for (const id of PACKED) if (failed.has(id)) map.refreshTiles(id); // MapLibre leaves a failed tile blank as long as it is in view
     failed.clear();
-    callback(failed);
+    report();
   });
 }
 

@@ -103,10 +103,10 @@ export function developedSites(sites: Feature<Point, any>[], districts: District
  * Closures come back as areas, and leave the forest's wilderness walk-in.
  */
 export function forestOverrides(districts: DistrictFeature[], wilderness: PolyFeature[], overrides: Override[]): RestrictionFeature[] {
-  return overrides.filter(({ match }) => match.forest || match.district).flatMap(({ match, status = 'open', note, sourceUrl, unmapped }) => {
+  return overrides.filter(({ match }) => match.forest || match.district).flatMap(({ match, status = 'open', note, sourceUrl, unmapped, expires }) => {
     const found = districts.filter(({ properties: p }) => (match.forest ? p.forest === match.forest : p.district === match.district));
     if (!found.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);
-    const rule: Restriction = { kind: 'override', name: match.district ?? FORESTS[match.forest!].name, status, note, sourceUrl };
+    const rule: Restriction = { kind: 'override', name: match.district ?? FORESTS[match.forest!].name, status, note, sourceUrl, ...(expires && { expires }) };
     if (status === 'open') {
       for (const { properties: p } of found) {
         (p.rules ??= []).push(rule);
@@ -128,13 +128,13 @@ export function checkStatuses(features: RestrictionFeature[]): void {
 
 export function applyOverrides(features: RestrictionFeature[], offices: OfficeFeature[], overrides: Override[]): RestrictionFeature[] {
   const out = features.map((f) => ({ ...f, properties: { ...f.properties } }));
-  for (const { match, status, note, sourceUrl } of overrides) {
+  for (const { match, status, note, sourceUrl, expires } of overrides) {
     const areas = match.fieldOffice ? [] : out.filter((f) => f.properties.source === match.source && f.properties.name === match.name);
-    for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status });
+    for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status }, expires && { expires });
 
     const matchedOffices = match.fieldOffice ? offices.filter((o) => o.properties.name === match.fieldOffice) : [];
     for (const o of matchedOffices) {
-      out.push({ ...o, properties: { source: 'override', kind: 'override', name: o.properties.name, status: status ?? 'open', note, sourceUrl } });
+      out.push({ ...o, properties: { source: 'override', kind: 'override', name: o.properties.name, status: status ?? 'open', note, sourceUrl, ...(expires && { expires }) } });
     }
     // A renamed area would otherwise lose its rule without anyone noticing.
     if (!areas.length && !matchedOffices.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);
@@ -315,6 +315,11 @@ function main() {
   mapshaper(`${WORK}/roads-raw.geojson`, '-clip', state, '-o', `${WORK}/roads.geojson`, FC);
   execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/forest-roads.pmtiles`, '-l', 'roads', '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', `${WORK}/roads.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
 
+  console.log('BLM routes open to the public');
+  save(`${WORK}/blm-routes-raw.geojson`, ['routes', 'routeslimited'].flatMap((key) => read(`${RAW}/${key}.geojson`).features).filter((f: Feature) => f.geometry).map(({ geometry }: Feature) => ({ type: 'Feature', geometry, properties: {} })));
+  mapshaper(`${WORK}/blm-routes-raw.geojson`, '-clip', state, '-o', `${WORK}/blm-routes.geojson`, FC);
+  execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/blm-routes.pmtiles`, '-l', 'routes', '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', `${WORK}/blm-routes.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
+
   console.log('Military land');
   const military = militaryAreas(feats(`${RAW}/military.geojson`));
   save(`${WORK}/military-raw.geojson`, military);
@@ -418,14 +423,17 @@ function main() {
   check('offices', offices, feats(state), feats(`${WORK}/offices-s.geojson`));
 
   // builtAt is shown as "BLM data downloaded ...", so it is the oldest download, not the time of this run.
+  const builtAt = downloaded.map((d) => d.downloadedAt).sort()[0];
   const manifest = {
-    builtAt: downloaded.map((d) => d.downloadedAt).sort()[0],
+    builtAt,
     sources: downloaded.map(({ key, url, featureCount }) => ({ key, url, featureCount })),
+    // The other steps keep their own dates here: see dates.ts.
+    dates: { ...read(`${OUT}/manifest.json`).dates, land: builtAt },
   };
   writeFileSync(`${WORK}/manifest.json`, JSON.stringify(manifest, null, 2));
 
   // Publish only now that every step has succeeded.
-  for (const file of ['index.json', 'manifest.json', 'land.pmtiles', 'forest-roads.pmtiles']) {
+  for (const file of ['index.json', 'manifest.json', 'land.pmtiles', 'forest-roads.pmtiles', 'blm-routes.pmtiles']) {
     renameSync(`${WORK}/${file}`, `${OUT}/${file}`);
     console.log(`  ${OUT}/${file}: ${(statSync(`${OUT}/${file}`).size / 1e6).toFixed(1)} MB`);
   }

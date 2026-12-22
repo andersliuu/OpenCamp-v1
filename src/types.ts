@@ -1,7 +1,7 @@
 export type Status = 'open' | 'walk-in' | 'check' | 'no';
 export type LngLat = [number, number];
 export type Agency = 'BLM' | 'USFS';
-export interface Restriction { kind: 'wilderness'|'wsa'|'acec'|'srma'|'nlcs'|'recsite'|'closure'|'override'; name: string; status: Status; note?: string; sourceUrl?: string }
+export interface Restriction { kind: 'wilderness'|'wsa'|'acec'|'srma'|'nlcs'|'recsite'|'closure'|'override'; name: string; status: Status; note?: string; sourceUrl?: string; expires?: string } // expires: the last day of the order behind it, YYYY-MM-DD
 export interface PointReport {
   campground: string | null;        // recreation site campground within 200 m of the point
   agency: Agency | null;            // whose land the point is on; null for neither BLM nor National Forest

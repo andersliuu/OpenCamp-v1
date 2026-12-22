@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { downloadSource } from '../pipeline/download.ts';
+import { downloadAll, downloadSource } from '../pipeline/download.ts';
 import type { Source } from '../pipeline/sources.ts';
 
 const src: Source = { key: 'blm', url: 'https://example.test/MapServer/2', where: '1=1', outFields: ['OBJECTID'], nameField: 'OBJECTID' };
@@ -33,4 +33,34 @@ test('a failed download leaves the existing file untouched', async () => {
   await expect(downloadSource(src, dir, broken)).rejects.toThrow(src.url);
   expect(readFileSync(join(dir, 'blm.geojson'), 'utf8')).toBe('GOOD');
   expect(readdirSync(dir)).toEqual(['blm.geojson']);
+});
+
+test('when one source fails, it keeps its last good copy and its old date, and the others are refreshed', async () => {
+  const other = { ...src, key: 'offices', url: 'https://down.test/MapServer/3' };
+  await downloadAll([src, other], dir, good, () => {});
+  const before = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
+  const oneDown = ((input: RequestInfo | URL) => (String(input).includes('down.test') ? broken(input) : good(input))) as typeof fetch;
+  const lines: string[] = [];
+  expect(await downloadAll([other, src], dir, oneDown, (line) => lines.push(line))).toEqual(['offices']);
+  expect(lines[0]).toMatch(/^offices: FAILED, keeping the last good copy/);
+  const after = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
+  expect(after.find((e: { key: string }) => e.key === 'offices')).toEqual(before.find((e: { key: string }) => e.key === 'offices'));
+  expect(JSON.parse(readFileSync(join(dir, 'offices.geojson'), 'utf8')).features).toHaveLength(1);
+});
+
+test('a source that has never been downloaded has nothing to fall back on, so the refresh stops', async () => {
+  await expect(downloadAll([src], dir, broken, () => {})).rejects.toThrow(src.url);
+});
+
+test('a source that suddenly sends far fewer or far more records is refused, and the old copy stays', async () => {
+  const many = (n: number) => (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (!url.includes('/query')) return json({ advancedQueryCapabilities: { supportsPagination: true } });
+    if (url.includes('returnCountOnly')) return json({ count: n });
+    return json({ type: 'FeatureCollection', features: Array.from({ length: n }, (_, i) => ({ type: 'Feature', properties: { OBJECTID: i }, geometry: null })) });
+  }) as unknown as typeof fetch;
+  await downloadSource(src, dir, many(100));
+  await downloadSource(src, dir, many(110)); // within a fifth: fine
+  await expect(downloadSource(src, dir, many(40))).rejects.toThrow('blm went from 110 features to 40');
+  expect(JSON.parse(readFileSync(join(dir, 'blm.geojson'), 'utf8')).features).toHaveLength(110);
 });

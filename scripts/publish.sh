@@ -1,13 +1,28 @@
 #!/bin/sh
 # Publishes the last commit to GitHub Pages, then checks the live site. It builds from a clean copy of the commit, so nothing personal or unfinished can slip in.
 # --force deploys afresh even when nothing changed: for when GitHub serves damaged files.
+# --snapshot YYYY-MM-DD publishes with the data of that day's snapshot, to put an older one back.
 set -eu
 root=$(git rev-parse --show-toplevel)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+force= snapshot=latest
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --force) force=1 ;;
+    --snapshot) snapshot=$2; shift ;;
+    *) echo "Unknown option: $1" >&2; exit 1 ;;
+  esac
+  shift
+done
 mkdir "$tmp/src"
 git -C "$root" archive HEAD | tar -x -C "$tmp/src"
 ln -s "$root/node_modules" "$tmp/src/node_modules"
+# The data comes from a snapshot (see the README): the newest, so that publishing code never puts older data back, or the one named.
+# Before there is any snapshot, it is the data in the commit.
+if [ "$snapshot" != latest ] || [ -n "$(node "$root/scripts/snapshot.ts" list | grep '^data-')" ]; then
+  (cd "$tmp/src" && node "$root/scripts/snapshot.ts" restore "$snapshot" .)
+fi
 (cd "$tmp/src" && npm test && npm run build)
 git clone -q --depth 1 --branch gh-pages "$(git -C "$root" remote get-url origin)" "$tmp/site"
 cd "$tmp/site"
@@ -18,7 +33,7 @@ if find . -path ./.git -prune -o -type f -print | grep -E 'my-spots|my-places'; 
 git add -A
 empty=
 if git diff --cached --quiet; then
-  if [ "${1:-}" != --force ]; then echo 'Already up to date.'; exit 0; fi
+  if [ -z "$force" ]; then echo 'Already up to date.'; exit 0; fi
   empty=--allow-empty
 fi
 git config user.name "$(git -C "$root" config user.name)"

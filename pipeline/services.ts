@@ -3,6 +3,7 @@ import type { Feature } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import type { ServiceKind, ServicesFile } from '../src/geo/services.ts';
+import { setDate } from './dates.ts';
 
 const EXTRACT = 'https://download.geofabrik.de/north-america/us/california/california-latest.osm.pbf';
 const RAW = 'data/raw/california.osm.pbf';
@@ -41,24 +42,28 @@ export function toServices(features: Feature[]): ServicesFile {
   return out;
 }
 
-function main() {
+/** OpenStreetMap's California, and the day it is from. 1.3 GB: a download that stopped halfway is picked up where it left off. Delete the file to get a newer one. */
+export function osmExtract(): { path: string; date: string } {
   mkdirSync('data/raw', { recursive: true });
-  mkdirSync('data/build', { recursive: true });
-  // 1.3 GB. A download that stopped halfway is picked up where it left off. Delete the file to get a newer one.
   if (!existsSync(RAW)) {
     execFileSync('curl', ['-L', '--fail', '-C', '-', '-o', `${RAW}.part`, EXTRACT], { stdio: 'inherit' });
     renameSync(`${RAW}.part`, RAW);
   }
+  return { path: RAW, date: execFileSync('osmium', ['fileinfo', '-g', 'header.option.timestamp', RAW], { encoding: 'utf8' }).trim() };
+}
+
+function main() {
+  const { date } = osmExtract();
+  mkdirSync('data/build', { recursive: true });
   execFileSync('osmium', ['tags-filter', '--overwrite', '-o', 'data/build/services.osm.pbf', RAW,
     'nwr/amenity=drinking_water,water_point,sanitary_dump_station,fuel,waste_disposal', 'nwr/shop=gas', 'nwr/fuel:lpg=yes', 'nwr/natural=spring'], { stdio: 'inherit' });
   execFileSync('osmium', ['export', '--overwrite', '-f', 'geojson', '-o', 'data/build/services.geojson', 'data/build/services.osm.pbf'], { stdio: 'inherit' });
-  const date = execFileSync('osmium', ['fileinfo', '-g', 'header.option.timestamp', RAW], { encoding: 'utf8' }).trim();
-
   const services = toServices(JSON.parse(readFileSync('data/build/services.geojson', 'utf8')).features);
   const counts = Object.entries(services).map(([kind, places]) => `${kind} ${places.length}`).join(', ');
   if (services.water.length < 1000 || services.gas.length < 4000) throw new Error(`Too few places, nothing was published: ${counts}`);
   writeFileSync(`${OUT}.tmp`, JSON.stringify(services));
   renameSync(`${OUT}.tmp`, OUT);
+  setDate('services', date);
   console.log(`${OUT}: ${counts}; ${(statSync(OUT).size / 1e6).toFixed(1)} MB; OpenStreetMap as of ${date}`);
 }
 

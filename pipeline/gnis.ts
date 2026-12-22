@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { unpack } from '../src/geo/packed.ts';
 import type { GazetteerFile } from '../src/search/gazetteer.ts';
+import { setDate } from './dates.ts';
 import { CA_BBOX } from './sources.ts';
 
 const URL = 'https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames/DomesticNames_CA_Text.zip';
@@ -55,4 +56,5 @@ for (const { properties: { name, type }, geometry } of index.recsites.features) 
 
 writeFileSync('data/raw/gazetteer.json', JSON.stringify(out));
 renameSync('data/raw/gazetteer.json', 'public/data/gazetteer.json');
+setDate('places', new Date().toISOString());
 console.log(`gazetteer.json: ${out.places.length} places, ${(statSync('public/data/gazetteer.json').size / 1e6).toFixed(1)} MB`);

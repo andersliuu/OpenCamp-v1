@@ -33,7 +33,8 @@ export class LandIndex {
     this.#campgrounds = data.recsites.features.filter((f) => /^Camp(ground|site)/.test(f.properties.type));
   }
 
-  report(p: LngLat): PointReport {
+  /** Whose land p is on and what applies there, without the searches for the nearest land. */
+  #at(p: LngLat) {
     // Where the records overlap, as at the edge of Fort Hunter Liggett, take the one that keeps people out.
     const military = this.#military.find((m) => contains(m, p))?.properties ?? null;
     const agency = military ? null : this.#land.find((l) => contains(l, p))?.properties.agency ?? null;
@@ -42,12 +43,22 @@ export class LandIndex {
     if (agency) {
       for (const piece of this.#restrictions) {
         if (piece.properties.agency !== agency || !contains(piece, p)) continue;
-        const { kind, name, status, note, sourceUrl } = piece.properties;
-        found.set(kind + name, { kind, name, status, ...(note && { note }), ...(sourceUrl && { sourceUrl }) });
+        const { kind, name, status, note, sourceUrl, expires } = piece.properties;
+        found.set(kind + name, { kind, name, status, ...(note && { note }), ...(sourceUrl && { sourceUrl }), ...(expires && { expires }) });
       }
     }
     const restrictions = [...found.values(), ...(district?.rules ?? [])];
     const status = agency ? SEVERITY[Math.max(0, ...restrictions.map((r) => SEVERITY.indexOf(r.status)))] : null;
+    return { military, agency, district, restrictions, status };
+  }
+
+  /** Just the answer at p. Null where it is not BLM or National Forest land. For comparing two versions of the data. */
+  status(p: LngLat): Status | null {
+    return this.#at(p).status;
+  }
+
+  report(p: LngLat): PointReport {
+    const { military, agency, district, restrictions, status } = this.#at(p);
     return {
       agency,
       status,

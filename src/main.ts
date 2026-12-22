@@ -5,6 +5,7 @@ import { parseCoords } from './geo/coords.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { unpack } from './geo/packed.ts';
 import { nearbyServices, type ServicesFile } from './geo/services.ts';
+import type { NormalsFile } from './normals.ts';
 import { createMap, fitTo, lngLatAt, onMapClick, onMove, onTrouble, setNearestLine, setPin, showHome, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
 import { saveForOffline } from './offline.ts';
 import { loadData } from './retry.ts';
@@ -21,6 +22,7 @@ import { createLogo } from './ui/logo.ts';
 import { createPanel } from './ui/panel.ts';
 import { createRules } from './ui/rulesPanel.ts';
 import { createSearchBox } from './ui/searchBox.ts';
+import { sourceNotes } from './ui/sources.ts';
 import { createSpotList } from './ui/spotList.ts';
 
 const mapEl = document.getElementById('map')!;
@@ -36,10 +38,11 @@ update.setAttribute('role', 'status');
 const notices = el('div', { id: 'notices' }, update);
 mapEl.append(notices);
 
-function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFile | null]>) {
+function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[], ServicesFile | null, NormalsFile]>) {
   let land: LandIndex | undefined; // undefined until the details have loaded; the map is already usable
   let spots: PlacedSpot[] = [];
   let services: ServicesFile | null = null;
+  let normals: NormalsFile = [];
   let online = new AbortController(); // for the questions about the place being shown
   let latest = 0;
   const panel = createPanel(document.getElementById('panel')!, clear);
@@ -62,7 +65,7 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
     const { nearestBlm, nearestOpen } = report;
     const target = (nearestBlm && !(nearestOpen && nearestOpen.miles < nearestBlm.miles) ? nearestBlm : nearestOpen)?.point ?? null;
     setNearestLine(lngLat, target);
-    panel.show(renderInfo(report, lngLat, { onShowBoth: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot)));
+    panel.show(renderInfo(report, lngLat, { onShowBoth: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot, normals)));
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -89,15 +92,16 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
   onMove(hover.hide);
 
   const rules = createRules();
-  const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(builtAt, hover.setEnabled), ...rules);
+  const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(dates, hover.setEnabled), ...rules);
   let legend = createLegend(false);
   mapEl.append(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true)), toolbar), legend);
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
   addEventListener('hashchange', selectFromHash);
 
-  const ready = details.then(([index, saved, found]) => {
+  const ready = details.then(([index, saved, found, typical]) => {
     land = new LandIndex(index);
     services = found;
+    normals = typical;
     if (services) showServices(services);
     spots = placeSpots(saved, land);
     if (!spots.length) return;
@@ -108,20 +112,25 @@ function start(builtAt: string, details: Promise<[IndexFile, Spot[], ServicesFil
     legend.replaceWith(withPins);
     legend = withPins;
   });
-  const missing = el('p', { className: 'notice', hidden: true, textContent: 'Some land colours or forest roads did not load. Check your connection, then move the map or reload.' });
+  const missing = el('div', { className: 'notice', hidden: true });
   missing.setAttribute('role', 'status');
   notices.append(missing);
-  onTrouble((failed) => { missing.hidden = !failed.has('land') && !failed.has('forest-roads'); });
+  onTrouble((failed) => {
+    const lines = sourceNotes(failed, dates);
+    missing.replaceChildren(...lines.map((line) => el('p', { textContent: line })));
+    missing.hidden = !lines.length;
+  });
 
   selectFromHash();
   return ready;
 }
 
 try {
-  const details = Promise.all([loadData<object>('index.json', 'low').then(unpack), loadSpots(), loadData<ServicesFile>('services.json', 'low').catch((error) => { console.error('Water and services:', error); return null; })]);
+  const details = Promise.all([loadData<object>('index.json', 'low').then(unpack), loadSpots(), loadData<ServicesFile>('services.json', 'low').catch((error) => { console.error('Water and services:', error); return null; }),
+    loadData<NormalsFile>('normals.json', 'low').catch((error) => { console.error('Typical weather:', error); return []; })]);
   details.catch(() => {}); // reported below, once the map is up
-  const [manifest] = await Promise.all([loadData<{ builtAt: string }>('manifest.json'), showLand()]);
-  await start(manifest.builtAt, details);
+  const [manifest] = await Promise.all([loadData<{ builtAt: string; dates?: Record<string, string> }>('manifest.json'), showLand()]);
+  await start({ land: manifest.builtAt, ...manifest.dates }, details);
 } catch (error) {
   console.error(error);
   mapEl.append(el('p', { className: 'error', textContent: 'Could not load the land data. Check your connection and reload. If you run this yourself, see "Refresh the land data" in the README.' }));

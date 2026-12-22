@@ -1,4 +1,5 @@
 import { elevation, forecast, nextNightAndDay, type Forecast, type Period } from '../online.ts';
+import { typical, type NormalsFile } from '../normals.ts';
 import type { LngLat, Spot } from '../types.ts';
 import { el, row } from './el.ts';
 import { icon, skyIcon, windTurn } from './icons.ts';
@@ -15,10 +16,23 @@ export function forecastAge({ updated, fetched }: Forecast, now: number): string
 
 const noForecast = () => (navigator.onLine ? 'Forecast unavailable' : 'Forecast unavailable offline');
 
-/** Tonight and tomorrow side by side, then how old the forecast is. */
-export function weather(found: Forecast | null, now = Date.now()): HTMLElement[] {
+/** What the month is usually like, for when there is no forecast to show: labelled so that nobody takes it for one. */
+function usual(normals: NormalsFile, lngLat: LngLat, now: number): HTMLElement[] {
+  const found = typical(normals, lngLat, new Date(now));
+  if (!found) return [el('p', { className: 'small', textContent: noForecast() })];
+  const column = (when: string, what: string, degrees: number) => el('div', {}, el('b', { textContent: when }),
+    el('p', { className: 'temperature' }, el('span', { textContent: `${degrees}°F` }), ' ', el('small', { textContent: what })));
+  return [
+    el('div', {}, el('p', { className: 'typical', textContent: `Typical for ${found.month}, not a forecast` }),
+      el('div', { className: 'days usual' }, column('Nights', 'low', found.low), column('Days', 'high', found.high))),
+    el('p', { className: 'small', textContent: `${noForecast()}. Averages for 1991–2020 at ${found.station}, ${found.miles < 1 ? 'under a mile' : `${Math.round(found.miles)} mi`} away, at ${formatFeet(found.feet)}. Higher ground is colder.` }),
+  ];
+}
+
+/** Tonight and tomorrow side by side, then how old the forecast is. Without a forecast, or once all of its days have passed, what the month is usually like. */
+export function weather(found: Forecast | null, now = Date.now(), normals: NormalsFile = [], lngLat: LngLat = [0, 0]): HTMLElement[] {
   const next = found && nextNightAndDay(found, now);
-  if (!next) return [el('p', { className: 'small', textContent: noForecast() })];
+  if (!next) return usual(normals, lngLat, now);
   const column = (when: string, what: string, { day, temperature, wind, rain, sky = '' }: Period) => {
     const picture = skyIcon(sky, day);
     const turn = windTurn(wind.split(' ').at(-1)!);
@@ -36,15 +50,15 @@ export function weather(found: Forecast | null, now = Date.now()): HTMLElement[]
 }
 
 /** Weather and elevation, which fill themselves in as the answers arrive. A saved spot brings its own elevation, so it works offline. */
-export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot): HTMLElement {
+export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot, normals: NormalsFile = []): HTMLElement {
   const height = el('div', {}, row('peak', 'Elevation', '', '…'));
-  const showHeight = (feet: number | null) => height.replaceChildren(...(feet === null ? [] : [row('peak', 'Elevation', '', formatFeet(feet))]));
+  const showHeight = (feet: number | null) => height.replaceChildren(row('peak', 'Elevation', '', feet === null ? 'unavailable' : formatFeet(feet)));
   if (spot?.elevation !== undefined) showHeight(spot.elevation); else elevation(lngLat, signal).then(showHeight);
   const live = el('section', { className: 'live' });
   const show = (sky: HTMLElement, age: HTMLElement | '' = '') => live.replaceChildren(el('h3', { textContent: 'Weather' }), sky, height, age);
   show(el('p', { className: 'days small', textContent: 'Loading the forecast…' }));
   forecast(lngLat, signal).then((found) => {
-    const [sky, age] = weather(found);
+    const [sky, age] = weather(found, Date.now(), normals, lngLat);
     if (!signal.aborted) show(sky, age);
   });
   return live;

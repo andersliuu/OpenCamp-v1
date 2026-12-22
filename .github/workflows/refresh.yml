@@ -1,0 +1,72 @@
+# Refreshes the data once a month, source by source, and publishes it only if no land became more permissive.
+# See "Snapshots" in the README. Scheduled runs stop after 60 days without activity in a public repository;
+# each run pushes to gh-pages, which counts as activity, and the app's Layers menu says when the data is over 60 days old.
+name: Refresh the data
+on:
+  schedule:
+    - cron: '17 10 3 * *' # the 3rd of each month, 10:17 UTC
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: Publish even though land became more permissive (only after reading the comparison in the issue)
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency: refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: write # the snapshot release and the gh-pages branch
+      issues: write # a refused refresh, and rules to recheck
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tippecanoe osmium-tool
+          curl -sSL -o pmtiles.tar.gz https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+          echo '3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  pmtiles.tar.gz' | sha256sum -c
+          sudo tar -xzf pmtiles.tar.gz -C /usr/local/bin pmtiles
+          npm ci
+          gh auth setup-git
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Start from the last good data
+        run: node scripts/snapshot.ts restore latest
+      - name: Refresh each source and check the result
+        id: refresh
+        env:
+          ACCEPT: ${{ inputs.accept && '--accept' || '' }}
+        run: |
+          code=0; node scripts/refresh.ts $ACCEPT || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat data/build/refresh-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          [ "$code" = 0 ] || [ "$code" = 2 ]
+      - name: Save the snapshot and publish
+        if: steps.refresh.outputs.code == '0'
+        run: |
+          node scripts/snapshot.ts save
+          sh scripts/publish.sh --force
+      - name: Open an issue when the refresh was refused or broke
+        if: failure() || steps.refresh.outputs.code == '2'
+        run: |
+          [ -f data/build/refresh-report.md ] || echo "The refresh stopped before it could report. See the run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > data/build/refresh-report.md
+          gh issue create --title "Data refresh not published ($(date -u +%Y-%m-%d))" --body-file data/build/refresh-report.md
+      - name: Rules to recheck
+        if: always()
+        run: |
+          mkdir -p data/build
+          if ! node scripts/watch-rules.ts > data/build/rules.md; then
+            title="Rules to recheck ($(date -u +%Y-%m))"
+            [ -n "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[].number')" ] || gh issue create --title "$title" --body-file data/build/rules.md
+          fi
