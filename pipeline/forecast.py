@@ -123,7 +123,8 @@ def read_ground(path):
     for what, _, _, message in messages(path):
         if what == GROUND[1]:
             get = lambda key: ec.codes_get(message, key)
-            if get('gridType') != 'lambert' or get('iScansNegatively') or not get('jScansPositively'):
+            # The last: every other row stored back to front, as NOAA's blend has it. eccodes doesn't turn those, and half the state would get another place's weather.
+            if get('gridType') != 'lambert' or get('iScansNegatively') or not get('jScansPositively') or get('alternativeRowScanning'):
                 raise Refused('the grid is not the one this was written for')
             grid = {
                 'ni': get('Nx'), 'nj': get('Ny'), 'lat': get('latitudeOfFirstGridPointInDegrees'), 'lng': get('longitudeOfFirstGridPointInDegrees') - 360,

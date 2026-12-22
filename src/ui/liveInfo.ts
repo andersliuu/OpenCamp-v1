@@ -3,7 +3,7 @@ import type { PointForecast, Spell } from '../hrrr.ts';
 import { elevation, forecast, type Forecast } from '../online.ts';
 import { typical, type NormalsFile } from '../normals.ts';
 import type { LngLat, Spot } from '../types.ts';
-import { columns, comingSteps, dayName, heightNote, hourName, hrrrAge, pacificHour, skyWords, smokeWords, span, valleyNote, warnings, wet, ZONE, type Column } from '../weather.ts';
+import { answers, columns, comingSteps, dayName, heightNote, hourName, hrrrAge, pacificHour, skyWords, smokeWords, span, valleyNote, warnings, wet, ZONE, type Column } from '../weather.ts';
 import { el, row } from './el.ts';
 import { icon, POINTS, skyIcon, windTurn } from './icons.ts';
 
@@ -63,11 +63,10 @@ function dayColumn(c: Column, normals: NormalsFile, lngLat: LngLat, now: number)
       el('p', {}, windIcon(wind.split(' ').at(-1)!), ` ${wind.replace(' to ', '–')}`),
       ...(rain === null ? [] : [el('p', {}, icon('drop', 'Chance of rain or snow:'), ` ${rain}%`)]));
   }
-  const { half, chance } = c, sky = skyWords(half, !c.night), from = compass(half.from), falls = wet(half), smoke = smokeWords(half.smoke);
+  const { half } = c, sky = skyWords(half, !c.night), from = compass(half.from), falls = wet(half), smoke = smokeWords(half.smoke);
   return el('div', { title: sky }, title, temperature(c.night ? half.low : half.high, what, sky, !c.night),
     el('p', {}, windIcon(from), ' ', el('span', { textContent: `${half.wind}${gusts(half)} mph ${from}` })),
-    // HRRR has the amount, the Weather Service the chance. Neither is made from the other.
-    ...(falls || chance !== null ? [el('p', {}, icon('drop', falls ? 'Rain or snow:' : 'Chance of rain or snow:'), ' ', el('span', { textContent: [falls, ...(chance === null ? [] : [falls ? `${chance}% chance` : `${chance}%`])].filter(Boolean).join(', ') }))] : []),
+    ...(falls ? [el('p', {}, icon('drop', 'Rain or snow:'), ' ', el('span', { textContent: falls }))] : []),
     ...(smoke ? [el('p', {}, icon('smoke'), ' ', el('span', { textContent: `${smoke[0].toUpperCase()}${smoke.slice(1)}` }))] : []));
 }
 
@@ -77,12 +76,13 @@ export function weather(nws: Forecast | null, now = Date.now(), normals: Normals
   if (cols.every((c) => c.source === 'typical')) return usual(normals, lngLat, now);
   const alerts = warnings(cols, hrrr, now);
   const [night, day] = cols, mixed = night.source !== day.source;
+  // A warning that the columns' own source doesn't have needs a name and an age too.
+  const added = hrrr && cols.every((c) => c.source !== 'hrrr') && alerts.join() !== warnings(cols, null, now).join() ? hrrrAge(hrrr, now) : null;
   const age = (c: Column) => {
     const lead = mixed ? `${c.when}: ` : '';
     if (c.source === 'hrrr') {
       const { text, old } = hrrrAge(hrrr!, now);
-      const chance = cols.some((other) => other.source === 'hrrr' && other.chance !== null) ? ' Chance of rain: NWS.' : '';
-      return [el('span', { className: old ? 'ended' : '', textContent: `${lead}${text}` }), chance && `.${chance}`];
+      return [el('span', { className: old ? 'ended' : '', textContent: `${lead}${text}` })];
     }
     if (c.source === 'nws') return [`${lead}${forecastAge(nws!, now)}`];
     const found = typical(normals, lngLat, new Date(now));
@@ -90,7 +90,8 @@ export function weather(nws: Forecast | null, now = Date.now(), normals: Normals
   };
   return [
     el('div', {}, ...(alerts.length ? [el('p', { className: 'alert', textContent: `${alerts.join('. ')}.` })] : []), el('div', { className: 'days' }, ...cols.map((c) => dayColumn(c, normals, lngLat, now)))),
-    el('div', { className: 'small' }, ...(mixed ? cols : [night]).flatMap((c) => [el('p', {}, ...age(c)), ' '])),
+    el('div', { className: 'small' }, ...(mixed ? cols : [night]).flatMap((c) => [el('p', {}, ...age(c)), ' ']),
+      ...(added ? [el('p', { className: added.old ? 'ended' : '', textContent: `Warnings also use the ${added.text}` })] : [])),
   ];
 }
 
@@ -118,7 +119,7 @@ export function coming(hrrr: PointForecast, now = Date.now()): HTMLDetailsElemen
 }
 
 const REDRAW = 5 * 60_000; // ms
-const PATIENCE = 4000; // ms for the forecast file to load before the Weather Service answers alone
+const PATIENCE = 4000; // ms for the Weather Service to answer before HRRR is shown, and for the forecast file to load when neither is there
 
 /** Weather and elevation, which fill themselves in as the answers arrive. A saved spot brings its own elevation, so it works offline. */
 export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot, normals: NormalsFile = [], forecasts?: Forecasts): HTMLElement {
@@ -127,25 +128,33 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
   const live = el('section', { className: 'live' }, el('h3', { textContent: 'Weather and elevation' }), sky, height, higher, age, more);
 
   let nws: Forecast | null | undefined; // undefined until it has answered
-  let feet: number | null = null, waited = !forecasts;
+  let feet: number | null = null, loaded = !forecasts, late = false;
+  const about = el('p', { className: 'small' }); // over the next 48 hours, which can differ from the Weather Service's tonight
   const place = () => forecasts?.current()?.at(lngLat) ?? null;
   const show = () => {
     if (signal.aborted) return;
-    const hrrr = place(), now = Date.now();
-    // Wait for the file rather than show one source and swap it for the other a moment later.
-    if (hrrr ? !hrrr.steps.some((s) => s.end > now) && nws === undefined : nws === undefined || !waited) return;
+    const hrrr = place(), now = Date.now(), first = answers(nws, now);
+    if (hrrr) {
+      const { text, old } = hrrrAge(hrrr, now);
+      about.className = old ? 'small ended' : 'small';
+      about.textContent = [`${text}.`, ...(first ? [heightNote(feet, hrrr.ground), valleyNote(feet ?? hrrr.ground, 'hrrr')] : [])].filter(Boolean).join(' '); // else they stand above
+    }
+    // Wait a moment rather than show one source and swap it for the other: first for the Weather Service, then for the file.
+    if (!first && (nws === undefined ? !late || !hrrr?.steps.some((s) => s.end > now) : !hrrr && !loaded)) return;
     const [top, small] = weather(nws ?? null, now, normals, lngLat, hrrr);
     sky.replaceChildren(top);
     age.replaceChildren(small ?? '');
-    const uses = hrrr ? columns(hrrr, nws ?? null, now).filter((c) => c.source === 'hrrr') : [];
-    higher.textContent = uses.length ? [heightNote(feet, hrrr!.ground), uses.some((c) => c.night) ? valleyNote(hrrr!.ground) : ''].filter(Boolean).join(' ') : '';
+    const cols = columns(hrrr, nws ?? null, now), [{ source }] = cols;
+    higher.textContent = [cols.some((c) => c.source === 'hrrr') ? heightNote(feet, hrrr!.ground) : '', source === 'typical' ? '' : valleyNote(feet ?? hrrr?.ground ?? 0, source)].filter(Boolean).join(' ');
     higher.hidden = !higher.textContent;
   };
   const showSteps = () => {
-    const hrrr = place(), open = more.querySelector('details')?.open ?? false;
+    const hrrr = place(), old = more.querySelector('details');
     const list = hrrr && coming(hrrr);
-    if (list) list.open = open;
-    if ((list?.textContent ?? '') !== more.textContent) more.replaceChildren(list ?? ''); // someone may be reading it
+    const same = (['summary', 'table'] as const).every((part) => old?.querySelector(part)?.textContent === list?.querySelector(part)?.textContent);
+    if (same) return; // someone may be reading it
+    if (list) { list.open = old?.open ?? false; list.querySelector('summary')!.after(about); }
+    more.replaceChildren(list ?? '');
   };
   const showHeight = (found: number | null) => {
     feet = found;
@@ -158,9 +167,8 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
   if (spot?.elevation !== undefined) showHeight(spot.elevation); else elevation(lngLat, signal).then(showHeight);
   forecast(lngLat, signal).then((found) => { nws = found; show(); });
   if (forecasts) {
-    const settled = () => { waited = true; show(); };
-    forecasts.ready.then(settled);
-    const timer = setTimeout(settled, PATIENCE);
+    forecasts.ready.then(() => { loaded = true; show(); });
+    const timer = setTimeout(() => { loaded = late = true; show(); }, PATIENCE);
     signal.addEventListener('abort', () => clearTimeout(timer));
     forecasts.onNew(() => { show(); showSteps(); }, signal);
   }

@@ -202,6 +202,7 @@ dialog .close { position: sticky; top: 0; float: right; margin: -8px -12px 0 8px
 .coming summary .small { margin: 0; font-weight: 400; }
 .coming summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 4px auto; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .coming[open] summary::after { margin-bottom: -4px; transform: rotate(225deg); }
+.coming > .small { margin: 0 0 8px; }
 .coming table { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; border-collapse: collapse; }
 .coming th, .coming td { padding: 4px 8px 4px 0; font-weight: 400; text-align: left; vertical-align: top; white-space: nowrap; }
 .coming td:last-child, .coming th:last-child { width: 100%; padding-right: 0; white-space: normal; }

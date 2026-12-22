@@ -232,7 +232,37 @@ Renew the pinned packages: `uv pip compile --generate-hashes --python-version 3.
 | Mountains | 9.0°F | +6.6 | 2.7°F | −2.6 | 2.7 mph | −0.7 |
 | Lowlands | 3.1°F | +1.4 | 1.8°F | −0.3 | 1.9 mph | −1.1 |
 
-The mountain lows are wrong in valleys, where cold air settles on clear, calm nights: Big Bear, Mammoth, Bishop, Truckee and South Lake Tahoe were on average 9 to 14°F too warm. Stations on ridges (Sandberg, Blue Canyon) were within 3°F. It was one calm December week, so a stormy or summer week can differ. Nothing is corrected; the panel says "Mountain valleys can be 10°F or more colder at night than this" where the model's ground is at 4,000 ft or more.
+The mountain lows are wrong in valleys, where cold air settles on clear, calm nights. Stations on ridges (Sandberg, Blue Canyon) were within 3°F.
+
+**Which source gives tonight and tomorrow.** The same week, stations and hours for three sources: HRRR, NOAA's National Blend of Models (NBM, core, hourly 2 m temperature, nearest of its 2.5 km cells), and the Weather Service's own grids as last issued before each run, at 11:46 UTC (NOAA's archive, `noaa-ndfd-pds`; they were not found at Iowa State, which limited the requests). There are 70 mountain nights and 68 lowland ones. A plus means too warm.
+
+| | HRRR | NBM | Weather Service |
+|---|---|---|---|
+| Mountain lows, usual error | 9.0°F | 7.9°F | **6.0°F** |
+| Mountain lows, lean | +6.6 | +6.0 | **+1.7** |
+| Lowland lows, usual error | 3.1°F | 3.1°F | **2.0°F** |
+| Lowland lows, lean | +1.4 | +2.8 | **+0.1** |
+| Mountain highs, usual error (lean) | 2.7°F (−2.6) | 2.6°F (−2.1) | **2.0°F** (−0.2) |
+| Lowland highs, usual error (lean) | 1.8°F (−0.3) | 1.7°F (−0.8) | **1.1°F** (−0.4) |
+| Freezing nights it missed, of 52 | 21 | 22 | **3** |
+| Freezing nights it called wrongly, of 86 | 0 | 2 | 8 |
+
+| Average miss of the low | HRRR | NBM | Weather Service |
+|---|---|---|---|
+| Big Bear | +13.6°F | +9.6°F | +5.0°F |
+| Mammoth | +10.7°F | +12.0°F | +7.0°F |
+| Bishop | +10.0°F | +10.9°F | +5.0°F |
+| Truckee | +9.3°F | +7.8°F | +5.0°F |
+| South Lake Tahoe | +9.3°F | +6.8°F | +3.3°F |
+| Nights 10°F or more too warm, of these 35 | 77% | 63% | 26% |
+
+- NBM was to replace HRRR's temperatures if its mountain lows were at least 3°F closer. They are 1.1°F closer. Its separate overnight minimum (`TMIN`, 4 PM to 4 AM) is 2.0°F closer: 7.0°F, +3.0. So NBM is not used.
+- The Weather Service's low is for 7 PM to 8 AM, and ours for 6 PM to 6 AM. Scored over its own hours, its mountain lows are still 6.0°F out.
+- So the Weather Service gives tonight and tomorrow whole while its answer is at most 12 hours old. Otherwise HRRR does. "Next 48 hours" is always HRRR, with its age and notes above it. HRRR's gusts and smoke still give warnings beside the Weather Service, which has neither in its day and night summary.
+- The panel says "Mountain valleys are often 10°F or more colder at night than this" of HRRR and "can be" of the Weather Service, from 4,000 ft. Away from the five valleys, at 4,000 ft or more, it happened on 1 night of 21 with HRRR and on none with the Weather Service. The app does not know which places are such valleys.
+- Nothing is corrected. It was one calm December week, so a stormy or summer week can differ.
+
+**If NBM is tried again:** it stores every other row from east to west (`alternativeRowScanning`), as the Weather Service's grids do. eccodes gives the numbers in that order but the coordinates in the usual one, so half the cells get another place's weather, and the result still looks plausible. HRRR doesn't do this; the pipeline refuses a run whose grid does. NBM's files hold no ground height. NOAA's analysis on the same grid has one (`noaa-urma-pds`, `HGT:surface`).
 
 ## Readable names (2026-12-22)
 

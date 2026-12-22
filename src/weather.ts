@@ -9,18 +9,22 @@ export const ZONE = 'America/Los_Angeles'; // nights and days are California's, 
 /** Where a warning starts. The sources are in docs/data-notes.md. */
 export const WARN = { gust: 35, freezing: 32, snow: 0.1, smoke: 55.5 }; // mph, °F, inches, µg/m³
 const HAZE = 10, SMOKY = 35.5, VERY_THICK = 125.5;
-const FRESH_CHANCE = 12 * HOUR; // an older chance of rain is not put beside a newer forecast
+const FRESH_NWS = 12 * HOUR; // an older answer from the Weather Service gives way to HRRR
 export const LEAST_RAIN = 0.01, LEAST_SNOW = 0.1; // inches; less than this says nothing
 
-/** One column of the panel. All of it comes from one source, except the chance of rain, which only the Weather Service has. */
-export type Column = { night: boolean; when: string } & ({ source: 'hrrr'; half: HalfDay; chance: number | null } | { source: 'nws'; period: Period } | { source: 'typical' });
+/** One column of the panel. All of it comes from one source. */
+export type Column = { night: boolean; when: string } & ({ source: 'hrrr'; half: HalfDay } | { source: 'nws'; period: Period } | { source: 'typical' });
 
 /** 0 to 23 */
 export const pacificHour = (at: number) => Number(new Date(at).toLocaleString('en-US', { timeZone: ZONE, hour: 'numeric', hourCycle: 'h23' }));
 const pacificDate = (at: number) => new Date(at).toLocaleDateString('sv', { timeZone: ZONE });
 
-/** HRRR for the hours that matter, else the Weather Service, else what the month is usually like. Each column whole from one of them. */
+/** Whether the Weather Service gives tonight and tomorrow. Its lows were closer than HRRR's, most of all in the mountains: see docs/data-notes.md. */
+export const answers = (nws: Forecast | null | undefined, now: number) => !!nws && now - nws.fetched <= FRESH_NWS && !!nextNightAndDay(nws, now);
+
+/** The Weather Service, else HRRR for the hours that matter, else an older answer from the Weather Service, else what the month is usually like. */
 export function columns(hrrr: PointForecast | null, nws: Forecast | null, now: number): [Column, Column] {
+  if (answers(nws, now)) hrrr = null;
   // The night in progress or the next one, and the day after it.
   const night = hrrr?.halves.find((h) => h.kind === 'night' && h.end > now && h.start - now <= 13 * HOUR && h.since <= Math.max(now, h.start));
   const nextDay = night ?? hrrr?.halves.find((h) => h.kind === 'day' && h.start > now && h.start - now <= 24 * HOUR); // a day whose night is not covered
@@ -32,8 +36,7 @@ export function columns(hrrr: PointForecast | null, nws: Forecast | null, now: n
   const dayWord = pacificDate(started) === pacificDate(now) ? 'Today' : 'Tomorrow';
   const column = (half: HalfDay | undefined, period: Period | undefined, isNight: boolean): Column => {
     const when = isNight ? 'Tonight' : dayWord;
-    const same = half && period && Date.parse(period.end) > half.start && Date.parse(period.start) < half.end;
-    if (half) return { night: isNight, when, source: 'hrrr', half, chance: same && now - nws!.fetched <= FRESH_CHANCE ? period.rain : null };
+    if (half) return { night: isNight, when, source: 'hrrr', half };
     return period ? { night: isNight, when, source: 'nws', period } : { night: isNight, when, source: 'typical' };
   };
   return [column(night, other?.[0], true), column(day, other?.[1], false)];
@@ -64,13 +67,14 @@ export function skyWords({ rain, snow, cloud, sky }: Spell, day: boolean): strin
 
 interface Stretch { when: string; low: number | null; gust: number; wind?: number; snow: number; rain: number; sky: number; smoke: number }
 
-/** Things that change where you would camp, each with when. Empty on an ordinary night. */
+/** Things that change where you would camp, each with when. Empty on an ordinary night. HRRR adds today, and the gusts and smoke that the Weather Service's answer leaves out. */
 export function warnings(cols: Column[], hrrr: PointForecast | null, now: number): string[] {
   const stretches: Stretch[] = [];
   const tonight = cols[0];
-  // What is left of today before tonight starts, as far as HRRR answers for tonight too.
-  if (tonight.source === 'hrrr' && tonight.half.start > now) {
-    for (const s of hrrr?.steps ?? []) if (s.end > now && s.start < tonight.half.start) stretches.push({ when: 'today', ...s, wind: 0, low: null }); // in summer a step runs from 5 to 8 PM
+  // What is left of today before tonight starts.
+  const starts = tonight.source === 'hrrr' ? tonight.half.start : tonight.source === 'nws' ? Date.parse(tonight.period.start) : now;
+  if (starts > now) {
+    for (const s of hrrr?.steps ?? []) if (s.end > now && s.start < starts) stretches.push({ when: 'today', ...s, wind: 0, low: null }); // in summer a step runs from 5 to 8 PM
   }
   for (const c of cols) {
     const when = c.when.toLowerCase();
@@ -78,8 +82,9 @@ export function warnings(cols: Column[], hrrr: PointForecast | null, now: number
     if (c.source === 'nws') {
       // Its words, unless they only speak of a chance.
       const sure = (c.period.sky ?? '').toLowerCase().split(' then ').map((part) => part.replace(/(chance|isolated).*/, '')).join(' ');
+      const half = hrrr?.halves.find((h) => (h.kind === 'night') === c.night && h.start < Date.parse(c.period.end) && h.end > Date.parse(c.period.start) && h.since <= Math.max(now, h.start));
       const wind = Math.max(0, ...(c.period.wind.match(/\d+/g) ?? []).map(Number)); // it gives the wind, not the gusts
-      stretches.push({ when, low: c.night ? c.period.temperature : null, gust: 0, wind, smoke: 0, rain: 1,
+      stretches.push({ when, low: c.night ? c.period.temperature : null, gust: half?.gust ?? 0, wind, smoke: half?.smoke ?? 0, rain: 1,
         snow: /snow|blizzard/.test(sure) && !/flurr/.test(sure) ? NaN : 0, sky: (/thunder/.test(sure) ? LIGHTNING : 0) | (/heavy rain/.test(sure) ? HEAVY : 0) | (/freezing (rain|drizzle)|sleet/.test(sure) ? FREEZING : 0) });
     }
   }
@@ -108,8 +113,8 @@ export function heightNote(spot: number | null, ground: number): string {
   return `The forecast is for ground ${(Math.round(Math.abs(off) / 100) * 100).toLocaleString('en-US')} ft ${off > 0 ? 'lower. Expect it colder here.' : 'higher. Expect it warmer here.'}`;
 }
 
-/** Cold air settles in mountain valleys at night, and a 3 km grid is too coarse for it: see the week against weather stations in docs/data-notes.md. */
-export const valleyNote = (ground: number) => (ground >= 4000 ? 'Mountain valleys can be 10°F or more colder at night than this.' : '');
+/** Cold air settles in mountain valleys at night, and neither forecast sees all of it: the week against weather stations is in docs/data-notes.md. */
+export const valleyNote = (feet: number, source: 'hrrr' | 'nws') => (feet < 4000 ? '' : `Mountain valleys ${source === 'hrrr' ? 'are often' : 'can be'} 10°F or more colder at night than this.`);
 
 /** The steps that have not passed, by day. */
 export function comingSteps({ steps }: PointForecast, now: number): { day: string; steps: Spell[] }[] {

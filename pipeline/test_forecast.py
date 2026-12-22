@@ -100,6 +100,14 @@ class Refusals(unittest.TestCase):
             with self.assertRaisesRegex(f.Refused, '1 grid cells in California instead of 54770'):
                 f.make(utc(2026, 12, 22, 12), '.')
 
+    def test_a_grid_stored_another_way(self):
+        usual = {'gridType': 'lambert', 'iScansNegatively': 0, 'jScansPositively': 1, 'alternativeRowScanning': 0}
+        for changes in ({'gridType': 'regular_ll'}, {'jScansPositively': 0}, {'alternativeRowScanning': 1}):
+            eccodes = mock.Mock(codes_get=lambda _, key: {**usual, **changes}[key])
+            with mock.patch.dict(sys.modules, eccodes=eccodes), mock.patch.object(f, 'messages', return_value=[(f.GROUND[1], '', (0, 0), 1)]):
+                with self.assertRaisesRegex(f.Refused, 'not the one this was written for', msg=str(changes)):
+                    f.read_ground('')
+
     def fake(self, skip=lambda hour, name: False, made='202612221200'):
         """Stands in for reading GRIB files. The first hour's one-hour rain is there twice, as in NOAA's files, and the total since the start is always there."""
         def messages(hour):

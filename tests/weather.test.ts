@@ -17,11 +17,15 @@ const sources = (h: PointForecast | null, nws: Forecast | null, now: number) => 
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-test('HRRR answers for the hours it covers, then the Weather Service, then the typical month; each column whole from one source', async () => {
+test('the Weather Service answers, then HRRR for the hours it covers, then an older answer, then the typical month; each column whole from one source', async () => {
   const h = await made();
-  expect(sources(h, NWS, at('22T06:30'))).toEqual(['Tonight: hrrr', 'Tomorrow: hrrr']);
-  expect(sources(h, null, at('23T02:00'))).toEqual(['Tonight: hrrr', 'Today: hrrr']); // after midnight
-  expect(sources(h, NWS, at('23T06:30'))).toEqual(['Tonight: nws', 'Tomorrow: nws']); // its last night has passed, and the next is not whole
+  const asked = (now: number, hoursAgo = 0) => ({ ...NWS, fetched: now - hoursAgo * HOUR });
+  expect(sources(h, asked(at('22T06:30'), 12), at('22T06:30'))).toEqual(['Tonight: nws', 'Tomorrow: nws']);
+  expect(sources(h, asked(at('23T02:00')), at('23T02:00'))).toEqual(['Tonight: nws', 'Today: nws']); // after midnight
+  expect(sources(h, asked(at('22T06:30'), 13), at('22T06:30'))).toEqual(['Tonight: hrrr', 'Tomorrow: hrrr']);
+  expect(sources(h, { ...asked(at('22T06:30')), periods: [] }, at('22T06:30'))).toEqual(['Tonight: hrrr', 'Tomorrow: hrrr']);
+  expect(sources(h, null, at('23T02:00'))).toEqual(['Tonight: hrrr', 'Today: hrrr']);
+  expect(sources(h, NWS, at('23T06:30'))).toEqual(['Tonight: nws', 'Tomorrow: nws']); // 18 hours old, but HRRR's last night has passed, and the next is not whole
   expect(sources(h, null, at('23T06:30'))).toEqual(['Tonight: typical', 'Tomorrow: typical']);
   // The 10 AM run ends at 10 AM two days later: a second night, without the day after it.
   const later = await made(undefined, undefined, '2026-12-22T18:00Z');
@@ -37,14 +41,20 @@ test('a night that had begun counts only from the hours the run covers', async (
   expect(sources(h, null, at('21T21:00'))[0]).toBe('Tonight: typical'); // 9 PM: the hours up to 10 are missing
 });
 
-test('the chance of rain is the Weather Service\'s, beside HRRR\'s amount and named; without it, only the amount', async () => {
+test('online, tonight and tomorrow are the Weather Service\'s alone; without it, HRRR\'s, with amounts and no chance', async () => {
   const h = await made((kind) => (kind === 'day' ? { rain: 0.25, sky: RAIN } : { rain: 0.004, low: 40 }));
-  const both = weather(NWS, at('22T12:00'), [], PLACE, h);
-  expect(text(both)).toMatch(/^Tonight 40°F low 5, gusts 9 mph S 10%Tomorrow 50°F high 5, gusts 9 mph S 0\.25 in rain, 60% chance\|NOAA HRRR forecast from 4 AM today\. Chance of rain: NWS\. $/);
+  expect(text(weather(NWS, at('22T12:00'), [], PLACE, h))).toBe('Below freezing tonight (21°F).Tonight 21°F low 5–10 mph W 10%Tomorrow 52°F high 5–10 mph W 60%|NWS forecast, updated 12:00 PM ');
   const alone = weather(null, at('22T12:00'), [], PLACE, h);
-  expect(text(alone)).toMatch(/0\.25 in rain\|NOAA HRRR forecast from 4 AM today $/);
+  expect(text(alone)).toMatch(/^Tonight 40°F low 5, gusts 9 mph S(?! 0).*0\.25 in rain\|NOAA HRRR forecast from 4 AM today $/);
   expect(text(alone)).not.toContain('%');
-  expect(text(alone)).not.toMatch(/0\.00|0 in/);
+});
+
+test('beside the Weather Service, HRRR still warns of gusts, smoke and what is left of today, and is named; its lows, rain and snow are left out', async () => {
+  const now = at('22T12:00'), said = (h: PointForecast) => weather(NWS, now, [], PLACE, h);
+  const windy = await made((kind) => (kind === 'night' ? { low: 2, gust: 52, snow: 3, sky: SNOW } : { smoke: 130 }), (k) => (k === 3 ? { rain: 0.2, sky: RAIN | LIGHTNING } : {}));
+  expect(warnings(columns(windy, NWS, now), windy, now)).toEqual(['Thunderstorms today', 'Gusts up to 52 mph tonight', 'Very thick smoke tomorrow', 'Below freezing tonight (21°F)']);
+  expect(text(said(windy))).toMatch(/NWS forecast, updated 12:00 PM Warnings also use the NOAA HRRR forecast from 4 AM today$/);
+  expect(text(said(await made(() => ({ low: 2 }))))).not.toContain('HRRR'); // nothing of it shows
 });
 
 test('when the columns come from two sources, each says which', async () => {
@@ -108,27 +118,63 @@ test('words for amounts, smoke, hours and height', () => {
     .toEqual(['The forecast is for ground 1,400 ft lower. Expect it colder here.', 'The forecast is for ground 1,600 ft higher. Expect it warmer here.', '', '']);
 });
 
-test('offline at a place never opened before, the panel has a full forecast; a late answer from the Weather Service leaves an open list open', async () => {
-  vi.useFakeTimers({ now: at('22T12:00'), toFake: ['Date'] });
-  localStorage.clear();
+/** A Weather Service whose answer comes when it is told to, and nothing else on the network. */
+function lateAnswer(): () => void {
   let answer: (r: Response) => void = () => {};
   vi.stubGlobal('fetch', vi.fn((url: string) => (url.includes('/points/') ? new Promise<Response>((resolve) => { answer = resolve; }) : url.includes('/grid') ? Promise.resolve(Response.json({ properties: { updateTime: '2026-12-22T20:00:00Z', periods: NWS.periods.map((p) => ({ startTime: p.start, endTime: p.end, isDaytime: p.day, temperature: p.temperature, windSpeed: '5 mph', windDirection: 'W', probabilityOfPrecipitation: { value: p.rain }, shortForecast: 'Clear' })) } })) : Promise.reject(new TypeError('Failed to fetch')))));
+  return () => answer(Response.json({ properties: { forecast: 'https://api.weather.gov/grid' } }));
+}
+const SPOT = { name: 'A', lists: [], note: '', lngLat: PLACE, url: '', found: 'pin' as const, elevation: 8000 };
+
+test('when the Weather Service is slow, HRRR shows after 4 seconds; the late answer takes over tonight and leaves an open list open', async () => {
+  vi.useFakeTimers({ now: at('22T12:00') });
+  const answer = lateAnswer(), stop = new AbortController();
   const file = await Hrrr.read(pack(RUN, { half: () => ({ low: 40 }) }));
-  const live = createLiveInfo(PLACE, new AbortController().signal, { name: 'A', lists: [], note: '', lngLat: PLACE, url: '', found: 'pin', elevation: 8000 }, [], { ready: Promise.resolve(), current: () => file, onNew: () => {} });
-  expect(live.textContent).toMatch(/^Weather and elevationTonight 40°F low.*Tomorrow 50°F high.*Elevation 8,000 ftThe forecast is for ground 4,700 ft lower\. Expect it colder here\.NOAA HRRR forecast from 4 AM today Next 48 hours/);
+  const live = createLiveInfo(PLACE, stop.signal, SPOT, [], { ready: Promise.resolve(), current: () => file, onNew: () => {} });
+  await vi.advanceTimersByTimeAsync(3900);
+  expect(live.textContent).toMatch(/^Weather and elevationLoading the forecast….*Next 48 hours/); // no number that is swapped a moment later
+  await vi.advanceTimersByTimeAsync(200);
+  const often = 'Mountain valleys are often 10°F or more colder at night than this.', lower = 'The forecast is for ground 4,700 ft lower. Expect it colder here.';
+  expect(live.textContent).toMatch(/^Weather and elevationTonight 40°F low.*Tomorrow 50°F high.*Elevation 8,000 ft/);
+  expect(live.textContent).toContain(`${lower} ${often}NOAA HRRR forecast from 4 AM today Next 48 hours`);
+  expect(live.querySelector('details > .small')!.textContent).toBe('NOAA HRRR forecast from 4 AM today.');
   live.querySelector('details')!.open = true;
   const row = live.querySelector('tbody tr');
-  answer(Response.json({ properties: { forecast: 'https://api.weather.gov/grid' } }));
-  await vi.waitFor(() => expect(live.textContent).toContain('10%'));
+  answer();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(live.textContent).toMatch(/Tonight 21°F low.*10%.*Mountain valleys can be 10°F or more colder at night than this\.NWS forecast, updated/);
+  expect(live.querySelector('details > .small')!.textContent).toBe(`NOAA HRRR forecast from 4 AM today. ${lower} ${often}`); // its nights differ from the one above
   expect(live.querySelector('details')!.open).toBe(true);
   expect(live.querySelector('tbody tr')).toBe(row);
+  stop.abort();
+});
+
+test('the Weather Service\'s answer does not wait for the forecast file', async () => {
+  vi.useFakeTimers({ now: at('22T12:00') });
+  const answer = lateAnswer(), stop = new AbortController();
+  const live = createLiveInfo(PLACE, stop.signal, SPOT, [], { ready: new Promise(() => {}), current: () => null, onNew: () => {} });
+  answer();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(live.textContent).toMatch(/Tonight 21°F low/);
+  stop.abort();
+});
+
+test('offline at a place never opened before, the panel has a full forecast at once', async () => {
+  vi.useFakeTimers({ now: at('22T12:00') });
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+  const file = await Hrrr.read(pack(RUN, { half: () => ({ low: 40 }) })), stop = new AbortController();
+  const live = createLiveInfo(PLACE, stop.signal, undefined, [], { ready: Promise.resolve(), current: () => file, onNew: () => {} });
+  await vi.advanceTimersByTimeAsync(100);
+  expect(live.textContent).toMatch(/Tonight 40°F low.*Tomorrow 50°F high.*NOAA HRRR forecast from 4 AM today Next 48 hours/);
+  stop.abort();
 });
 
 beforeEach(() => localStorage.clear());
 
-test('mountain valleys: said from 4,000 ft, where the model was too warm at night', () => {
-  expect(valleyNote(3999)).toBe('');
-  expect(valleyNote(6200)).toBe('Mountain valleys can be 10°F or more colder at night than this.');
+test('mountain valleys: said from 4,000 ft, more strongly of HRRR, which was too warm there far more often', () => {
+  expect([valleyNote(3999, 'hrrr'), valleyNote(3999, 'nws')]).toEqual(['', '']);
+  expect(valleyNote(6200, 'hrrr')).toBe('Mountain valleys are often 10°F or more colder at night than this.');
+  expect(valleyNote(6200, 'nws')).toBe('Mountain valleys can be 10°F or more colder at night than this.');
 });
 
 test('in summer, the hour before 6 PM counts for the warnings too', async () => {
@@ -144,13 +190,6 @@ test('from the Weather Service, a chance of something is no warning, and strong 
   expect(said('Chance Rain then Snow')).toEqual(['Snow tonight and tomorrow']);
   expect(said('Showers And Thunderstorms')).toEqual(['Thunderstorms tonight and tomorrow']);
   expect(said('Clear', '40 to 50 mph W')).toEqual(['Wind up to 50 mph tonight and tomorrow']);
-});
-
-test('an old chance of rain is not put beside a new forecast', async () => {
-  const hrrr = await made(), now = at('22T20:00');
-  const chances = (fetched: number) => columns(hrrr, { ...NWS, fetched }, now).map((c) => c.source === 'hrrr' && c.chance);
-  expect(chances(now - 2 * HOUR)).toEqual([10, 60]);
-  expect(chances(now - 13 * HOUR)).toEqual([null, null]);
 });
 
 test('a panel left open overnight moves on to the next night by itself', async () => {
