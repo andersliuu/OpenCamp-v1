@@ -1,3 +1,4 @@
+import '@fontsource/overpass/latin-700.css';
 import '@fontsource/public-sans/latin-400.css';
 import '@fontsource/public-sans/latin-600.css';
 import './colours.css';

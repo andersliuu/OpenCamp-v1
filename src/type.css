@@ -1,5 +1,5 @@
-/* One typeface for everything. */
-:root { --text: 'Public Sans', system-ui, sans-serif; --sign: var(--text); font: 15px/1.45 var(--text); }
-h2 { font: 600 18px/1.3 var(--sign); }
-.answer h2 { font-size: 22px; line-height: 1.2; }
-#hover .answer strong { font: 600 15px/1.25 var(--sign); }
+/* Overpass, from US highway sign lettering, for the answer and window titles only. Public Sans for everything else. */
+:root { --text: 'Public Sans', system-ui, sans-serif; --sign: Overpass, 'Public Sans', system-ui, sans-serif; font: 15px/1.45 var(--text); }
+h2 { font: 700 18px/1.3 var(--sign); }
+.answer h2 { font-size: 26px; line-height: 1.15; }
+#hover .answer strong { font: 700 16px/1.25 var(--sign); }
