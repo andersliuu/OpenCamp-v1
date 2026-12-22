@@ -107,6 +107,7 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 - A saved spot found by name can be up to 2 km off. Check it before relying on its colour.
 - Military land comes from BLM's ownership data, which still includes some closed bases and scattered parcels around Fort Irwin. Army Corps of Engineers lakes are left out because they are open to the public.
 - Water and services come from OpenStreetMap volunteers. Some are missing, seasonal or gone; do not rely on a single tap. Only places in California are included, so near the border something closer may be in the next state.
+- The forecast is a 3 km model. In mountain valleys its overnight lows were usually about 9°F too warm in a week of checks; the panel says so from 4,000 ft. It is not corrected. On the coast the nearest point of the model can lie in the sea, which is milder than the land.
 - California only.
 
 ## Snapshots: what the map shows when a source stops
@@ -120,7 +121,7 @@ The app keeps a copy of everything it draws on, so that it still shows something
 | USGS road lines | Main roads from OpenStreetMap |
 | USGS imagery | The topo map |
 | "Other public land" | Not shown |
-| Weather | The last forecast for that place, with its age. Without one, or once its days have passed: the typical low and high for the month at the nearest NOAA station, marked "not a forecast" |
+| Weather | The 48-hour HRRR forecast kept on the device, for any place in California, with its age. Once its hours have passed: the last National Weather Service forecast for that place. Without either: the typical low and high for the month at the nearest NOAA station, marked "not a forecast" |
 | Elevation | The answer already received for that spot, otherwise "unavailable" |
 | Online place search | The saved place names |
 
@@ -141,6 +142,16 @@ node scripts/snapshot.ts restore 2026-12-22           # copy it into this folder
 ```
 
 `npm run publish:site` without `--snapshot` uses the newest snapshot, so publishing new code never puts older data back. To publish data you refreshed by hand, save it first with `node scripts/snapshot.ts save`.
+
+## The forecast
+
+`.github/workflows/forecast.yml` runs four times a day, a little over two hours after each long run of NOAA's HRRR model. It downloads 48 hours, cuts out California and packs them into one file of about 2.4 MB, `hrrr.bin.gz` on the `forecast` branch. That branch is meant to hold a single commit, which each run replaces. The app reads the file from there and keeps it for offline use.
+
+- The job that runs Python and its packages can only read. A second job, which can write, checks the file with the app's own reader (`scripts/forecast.ts`) before it publishes it.
+- NOAA being late, or a run with something missing, ends green and leaves the last good forecast in place. If the live forecast is over 24 hours old, an issue is opened; it closes by itself.
+- The packages are pinned with their hashes in `pipeline/forecast/requirements.txt`. To renew them, change `requirements.in` and run the `uv pip compile` line at the top of `docs/data-notes.md`, "The forecast".
+
+To look at one by hand: `python pipeline/forecast.py out.bin.gz`, then `node scripts/forecast.ts check out.bin.gz`. What was measured, and the format, are in `docs/data-notes.md`.
 
 ## Publish the live map
 
@@ -165,7 +176,8 @@ If the live site sends empty or damaged files although nothing changed, deploy i
 | Place names, background maps, the saved copy of the topo map, roads, elevation | [US Geological Survey, The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map). Map services and data available from U.S. Geological Survey, National Geospatial Program. | Public domain, no restrictions ([terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map), read 2026-12-21) |
 | BLM routes | [BLM Ground Transportation Linear Features](https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer), public display layers 0 and 1 | Public domain (US government) |
 | Water and services, the saved main roads and town names, online place search | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), extract by [Geofabrik](https://download.geofabrik.de/) | ODbL 1.0 |
-| Weather | [National Weather Service](https://www.weather.gov/documentation/services-web-api) | Public domain (US government) |
+| Weather, 48 hours | [NOAA High-Resolution Rapid Refresh (HRRR)](https://registry.opendata.aws/noaa-hrrr-pds/), downloaded with [Herbie](https://github.com/blaylockbk/Herbie) (Brian Blaylock, MIT, [doi 10.5281/zenodo.4567540](https://doi.org/10.5281/zenodo.4567540)) | Public domain (US government) |
+| Weather, chance of rain, and when HRRR has no answer | [National Weather Service](https://www.weather.gov/documentation/services-web-api) | Public domain (US government) |
 | Typical temperatures | [NOAA NCEI, U.S. Climate Normals 1991–2020](https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals), monthly | Public domain (US government) |
 | Camping rules | BLM and Forest Service pages, linked from each rule | |
 | Public Sans typeface | US Web Design System | SIL OFL 1.1 |
@@ -179,6 +191,7 @@ The bulk copies are small and slow on purpose: the topo copy is 731 tiles at two
 
 ```sh
 npm test
+python -m unittest pipeline/test_forecast.py   # needs numpy only
 ```
 
 `PLAN.md` is the spec. `docs/data-notes.md` records what each data source returned and the acceptance checks.

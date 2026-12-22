@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { FREEZING, HEAVY, Hrrr, LIGHTNING, RAIN, SNOW, type PointForecast } from '../src/hrrr.ts';
 import type { Forecast, Period } from '../src/online.ts';
 import { coming, createLiveInfo, weather } from '../src/ui/liveInfo.ts';
-import { columns, heightNote, hrrrAge, smokeWords, span, warnings, wet } from '../src/weather.ts';
+import { columns, heightNote, valleyNote, hrrrAge, smokeWords, span, warnings, wet } from '../src/weather.ts';
 import { GRID, pack, type Values } from './forecastFile.ts';
 
 const RUN = '2026-12-22T12:00Z', HOUR = 3_600_000; // 4 AM in California
@@ -125,3 +125,52 @@ test('offline at a place never opened before, the panel has a full forecast; a l
 });
 
 beforeEach(() => localStorage.clear());
+
+test('mountain valleys: said from 4,000 ft, where the model was too warm at night', () => {
+  expect(valleyNote(3999)).toBe('');
+  expect(valleyNote(6200)).toBe('Mountain valleys can be 10°F or more colder at night than this.');
+});
+
+test('in summer, the hour before 6 PM counts for the warnings too', async () => {
+  // Steps run from 5 to 8 PM then, and the night starts at 6.
+  const summer = await made(() => ({}), (k) => (k === 4 ? { gust: 55, wind: 20, rain: 0.4, sky: RAIN | LIGHTNING } : {}), '2026-08-10T12:00Z');
+  const now = Date.parse('2026-08-10T15:00:00-07:00');
+  expect(warnings(columns(summer, null, now), summer, now)).toEqual(['Thunderstorms today', 'Gusts up to 55 mph today']);
+});
+
+test('from the Weather Service, a chance of something is no warning, and strong wind is', () => {
+  const said = (sky: string, wind = '5 to 10 mph W') => { const nws = { ...NWS, periods: NWS.periods.map((p) => ({ ...p, temperature: 50, sky, wind })) }; return warnings(columns(null, nws, at('22T20:00')), null, at('22T20:00')); };
+  for (const maybe of ['Slight Chance Showers And Thunderstorms', 'Chance Rain And Snow', 'Isolated Thunderstorms', 'Cloudy then Chance Snow']) expect(said(maybe)).toEqual([]);
+  expect(said('Chance Rain then Snow')).toEqual(['Snow tonight and tomorrow']);
+  expect(said('Showers And Thunderstorms')).toEqual(['Thunderstorms tonight and tomorrow']);
+  expect(said('Clear', '40 to 50 mph W')).toEqual(['Wind up to 50 mph tonight and tomorrow']);
+});
+
+test('an old chance of rain is not put beside a new forecast', async () => {
+  const hrrr = await made(), now = at('22T20:00');
+  const chances = (fetched: number) => columns(hrrr, { ...NWS, fetched }, now).map((c) => c.source === 'hrrr' && c.chance);
+  expect(chances(now - 2 * HOUR)).toEqual([10, 60]);
+  expect(chances(now - 13 * HOUR)).toEqual([null, null]);
+});
+
+test('a panel left open overnight moves on to the next night by itself', async () => {
+  vi.useFakeTimers({ now: at('22T20:00') });
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+  try {
+    const file = await Hrrr.read(pack('2026-12-22T18:00Z', { half: (kind, n) => (kind === 'night' ? { low: n > 1 ? 12 : 30 } : {}) }));
+    const stop = new AbortController();
+    const live = createLiveInfo(PLACE, stop.signal, undefined, [], { ready: Promise.resolve(), current: () => file, onNew: () => {} });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(live.textContent).toContain('Below freezing tonight (30°F)');
+    vi.setSystemTime(at('23T08:00'));
+    document.dispatchEvent(new Event('visibilitychange')); // the phone wakes
+    expect(live.textContent).toContain('Below freezing tonight (12°F)');
+    expect(live.textContent).toContain('22 hours old');
+    stop.abort();
+    await vi.advanceTimersByTimeAsync(20_000); // the 15 seconds that a request may take are over
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});

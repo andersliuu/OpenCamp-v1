@@ -91,7 +91,8 @@ if (import.meta.main) {
     else if (command === 'check') console.log('This file may be published.');
     else await push(file);
   } else if (command === 'watch') {
-    const open = gh('issue', 'list', '--state', 'open', '--search', `"${ISSUE}" in:title`, '--json', 'number', '--jq', '.[].number').split('\n').filter(Boolean);
+    // Only the issues it opened itself: a visitor's own report is not its to close.
+    const open = gh('issue', 'list', '--state', 'open', '--search', `"${ISSUE}" in:title author:app/github-actions`, '--json', 'number', '--jq', '.[].number').split('\n').filter(Boolean);
     const stale = live === null || now - live > STALE;
     if (stale && !open.length) {
       gh('issue', 'create', '--title', ISSUE, '--body', `${live === null ? 'There is no readable forecast on the `forecast` branch.' : `The live forecast is from ${stamp(live)}, over 24 hours ago.`} The app says how old it is, and uses the National Weather Service once its hours have passed.\n\nLook at the last runs of "Forecast" on the Actions tab. This closes by itself when a new forecast is published.`);

@@ -204,9 +204,43 @@ One Overpass request was tried first; the server answered 502.
 - **Elevation:** `https://epqs.nationalmap.gov/v1/json?x=LNG&y=LAT&units=Feet&wkid=4326`, no key, allows browsers. Outside its coverage it answers with plain text or -1000000, both treated as no elevation.
 - **Weather:** `https://api.weather.gov/points/LAT,LNG` gives the address of the forecast for that 2.5 km square. No key, allows browsers. Answers are reused for an hour, and the last 100 are kept for offline use. Tonight and tomorrow are picked by the clock, so a forecast from two days ago still gives the right night.
 
+## The forecast (2026-12-22)
+
+HRRR, 3 km, hourly to 48 hours at the 00, 06, 12 and 18 UTC runs. `pipeline/forecast.py` takes 11 fields for each hour (about 510 MB a run, 1.5 to 2.5 minutes), keeps the 54,770 grid cells inside California plus 10 miles (`pipeline/forecast/california.json`), and packs them for `src/hrrr.ts`.
+
+Renew the pinned packages: `uv pip compile --generate-hashes --python-version 3.13 --python-platform x86_64-manylinux_2_28 --only-binary :all: --no-header pipeline/forecast/requirements.in -o pipeline/forecast/requirements.txt`
+
+**The file.** gzip. First line: a JSON header (format, run, grid, rows of cells, fields). Then one or two bytes for each cell and field, each stored as the difference from the cell before. 16 steps of 3 hours, and every whole night (6 PM to 6 AM, Pacific) and day (6 AM to 6 PM). A night already begun is kept while 6 hours of it are left. `high` is stored as the distance above `low`, and `gust` above `wind`. 2.4 MB, 13.6 MB unpacked. A week of storms and smoke was estimated at 2.9 MB. A reader refuses a format number it does not know.
+
+**When a warning line shows** (`WARN` in `src/weather.ts`):
+
+| Warning | From | Why |
+|---|---|---|
+| Gusts | 35 mph | The low end of the wind advisory the NWS office in Hanford has used for the San Joaquin Valley. Offices set their own; San Diego has used 45 |
+| Below freezing | under 32°F, night only | Water freezes |
+| Snow | 0.1 in | The smallest amount that is usually measured |
+| Thunderstorms, icy rain | any, with at least 0.01 in of rain | |
+| Heavy rain | over 0.30 in within an hour | NOAA JetStream's definition |
+| Thick smoke, very thick smoke | 55.5 and 125.5 µg/m³ | Where EPA's 2024 PM2.5 scale starts "Unhealthy" and "Very Unhealthy". Those are 24-hour averages and ours is the highest hour, so the app gives the amount and never calls it an AQI |
+
+**Point check.** At 10 places (coast, valley, desert, passes, a lake) and 5 of the 16 steps, the app gave the same numbers as Herbie reads from the original files after rounding: 300 of 300. Low, high, wind, its direction, gust and rain.
+
+**Reality check.** The 12 UTC run of December 14 to 20, 2026, against 20 airport weather stations (Iowa Environmental Mesonet), 10 in the mountains and 10 lower down. "Usual" is the middle error; "lean" is the average, + for too warm or too strong.
+
+| | Low, usual | Low, lean | High, usual | High, lean | Strongest wind, usual | Wind, lean |
+|---|---|---|---|---|---|---|
+| Mountains | 9.0°F | +6.6 | 2.7°F | −2.6 | 2.7 mph | −0.7 |
+| Lowlands | 3.1°F | +1.4 | 1.8°F | −0.3 | 1.9 mph | −1.1 |
+
+The mountain lows are wrong in valleys, where cold air settles on clear, calm nights: Big Bear, Mammoth, Bishop, Truckee and South Lake Tahoe were on average 9 to 14°F too warm. Stations on ridges (Sandberg, Blue Canyon) were within 3°F. It was one calm December week, so a stormy or summer week can differ. Nothing is corrected; the panel says "Mountain valleys can be 10°F or more colder at night than this" where the model's ground is at 4,000 ft or more.
+
+## Readable names (2026-12-22)
+
+`pipeline/names.ts` makes the agencies' names readable, for display only: `process.ts` calls it after every rule has been matched by the stored name, and `compare.ts` compares both sides as shown. 285 features changed name and nothing else about them did.
+
 ## Recheck
 
-Rules with an end date, soonest first, as read from each order on 2026-12-21. The dates are the `expires` fields in `rules/`. Past its date a rule stays on the map, as strict as before, and the app says the order has ended. `npm run data:process` prints a warning, and the monthly refresh opens an issue 45 days ahead (`scripts/watch-rules.ts`). Bold: ended, or ending within 45 days of 2026-12-21.
+Rules with an end date, soonest first, as read from each order on 2026-12-21. On 2026-12-22 the Forest Service's pages refused every automated request, so nothing could be read again. The dates are the `expires` fields in `rules/`. Past its date a rule stays on the map, as strict as before, and the app says the order has ended. `npm run data:process` prints a warning, and the monthly refresh opens an issue 45 days ahead (`scripts/watch-rules.ts`). Bold: ended, or ending within 45 days of 2026-12-21.
 
 | Ends | Rule |
 |---|---|
@@ -244,6 +278,6 @@ Rules with an end date, soonest first, as read from each order on 2026-12-21. Th
 | 2029-07-30 | Stanislaus National Forest |
 | 2031-03-05 | Twin Lakes, Bridgeport |
 
-Modoc's order ended in 2023 by its own text; its page is still up and lists no newer one, so ask the forest. Cherry Lake (Groveland district) ends 2026-12-31 with no replacement posted yet. The Hume Lake and Western Divide rules come from brochures (2022 and 2025), not orders, and have no end date.
+Modoc's order ended in 2023 by its own text; its page is still up and lists no newer one, so ask the forest. Two news sites reported in May 2025 a newer order, 09-24-01 (April 29, 2025 to April 29, 2027), with the same limits as the rule on the map; the order itself has not been read, so the date stays. Cherry Lake (Groveland district, order STF-16-2025-01) ends 2026-12-31, and a search on 2026-12-22 found no replacement. The Hume Lake and Western Divide rules come from brochures (2022 and 2025), not orders, and have no end date.
 
 No end date, so look at each refresh: the West Mojave route closure.

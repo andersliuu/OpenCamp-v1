@@ -112,7 +112,12 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   notices.prepend(hint);
 
   const rules = createRules();
-  const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(dates, hover.setEnabled, () => { const newest = forecasts.current(); if (newest) showForecastDate(document.getElementById('forecast-date')!, newest); }), ...rules);
+  const forecastDate = () => {
+    const newest = forecasts.current(), line = document.getElementById('forecast-date');
+    if (newest && line) showForecastDate(line, newest);
+  };
+  forecasts.onNew(forecastDate, new AbortController().signal); // the menu can be open while it arrives
+  const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(dates, hover.setEnabled, forecastDate), ...rules);
   let legend = createLegend(false);
   // First in the page, so that Tab reaches the name, search and tools before the map's own buttons, as the eye does.
   mapEl.prepend(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null)), toolbar));

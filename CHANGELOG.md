@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.0 (2026-12-22)
+
+**A 48-hour forecast that works offline**
+- Tonight and tomorrow now come from NOAA's HRRR model, with gusts, rain and snow amounts, and smoke. The whole state is kept on the device, so there is a forecast with no signal, also at places you never opened.
+- One line above it says what would change where you camp: gusts from 35 mph, a night below freezing, snow, thunderstorms, icy or heavy rain, thick smoke.
+- "Next 48 hours" opens a row for every 3 hours.
+- It always says how old the forecast is, stands out after 12 hours, and never shows hours that have passed. The National Weather Service gives the chance of rain and answers when HRRR cannot.
+- It says so when the model's ground is over 1,000 ft higher or lower than your spot, and that mountain valleys can be 10°F or more colder at night.
+
+**The map**
+- Readable names: "Alabama Hills - Climbing Area" without "Centroid", "Campground" for "CG", no trail codes, double spaces or cut-off words. No rule changed.
+- The panel's close button no longer has text showing through it.
+
+Everything saved for offline use is now about 63 MB (was 61 MB).
+
 ## 1.4.0 (2026-12-22)
 
 **The answer first**

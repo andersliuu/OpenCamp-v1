@@ -152,7 +152,8 @@ kbd { position: absolute; right: 12px; top: 10px; min-width: 24px; padding: 0 8p
 #panel { position: relative; display: flex; flex-direction: column; width: 384px; background: var(--surface); border-left: 1px solid var(--hairline); }
 .close { width: 36px; padding: 0; font-size: 24px; line-height: 1; background: none; border-color: transparent; }
 .close:hover { background: var(--hover); }
-#panel .close { position: absolute; top: 8px; right: 8px; z-index: 1; }
+#panel .close { position: absolute; top: 8px; right: 8px; z-index: 1; background: var(--surface); }
+#panel .close:hover { background: var(--hover); }
 /* Stays in the corner while the window scrolls. */
 dialog .close { position: sticky; top: 0; float: right; margin: -8px -12px 0 8px; background: var(--raised); }
 #panel .handle { display: none; }

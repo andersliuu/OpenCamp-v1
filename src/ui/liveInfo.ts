@@ -3,7 +3,7 @@ import type { PointForecast, Spell } from '../hrrr.ts';
 import { elevation, forecast, type Forecast } from '../online.ts';
 import { typical, type NormalsFile } from '../normals.ts';
 import type { LngLat, Spot } from '../types.ts';
-import { columns, comingSteps, dayName, heightNote, hourName, hrrrAge, pacificHour, skyWords, smokeWords, span, warnings, wet, type Column } from '../weather.ts';
+import { columns, comingSteps, dayName, heightNote, hourName, hrrrAge, pacificHour, skyWords, smokeWords, span, valleyNote, warnings, wet, ZONE, type Column } from '../weather.ts';
 import { el, row } from './el.ts';
 import { icon, POINTS, skyIcon, windTurn } from './icons.ts';
 
@@ -12,7 +12,7 @@ export const formatFeet = (feet: number) => `${feet.toLocaleString('en-US')} ft`
 /** "NWS forecast, updated 3:12 PM", or how old it is when it could not be refreshed. */
 export function forecastAge({ updated, fetched }: Forecast, now: number): string {
   const hours = (now - fetched) / 3_600_000;
-  if (hours < 2) return `NWS forecast, updated ${new Date(updated).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+  if (hours < 2) return `NWS forecast, updated ${new Date(updated).toLocaleTimeString('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' })}`;
   const days = Math.round(hours / 24);
   return `NWS forecast from ${days ? `${days} day${days > 1 ? 's' : ''}` : `${Math.round(hours)} hours`} ago`;
 }
@@ -111,12 +111,13 @@ export function coming(hrrr: PointForecast, now = Date.now()): HTMLDetailsElemen
   };
   const last = days.at(-1)!.steps.at(-1)!.end;
   return el('details', { className: 'coming' },
-    el('summary', {}, 'Next 48 hours', el('span', { className: 'small', textContent: ` to ${hourName(last)} ${dayName(last, now)}` })),
+    el('summary', {}, 'Next 48 hours', el('span', { className: 'small', textContent: ` to ${hourName(last)} ${dayName(last, now).replace(/^To/, 'to')}` })),
     el('table', {},
-      el('thead', {}, el('tr', {}, head('Time'), head('Sky', true), head('°F'), head('Wind, mph'), head('Rain, snow'))),
+      el('thead', {}, el('tr', {}, head('Time'), head('Sky', true), head('°F'), head('Wind, mph'), head('Rain, snow, smoke'))),
       ...days.map(({ day, steps }) => el('tbody', {}, el('tr', {}, Object.assign(el('th', { textContent: day, colSpan: 5, className: 'day' }), { scope: 'rowgroup' })), ...steps.map(line)))));
 }
 
+const REDRAW = 5 * 60_000; // ms
 const PATIENCE = 4000; // ms for the forecast file to load before the Weather Service answers alone
 
 /** Weather and elevation, which fill themselves in as the answers arrive. A saved spot brings its own elevation, so it works offline. */
@@ -136,15 +137,15 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
     const [top, small] = weather(nws ?? null, now, normals, lngLat, hrrr);
     sky.replaceChildren(top);
     age.replaceChildren(small ?? '');
-    const uses = hrrr && columns(hrrr, nws ?? null, now).some((c) => c.source === 'hrrr');
-    higher.textContent = uses ? heightNote(feet, hrrr.ground) : '';
+    const uses = hrrr ? columns(hrrr, nws ?? null, now).filter((c) => c.source === 'hrrr') : [];
+    higher.textContent = uses.length ? [heightNote(feet, hrrr!.ground), uses.some((c) => c.night) ? valleyNote(hrrr!.ground) : ''].filter(Boolean).join(' ') : '';
     higher.hidden = !higher.textContent;
   };
   const showSteps = () => {
     const hrrr = place(), open = more.querySelector('details')?.open ?? false;
     const list = hrrr && coming(hrrr);
     if (list) list.open = open;
-    more.replaceChildren(list ?? '');
+    if ((list?.textContent ?? '') !== more.textContent) more.replaceChildren(list ?? ''); // someone may be reading it
   };
   const showHeight = (found: number | null) => {
     feet = found;
@@ -163,5 +164,10 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
     signal.addEventListener('abort', () => clearTimeout(timer));
     forecasts.onNew(() => { show(); showSteps(); }, signal);
   }
+  // A phone sleeps with the page open: tonight must not still be last night when it wakes.
+  const later = () => { if (document.visibilityState === 'visible') { show(); showSteps(); } };
+  document.addEventListener('visibilitychange', later, { signal });
+  const clock = setInterval(later, REDRAW);
+  signal.addEventListener('abort', () => clearInterval(clock));
   return live;
 }
