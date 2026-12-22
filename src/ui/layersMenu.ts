@@ -1,5 +1,6 @@
 import { setBaseMap, setRoutesVisible, setSignVisible, setSpotsVisible, setVisible, type BaseMap } from '../map.ts';
 import { SIGNS, signLabel, signUrl } from '../style.ts';
+import { savedTheme, setTheme, type Theme } from '../theme.ts';
 import { el } from './el.ts';
 import { icon } from './icons.ts';
 import { savedDates } from './sources.ts';
@@ -15,6 +16,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
   };
   const spots = Object.assign(toggle('My spots', true, setSpotsVisible), { id: 'spots-toggle', hidden: true }); // shown once there are any
   const baseMaps: [BaseMap, string][] = [['topo', 'Topo'], ['imagery', 'Imagery'], ['none', 'None']];
+  const themes: [Theme, string][] = [['dark', 'Dark'], ['light', 'Light'], ['system', 'Same as this device']];
   const menu = el('div', { id: 'layers', popover: 'auto' },
     el('fieldset', {}, el('legend', { textContent: 'Base map' }), ...baseMaps.map(([value, label]) =>
       el('label', {}, el('input', { type: 'radio', name: 'base', checked: value === 'topo', onchange: () => setBaseMap(value) }), label))),
@@ -31,6 +33,8 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
       row.append(el('img', { src: signUrl(sign), alt: '' }));
       return row;
     })),
+    el('fieldset', {}, el('legend', { textContent: 'Appearance' }), ...themes.map(([value, label]) =>
+      el('label', {}, el('input', { type: 'radio', name: 'theme', checked: value === savedTheme(), onchange: () => setTheme(value) }), label))),
     savedDates(dates),
     el('p', { className: 'small', id: 'offline' }),
   );
