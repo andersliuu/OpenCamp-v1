@@ -3,9 +3,11 @@
   <img src="brand/opencamp-logo-3000.png" alt="OpenCamp: California Edition" width="480">
 </picture>
 
-# OpenCamp v1
+# OpenCamp: California Edition
 
-A personal map of where dispersed camping is generally allowed on BLM and National Forest land in California. Search for a place, or click or rest the mouse on the map, to see whose land it is, what rules apply, who to call, and where the nearest water, dump station and gas are. Clicking also shows the elevation and the weather forecast. On a phone, press and hold for the short version.
+A personal map that answers one question on a California dirt road: can I camp here? Search for a place, or click or rest the mouse on the map. The answer comes first, in the colour and pattern of the land under the pin, with the strictest rule that applies there, how far the nearest open land is, and a Directions button. Below it: the local rules, the nearest water, dump station and gas, the weather and elevation, and who to call. On a phone, press and hold for the short version.
+
+It opens dark. Light, or the same as your device, is under Layers > Appearance. The map itself stays light in both, so the land colours look the same.
 
 ## Quickstart (Mac)
 
@@ -88,7 +90,7 @@ An amber dashed outline is a ranger district with closures this map does not sho
 
 Forest lots under 5 acres are marked "check first": most are offices, work yards or scraps between roads.
 
-From zoom 10, small square signs show drinking water (blue), RV dump stations (brown), gas (black), propane (orange), trash (green) and springs (white with a blue outline: untreated, and may be dry). Each can be switched off under Layers.
+From zoom 10, small square signs show drinking water (blue) and, in dark ink, RV dump stations, gas, propane and trash. Springs (white with a blue outline: untreated, and may be dry) appear from zoom 13, and give way to the others where they would overlap. Each can be switched off under Layers.
 
 Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an exclamation mark (check first), a cross (no camping) or a tent (developed campground, whoever runs it; click it for the land status underneath). A plain heart is on neither BLM nor National Forest land. Zoomed out, nearby pins join into a numbered circle.
 
@@ -167,6 +169,7 @@ If the live site sends empty or damaged files although nothing changed, deploy i
 | Typical temperatures | [NOAA NCEI, U.S. Climate Normals 1991–2020](https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals), monthly | Public domain (US government) |
 | Camping rules | BLM and Forest Service pages, linked from each rule | |
 | Public Sans typeface | US Web Design System | SIL OFL 1.1 |
+| Overpass typeface (the answer and window titles) | The Overpass Project Authors | SIL OFL 1.1 |
 
 `public/data/services.json` and `public/data/roads.pmtiles` are databases made from OpenStreetMap, so they are shared under the ODbL too, and the map credits © OpenStreetMap contributors.
 

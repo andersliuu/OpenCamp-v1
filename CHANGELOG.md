@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.4.0 (2026-12-22)
+
+**The answer first**
+- The panel now opens with the answer: a sample of the land under the pin, "Open to camping", "Check first", "No camping" and so on, whose land it is, and the strictest rule that applies there instead of a general sentence. Where you cannot camp, it says how far the nearest open land is.
+- A **Directions** button opens Google Maps directions to the point. Rules come before weather. Rules that say the same thing are joined and keep both names.
+- A rule whose order has ended stays, as strict as before, and says "This order ended on … and may have been renewed."
+- The name, search and tools are one surface. Search results open over the map, say "Town" instead of "Populated Place", and show the land each result sits on.
+- The Camping rules window opens with the statewide rules; the lists by forest and by BLM office are folded, and every link names what it opens.
+- Dark by default. Light, or the same as your device, is under Layers > Appearance. The map stays light in both.
+- The map key no longer repeats itself when open, and fits seven swatches in one row on a phone.
+- The base map is drawn at half its colour strength so the land colours stand out, land outside California is faded, and the first view fits California into the space the interface leaves free. Springs appear from zoom 13.
+- "Loading land colours…" shows until they are drawn, and "Click the map to see if you can camp there" until the first click.
+- Esc closes the top thing that is open, Tab reaches the tools before the map's buttons, and screen readers hear the answer instead of the whole panel.
+
+**When a source stops**
+- The app keeps a copy of everything it draws on. With no connection, or when a server is down, it shows a saved copy of the USGS topo map, main roads and town names from OpenStreetMap, and BLM routes, and a bar says what you are looking at and from when.
+- BLM routes are now saved tiles: faster, and they work offline.
+- With no forecast, the panel shows the typical low and high for the month at the nearest NOAA station, marked "not a forecast". Elevations already looked up are kept.
+- The Layers menu lists the date of each saved copy, and says so plainly when the land data is over 60 days old.
+- A monthly job refreshes every source on its own, keeps the last good copy of any that fails, and publishes nothing if land would become more permissive. Each published refresh is kept as a snapshot; the newest six can be put back with one command. See "Snapshots" in the README.
+
+**Rules**
+- Angeles: the stay limits were renewed to December 15, 2028, with the same limits. Fourteen more rules now have their order's end date. Modoc's order ended in 2023 by its own text, and the app says so.
+
+Everything saved for offline use is now about 61 MB (was 35 MB).
+
 ## 1.3.2 (2026-12-21)
 
 - Fixed: the live map could stay on an old version, or open as a white page. GitHub's servers were sending some files empty, and an update had to get every file right in one go, starting from zero each time. An update now keeps the files that arrived right, copies the ones that did not change from the version before, and asks again for the rest.
