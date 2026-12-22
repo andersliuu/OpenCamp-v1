@@ -10,6 +10,7 @@ export function createLegend(hasSpots: boolean): HTMLDetailsElement {
     ['usfs open', { label: 'Forest', short: 'Forest', meaning: `Open National Forest land. ${open.meaning}` }] as const,
     ...Object.entries(limited), ['military', MILITARY] as const, ['park', PARK] as const,
   ];
+  const press = matchMedia('(hover: hover)').matches ? 'Click' : 'Tap';
   const row = (swatch: string, label: string, meaning: string) =>
     el('li', {}, el('span', { className: swatch }), el('span', {}, el('b', { textContent: label }), ` ${meaning}`));
   return el('details', { id: 'legend' },
@@ -18,11 +19,11 @@ export function createLegend(hasSpots: boolean): HTMLDetailsElement {
       el('span', { className: 'title', textContent: 'Map key' })),
     el('ul', {},
       ...statuses.map(([key, { label, meaning }]) => row(`land ${key}`, label, meaning)),
-      row('land dotted', 'Dotted edge', 'Local rules may apply. Click to see them.'),
-      row('route unmapped', 'Amber dashes', 'Some closures here are not on this map. Click for the source.'),
+      row('land dotted', 'Dotted edge', `Local rules may apply. ${press} to see them.`),
+      row('route unmapped', 'Amber dashes', `Some closures here are not on this map. ${press} for the source.`),
       row('route', 'BLM route', 'Open to the public. Other roads may be closed.'),
       row('route forest', 'Forest road', 'Open to vehicles. Paler: part of the year only.'),
-      row('route far', 'Dotted', 'You may drive or park up to 30 feet off this road.')),
+      row('route far', 'Dotted road', 'You may drive or park up to 30 feet off this road.')),
     ...(hasSpots ? [el('p', {}, el('b', { textContent: 'My spots' })), el('p', { className: 'pins' }, ...(Object.keys(PINS) as PinKind[]).map((kind) =>
       el('span', {}, el('img', { src: pinUrl(kind), alt: '' }), PINS[kind].label)))] : []),
   );

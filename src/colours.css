@@ -11,7 +11,8 @@
   /* The land as it looks on the map, which stays light in both modes. style.ts has the same colours. */
   --blm: #94c7a7; --blm-edge: #0f3f20; --usfs: #ced9a0; --usfs-edge: #4d5f0c; --check: #fbe8a9; --check-edge: #a8690f; --walk-edge: #4b3fb0;
   --no: #edacb2; --no-edge: #cf1f2e; --none: #e9ebe7; --military: #cbccd0; --military-edge: #3f4247; --park: #f6cce2; --park-edge: #b0307a;
-  --route: #c9a58f; --route-far: #f08a52; --dotted: #9fc7a8;
+  /* Lines as on the map; in the key they sit on a chip of the map's ground. */
+  --route: #4a2410; --route-far: #c2410c; --dotted: #143d1c; --unmapped: #d97706;
 }
 [data-theme=light] {
   color-scheme: light;
@@ -21,7 +22,6 @@
   --surface: #fff; --raised: #fff; --fill: #1b24200d; --hover: #1b24200f; --press: #1b24201f;
   --amber: #8a3d06; --notice: #d97706; --danger: #cf1f2e; --backdrop: #1b242066;
   --float: 0 0 0 1px var(--hairline), 0 2px 10px #1b242026;
-  --route: #4a2410; --route-far: #c2410c; --dotted: #143d1c;
 }
 
 /* One logo drawing for each theme, and MapLibre's black icons turned light on dark. */

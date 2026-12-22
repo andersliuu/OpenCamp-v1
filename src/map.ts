@@ -207,8 +207,9 @@ export const onMove = (callback: () => void) => map.on('movestart', callback);
 function free(covered: number) {
   const box = map.getContainer().getBoundingClientRect();
   const [tools, legend] = ['tools', 'legend'].map((id) => document.getElementById(id)?.getBoundingClientRect());
-  const wide = box.width >= 700;
-  return { top: wide || !tools ? 16 : tools.bottom - box.top + 8, left: wide && tools ? tools.right - box.left + 16 : 16, right: wide ? 56 : 16, bottom: Math.max(covered, legend ? box.bottom - legend.top : 0) + 16 };
+  // Beside the tools only where the state still gets most of the width; otherwise below them.
+  const wide = box.width >= 1100;
+  return { top: wide || !tools ? 16 : tools.bottom - box.top + 8, left: wide && tools ? tools.right - box.left + 16 : 16, right: box.width >= 700 ? 56 : 16, bottom: Math.max(covered, legend ? box.bottom - legend.top : 0) + 16 };
 }
 
 /** The whole of California in the free part of the screen. */

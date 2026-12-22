@@ -161,3 +161,17 @@ test('the blocks come in order: the answer, my spot, rules, nearby, weather, off
 test('miles: one decimal under ten, none above, and never zero', () => {
   expect([0.02, 0.6, 3.24, 9.96, 12.4].map(formatMiles)).toEqual(['less than 0.1', '0.6', '3.2', '10', '12']);
 });
+
+test('"rules not confirmed" is not passed off as the rule: the answer keeps a real one and adds the doubt on its own line', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
+  expect(answer({ restrictions: [vague] })).toMatchObject({ rule: 'Stay up to 14 days in any 28, unless posted otherwise.', unconfirmed: true });
+  expect([...render({ restrictions: [vague] }).querySelectorAll('.answer .caution')].map((p) => p.textContent)).toEqual(['An area here has rules of its own that are not confirmed. Ask the field office before you rely on this.']);
+  expect(render({}).querySelector('.answer .caution')).toBeNull();
+});
+
+test('the rule printed under the answer is not printed again in the list below', () => {
+  const panel = render({ status: 'check', restrictions: [acec, { kind: 'srma', name: 'Other', status: 'open', note: 'Another rule.' }] });
+  expect(panel.textContent!.split('Designated sites only.')).toHaveLength(2);
+  expect(panel.textContent).toContain('Another rule.');
+  expect(panel.querySelector('section li')!.textContent).toBe('Test ACECCheck first Area of Critical Environmental ConcernBLM page for Test ACEC');
+});

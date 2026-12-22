@@ -1,6 +1,6 @@
 import { PINS, pinUrl } from '../style.ts';
 import type { PlacedSpot } from '../types.ts';
-import { el } from './el.ts';
+import { closeButton, el } from './el.ts';
 import { icon } from './icons.ts';
 
 export function createSpotList(spots: PlacedSpot[], onChoose: (spot: PlacedSpot) => void): HTMLElement[] {
@@ -22,6 +22,7 @@ export function createSpotList(spots: PlacedSpot[], onChoose: (spot: PlacedSpot)
   }
 
   const dialog: HTMLDialogElement = el('dialog', { id: 'spots' },
+    closeButton(() => dialog.close()),
     el('h2', { textContent: 'My spots' }),
     el('label', {}, 'List: ', byList),
     el('label', {}, 'Status: ', byStatus),

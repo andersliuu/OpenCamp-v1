@@ -1,12 +1,11 @@
-import { el } from './el.ts';
+import { closeButton, el } from './el.ts';
 
 const isPhone = () => matchMedia('(max-width: 699px)').matches;
 
 /** The panel about the chosen spot. On phones it is a bottom sheet: drag its handle, or tap it, to resize or fold it down to the answer. */
 export function createPanel(panel: HTMLElement, onClose: () => void) {
   const handle = el('button', { type: 'button', className: 'handle', onclick: () => { if (!dragged) setCollapsed(!panel.classList.contains('collapsed')); } });
-  const close = el('button', { type: 'button', className: 'close', textContent: '×', onclick: hide });
-  close.setAttribute('aria-label', 'Close');
+  const close = closeButton(hide);
   const content = el('div', { className: 'content' });
   // Screen readers hear the answer, not the whole panel.
   const said = el('p', { className: 'sr-only' });

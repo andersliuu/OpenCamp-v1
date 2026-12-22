@@ -11,6 +11,7 @@ const KIND: Record<Restriction['kind'], string> = {
 const NEARBY: Record<Nearby['label'], string> = { water: 'Water', 'dump station': 'Dump station', gas: 'Gas', spring: 'Spring' };
 const SEVERITY = Object.keys(STATUS);
 /** What applies on open land that has no rule of its own: the statewide rules, as in the Camping rules window. */
+const UNCONFIRMED = /not confirmed/i;
 const USUAL = { BLM: 'Stay up to 14 days in any 28, unless posted otherwise.', USFS: 'Camp at least 150 feet from water, and not near campgrounds, picnic areas or trailheads.' };
 
 export function formatMiles(miles: number): string {
@@ -24,7 +25,7 @@ const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVER
  * The answer, for the top of the panel and the hover card: the swatch of what is under the pin, the answer in a few words,
  * whose land it is, and the strictest rule that applies there.
  */
-export function answerFor({ agency, status, military, park, fieldOffice, forest, restrictions }: PointReport): { swatch: string; title: string; where: string; rule: string } {
+export function answerFor({ agency, status, military, park, fieldOffice, forest, restrictions }: PointReport): { swatch: string; title: string; where: string; rule: string; unconfirmed?: boolean } {
   if (agency && status) {
     const ranked = strictestFirst(restrictions);
     // Rules for a whole forest, district or office say nothing about where this is.
@@ -33,7 +34,9 @@ export function answerFor({ agency, status, military, park, fieldOffice, forest,
     return {
       swatch: `land ${agency.toLowerCase()} ${status}`, title: STATUS[status].answer,
       where: [owner, area ?? (forest ? forest.district : fieldOffice?.name)].filter(Boolean).join(', '),
-      rule: ranked.find((r) => r.note)?.note ?? (status === 'open' ? USUAL[agency] : STATUS[status].meaning),
+      // "Rules not confirmed" is no rule. The line is a real one, and the doubt gets a line of its own.
+      rule: ranked.find((r) => r.note && !UNCONFIRMED.test(r.note))?.note ?? (status === 'open' ? USUAL[agency] : STATUS[status].meaning),
+      unconfirmed: ranked.some((r) => UNCONFIRMED.test(r.note ?? '')),
     };
   }
   if (military) return { swatch: 'land military', title: MILITARY.answer, where: military.name ?? 'Military land', rule: MILITARY.meaning };
@@ -51,7 +54,7 @@ const OPEN_RULES = 2; // shown before "Show all"
 /** Top to bottom: the answer and what to do about it, my spot, the rules, what is nearby, weather, who to call, and the small print. nearby: water and services. live: the part that goes online, see liveInfo.ts. */
 export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowNearest: () => void }, spot?: Spot, nearby: Nearby[] = [], live?: HTMLElement): HTMLElement {
   const { agency, status, fieldOffice, forest, campground, nearestBlm, nearestOpen } = report;
-  const { swatch, title, where, rule } = answerFor(report);
+  const { swatch, title, where, rule, unconfirmed } = answerFor(report);
   const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
   const block = (heading: string, ...children: (Node | string)[]) => el('section', {}, el('h3', { textContent: heading }), ...children);
   const distance = (name: Icon, label: string, detail: string, { miles, bearing }: { miles: number; bearing: string }) => row(name, label, detail, `${formatMiles(miles)} mi`, bearing);
@@ -65,7 +68,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
     ...(campground && !spot?.category ? [row('campground', campground, 'campground', 'within 200 m')] : []),
     ...nearby.map((place) => distance(place.label, NEARBY[place.label], place.what, place)),
     ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
-    ...(nearestOpen ? [el('p', { className: 'small' }, el('button', { type: 'button', textContent: 'Show nearest open land', onclick: on.onShowNearest }), ' The dashed line on the map runs straight to it.')] : []),
+    ...(nearestOpen ? [el('button', { type: 'button', textContent: 'Show nearest open land', onclick: on.onShowNearest }), el('p', { className: 'small', textContent: 'The dashed line on the map runs straight to it.' })] : []),
   ];
 
   const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
@@ -83,13 +86,14 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShow
       el('div', {}, el('h2', { textContent: title }), el('p', { className: 'where', textContent: where })),
       ...(rule ? [el('p', { className: 'rule', textContent: rule })] : []),
       ...(forest?.unmapped ? [el('p', { className: 'rule caution', textContent: UNMAPPED })] : []),
+      ...(unconfirmed ? [el('p', { className: 'rule caution', textContent: `An area here has rules of its own that are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you rely on this.` })] : []),
       ...(nearestOpen ? [el('p', { className: 'rule', textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` })] : []),
       el('div', { className: 'actions' }, directions, copy)),
     ...(spot ? [el('section', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }),
       ...(spot.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })] : []),
       ...(spot.note ? [el('p', { textContent: spot.note })] : []),
       el('p', {}, link(spot.url, 'Open the saved place in Google Maps')))] : []),
-    ...(agency ? [block('Rules here', ...rules(report, office))] : []),
+    ...(agency ? [block('Rules here', ...rules(report, office, rule))] : []),
     ...(around.length ? [block('Nearby', ...around)] : []),
     ...(live ? [live] : []),
     ...(office ? [block(forest ? 'Forest office' : 'Field office', el('p', {}, link(office.url, office.name), forest?.district ? `, ${forest.district}` : ''))] : []),
@@ -114,11 +118,12 @@ export function joined(rules: Restriction[]): (Restriction & { kinds: string[] }
 }
 
 /** The strictest first. */
-function rules({ restrictions, forest, status }: PointReport, office: PointReport['fieldOffice']): HTMLElement[] {
+function rules({ restrictions, forest, status }: PointReport, office: PointReport['fieldOffice'], said: string): HTMLElement[] {
   const item = (name: string, kind: string, note: string | undefined, source: HTMLElement | null, limit?: Status, over?: HTMLElement | null) => el('li', {},
-    el('div', {}, el('strong', { textContent: name }), ' ', ...(limit && limit !== 'open' ? [chip(limit)] : [])),
-    el('div', { className: 'small', textContent: kind }),
-    ...(note ? [el('div', { textContent: note })] : []),
+    el('strong', { textContent: name }),
+    el('div', { className: 'small' }, ...(limit && limit !== 'open' ? [chip(limit), ' '] : []), kind),
+    // The rule already printed under the answer is not printed again.
+    ...(note && note !== said ? [el('div', { textContent: note })] : []),
     ...(over ? [over] : []),
     ...(source ? [source] : []));
   const who = forest ? 'forest' : 'field office';

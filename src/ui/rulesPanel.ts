@@ -1,6 +1,6 @@
 import overrides from '../../rules/overrides.json';
 import { FORESTS } from '../forests.ts';
-import { el, ended, link } from './el.ts';
+import { closeButton, el, ended, link } from './el.ts';
 import { icon } from './icons.ts';
 
 const GENERAL = 'https://www.blm.gov/programs/recreation/recreation-activities/california';
@@ -59,6 +59,7 @@ const group = ([heading, items]: Group): HTMLElement[] => [
 export function createRules(): HTMLElement[] {
   const dialog = el('dialog', { id: 'rules' });
   dialog.append(
+    closeButton(() => dialog.close()),
     el('h2', { textContent: 'Camping rules' }),
     ...STATEWIDE.flatMap(group),
     ...LOCAL.map(([summary, groups]) => el('details', {}, el('summary', {}, summary, el('span', { textContent: `${groups.reduce((n, [, items]) => n + items.length, 0)} rules` })), ...groups.flatMap(group))),

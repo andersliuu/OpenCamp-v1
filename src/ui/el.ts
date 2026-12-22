@@ -7,6 +7,13 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial
   return node;
 }
 
+/** The cross in a window's top corner: on a phone the Close button at the end is a long scroll away. */
+export function closeButton(onclick: () => void): HTMLButtonElement {
+  const button = el('button', { type: 'button', className: 'close', textContent: '×', onclick });
+  button.setAttribute('aria-label', 'Close');
+  return button;
+}
+
 export function link(href: string, text: string): HTMLAnchorElement {
   return el('a', { href, target: '_blank', rel: 'noopener', textContent: text });
 }

@@ -23,6 +23,6 @@ export function savedDates(dates: Record<string, string>, now = Date.now()): HTM
   const age = Math.floor((now - Date.parse(dates.land)) / DAY);
   return el('div', { className: 'small', id: 'dates' },
     ...(age > 60 ? [el('p', { className: 'ended', textContent: `The land data is ${age} days old. It should refresh every month, so that has stopped. Check with the field office before relying on it.` })] : []),
-    el('p', { textContent: 'Saved copies, for when a source does not answer:' }),
+    el('p', { textContent: 'Saved on this device, for when a map server is down or there is no signal:' }),
     el('ul', {}, ...SAVED.filter(([key]) => dates[key]).map(([key, label]) => el('li', { textContent: `${label}: ${longDate(dates[key])}` }))));
 }

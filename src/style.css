@@ -30,7 +30,7 @@ input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px;
 /* #map, to win over MapLibre's own stylesheet. */
 #map .maplibregl-canvas:focus-visible { outline-offset: -3px; box-shadow: none; }
 #map .maplibregl-ctrl button:focus-visible, #map .maplibregl-ctrl-attrib-button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; box-shadow: none; }
-#map { position: relative; flex: 1; min-height: 0; font: inherit; }
+#map { position: relative; flex: 1; min-height: 0; font: inherit; container-type: inline-size; }
 #map .maplibregl-ctrl-group:not(:empty) { border-radius: var(--r-control); box-shadow: var(--float); }
 #map .maplibregl-ctrl-top-right { top: 2px; right: 2px; }
 #map .maplibregl-ctrl-group, #map .maplibregl-ctrl-attrib, #map .maplibregl-ctrl-scale { color: var(--ink); background: var(--surface); }
@@ -50,11 +50,12 @@ input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px;
 .land.military { background-color: var(--military); background-image: var(--military-pattern); border-color: var(--military-edge); }
 .land.park { background-color: var(--park); border-color: var(--park-edge); }
 #legend .land, .chip .land { display: inline-block; width: 24px; height: 16px; }
-#legend .land.dotted { background: none; border: 2px dotted var(--dotted); }
-#legend .route { flex: none; width: 24px; height: 0; margin-top: 8px; border-top: 2px dashed var(--route); }
-#legend .route.unmapped { border-top-color: var(--notice); }
-#legend .route.forest { border-top-style: solid; }
-#legend .route.far { border-top: 5px dotted var(--route-far); }
+#legend .land.dotted { background: var(--blm); border: 2px dotted var(--dotted); }
+#legend .route { position: relative; flex: none; width: 24px; height: 16px; background: var(--none); border-radius: var(--r-swatch); }
+#legend .route::after { content: ''; position: absolute; inset: 7px 2px auto; border-top: 2px dashed var(--route); }
+#legend .route.unmapped::after { border-top-color: var(--unmapped); }
+#legend .route.forest::after { border-top-style: solid; }
+#legend .route.far::after { top: 6px; border-top: 4px dotted var(--route-far); }
 
 /* Messages on the map */
 .error { position: absolute; inset: 12px 12px auto; z-index: 3; padding: 12px; background: var(--surface); border: 2px solid var(--danger); border-radius: var(--r-control); }
@@ -149,8 +150,11 @@ kbd { position: absolute; right: 12px; top: 10px; min-width: 24px; padding: 0 8p
 
 /* The spot panel: the answer first */
 #panel { position: relative; display: flex; flex-direction: column; width: 384px; background: var(--surface); border-left: 1px solid var(--hairline); }
-#panel .close { position: absolute; top: 8px; right: 8px; z-index: 1; width: 36px; padding: 0; font-size: 24px; line-height: 1; background: none; border-color: transparent; }
-#panel .close:hover { background: var(--hover); }
+.close { width: 36px; padding: 0; font-size: 24px; line-height: 1; background: none; border-color: transparent; }
+.close:hover { background: var(--hover); }
+#panel .close { position: absolute; top: 8px; right: 8px; z-index: 1; }
+/* Stays in the corner while the window scrolls. */
+dialog .close { position: sticky; top: 0; float: right; margin: -8px -12px 0 8px; background: var(--raised); }
 #panel .handle { display: none; }
 .content { flex: 1; min-height: 0; overflow: auto; overflow-wrap: anywhere; }
 /* Scrolling to the end of a panel must not start scrolling the page behind it. */
@@ -170,6 +174,8 @@ kbd { position: absolute; right: 12px; top: 10px; min-width: 24px; padding: 0 8p
 .info h3 { margin-bottom: 8px; font-size: 13px; color: var(--quiet); }
 .info .spot h3 { font-size: 15px; color: inherit; }
 .info section button { min-height: 32px; margin: 8px 8px 0 0; }
+.info section button + .small { margin-top: 4px; }
+.info li strong { display: block; }
 .row { display: flex; align-items: baseline; gap: 12px; padding: 4px 0; }
 .row svg { flex: none; align-self: center; width: 18px; height: 18px; color: var(--quiet); }
 .row > span:not(.number) { flex: 1; min-width: 0; }
@@ -222,7 +228,6 @@ dialog > .primary { margin-top: 16px; }
 @media (max-width: 699px) {
   button, select, .button, #layers label, #legend summary, .info section button, .actions > * { min-height: 44px; }
   #map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
-  #map .maplibregl-ctrl-bottom-right { bottom: 60px; }
   #map .maplibregl-ctrl-attrib.maplibregl-compact { min-width: 44px; min-height: 44px; line-height: 1.5; padding: 0; border-radius: 22px; }
   #map .maplibregl-ctrl-attrib.maplibregl-compact-show { padding: 12px 52px 12px 16px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; }
@@ -236,14 +241,6 @@ dialog > .primary { margin-top: 16px; }
   #search ul, #search .message { inset: 52px 4px auto -56px; }
   #toolbar { grid-column: 1 / -1; }
   #toolbar > button { min-height: 44px; }
-  /* Seven swatches in one row, their names in one line each, 48 px tall. */
-  #legend { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: none; }
-  #legend summary { gap: 4px; min-height: 48px; padding: 0 8px; font-size: 12px; }
-  #legend .keys { flex: 1; gap: 0; justify-content: space-between; }
-  #legend .keys > span { flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
-  #legend .long { display: none; }
-  #legend .short { display: block; }
-  #legend summary .land { width: 24px; height: 14px; }
   #notices { inset: auto 8px calc(64px + env(safe-area-inset-bottom)); }
   #panel { position: fixed; inset: auto 0 0; z-index: 4; width: auto; height: var(--sheet, 50dvh); padding-bottom: env(safe-area-inset-bottom); border: 0; border-radius: var(--r-float) var(--r-float) 0 0; box-shadow: var(--float); }
   #panel.collapsed { height: auto; }
@@ -256,4 +253,18 @@ dialog > .primary { margin-top: 16px; }
   #panel .close { top: 20px; width: 44px; }
   .answer { padding-top: 0; }
   .answer h2 { padding-right: 44px; }
+}
+
+/* A narrow map, on a phone or beside the panel: the key spans it, and the scale and credits sit above the key. */
+@container (max-width: 899px) {
+  #map .maplibregl-ctrl-bottom-right { bottom: 60px; }
+  /* Seven swatches in one row, their names in one line each, 48 px tall. */
+  #legend { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: none; }
+  #legend summary { gap: 4px; min-height: 48px; padding: 0 8px; font-size: 12px; }
+  #legend .keys { flex: 1; gap: 0; justify-content: space-between; }
+  #legend .keys > span { flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
+  #legend .long { display: none; }
+  #legend .short { display: block; }
+  #legend summary .land { width: 24px; height: 14px; }
+  #notices { inset: auto 8px calc(64px + env(safe-area-inset-bottom)); }
 }
