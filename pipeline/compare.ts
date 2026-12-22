@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { LandIndex, type IndexFile } from '../src/geo/landIndex.ts';
 import { unpack } from '../src/geo/packed.ts';
 import type { Status } from '../src/types.ts';
+import { displayName } from './names.ts';
 import { CA_BBOX } from './sources.ts';
 
 // A bad refresh must never open land. This compares the new index.json with the last good one and lists everything that became more permissive.
@@ -26,9 +27,10 @@ export function morePermissive(before: IndexFile, after: IndexFile, step = 0.01,
       if (ALLOWED.indexOf(b) > ALLOWED.indexOf(a)) byChange[`${label(a)} -> ${label(b)}`] = (byChange[`${label(a)} -> ${label(b)}`] ?? 0) + cell;
     }
   }
+  // Names are compared as they are shown, so that tidying one is not taken for a rule that vanished.
   // The grid misses a campground or a picnic area, so every named rule is compared too.
   const rules = (file: IndexFile) => new Map<string, Status>([
-    ...file.restrictions.features.map(({ properties: p }): [string, Status] => [`${p.agency} ${p.kind}: ${p.name}`, p.status]),
+    ...file.restrictions.features.map(({ properties: p }): [string, Status] => [`${p.agency} ${p.kind}: ${displayName(p.name)}`, p.status]),
     ...file.districts.features.flatMap(({ properties: d }) => (d.rules ?? []).map((r): [string, Status] => [`USFS ${d.district || d.forest}: ${r.name}`, r.status])),
   ]);
   const [was, is] = [rules(before), rules(after)];

@@ -8,6 +8,7 @@ import { FORESTS } from '../src/forests.ts';
 import type { Agency, LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
 import { INSTALLATIONS, PUBLIC_LAKES } from './installations.ts';
+import { displayName } from './names.ts';
 import { OFFICES } from './offices.ts';
 import { CA_BBOX, SOURCES } from './sources.ts';
 
@@ -355,9 +356,12 @@ function main() {
   const by = (agency: Agency, features: PolyFeature[]) => features.map((f) => ({ ...f, properties: { ...f.properties, agency } }));
   const both = (blm: PolyFeature[], usfs: PolyFeature[]) => featureCollection([...by('BLM', blm), ...by('USFS', usfs)]);
   const collection = (layer: string) => read(`${WORK}/${layer}-s.geojson`);
+  // Readable names for what people see. Everything above matched its rules by the stored name, and the checks below still use that.
+  const readable = <F extends Feature<any, any>>(features: F[]) => features.map((f) => ({ ...f, properties: { ...f.properties, name: f.properties.name && displayName(f.properties.name) } }));
+  const recsites = readable(feats(`${WORK}/recsites-s.geojson`));
   writeFileSync(`${WORK}/index.json`, JSON.stringify(pack({
-    land: both(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/usfs-s.geojson`)), restrictions: both(simplified, fsSimplified), open: both(open, fsOpen),
-    ...Object.fromEntries(['offices', 'districts', 'recsites', 'military', 'parks'].map((layer) => [layer, collection(layer)])),
+    land: both(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/usfs-s.geojson`)), restrictions: both(readable(simplified), readable(fsSimplified)), open: both(open, fsOpen), recsites: featureCollection(recsites),
+    ...Object.fromEntries(['offices', 'districts', 'military', 'parks'].map((layer) => [layer, collection(layer)])),
   })));
 
   console.log('Map tiles');
@@ -380,7 +384,7 @@ function main() {
     parks: bare(feats(`${WORK}/parks-s.geojson`)),
     offices: bare(feats(`${WORK}/offices-s.geojson`)),
     unmapped: bare(unmapped),
-    sites: read(`${WORK}/recsites-s.geojson`).features,
+    sites: recsites,
     labels: [...feats(`${WORK}/offices-s.geojson`).flatMap((f) => label(f, 'office', f.properties.name)), ...unmapped.flatMap((f) => label(f, 'unmapped', 'Closures not mapped, check before you go'))],
   };
   // Everything around California, to fade it on the map: the app is about this state.
