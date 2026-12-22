@@ -110,7 +110,9 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   const rules = createRules();
   const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(dates, hover.setEnabled), ...rules);
   let legend = createLegend(false);
-  mapEl.append(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null)), toolbar), legend);
+  // First in the page, so that Tab reaches the name, search and tools before the map's own buttons, as the eye does.
+  mapEl.prepend(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null)), toolbar));
+  mapEl.append(legend);
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
   addEventListener('hashchange', selectFromHash);
   if (!location.hash) showHome(0, false); // now that the tools and the key are there to fit around
