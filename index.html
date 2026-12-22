@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Can I camp here? A map of California's BLM and National Forest land: where dispersed camping is open, where to check first, and where it is not allowed. Works offline.">
   <title>OpenCamp: California Edition</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -11,11 +12,11 @@
 </head>
 <body>
   <main id="map"></main>
-  <aside id="panel" aria-label="About this spot" hidden></aside>
-  <div id="stuck" role="alert" hidden style="position:fixed;inset:0;z-index:9;padding:30vh 24px 0;font:16px/1.5 system-ui,sans-serif;text-align:center;color:#1b2420;background:#fff">
+  <aside id="panel" aria-label="This spot" hidden></aside>
+  <div id="stuck" role="alert" hidden style="position:fixed;inset:0;z-index:9;padding:30vh 24px 0;font:16px/1.5 system-ui,sans-serif;text-align:center;color:#2b2622;background:#fff">
     <p style="margin:0 0 4px;font-weight:600">OpenCamp didn't load fully</p>
     <p style="margin:0 0 16px">The server sent an incomplete file. It usually works on the next try.</p>
-    <button type="button" style="min-height:44px;padding:0 20px;font:inherit;color:#fff;background:#14583b;border:0;border-radius:6px;cursor:pointer">Reload</button>
+    <button type="button" style="min-height:44px;padding:0 20px;font:inherit;color:#fff;background:#5a3a22;border:0;border-radius:6px;cursor:pointer">Reload</button>
   </div>
   <script>
     // Inline, so that it runs even when the app's own files arrive empty.

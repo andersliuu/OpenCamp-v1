@@ -383,6 +383,9 @@ function main() {
     sites: read(`${WORK}/recsites-s.geojson`).features,
     labels: [...feats(`${WORK}/offices-s.geojson`).flatMap((f) => label(f, 'office', f.properties.name)), ...unmapped.flatMap((f) => label(f, 'unmapped', 'Closures not mapped, check before you go'))],
   };
+  // Everything around California, to fade it on the map: the app is about this state.
+  mapshaper('-rectangle', 'bbox=-140,20,-95,55', '-erase', state, '-o', `${WORK}/outside.geojson`, FC);
+  layers.outside = bare(feats(`${WORK}/outside.geojson`));
   for (const [name, features] of Object.entries(layers)) save(`${WORK}/tiles-${name}.geojson`, features);
   execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/land.pmtiles`, '-Z4', '-z12', '-r1', '--no-feature-limit', '--no-tile-size-limit', '--no-simplification-of-shared-nodes',
     ...Object.keys(layers).flatMap((name) => ['-L', `${name}:${WORK}/tiles-${name}.geojson`])], { stdio: ['ignore', 'ignore', 'inherit'] });

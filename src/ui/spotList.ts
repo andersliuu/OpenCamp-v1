@@ -1,6 +1,7 @@
 import { PINS, pinUrl } from '../style.ts';
 import type { PlacedSpot } from '../types.ts';
 import { el } from './el.ts';
+import { icon } from './icons.ts';
 
 export function createSpotList(spots: PlacedSpot[], onChoose: (spot: PlacedSpot) => void): HTMLElement[] {
   const sorted = [...spots].sort((a, b) => a.name.localeCompare(b.name));
@@ -30,5 +31,5 @@ export function createSpotList(spots: PlacedSpot[], onChoose: (spot: PlacedSpot)
   // A click on the backdrop lands on the dialog itself.
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   show();
-  return [el('button', { type: 'button', textContent: 'My spots', onclick: () => dialog.showModal() }), dialog];
+  return [el('button', { type: 'button', onclick: () => dialog.showModal() }, icon('heart'), 'My spots'), dialog];
 }

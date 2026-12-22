@@ -1,12 +1,14 @@
 import '@fontsource/public-sans/latin-400.css';
 import '@fontsource/public-sans/latin-600.css';
+import './colours.css';
+import './type.css';
 import './style.css';
 import { parseCoords } from './geo/coords.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { unpack } from './geo/packed.ts';
 import { nearbyServices, type ServicesFile } from './geo/services.ts';
 import type { NormalsFile } from './normals.ts';
-import { createMap, fitTo, lngLatAt, onMapClick, onMove, onTrouble, setNearestLine, setPin, showHome, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
+import { createMap, fitTo, lngLatAt, onLandDrawn, onMapClick, onMove, onTrouble, setNearestLine, setPin, showHome, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
 import { saveForOffline } from './offline.ts';
 import { loadData } from './retry.ts';
 import { loadSpots, placeSpots } from './spots.ts';
@@ -14,7 +16,7 @@ import { setCssPatterns } from './style.ts';
 import type { LngLat, PlacedSpot, Spot } from './types.ts';
 import { el } from './ui/el.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
-import { renderInfo } from './ui/infoPanel.ts';
+import { answerFor, renderInfo } from './ui/infoPanel.ts';
 import { createLayersMenu } from './ui/layersMenu.ts';
 import { createLegend } from './ui/legend.ts';
 import { createLiveInfo } from './ui/liveInfo.ts';
@@ -35,7 +37,11 @@ document.getElementById('stuck')!.hidden = true;
 const reload = el('button', { type: 'button', textContent: 'Reload' });
 const update = el('p', { className: 'notice', hidden: true }, 'New version ready', reload);
 update.setAttribute('role', 'status');
-const notices = el('div', { id: 'notices' }, update);
+// An uncoloured map beside a full map key reads as "no public land here", so say that the colours are on their way.
+const loading = el('p', { className: 'notice plain', textContent: 'Loading land colours' });
+loading.setAttribute('role', 'status');
+onLandDrawn(() => loading.remove());
+const notices = el('div', { id: 'notices' }, loading, update);
 mapEl.append(notices);
 
 function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[], ServicesFile | null, NormalsFile]>) {
@@ -54,18 +60,21 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     online.abort();
     online = new AbortController();
     hover.hide();
+    hint.remove();
+    try { localStorage.setItem('clicked', '1'); } catch { /* it will be said once more */ }
     setPin(lngLat);
     if (!land) {
-      panel.show(el('p', { className: 'loading', textContent: 'Loading the details…' }));
+      panel.show(el('p', { className: 'loading', textContent: 'Loading the details…' }), 'Loading the details');
       await ready.catch(() => {}); // reported where start() is called
-      if (turn === latest && !land) panel.show(el('p', { className: 'loading', textContent: 'The details could not be loaded. Check your connection and reload.' }));
+      if (turn === latest && !land) panel.show(el('p', { className: 'loading', textContent: 'The details could not be loaded. Check your connection and reload.' }), 'The details could not be loaded');
       if (turn !== latest || !land) return; // another place was chosen, or the panel closed, meanwhile
     }
     const report = land.report(lngLat);
     const { nearestBlm, nearestOpen } = report;
     const target = (nearestBlm && !(nearestOpen && nearestOpen.miles < nearestBlm.miles) ? nearestBlm : nearestOpen)?.point ?? null;
     setNearestLine(lngLat, target);
-    panel.show(renderInfo(report, lngLat, { onShowBoth: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot, normals)));
+    const said = answerFor(report);
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot, normals)), `${said.title}. ${said.where}. ${said.rule}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -91,12 +100,25 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   }, panel.covered);
   onMove(hover.hide);
 
+  // Until the first click, and then never again.
+  let seen = false;
+  try { seen = !!localStorage.getItem('clicked'); } catch { /* storage is blocked */ }
+  const hint = el('p', { className: 'notice plain', hidden: seen || !!location.hash, textContent: `${matchMedia('(hover: hover)').matches ? 'Click' : 'Tap'} the map to see if you can camp there` });
+  notices.prepend(hint);
+
   const rules = createRules();
   const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(dates, hover.setEnabled), ...rules);
   let legend = createLegend(false);
-  mapEl.append(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true)), toolbar), legend);
+  mapEl.append(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null)), toolbar), legend);
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
   addEventListener('hashchange', selectFromHash);
+  if (!location.hash) showHome(0, false); // now that the tools and the key are there to fit around
+  // Esc closes the top thing that is open. Windows and menus close themselves and give the focus back; then the map key, then the panel.
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open], :popover-open')) return;
+    if (legend.open) { legend.open = false; legend.querySelector('summary')!.focus(); }
+    else if (!document.getElementById('panel')!.hidden) { panel.hide(); mapEl.querySelector<HTMLElement>('canvas')!.focus(); }
+  });
 
   const ready = details.then(([index, saved, found, typical]) => {
     land = new LandIndex(index);

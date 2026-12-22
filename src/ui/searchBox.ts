@@ -1,9 +1,12 @@
 import { search } from '../search/search.ts';
 import type { SearchResult } from '../types.ts';
+import type { LngLat } from '../types.ts';
 import { el, link } from './el.ts';
+import { icon } from './icons.ts';
 
-export function createSearchBox(onChoose: (result: SearchResult) => void): HTMLElement {
-  const input = el('input', { type: 'search', placeholder: 'Place or coordinates', autocomplete: 'off' });
+/** swatchOf gives the class of the land a result sits on, so each one shows it before it is chosen; null while the land is still loading. */
+export function createSearchBox(onChoose: (result: SearchResult) => void, swatchOf: (lngLat: LngLat) => string | null = () => null): HTMLElement {
+  const input = el('input', { type: 'search', placeholder: 'Search place or coordinates', autocomplete: 'off' });
   const list = el('ul', { id: 'results', hidden: true });
   const message = el('p', { className: 'message', hidden: true });
   for (const [node, attrs] of [
@@ -20,7 +23,8 @@ export function createSearchBox(onChoose: (result: SearchResult) => void): HTMLE
   function show(next: SearchResult[], text: string | Node = '') {
     results = next;
     list.replaceChildren(...results.map((r, i) => {
-      const item = el('li', { id: `result-${i}`, onclick: () => choose(r) }, el('b', { textContent: r.label }), el('span', { textContent: r.detail }));
+      const swatch = swatchOf(r.lngLat);
+      const item = el('li', { id: `result-${i}`, onclick: () => choose(r) }, ...(swatch ? [el('span', { className: swatch })] : []), el('div', {}, el('b', { textContent: r.label }), el('span', { textContent: r.detail })));
       item.setAttribute('role', 'option');
       return item;
     }));
@@ -89,5 +93,7 @@ export function createSearchBox(onChoose: (result: SearchResult) => void): HTMLE
     input.select();
   });
 
-  return el('div', { id: 'search' }, input, list, message);
+  const key = el('kbd', { textContent: '/' });
+  key.setAttribute('aria-hidden', 'true');
+  return el('div', { id: 'search' }, el('div', { className: 'field' }, icon('search'), input, key), list, message);
 }

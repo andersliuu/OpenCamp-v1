@@ -27,6 +27,8 @@ export type LiveLayer = (typeof LIVE)[number];
 export type OnlineLayer = LiveLayer | (typeof PACKED)[number];
 const packedUrl = (name: string) => `pmtiles://${new URL(`data/${name}.pmtiles`, location.href)}`;
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
+// The USGS map's own strong greens compete with the land colours, so it is drawn at half its colour strength. Compared at zoom 6, 9, 12 and 14: names, contours and road numbers read the same.
+const SATURATION = -0.5;
 
 let map: MapLibreMap;
 let styleReady: Promise<unknown>;
@@ -50,8 +52,8 @@ export function createMap(el: HTMLElement): MapLibreMap {
         nearest: { type: 'geojson', data: EMPTY },
       },
       layers: [
-        { id: 'background', type: 'background', paint: { 'background-color': '#f1efe8' } },
-        { id: 'topo', type: 'raster', source: 'topo' },
+        { id: 'background', type: 'background', paint: { 'background-color': '#eef0ec' } },
+        { id: 'topo', type: 'raster', source: 'topo', paint: { 'raster-saturation': SATURATION } },
         { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' } },
         { id: 'other', type: 'raster', source: 'other', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.5 } },
         // Zoomed out, the topo map's own roads are enough; the other base maps have none.
@@ -65,6 +67,10 @@ export function createMap(el: HTMLElement): MapLibreMap {
   map.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
   map.addControl(new GeolocateControl({ trackUserLocation: true }), 'top-right');
   map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-right');
+  // On a phone the credits open over the map. They fold away after five seconds or the first touch; their button brings them back.
+  const fold = () => el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  setTimeout(fold, 5000);
+  el.addEventListener('pointerdown', fold, { once: true });
   return map;
 }
 
@@ -75,7 +81,7 @@ export async function showLand(): Promise<void> {
   addProtocol('pmtiles', readTile);
   for (const name of PACKED) map.addSource(name, name === 'topo-saved' ? { type: 'raster', tileSize: 256, url: packedUrl('topo') } : { type: 'vector', url: packedUrl(name.replace('-saved', '')) });
   // Under the live map, so it shows through wherever a live tile is missing. Past its last zoom level it is stretched.
-  map.addLayer({ id: 'topo-saved', type: 'raster', source: 'topo-saved' }, 'topo');
+  map.addLayer({ id: 'topo-saved', type: 'raster', source: 'topo-saved', paint: { 'raster-saturation': SATURATION } }, 'topo');
   const land = readTile({ url: packedUrl('land'), type: 'json' }, new AbortController());
   await Promise.all([land, addImages()]);
   for (const layer of LAND_LAYERS) map.addLayer(layer, 'roads-far'); // roads stay on top
@@ -197,8 +203,26 @@ export const lngLatAt = (x: number, y: number): LngLat => map.unproject([x, y]).
 export const spotAt = (x: number, y: number): number | undefined => map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['spots'] })[0]?.properties.i;
 export const onMove = (callback: () => void) => map.on('movestart', callback);
 
-/** Back to the whole of California, as on the first visit. */
-export const showHome = (covered: number) => map.fitBounds(CALIFORNIA, { padding: { bottom: covered } });
+/** The room the interface leaves free, as padding: beside the tools on a wide screen, below them on a phone, and above the map key or the phone sheet. */
+function free(covered: number) {
+  const box = map.getContainer().getBoundingClientRect();
+  const [tools, legend] = ['tools', 'legend'].map((id) => document.getElementById(id)?.getBoundingClientRect());
+  const wide = box.width >= 700;
+  return { top: wide || !tools ? 16 : tools.bottom - box.top + 8, left: wide && tools ? tools.right - box.left + 16 : 16, right: wide ? 56 : 16, bottom: Math.max(covered, legend ? box.bottom - legend.top : 0) + 16 };
+}
+
+/** The whole of California in the free part of the screen. */
+export const showHome = (covered: number, animate = true) => map.fitBounds(CALIFORNIA, { padding: free(covered), animate });
+
+/** Runs once the land colours are on screen. */
+export function onLandDrawn(callback: () => void): void {
+  const drawn = (e: { sourceId?: string; tile?: { state: string } }) => {
+    if (e.sourceId !== 'land' || e.tile?.state !== 'loaded') return;
+    map.off('sourcedata', drawn);
+    callback();
+  };
+  map.on('sourcedata', drawn);
+}
 
 /** Flies to the point, or just pans if it is hidden. covered is how many pixels of the map's bottom the phone sheet hides. */
 export function showPoint(lngLat: LngLat, fly: boolean, covered: number): void {
@@ -215,6 +239,6 @@ export function setNearestLine(from: LngLat, to: LngLat | null): void {
 
 export function fitTo(points: LngLat[], covered: number): void {
   const [lngs, lats] = [points.map((p) => p[0]), points.map((p) => p[1])];
-  // Clear of the logo, search box and toolbar above, and the legend below.
-  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: { top: 190, right: 60, bottom: 70 + covered, left: 60 }, maxZoom: 13 });
+  const { top, right, bottom, left } = free(covered);
+  map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: { top: top + 40, right: right + 40, bottom: bottom + 40, left: left + 40 }, maxZoom: 13 });
 }

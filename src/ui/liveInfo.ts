@@ -55,7 +55,7 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
   const showHeight = (feet: number | null) => height.replaceChildren(row('peak', 'Elevation', '', feet === null ? 'unavailable' : formatFeet(feet)));
   if (spot?.elevation !== undefined) showHeight(spot.elevation); else elevation(lngLat, signal).then(showHeight);
   const live = el('section', { className: 'live' });
-  const show = (sky: HTMLElement, age: HTMLElement | '' = '') => live.replaceChildren(el('h3', { textContent: 'Weather' }), sky, height, age);
+  const show = (sky: HTMLElement, age: HTMLElement | '' = '') => live.replaceChildren(el('h3', { textContent: 'Weather and elevation' }), sky, height, age);
   show(el('p', { className: 'days small', textContent: 'Loading the forecast…' }));
   forecast(lngLat, signal).then((found) => {
     const [sky, age] = weather(found, Date.now(), normals, lngLat);

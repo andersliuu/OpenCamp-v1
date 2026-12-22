@@ -1,6 +1,7 @@
 import { setBaseMap, setRoutesVisible, setSignVisible, setSpotsVisible, setVisible, type BaseMap } from '../map.ts';
 import { SIGNS, signLabel, signUrl } from '../style.ts';
 import { el } from './el.ts';
+import { icon } from './icons.ts';
 import { savedDates } from './sources.ts';
 
 /** dates: when each saved copy was taken, as ISO dates. */
@@ -33,5 +34,11 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
     savedDates(dates),
     el('p', { className: 'small', id: 'offline' }),
   );
-  return [el('button', { type: 'button', textContent: 'Layers', popoverTargetElement: menu }), menu];
+  const button = el('button', { type: 'button', popoverTargetElement: menu }, icon('layers'), 'Layers');
+  // Opens right under its button, wherever the toolbar sits.
+  menu.addEventListener('beforetoggle', () => {
+    const { left, bottom } = button.getBoundingClientRect();
+    Object.assign(menu.style, { left: `${left}px`, top: `${bottom + 8}px`, maxHeight: `calc(100dvh - ${bottom + 20}px)` });
+  });
+  return [button, menu];
 }

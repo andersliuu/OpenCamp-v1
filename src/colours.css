@@ -1,0 +1,14 @@
+/* Every colour lives here. */
+:root {
+  --ink: #2b2622; --quiet: #625c54; --link: #1c4f7a;
+  --accent: #5a3a22; --accent-deep: #452b18; --on-accent: #fff;
+  --edge: #a49d92; --hairline: #d5d0c8; --focus: #1769c4;
+  --surface: #fff; --raised: #fff; --fill: #f3f0ea; --hover: #f3f0ea; --press: #e9e4db;
+  --amber: #8a3d06; --notice: #d97706; --danger: #cf1f2e; --backdrop: #2b262266;
+  --float: 0 0 0 1px var(--edge);
+  /* The land as it looks on the map. style.ts has the same colours. */
+  --blm: #94c7a7; --blm-edge: #0f3f20; --usfs: #ced9a0; --usfs-edge: #4d5f0c; --check: #fbe8a9; --check-edge: #a8690f; --walk-edge: #4b3fb0;
+  --no: #edacb2; --no-edge: #cf1f2e; --none: #e9e6e0; --military: #cbccd0; --military-edge: #3f4247; --park: #f6cce2; --park-edge: #b0307a;
+  --route: #4a2410; --route-far: #c2410c; --dotted: #143d1c;
+}
+.on-dark { display: none; }

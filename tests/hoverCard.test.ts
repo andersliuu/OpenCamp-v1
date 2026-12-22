@@ -83,12 +83,12 @@ test('touch: a long press shows it and swallows the click; a tap does neither', 
 });
 
 test.each<[Partial<PointReport>, string]>([
-  [{}, 'BLM: open to dispersed camping'],
-  [{ agency: 'USFS', status: 'walk-in' }, 'National Forest: walk-in only'],
-  [{ status: 'check' }, 'BLM: check the rules first'],
-  [{ agency: 'USFS', status: 'no' }, 'National Forest: no dispersed camping'],
+  [{}, 'Open to camping'],
+  [{ agency: 'USFS', status: 'walk-in', forest: { forest: 'Inyo National Forest', district: 'Mt. Whitney Ranger District', unmapped: false } }, 'Walk-in onlyInyo National Forest, Mt. Whitney Ranger District'],
+  [{ status: 'check' }, 'Check firstBLM land'],
+  [{ agency: 'USFS', status: 'no', forest: { forest: 'Inyo National Forest', district: '', unmapped: false } }, 'No campingInyo National Forest'],
   [{ agency: null, status: null }, 'Not BLM or National Forest land'],
-  [{ agency: null, status: null, military: { name: null } }, 'Military land: closed'],
+  [{ agency: null, status: null, military: { name: null } }, 'Closed: military land'],
   [{ agency: null, status: null, park: { name: 'Test Park' } }, 'Test Park'],
 ])('%j says "%s"', (report, title) => {
   expect(text(report)).toContain(title);
@@ -129,5 +129,5 @@ test('warns where closures are missing from the map, and names an area rule that
   const t = text({ agency: 'USFS', forest, restrictions: [rule('Tahoe National Forest'), rule('Truckee Ranger District')] });
   expect(t).toContain('Some closures here are not on this map.');
   expect(text({ restrictions: [rule('Office'), rule('Eastern Test County')] })).toContain('Eastern Test County');
-  expect(text({ restrictions: [rule('Office')] })).not.toContain('Office');
+  expect(text({ restrictions: [rule('Office')] })).toBe('Open to campingBLM land, OfficeClick for details'); // an office-wide rule is no news, so only whose land it is
 });

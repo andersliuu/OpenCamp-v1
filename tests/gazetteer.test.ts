@@ -12,7 +12,7 @@ const gazetteer = new Gazetteer({ kinds, counties, places: rows.map(([n, k, c], 
 const labels = (q: string) => gazetteer.search(q).map((r) => r.label);
 
 test('an exact match ranks first, and the town outranks a minor feature of the same name', () => {
-  expect(gazetteer.search('lone pine')[0]).toEqual({ label: 'Lone Pine', detail: 'Populated Place, Inyo County', lngLat: [-118.02, 36], source: 'gazetteer' });
+  expect(gazetteer.search('lone pine')[0]).toEqual({ label: 'Lone Pine', detail: 'Town, Inyo County', lngLat: [-118.02, 36], source: 'gazetteer' });
 });
 
 test('a prefix matches', () => {

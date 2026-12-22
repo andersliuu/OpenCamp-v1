@@ -3,7 +3,7 @@ import { FORESTS } from '../forests.ts';
 import type { Nearby, PointReport, Spot } from '../types.ts';
 import { el } from './el.ts';
 import { icon } from './icons.ts';
-import { formatMiles, landBand } from './infoPanel.ts';
+import { answerFor, formatMiles } from './infoPanel.ts';
 import { formatFeet } from './liveInfo.ts';
 
 const REST = 400, PRESS = 500, SLACK = 4, FINGER = 10; // ms, ms, px, px
@@ -11,7 +11,7 @@ const SEVERITY = ['open', 'walk-in', 'check', 'no'];
 
 /** What the card says. Everything comes from the report, so hovering never goes online. */
 export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = []): HTMLElement {
-  const { className, title } = landBand(report);
+  const { swatch, title, where } = answerFor(report);
   const { nearestOpen, forest, restrictions } = report;
   // Rules for a whole forest, ranger district or field office apply everywhere around, so they are no news here.
   const everywhere = [forest && FORESTS[forest.forest]?.name, forest?.district, report.fieldOffice?.name];
@@ -24,8 +24,7 @@ export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] =
   ];
   return el('div', {},
     ...(spot ? [el('div', { className: 'spot' }, el('b', { textContent: spot.name }), el('span', { textContent: spot.lists.join(', ') }))] : []),
-    el('div', { className }, el('div', {}, el('strong', { textContent: title }))),
-    ...(notable ? [el('p', { textContent: notable.name })] : forest?.district ? [el('p', { textContent: forest.district })] : []),
+    el('div', { className: 'answer' }, el('span', { className: `${swatch} swatch` }), el('div', {}, el('strong', { textContent: title }), el('span', { textContent: notable && !where.includes(notable.name) ? notable.name : where }))),
     ...(forest?.unmapped ? [el('p', { className: 'caution', textContent: UNMAPPED })] : []),
     ...(facts.length ? [el('ul', {}, ...facts)] : []),
     el('p', { className: 'hint', textContent: matchMedia('(hover: hover)').matches ? 'Click for details' : 'Tap for details' }),

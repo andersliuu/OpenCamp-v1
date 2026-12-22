@@ -134,8 +134,8 @@ Each published refresh is saved as a snapshot: a release named `data-YYYY-MM-DD`
 
 ```sh
 node scripts/snapshot.ts list                         # which snapshots exist
-npm run publish:site -- --snapshot 2026-12-21         # put that day's data back on the live map
-node scripts/snapshot.ts restore 2026-12-21           # copy it into this folder, to look at it with npm run dev
+npm run publish:site -- --snapshot 2026-12-22         # put that day's data back on the live map
+node scripts/snapshot.ts restore 2026-12-22           # copy it into this folder, to look at it with npm run dev
 ```
 
 `npm run publish:site` without `--snapshot` uses the newest snapshot, so publishing new code never puts older data back. To publish data you refreshed by hand, save it first with `node scripts/snapshot.ts save`.

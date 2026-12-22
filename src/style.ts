@@ -3,18 +3,19 @@ import type { Agency, PinKind, Status } from './types.ts';
 
 export const AGENCY: Record<Agency, string> = { BLM: 'BLM', USFS: 'National Forest' };
 
-export const STATUS: Record<Status, { label: string; band: string; meaning: string }> = {
-  open: { label: 'Open', band: 'open to dispersed camping', meaning: 'The usual rules apply.' },
-  'walk-in': { label: 'Walk-in', band: 'walk-in only', meaning: 'Wilderness or study area. No motor vehicles.' },
-  check: { label: 'Check first', band: 'check the rules first', meaning: 'Permits, set campsites or a route closure.' },
-  no: { label: 'No camping', band: 'no dispersed camping', meaning: 'A developed site or a closed area.' },
+/** label: in the map key. answer: the reply to "can I camp here?". short: under a swatch on a phone. */
+export const STATUS: Record<Status, { label: string; short: string; answer: string; meaning: string }> = {
+  open: { label: 'Open', short: 'Open', answer: 'Open to camping', meaning: 'The usual rules apply.' },
+  'walk-in': { label: 'Walk-in', short: 'Walk-in', answer: 'Walk-in only', meaning: 'Wilderness or study area. No motor vehicles.' },
+  check: { label: 'Check first', short: 'Check', answer: 'Check first', meaning: 'Permits, set campsites or a route closure.' },
+  no: { label: 'No camping', short: 'No', answer: 'No camping', meaning: 'A developed site or a closed area.' },
 };
 
 export const UNMAPPED = 'Some closures here are not on this map. Check before you go.';
 
-export const MILITARY = { label: 'Military', band: 'Military land: closed to the public', meaning: 'Closed to the public.' };
+export const MILITARY = { label: 'Military', short: 'Military', answer: 'Closed: military land', meaning: 'Closed to the public.' };
 
-export const PARK = { label: 'Park', band: 'National Park Service land', meaning: 'Run by the National Park Service, with its own camping rules.' };
+export const PARK = { label: 'Park', short: 'Park', answer: 'Park rules apply', band: 'National Park Service land', meaning: 'Run by the National Park Service, with its own camping rules.' };
 
 // Drawn at LAND_OPACITY, so terrain shading shows through. style.css has the same colours as they look on white.
 const GREEN = '#007a2e';
@@ -53,13 +54,14 @@ export const PINS: Record<PinKind, { label: string; svg: string }> = {
 const pinSvg = (kind: PinKind, scale: number) => svg(28, 35, PINS[kind].svg, scale);
 export const pinUrl = (kind: PinKind) => pinSvg(kind, 1);
 
-/** Water and services: white marks on small square signs, unlike anything else on the map. Springs are only an outline, as they may be dry. */
+/** Water and services: white marks on small square signs, unlike anything else on the map. All in ink except drinking water, which is the one worth spotting from afar. Springs are only an outline, as they may be dry. */
+const INK = '#1b2420';
 const SIGN: Record<'water' | 'dump' | 'gas' | 'propane' | 'trash' | 'spring', { label: string; colour: string; mark: string }> = {
   water: { label: 'Drinking water', colour: '#1667b7', mark: '<path d="M10 4.2c2.6 3.3 3.9 5.4 3.9 7.4a3.9 3.9 0 0 1-7.8 0c0-2 1.3-4.1 3.9-7.4Z" fill="#fff"/>' },
-  dump: { label: 'RV dump stations', colour: '#6b4a2b', mark: '<path d="M4 6h8v6H4ZM12 8h2.6l1.4 2v2h-4" fill="#fff"/><circle cx="7" cy="13" r="1.5" fill="#fff"/><circle cx="13.5" cy="13" r="1.5" fill="#fff"/>' },
-  gas: { label: 'Gas', colour: '#333', mark: '<path d="M5.5 15V5.5h6V15M4.5 15h8M11.5 9h1.6v3.6a1.1 1.1 0 0 0 2.2 0V8L13.6 6.2M7.2 7.4h2.6" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' },
-  propane: { label: 'Propane', colour: '#a8480b', mark: '<path d="M10.4 4c.5 2.6 3.6 4 3.6 7.4A4 4 0 0 1 6 11.6c0-1.9 1-2.7 1.6-4 .6.7 1 1.2 1.2 2 .9-1.5 1.5-3.2 1.6-5.6Z" fill="#fff"/>' },
-  trash: { label: 'Trash', colour: '#4c6b3a', mark: '<path d="M5.5 6.5h9M8.5 6.3V5h3v1.3M6.5 6.5l.6 8.5h5.8l.6-8.5M8.8 9v3.6M11.2 9v3.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' },
+  dump: { label: 'RV dump stations', colour: INK, mark: '<path d="M4 6h8v6H4ZM12 8h2.6l1.4 2v2h-4" fill="#fff"/><circle cx="7" cy="13" r="1.5" fill="#fff"/><circle cx="13.5" cy="13" r="1.5" fill="#fff"/>' },
+  gas: { label: 'Gas', colour: INK, mark: '<path d="M5.5 15V5.5h6V15M4.5 15h8M11.5 9h1.6v3.6a1.1 1.1 0 0 0 2.2 0V8L13.6 6.2M7.2 7.4h2.6" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' },
+  propane: { label: 'Propane', colour: INK, mark: '<path d="M10.4 4c.5 2.6 3.6 4 3.6 7.4A4 4 0 0 1 6 11.6c0-1.9 1-2.7 1.6-4 .6.7 1 1.2 1.2 2 .9-1.5 1.5-3.2 1.6-5.6Z" fill="#fff"/>' },
+  trash: { label: 'Trash', colour: INK, mark: '<path d="M5.5 6.5h9M8.5 6.3V5h3v1.3M6.5 6.5l.6 8.5h5.8l.6-8.5M8.8 9v3.6M11.2 9v3.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' },
   spring: { label: 'Springs', colour: '#fff', mark: '<path d="M10 4.6c2.4 3.1 3.6 5 3.6 6.9a3.6 3.6 0 0 1-7.2 0c0-1.9 1.2-3.8 3.6-6.9Z" fill="none" stroke="#1667b7" stroke-width="1.5"/>' },
 };
 export type Sign = keyof typeof SIGN;
@@ -79,7 +81,7 @@ export const MAP_IMAGES: [id: string, url: string][] = [
 /** The same colours and patterns for the legend and the panel: see .land in style.css. */
 export function setCssPatterns(): void {
   const { style } = document.documentElement;
-  for (const [status, [size, tile]] of Object.entries(TILES)) style.setProperty(`--${status}`, `url("${svg(size, size, tile)}")`);
+  for (const [status, [size, tile]] of Object.entries(TILES)) style.setProperty(`--${status}-pattern`, `url("${svg(size, size, tile)}")`);
 }
 
 const byStatus = (status: Status) => ['==', ['get', 'status'], status] as const;
@@ -93,6 +95,8 @@ const pattern = (status: Status, opacity: number) => ({ id: status, source: 'lan
 
 /** Bottom to top. The source layers are those of land.pmtiles; the images are MAP_IMAGES. */
 export const LAND_LAYERS = [
+  // The neighbouring states stay readable, but step back.
+  { id: 'outside', source: 'land', 'source-layer': 'outside', type: 'fill', paint: { 'fill-color': '#fff', 'fill-opacity': 0.4 } },
   { id: 'parks', source: 'land', 'source-layer': 'parks', type: 'fill', paint: { 'fill-color': '#e0559f', 'fill-opacity': 0.3 } },
   { id: 'parks-edge', source: 'land', 'source-layer': 'parks', type: 'line', paint: { 'line-color': '#b0307a', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.5] } },
   { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
@@ -144,7 +148,8 @@ export const SAVED_LAYERS = [
 
 /** One layer per kind, so that each can be switched off. Where signs would overlap, the more important ones win. */
 export const SIGN_LAYERS = [...SIGNS].reverse().map((sign) => ({
-  id: `sign-${sign}`, source: 'services', type: 'symbol', minzoom: 10, filter: ['==', ['get', 'sign'], sign],
+  // Springs crowd the map, so they wait for zoom 13, and being first in the list they give way to everything else.
+  id: `sign-${sign}`, source: 'services', type: 'symbol', minzoom: sign === 'spring' ? 13 : 10, filter: ['==', ['get', 'sign'], sign],
   layout: { ...FONT, 'icon-image': `sign-${sign}`, 'text-field': ['step', ['zoom'], '', 13, sign === 'spring' ? 'Spring (untreated, may be dry)' : ['get', 'name']], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 1], 'text-optional': true, 'text-max-width': 8 },
   paint: halo,
 })) as unknown as LayerSpecification[];
