@@ -91,7 +91,7 @@ test('reads as tonight and tomorrow, with rain and wind; an old one gives its ag
   vi.useFakeTimers({ now: NOON });
   const f = (await forecast([-118.5, 36.1], signal, NOON))!;
   const text = weather(f, NOON).map((n) => n.textContent).join('|');
-  expect(text).toMatch(/^Tonight *29°F low 5–10 mph W *Tomorrow *41°F high 5–10 mph W 20%\|NWS forecast, updated \d+:12 [AP]M$/);
+  expect(text).toMatch(/^Below freezing tonight \(29°F\)\.Tonight *29°F low 5–10 mph W *Tomorrow *41°F high 5–10 mph W 20%\|NWS forecast, updated \d+:12 [AP]M $/);
   expect([...weather(f, NOON)[0].querySelectorAll('[role=img]')].map((i) => i.getAttribute('aria-label'))).toEqual(['Mostly Clear', 'Slight Chance Rain Showers', 'Chance of rain or snow:']);
   expect(weather({ ...f, periods: f.periods.map(({ sky, ...old }) => old) }, NOON)[0].textContent).toContain('41°F'); // saved by an older version
   expect(forecastAge(f, NOON + 5 * HOUR)).toBe('NWS forecast from 5 hours ago');

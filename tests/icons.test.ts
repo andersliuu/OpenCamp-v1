@@ -6,7 +6,7 @@ test.each([
   ['Sunny', 'sun', 'moon'], ['Clear', 'sun', 'moon'], ['Mostly Clear', 'sun', 'moon'], ['Mostly Sunny', 'sun', 'moon'],
   ['Partly Cloudy', 'partly-sun', 'partly-moon'], ['Partly Sunny', 'partly-sun', 'partly-moon'],
   ['Mostly Cloudy', 'cloudy', 'cloudy'], ['Cloudy', 'cloudy', 'cloudy'], ['Patchy Fog then Sunny', 'cloudy', 'cloudy'], ['Areas Of Smoke', 'cloudy', 'cloudy'],
-  ['Slight Chance Rain Showers', 'rain', 'rain'], ['Mostly Cloudy then Chance Showers And Thunderstorms', 'rain', 'rain'], ['Drizzle', 'rain', 'rain'],
+  ['Slight Chance Rain Showers', 'rain', 'rain'], ['Mostly Cloudy then Chance Showers And Thunderstorms', 'storm', 'storm'], ['Drizzle', 'rain', 'rain'],
   ['Sunny then Slight Chance Snow Showers', 'snow', 'snow'], ['Rain And Snow Likely', 'snow', 'snow'], ['Chance Freezing Rain', 'snow', 'snow'], ['Blowing Snow', 'snow', 'snow'],
   ['Breezy', 'wind', 'wind'], ['Mostly Sunny then Windy', 'wind', 'wind'], ['Areas Of Blowing Dust', 'wind', 'wind'],
   ['Hot', null, null], ['', null, null],

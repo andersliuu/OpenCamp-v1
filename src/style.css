@@ -189,7 +189,27 @@ dialog .close { position: sticky; top: 0; float: right; margin: -8px -12px 0 8px
 .days .temperature svg { width: 32px; height: 32px; color: var(--ink); }
 .days small { font-size: 13px; font-weight: 400; color: var(--quiet); }
 .typical { margin-bottom: 4px; font-weight: 600; }
-.live > .small:last-child { margin-top: 4px; }
+.days p.small { min-height: 0; white-space: normal; }
+.days p > span { min-width: 0; white-space: normal; }
+/* What would change where you camp tonight. */
+.alert { margin-bottom: 8px; font-weight: 600; color: var(--amber); }
+.live .small { margin-top: 4px; }
+/* The next 48 hours, a row for each 3 */
+.coming { margin-top: 8px; border-top: 1px solid var(--hairline); }
+.coming summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; list-style: none; }
+.coming summary::-webkit-details-marker { display: none; }
+.coming summary .small { margin: 0; font-weight: 400; }
+.coming summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 4px auto; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.coming[open] summary::after { margin-bottom: -4px; transform: rotate(225deg); }
+.coming table { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.coming th, .coming td { padding: 4px 8px 4px 0; font-weight: 400; text-align: left; vertical-align: top; white-space: nowrap; }
+.coming td:last-child, .coming th:last-child { width: 100%; padding-right: 0; white-space: normal; }
+.coming thead th { color: var(--quiet); }
+.coming .day { padding-top: 12px; font-size: 13px; font-weight: 600; }
+.coming tbody tr + tr { border-top: 1px solid var(--hairline); }
+.coming svg { width: 18px; height: 18px; vertical-align: -4px; color: var(--quiet); }
+.coming td:nth-child(2) svg { color: var(--ink); }
+.coming td:nth-child(4) svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
 .info .spot p { white-space: pre-line; }
 .info li + li { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); }
 .info li a, .info section > p > a { display: inline-block; min-height: 24px; }

@@ -10,6 +10,7 @@ import { unpack } from './geo/packed.ts';
 import { nearbyServices, type ServicesFile } from './geo/services.ts';
 import type { NormalsFile } from './normals.ts';
 import { createMap, fitTo, lngLatAt, onLandDrawn, onMapClick, onMove, onTrouble, setNearestLine, setPin, showHome, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
+import { keepForecast } from './forecast.ts';
 import { saveForOffline } from './offline.ts';
 import { loadData } from './retry.ts';
 import { loadSpots, placeSpots } from './spots.ts';
@@ -25,7 +26,7 @@ import { createLogo } from './ui/logo.ts';
 import { createPanel } from './ui/panel.ts';
 import { createRules } from './ui/rulesPanel.ts';
 import { createSearchBox } from './ui/searchBox.ts';
-import { sourceNotes } from './ui/sources.ts';
+import { showForecastDate, sourceNotes } from './ui/sources.ts';
 import { createSpotList } from './ui/spotList.ts';
 
 const mapEl = document.getElementById('map')!;
@@ -54,6 +55,9 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   let latest = 0;
   const panel = createPanel(document.getElementById('panel')!, clear);
 
+  // After the land and the details, so that the answer never waits for the weather.
+  const forecasts = keepForecast(details);
+
   const near = (p: LngLat) => (services ? nearbyServices(services, p) : []);
 
   async function select(lngLat: LngLat, fly: boolean, spot?: Spot) {
@@ -75,7 +79,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     const target = (nearestBlm && !(nearestOpen && nearestOpen.miles < nearestBlm.miles) ? nearestBlm : nearestOpen)?.point ?? null;
     setNearestLine(lngLat, target);
     const said = answerFor(report);
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot, normals)), `${said.title}. ${said.where}. ${said.rule}`);
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot, normals, forecasts)), `${said.title}. ${said.where}. ${said.rule}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -108,7 +112,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   notices.prepend(hint);
 
   const rules = createRules();
-  const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(dates, hover.setEnabled), ...rules);
+  const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(dates, hover.setEnabled, () => { const newest = forecasts.current(); if (newest) showForecastDate(document.getElementById('forecast-date')!, newest); }), ...rules);
   let legend = createLegend(false);
   // First in the page, so that Tab reaches the name, search and tools before the map's own buttons, as the eye does.
   mapEl.prepend(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null)), toolbar));

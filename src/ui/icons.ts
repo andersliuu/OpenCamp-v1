@@ -7,7 +7,9 @@ const ICONS = {
   'partly-moon': '<path d="M5.4 11.6A5 5 0 0 1 8.6 3.5a4.2 4.2 0 0 0 5.6 4.8"/><path d="M8.5 20a3.8 3.8 0 0 1-.4-7.6 5 5 0 0 1 9.5 1.1A3.3 3.3 0 0 1 17.5 20Z"/>',
   cloudy: '<path d="M7.2 18.5a4.6 4.6 0 0 1-.5-9.2 6 6 0 0 1 11.4 1.3 4 4 0 0 1-.1 7.9Z"/>',
   rain: '<path d="M7.2 14.5a4.1 4.1 0 0 1-.4-8.2 5.7 5.7 0 0 1 10.8 1.2 3.6 3.6 0 0 1-.1 7M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/>',
+  storm: '<path d="M7.2 14.5a4.1 4.1 0 0 1-.4-8.2 5.7 5.7 0 0 1 10.8 1.2 3.6 3.6 0 0 1-.1 7M13 11.5l-3 4.5h3.5l-2 4.5"/>',
   snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M4.4 11.2l3.4-.9-.9-3.4M19.6 12.8l-3.4.9.9 3.4M19.6 11.2l-3.4-.9.9-3.4M4.4 12.8l3.4.9-.9 3.4"/>',
+  smoke: '<path d="M4 8.5c2-1.6 4-1.6 6 0s4 1.6 6 0 3-1.4 4-.8M4 13c2-1.6 4-1.6 6 0s4 1.6 6 0 3-1.4 4-.8M4 17.5c2-1.6 4-1.6 6 0s4 1.6 6 0 3-1.4 4-.8"/>',
   wind: '<path d="M3 9h10.5a2.75 2.75 0 1 0-2.6-3.6M3 13h15a2.75 2.75 0 1 1-2.6 3.6M3 17h8a2 2 0 1 1-1.9 2.6"/>',
   arrow: '<path d="M12 20V4M6.5 9.5 12 4l5.5 5.5"/>',
   drop: '<path d="M12 3.5c3.6 4.4 5.5 7.4 5.5 10.2a5.5 5.5 0 0 1-11 0c0-2.8 1.9-5.8 5.5-10.2Z"/>',
@@ -44,6 +46,7 @@ export function icon(name: Icon, label?: string): SVGSVGElement {
 // Worst first: "Sunny then Chance Snow Showers" is a snowy day.
 const SKIES: [RegExp, day: Icon, night: Icon][] = [
   [/snow|sleet|flurr|blizzard|wintry|\bice\b|freezing (rain|drizzle)/, 'snow', 'snow'],
+  [/thunder/, 'storm', 'storm'],
   [/rain|shower|drizzle|storm/, 'rain', 'rain'],
   [/wind|breez|bluster|gust|blowing|dust|sand/, 'wind', 'wind'],
   [/mostly cloudy|^cloudy|then cloudy|overcast|fog|haze|smoke/, 'cloudy', 'cloudy'],
@@ -57,7 +60,7 @@ export function skyIcon(forecast: string, day: boolean): Icon | null {
   return found ? found[day ? 1 : 2] : null;
 }
 
-const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+export const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
 /** How far to turn an arrow that points up so that it flies with a wind from that direction. Null when there is no direction. */
 export function windTurn(from: string): number | null {

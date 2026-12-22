@@ -24,7 +24,7 @@ test('a copy from another year says which year, so nothing old looks current', (
 
 test('the Layers menu lists each copy\'s date, and says so plainly once the land data is over 60 days old', () => {
   const fresh = savedDates(DATES, NOW);
-  expect([...fresh.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Land, forests and BLM routes: December 11, 2026', 'Main roads: December 12, 2026', 'Topo map copy: December 1, 2026']);
+  expect([...fresh.querySelectorAll('li:not([hidden])')].map((li) => li.textContent)).toEqual(['Land, forests and BLM routes: December 11, 2026', 'Main roads: December 12, 2026', 'Topo map copy: December 1, 2026']);
   expect(fresh.querySelector('.ended')).toBeNull();
   expect(savedDates(DATES, NOW + 60 * 86_400_000).querySelector('.ended')!.textContent).toMatch(/^The land data is 70 days old\. It should refresh every month, so that has stopped\./);
 });

@@ -5,8 +5,8 @@ import { el } from './el.ts';
 import { icon } from './icons.ts';
 import { savedDates } from './sources.ts';
 
-/** dates: when each saved copy was taken, as ISO dates. */
-export function createLayersMenu(dates: Record<string, string>, setPreviews: (on: boolean) => void): HTMLElement[] {
+/** dates: when each saved copy was taken, as ISO dates. onOpen: brings what changes while the app is open up to date. */
+export function createLayersMenu(dates: Record<string, string>, setPreviews: (on: boolean) => void, onOpen: () => void = () => {}): HTMLElement[] {
   let previews = true;
   try { previews = localStorage.getItem('hover-previews') !== 'off'; } catch { /* storage is blocked: keep the default */ }
   setPreviews(previews);
@@ -41,6 +41,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
   const button = el('button', { type: 'button', popoverTargetElement: menu }, icon('layers'), 'Layers');
   // Opens right under its button, wherever the toolbar sits.
   menu.addEventListener('beforetoggle', () => {
+    onOpen();
     const { left, bottom } = button.getBoundingClientRect();
     Object.assign(menu.style, { left: `${left}px`, top: `${bottom + 8}px`, maxHeight: `calc(100dvh - ${bottom + 20}px)` });
   });

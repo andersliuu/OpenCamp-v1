@@ -1,4 +1,5 @@
 import type { OnlineLayer } from '../map.ts';
+import { hrrrAge } from '../weather.ts';
 import { el, longDate } from './el.ts';
 
 const shortDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(new Date(iso).getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }) : 'earlier');
@@ -24,5 +25,14 @@ export function savedDates(dates: Record<string, string>, now = Date.now()): HTM
   return el('div', { className: 'small', id: 'dates' },
     ...(age > 60 ? [el('p', { className: 'ended', textContent: `The land data is ${age} days old. It should refresh every month, so that has stopped. Check with the field office before relying on it.` })] : []),
     el('p', { textContent: 'Saved on this device, for when a map server is down or there is no signal:' }),
-    el('ul', {}, ...SAVED.filter(([key]) => dates[key]).map(([key, label]) => el('li', { textContent: `${label}: ${longDate(dates[key])}` }))));
+    el('ul', {}, ...SAVED.filter(([key]) => dates[key]).map(([key, label]) => el('li', { textContent: `${label}: ${longDate(dates[key])}` })),
+      el('li', { id: 'forecast-date', hidden: true }))); // filled in once there is one: see showForecastDate()
+}
+
+/** The line for the forecast in the Layers menu. */
+export function showForecastDate(line: HTMLElement, forecast: { model: string; run: number }, now = Date.now()): void {
+  const { text, old } = hrrrAge(forecast, now);
+  line.textContent = `Weather: ${text}`;
+  line.classList.toggle('ended', old);
+  line.hidden = false;
 }

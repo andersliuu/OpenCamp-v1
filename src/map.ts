@@ -38,7 +38,7 @@ export function createMap(el: HTMLElement): MapLibreMap {
   map = new MapLibreMap({
     container: el,
     bounds: CALIFORNIA,
-    attributionControl: { customAttribution: ['Land: BLM', 'Forests: USFS', 'Typical weather: NOAA', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'] },
+    attributionControl: { customAttribution: ['Land: BLM', 'Forests: USFS', 'Weather: NOAA HRRR, NWS', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'] },
     style: {
       version: 8,
       sources: {
