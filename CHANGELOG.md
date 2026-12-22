@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.2 (2026-12-21)
+
+- Fixed: the live map could stay on an old version, or open as a white page. GitHub's servers were sending some files empty, and an update had to get every file right in one go, starting from zero each time. An update now keeps the files that arrived right, copies the ones that did not change from the version before, and asks again for the rest.
+- When a new version is ready, a bar says so, with a Reload button. Before, it waited without a word until the app was closed.
+- If the app has not started after 10 seconds, the page says "OpenCamp didn't load fully", with a Reload button that asks the server for the files again.
+- `npm run publish:site` now checks the live site after publishing: every file, five times over. `npm run publish:site -- --force` deploys afresh when nothing changed.
+
 ## 1.3.1 (2026-12-13)
 
 - Fixed the rest of the "did not load" problem. For a few minutes after an update, GitHub can send damaged files, and the browser then keeps reusing them for 10 minutes, even on a good connection. Map tiles, rules and place names are now read again past the browser's copy.
