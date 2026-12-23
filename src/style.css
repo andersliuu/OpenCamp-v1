@@ -182,7 +182,7 @@ dialog .close { position: sticky; top: 0; float: right; margin: -8px -12px 0 8px
 .row > span:not(.number) { flex: 1; min-width: 0; }
 .number, .days { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .number span { display: inline-block; width: 1.75em; }
-.days { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; min-height: 104px; margin-bottom: 8px; }
+.days { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; min-height: 106px; margin-bottom: 8px; }
 .days.usual { min-height: 0; }
 .days p { display: flex; align-items: center; gap: 8px; min-height: 24px; }
 .days svg { flex: none; width: 18px; height: 18px; color: var(--quiet); }
@@ -195,6 +195,10 @@ dialog .close { position: sticky; top: 0; float: right; margin: -8px -12px 0 8px
 /* What would change where you camp tonight. */
 .alert { margin-bottom: 8px; font-weight: 600; color: var(--amber); }
 .live .small { margin-top: 4px; }
+/* The room the finished forecast needs, so that nothing below moves when it arrives. */
+.live .sky, .live .under { display: flow-root; min-height: 114px; }
+.live .under { min-height: 24px; }
+.held { visibility: hidden; }
 /* The next 48 hours, a row for each 3 */
 .coming { margin-top: 8px; border-top: 1px solid var(--hairline); }
 .coming summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; list-style: none; }

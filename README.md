@@ -121,8 +121,8 @@ The app keeps a copy of everything it draws on, so that it still shows something
 | USGS road lines | Main roads from OpenStreetMap |
 | USGS imagery | The topo map |
 | "Other public land" | Not shown |
-| Weather | The National Weather Service forecast for that place, if it was fetched in the last 12 hours. Otherwise the 48-hour HRRR forecast kept on the device, for any place in California, with its age. Once its hours have passed: the last National Weather Service forecast. Without either: the typical low and high for the month at the nearest NOAA station, marked "not a forecast" |
-| Elevation | The answer already received for that spot, otherwise "unavailable" |
+| Weather | The National Weather Service forecast for that place, if it was fetched in the last 12 hours. It shows at once, while a newer one is fetched. Otherwise the 48-hour HRRR forecast kept on the device, for any place in California, with its age. Once its hours have passed: the last National Weather Service forecast. Without either: the typical low and high for the month at the nearest NOAA station, marked "not a forecast" |
+| Elevation (terrain tiles) | USGS, which takes 9 to 25 seconds. Without a connection: the answer already received for that spot, otherwise "unavailable" |
 | Online place search | The saved place names |
 
 **The monthly refresh** (`.github/workflows/refresh.yml`, the 3rd of each month, or "Run workflow" on the Actions tab) downloads every source again. It is careful in three ways:
@@ -173,7 +173,8 @@ If the live site sends empty or damaged files although nothing changed, deploy i
 | Desert tortoise habitat (West Mojave closure) | US Fish and Wildlife Service | Public domain (US government) |
 | Inyo no-camping areas | Mono County, "Camp Like a Pro" map | Published without a stated licence |
 | State border | US Census Bureau | Public domain (US government) |
-| Place names, background maps, the saved copy of the topo map, roads, elevation | [US Geological Survey, The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map). Map services and data available from U.S. Geological Survey, National Geospatial Program. | Public domain, no restrictions ([terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map), read 2026-12-21) |
+| Place names, background maps, the saved copy of the topo map, roads, elevation when the terrain tiles fail and of your own spots | [US Geological Survey, The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map). Map services and data available from U.S. Geological Survey, National Geospatial Program. | Public domain, no restrictions ([terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map), read 2026-12-21) |
+| Elevation, to the nearest 10 ft | [Terrain Tiles on AWS Open Data](https://registry.opendata.aws/terrain-tiles/) (Mapzen, a Linux Foundation project). United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. | Public domain in the United States, with credit ([terms](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), read 2026-12-23) |
 | BLM routes | [BLM Ground Transportation Linear Features](https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer), public display layers 0 and 1 | Public domain (US government) |
 | Water and services, the saved main roads and town names, online place search | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), extract by [Geofabrik](https://download.geofabrik.de/) | ODbL 1.0 |
 | Weather, next 48 hours, gusts and smoke, and without a connection | [NOAA High-Resolution Rapid Refresh (HRRR)](https://registry.opendata.aws/noaa-hrrr-pds/), downloaded with [Herbie](https://github.com/blaylockbk/Herbie) (Brian Blaylock, MIT, [doi 10.5281/zenodo.4567540](https://doi.org/10.5281/zenodo.4567540)) | Public domain (US government) |

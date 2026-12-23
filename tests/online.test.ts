@@ -61,6 +61,20 @@ test('gets the forecast in two steps, then keeps it for an hour and for offline 
   expect(await forecast([-118.5475, 36.1208], signal, NOON + 20 * HOUR)).toEqual(first);
 });
 
+test('the two questions share one limit of 15 seconds', async () => {
+  vi.useFakeTimers({ now: NOON });
+  vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => { const c = new AbortController(); setTimeout(() => c.abort(new DOMException('late', 'TimeoutError')), ms); return c.signal; });
+  // Each takes 10 seconds, so the second is cut off half way.
+  vi.stubGlobal('fetch', (url: string, { signal: stop }: RequestInit) => new Promise((resolve, reject) => { stop!.addEventListener('abort', () => reject(stop!.reason)); setTimeout(() => online(url).then(resolve), 10_000); }));
+  let done: unknown = 'waiting';
+  forecast([-118.5, 36.1], signal, NOON).then((f) => { done = f; });
+  await vi.advanceTimersByTimeAsync(14_900);
+  expect(done).toBe('waiting');
+  await vi.advanceTimersByTimeAsync(200);
+  expect(done).toBeNull();
+  vi.restoreAllMocks();
+});
+
 test('without a saved forecast, trouble gives null, and the panel says so quietly', async () => {
   online.mockResolvedValueOnce(reply({}, 503));
   expect(await forecast([-118.5, 36.1], signal, NOON)).toBeNull();
@@ -102,9 +116,9 @@ test('reads as tonight and tomorrow, with rain and wind; an old one gives its ag
 test('the panel part fills itself in; a saved spot uses its own elevation', async () => {
   const live = createLiveInfo([-118.5, 36.1], signal);
   expect(live.textContent).toContain('Loading the forecast');
-  await vi.waitFor(() => expect(live.textContent).toMatch(/Weather.*Elevation 6,964 ft.*(updated|from)|Weather.*unavailable.*Elevation 6,964 ft/));
+  await vi.waitFor(() => expect(live.textContent).toMatch(/Weather.*Elevation 6,960 ft.*(updated|from)|Weather.*unavailable.*Elevation 6,960 ft/));
   online.mockClear();
   const own = createLiveInfo([-118.5, 36.1], signal, { name: 'A', lists: [], note: '', lngLat: [-118.5, 36.1], url: '', found: 'pin', elevation: 1234 });
-  expect(own.textContent).toContain('Elevation 1,234 ft');
+  expect(own.textContent).toContain('Elevation 1,230 ft');
   expect(online.mock.calls.some(([url]) => url.includes('epqs'))).toBe(false);
 });

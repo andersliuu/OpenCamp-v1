@@ -201,8 +201,67 @@ One Overpass request was tried first; the server answered 502.
 
 ## Elevation and weather (2026-12-13)
 
-- **Elevation:** `https://epqs.nationalmap.gov/v1/json?x=LNG&y=LAT&units=Feet&wkid=4326`, no key, allows browsers. Outside its coverage it answers with plain text or -1000000, both treated as no elevation.
+- **Elevation, since 1.5.0 the fallback and what `npm run spots:import` uses:** `https://epqs.nationalmap.gov/v1/json?x=LNG&y=LAT&units=Feet&wkid=4326`, no key, allows browsers. Outside its coverage it answers with plain text or -1000000, both treated as no elevation.
 - **Weather:** `https://api.weather.gov/points/LAT,LNG` gives the address of the forecast for that 2.5 km square. No key, allows browsers. Answers are reused for an hour, and the last 100 are kept for offline use. Tonight and tomorrow are picked by the clock, so a forecast from two days ago still gives the right night.
+
+## Elevation from terrain tiles (2026-12-23)
+
+USGS takes 9 to 25 seconds, and its other service (3DEP `getSamples`) 14 and 19. So the panel reads the Terrain Tiles on AWS Open Data first (`src/terrain.ts`): `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, no key, allows browsers. Height in metres is `R * 256 + G + B / 256 - 32768`. In the United States they are made from USGS 3DEP.
+
+Feet above (+) or below (−) USGS, the pixel under the point, at four zooms:
+
+| Place | USGS | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|
+| Pismo Beach, sand | 7 ft | +10 | +9 | +9 | +9 |
+| Bodega Head | 215 ft | −7 | −3 | −1 | +1 |
+| Big Sur, slope over the sea | 1,051 ft | +27 | +6 | +10 | +3 |
+| Crescent City | 41 ft | +8 | +5 | 0 | 0 |
+| Fresno | 296 ft | −1 | −1 | −1 | −1 |
+| Davis | 49 ft | +4 | +4 | +4 | +4 |
+| Buttonwillow | 267 ft | +1 | +1 | +1 | +1 |
+| Badwater Basin | -267 ft | +15 | +15 | +15 | +16 |
+| Searles Valley | 1,906 ft | −25 | −1 | +2 | +4 |
+| Alabama Hills | 4,651 ft | −12 | −10 | −10 | −10 |
+| Joshua Tree, Queen Valley | 4,438 ft | +3 | +2 | +2 | +2 |
+| Imperial Valley | -39 ft | +3 | +3 | +4 | +4 |
+| Tuolumne Meadows | 8,589 ft | −5 | −5 | −5 | −5 |
+| Tioga Pass | 9,951 ft | −5 | −8 | −9 | −8 |
+| Mammoth Lakes | 7,871 ft | +10 | +8 | +7 | +7 |
+| Mount Whitney summit | 14,489 ft | −13 | −12 | −12 | −12 |
+| Kings Canyon wall | 3,862 ft | +15 | +33 | +24 | +29 |
+| Yosemite, below Glacier Point | 4,856 ft | −41 | −14 | −17 | −15 |
+| Kern Canyon side | 1,958 ft | +79 | +41 | +24 | +16 |
+| Feather River canyon side | 2,349 ft | +35 | +12 | −7 | −14 |
+
+The last four are steep; the others are at most 16 ft out at zoom 15. The limits were 20 ft on flat ground and 150 ft on steep. Four steep places were too few to choose a zoom, so 16 more, in canyons and on sea cliffs:
+
+| Place | USGS | 13 | 14 | 15 |
+|---|---|---|---|---|
+| 39.302, −123.781 | 85 ft | +79 | +72 | +23 |
+| 36.02, −121.55 | 306 ft | −6 | −3 | −1 |
+| 36.8, −118.83 | 5,756 ft | +76 | +73 | +66 |
+| 37.735, −119.64 | 6,772 ft | +46 | +28 | +32 |
+| 37.86, −119.45 | 9,081 ft | +14 | +15 | +14 |
+| 34.27, −117.63 | 6,886 ft | +20 | +23 | +18 |
+| 34.33, −118.02 | 5,185 ft | +9 | +7 | +6 |
+| 40.93, −123.55 | 2,813 ft | −18 | −15 | −12 |
+| 41.3, −123.35 | 2,010 ft | +48 | +41 | +38 |
+| 35.5, −118.68 | 3,209 ft | +31 | +25 | +25 |
+| 38.68, −120.12 | 7,088 ft | +5 | +5 | +5 |
+| 36.44, −117.08 | 3,986 ft | −23 | −26 | −24 |
+| 36.86, −118.44 | 11,284 ft | −76 | −45 | −27 |
+| 39.36, −120.9 | 3,352 ft | −52 | −53 | −53 |
+| 34.51, −119.27 | 2,517 ft | +17 | +26 | +24 |
+| 33.78, −116.66 | 7,991 ft | −2 | +2 | +4 |
+
+- **Zoom 15**, whose worst miss there was the smallest: 66 ft, against 73 at 14 and 79 at 13. The middle miss was about the same (24, 26 and 23 ft). At the worst places the ground rises 20 ft or more within 11 m, so a step to the side changes the answer.
+- Shown to 10 ft, wherever it comes from. Kept to 1 ft.
+- **The numbers survive the browser:** Chrome and WebKit read the same heights as a separate decoder at the first 20 places (at zoom 14). Half a picture is an error in Chrome and empty pixels in WebKit; both go to USGS.
+- Some browsers change colours slightly when a page reads a canvas, against tracking. One step of red is 256 m, so if the 9 pixels around the point differ by over 200 m, USGS is asked instead.
+- Below −300 ft counts as no data. Over the sea the tiles say about 0.
+- Credit, from `github.com/tilezen/joerd`, `docs/attribution.md`: it asks for the sources to be named in a place reasonable to the medium. The map names them with a link to that page, and the README has the full wording.
+
+**Waiting for the forecast.** A Weather Service forecast saved in the last 12 hours shows at once, and a newer one replaces it. Otherwise the panel waits up to 4 seconds, then shows HRRR or, until that file is there, the month's typical temperatures with "The forecast is still loading". The two questions to the Weather Service share one limit of 15 seconds.
 
 ## The forecast (2026-12-22)
 

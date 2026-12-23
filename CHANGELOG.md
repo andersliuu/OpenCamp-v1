@@ -10,6 +10,12 @@
 - It always says how old the forecast is, stands out after 12 hours, and never shows hours that have passed.
 - It says so when the model's ground is over 1,000 ft higher or lower than your spot, and that mountain valleys can be 10°F or more colder at night: "often" when the low is HRRR's.
 
+**A quicker panel**
+- Elevation shows in about half a second or less instead of 7 seconds or more. It comes from terrain tiles, rounded to 10 ft; USGS is asked only when they fail.
+- A forecast saved in the last 12 hours shows at once with its age, and a newer one replaces it.
+- "Loading the forecast…" lasts 4 seconds at most. If there is no other forecast yet, the month's typical temperatures show, marked as such, until it arrives.
+- What is below the weather stays in place while it loads. An unexpected warning can still push it down a line.
+
 **The map**
 - Readable names: "Alabama Hills - Climbing Area" without "Centroid", "Campground" for "CG", no trail codes, double spaces or cut-off words. No rule changed.
 - The panel's close button no longer has text showing through it.

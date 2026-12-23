@@ -4,7 +4,7 @@ import type { Nearby, PointReport, Spot } from '../types.ts';
 import { el } from './el.ts';
 import { icon } from './icons.ts';
 import { answerFor, formatMiles } from './infoPanel.ts';
-import { formatFeet } from './liveInfo.ts';
+import { formatHeight } from './liveInfo.ts';
 
 const REST = 400, PRESS = 500, SLACK = 4, FINGER = 10; // ms, ms, px, px
 const SEVERITY = ['open', 'walk-in', 'check', 'no'];
@@ -20,7 +20,7 @@ export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] =
   const facts = [
     ...(nearestOpen ? [fact(icon('open land'), `Open land ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})`, true)] : []),
     ...nearby.filter(({ label }) => label !== 'spring').map(({ label, miles, bearing }) => fact(icon(label, `Nearest ${label}:`), `${formatMiles(miles)} mi ${bearing}`)),
-    ...(spot?.elevation !== undefined ? [fact(icon('peak', 'Elevation:'), formatFeet(spot.elevation))] : []),
+    ...(spot?.elevation !== undefined ? [fact(icon('peak', 'Elevation:'), formatHeight(spot.elevation))] : []),
   ];
   return el('div', {},
     ...(spot ? [el('div', { className: 'spot' }, el('b', { textContent: spot.name }), el('span', { textContent: spot.lists.join(', ') }))] : []),

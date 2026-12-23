@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { NormalsFile } from '../src/normals.ts';
 import { FREEZING, HEAVY, Hrrr, LIGHTNING, RAIN, SNOW, type PointForecast } from '../src/hrrr.ts';
 import type { Forecast, Period } from '../src/online.ts';
 import { coming, createLiveInfo, weather } from '../src/ui/liveInfo.ts';
@@ -146,6 +147,88 @@ test('when the Weather Service is slow, HRRR shows after 4 seconds; the late ans
   expect(live.querySelector('details > .small')!.textContent).toBe(`NOAA HRRR forecast from 4 AM today. ${lower} ${often}`); // its nights differ from the one above
   expect(live.querySelector('details')!.open).toBe(true);
   expect(live.querySelector('tbody tr')).toBe(row);
+  stop.abort();
+});
+
+const NORMALS: NormalsFile = [[PLACE[0], PLACE[1], 5000, 'Near Here', Array(12).fill(21), Array(12).fill(53)]];
+/** One from the Weather Service, saved some hours ago. */
+const save = (hours: number, now: number) => localStorage.setItem('forecasts', JSON.stringify({ [`${PLACE[1].toFixed(2)},${PLACE[0].toFixed(2)}`]: { ...NWS, periods: NWS.periods.map((p) => ({ ...p, temperature: 33 })), fetched: now - hours * 3_600_000 } }));
+
+test('a saved forecast up to 12 hours old shows at once with its age, and the newer one replaces it', async () => {
+  vi.useFakeTimers({ now: at('22T12:00') });
+  save(2, at('22T12:00'));
+  const answer = lateAnswer(), stop = new AbortController();
+  const live = createLiveInfo(PLACE, stop.signal, SPOT, NORMALS, { ready: new Promise(() => {}), current: () => null, onNew: () => {} });
+  expect(live.textContent).toMatch(/Tonight 33°F low.*NWS forecast from 2 hours ago/);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(live.textContent).toMatch(/Tonight 33°F low/);
+  answer();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(live.textContent).toMatch(/Tonight 21°F low.*NWS forecast, updated/);
+  stop.abort();
+});
+
+test('one 13 hours old waits like none at all: then HRRR, or without the file the old one with its age', async () => {
+  const file = await Hrrr.read(pack(RUN, { half: () => ({ low: 40 }) }));
+  for (const [current, then] of [[file, /Tonight 40°F low.*NOAA HRRR/], [null, /Tonight 33°F low.*NWS forecast from 1 day ago/]] as const) {
+    vi.useFakeTimers({ now: at('22T12:00') });
+    save(13, at('22T12:00'));
+    lateAnswer();
+    const stop = new AbortController();
+    const live = createLiveInfo(PLACE, stop.signal, SPOT, NORMALS, { ready: current ? Promise.resolve() : new Promise(() => {}), current: () => current, onNew: () => {} });
+    await vi.advanceTimersByTimeAsync(3900);
+    expect(live.textContent).toContain('Loading the forecast…');
+    await vi.advanceTimersByTimeAsync(200);
+    expect(live.textContent).toMatch(then);
+    stop.abort();
+    vi.useRealTimers();
+  }
+});
+
+test('nothing saved and no file: after 4 seconds the month\'s usual, still loading; the forecast replaces it, and "unavailable" is only said once it is true', async () => {
+  for (const seconds of [5, 20]) {
+    vi.useFakeTimers({ now: at('22T12:00') });
+    localStorage.clear();
+    const answer = lateAnswer(), stop = new AbortController();
+    const live = createLiveInfo(PLACE, stop.signal, SPOT, NORMALS, { ready: Promise.resolve(), current: () => null, onNew: () => {} });
+    await vi.advanceTimersByTimeAsync(3900);
+    expect(live.textContent).toContain('Loading the forecast…');
+    await vi.advanceTimersByTimeAsync(200);
+    expect(live.textContent).toMatch(/Typical for December, not a forecastNights *21°F low *Days *53°F high.*The forecast is still loading\. Averages for/);
+    expect(live.textContent).not.toContain('unavailable');
+    expect(live.querySelector('.held')).toBeNull();
+    await vi.advanceTimersByTimeAsync(seconds * 1000 - 4100);
+    answer();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(live.textContent).toMatch(/Tonight 21°F low.*NWS forecast, updated/);
+    expect(live.querySelector('.held')).toBeNull();
+    stop.abort();
+    vi.useRealTimers();
+  }
+  vi.useFakeTimers({ now: at('22T12:00') });
+  localStorage.clear();
+  vi.stubGlobal('fetch', (url: string) => new Promise((_, reject) => setTimeout(() => reject(new DOMException('late', 'TimeoutError')), url.includes('weather') ? 15_000 : 0))); // never, so our own limit ends it
+  const stop = new AbortController(), live = createLiveInfo(PLACE, stop.signal, SPOT, NORMALS, { ready: Promise.resolve(), current: () => null, onNew: () => {} });
+  await vi.advanceTimersByTimeAsync(14_900);
+  expect(live.textContent).toContain('The forecast is still loading');
+  await vi.advanceTimersByTimeAsync(200);
+  expect(live.textContent).toMatch(/Forecast unavailable\. Averages for/);
+  expect(live.textContent).not.toContain('still loading');
+  stop.abort();
+});
+
+test('while it waits, room is kept for the warning that the forecast file already expects', async () => {
+  vi.useFakeTimers({ now: at('22T12:00') });
+  lateAnswer();
+  // Without the file, the nearest station gives an idea: 21°F, at 5,000 ft.
+  const guess = new AbortController(), none = createLiveInfo(PLACE, guess.signal, undefined, NORMALS, { ready: Promise.resolve(), current: () => null, onNew: () => {} });
+  expect([...none.querySelectorAll('.held')].map((p) => p.textContent)).toEqual(['Below freezing tonight (21°F).', valleyNote(5000, 'nws'), 'NWS forecast']);
+  guess.abort();
+  const file = await Hrrr.read(pack(RUN, { half: () => ({ low: 20 }) })), stop = new AbortController();
+  const live = createLiveInfo(PLACE, stop.signal, SPOT, NORMALS, { ready: Promise.resolve(), current: () => file, onNew: () => {} });
+  expect(live.querySelector('.alert')!.className).toBe('alert held');
+  await vi.advanceTimersByTimeAsync(4100);
+  expect(live.querySelector('.alert')!.className).toBe('alert');
   stop.abort();
 });
 
