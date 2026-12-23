@@ -43,6 +43,10 @@ git config user.name "$(git -C "$root" config user.name)"
 git config user.email "$(git -C "$root" config user.email)"
 git commit -q $empty -m "Publish $(git -C "$root" rev-parse --short HEAD)"
 git push -q origin gh-pages
+# A push made with a workflow's own token starts no Pages build, so ask for one. A push from a computer does.
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  gh api -X POST 'repos/{owner}/{repo}/pages/builds' >/dev/null || echo 'Could not ask GitHub for a Pages build (does the job have "pages: write"?). Waiting in case one starts anyway.' >&2
+fi
 pushed=$(git rev-parse HEAD)
 echo 'Pushed. Waiting for GitHub to deploy it...'
 for i in $(seq 60); do

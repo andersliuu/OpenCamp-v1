@@ -22,6 +22,7 @@ jobs:
     permissions:
       contents: write # the snapshot release and the gh-pages branch
       issues: write # a refused refresh, and rules to recheck
+      pages: write # a push made with this job's token starts no Pages build, so scripts/publish.sh asks for one
     env:
       GH_TOKEN: ${{ github.token }}
     steps:

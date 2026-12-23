@@ -20,6 +20,9 @@
 - Readable names: "Alabama Hills - Climbing Area" without "Centroid", "Campground" for "CG", no trail codes, double spaces or cut-off words. No rule changed.
 - The panel's close button no longer has text showing through it.
 
+**Publishing**
+- The monthly refresh now asks GitHub to build the site after its push. GitHub doesn't start that build by itself for a push made by a workflow, so the refresh would have timed out.
+
 Everything saved for offline use is now about 63 MB (was 61 MB).
 
 ## 1.4.0 (2026-12-22)
