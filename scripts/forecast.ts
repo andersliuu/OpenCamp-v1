@@ -69,8 +69,7 @@ async function push(file: Uint8Array<ArrayBuffer>): Promise<void> {
   git(['config', 'user.email', email], folder);
   git(['add', '-A'], folder);
   git(['commit', '-q', '-m', `Forecast from the ${stamp(run)} run`], folder);
-  // NOT FINISHED: an ordinary push only works while the branch does not exist yet. Replacing it is a decision for the owner: see the 1.5.0 report.
-  git(['push', '-q', origin, BRANCH], folder);
+  git(['push', '-q', '--force', origin, BRANCH], folder);
   console.log(`Published the run of ${stamp(run)}, ${(file.length / 1e6).toFixed(2)} MB.`);
 }
 
