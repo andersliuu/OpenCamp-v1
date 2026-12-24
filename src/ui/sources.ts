@@ -12,7 +12,7 @@ export function sourceNotes(failed: ReadonlySet<OnlineLayer>, dates: Record<stri
       : has('topo') ? [`USGS map isn't answering. Showing the copy from ${shortDate(dates.topo)}.`] : []),
     ...(has('roads', 'roads-far') ? [`USGS roads aren't answering. Showing main roads from ${shortDate(dates.roads)}.`] : []),
     ...(has('other') ? ["Other public land isn't answering, so it isn't shown."] : []),
-    ...(has('land', 'forest-roads', 'blm-routes', 'topo-saved', 'roads-saved') ? ['Some land colours or roads did not load. Check your connection, then move the map or reload.'] : []),
+    ...(has('land', 'forest-roads', 'blm-routes', 'topo-saved', 'roads-saved', 'highways') ? ['Some land colours or roads did not load. Check your connection, then move the map or reload.'] : []),
   ];
 }
 

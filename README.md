@@ -185,7 +185,7 @@ If the live site sends empty or damaged files although nothing changed, deploy i
 | Camping rules | BLM and Forest Service pages, linked from each rule | |
 | Geist and Geist Mono typefaces | The Geist Project Authors, by way of [Fontsource](https://fontsource.org/fonts/geist) | SIL OFL 1.1 |
 
-`public/data/services.json` and `public/data/roads.pmtiles` are databases made from OpenStreetMap, so they are shared under the ODbL too, and the map credits © OpenStreetMap contributors.
+`public/data/services.json`, `public/data/roads.pmtiles` and `public/data/highways.pmtiles` are databases made from OpenStreetMap, so they are shared under the ODbL too, and the map credits © OpenStreetMap contributors.
 
 The bulk copies are small and slow on purpose: the topo copy is 731 tiles at two requests a second, once a month.
 

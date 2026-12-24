@@ -152,6 +152,9 @@ export const ABOVE_ROADS = [
 const ROAD_WIDTH = ['match', ['get', 'highway'], ['motorway', 'trunk'], 2.4, 'primary', 1.9, 'secondary', 1.4, 1];
 const hidden = { visibility: 'none' };
 export const SAVED_LAYERS = [
+  // Farther out than the other file goes: a phone's first view of the state.
+  { id: 'highways-case', source: 'highways', 'source-layer': 'roads', type: 'line', maxzoom: 5, layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 2, 'line-opacity': 0.8 } },
+  { id: 'highways', source: 'highways', 'source-layer': 'roads', type: 'line', maxzoom: 5, layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#8a2a1c', 'line-width': 1.2 } },
   { id: 'saved-roads-case', source: 'roads-saved', 'source-layer': 'roads', type: 'line', layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['+', ROAD_WIDTH, 2], 'line-opacity': 0.8 } },
   { id: 'saved-roads', source: 'roads-saved', 'source-layer': 'roads', type: 'line', layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'highway'], ['motorway', 'trunk'], '#8a2a1c', '#55504a'], 'line-width': ROAD_WIDTH } },
   { id: 'saved-road-numbers', source: 'roads-saved', 'source-layer': 'roads', type: 'symbol', minzoom: 7, filter: ['has', 'ref'], layout: { ...hidden, ...FONT, 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['get', 'ref'], 'text-size': 12 }, paint: halo },
@@ -202,6 +205,7 @@ export const DARK: Record<string, Record<string, unknown>> = {
   recsites: { 'circle-color': '#c5cec8', 'circle-stroke-color': DARK_LINE }, 'recsite-names': darkHalo,
   'forest-roads-far': { 'line-color': '#ff9f5a' }, 'forest-roads-case': { 'line-color': DARK_LINE }, 'forest-roads': { 'line-color': ['case', ['get', 'seasonal'], '#c0a184', '#f0cfa8'] },
   'blm-roads-case': { 'line-color': DARK_LINE }, 'blm-roads': { 'line-color': '#f0cfa8' }, 'unmapped-names': { 'text-color': '#f2b56a', 'text-halo-color': DARK_LINE },
+  'highways-case': { 'line-color': DARK_LINE, 'line-opacity': 0.9 }, highways: { 'line-color': HIGHWAY },
   'saved-roads-case': { 'line-color': DARK_LINE, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['+', ['*', ROAD_WIDTH, 0.55], 0.8], 9, ['+', ROAD_WIDTH, 1.6], 14, ['+', ['*', ROAD_WIDTH, 1.6], 3]], 'line-opacity': 0.9 },
   'saved-roads': { 'line-color': ['case', isHighway, HIGHWAY, '#a9b4ad'], 'line-width': byZoom(0.55, 1.6) },
   'saved-road-numbers': darkHalo, 'saved-places': darkHalo,

@@ -21,8 +21,8 @@ const usgs = (service: string) => ({ type: 'raster' as const, tileSize: 256, max
 // Twice the pixels, for sharp lines on a Retina screen.
 const drawn = (service: string, params: Record<string, string>) => ({ type: 'raster' as const, tileSize: 512, tiles: [`retry://${service}/export?bbox={bbox-epsg-3857}&${new URLSearchParams({ bboxSR: '3857', imageSR: '3857', size: '1024,1024', dpi: '192', format: 'png32', transparent: 'true', f: 'image', ...params })}`] });
 const ROADS = 'show:8,9,29,30,31,32,33,35';
-/** The tiles that come from this site itself, and work offline. topo-saved and roads-saved stand in for the live map and roads when their servers do not answer. */
-const PACKED = ['land', 'forest-roads', 'blm-routes', 'topo-saved', 'roads-saved'] as const;
+/** The tiles that come from this site itself, and work offline. topo-saved and roads-saved stand in for the live map and roads when their servers do not answer. highways is one zoom level, for views too far out for roads-saved; it is not refreshed. */
+const PACKED = ['land', 'forest-roads', 'blm-routes', 'topo-saved', 'roads-saved', 'highways'] as const;
 /** The layers other servers draw. */
 const LIVE = ['topo', 'imagery', 'other', 'roads', 'roads-far'] as const;
 export type LiveLayer = (typeof LIVE)[number];
