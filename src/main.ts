@@ -147,7 +147,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   };
   forecasts.onNew(forecastDate, new AbortController().signal); // the menu can be open while it arrives
   let legend = createLegend(false);
-  document.getElementById('side')!.prepend(el('div', { id: 'tools' }, createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
+  document.getElementById('side')!.prepend(el('div', { id: 'tools', role: 'search' }, createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
   document.getElementById('bar')!.append(createChips(), el('div', { className: 'group' }, ...rules, createThemeSwitch()));
   document.getElementById('dock')!.append(...createLayersMenu(dates, hover.setEnabled, forecastDate), legend);
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));

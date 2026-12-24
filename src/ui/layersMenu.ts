@@ -35,7 +35,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
       return row;
     })),
     el('fieldset', {}, el('legend', { textContent: 'Appearance' }), ...themes.map(([value, label]) =>
-      el('label', {}, el('input', { type: 'radio', name: 'theme', checked: value === savedTheme(), onchange: () => setTheme(value) }), label))),
+      el('label', {}, el('input', { type: 'radio', name: 'theme', value, checked: value === savedTheme(), onchange: () => setTheme(value) }), label))),
     savedDates(dates),
     el('p', { className: 'small', id: 'offline' }),
   );

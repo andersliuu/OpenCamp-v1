@@ -52,3 +52,14 @@ test('unpressing a chip leaves its kind as Layers has it; open land and campgrou
   chip('campgrounds').click();
   expect(map.setFeatured).toHaveBeenLastCalledWith('campgrounds', true);
 });
+
+test('the theme switch in the bar and the choice in Layers agree, both ways', async () => {
+  localStorage.clear();
+  const { createThemeSwitch } = await import('../src/ui/themeSwitch.ts');
+  const button = createThemeSwitch(), chosen = () => document.querySelector<HTMLInputElement>('[name=theme]:checked')!.parentElement!.textContent;
+  expect([button.title, chosen()]).toEqual(['Switch to light', 'Dark']);
+  button.click();
+  expect([button.title, chosen(), document.documentElement.dataset.theme]).toEqual(['Switch to dark', 'Light', 'light']);
+  box('Same as this device').click(); // matchMedia says dark here
+  expect([button.title, chosen()]).toEqual(['Switch to light', 'Same as this device']);
+});

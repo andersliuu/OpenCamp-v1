@@ -1,13 +1,13 @@
 /* Every colour lives here, dark first: the app opens dark unless Light or System is chosen. */
 :root {
   color-scheme: dark;
-  --ink: #e9eeea; --quiet: #a9b4ad; --mute: #86918a;
+  --ink: #e9eeea; --quiet: #a9b4ad; --mute: #8b968f;
   /* What floats over the map lets a little of it through; menus and windows, which can lie over text, do not. */
   --float: #121815eb; --solid: #121815; --raised: #e9eeea12; --press: #e9eeea1f; --hairline: #e9eeea1a; --thumb: url('../brand/layers-dark.webp'); --night: #e9eeea0d;
   --main: #e9eeea; --on-main: #0c1410; --main-hover: #fff;
   /* Amber says one thing: the weather would change where you camp. */
   --amber: #f2a765; --on-amber: #0c1410;
-  --edge: #86918a; --danger: #f2707b; --backdrop: #0009;
+  --edge: #8b968f; --danger: #f2707b; --backdrop: #0009;
   --shadow: 0 0 0 1px var(--hairline), 0 4px 16px #0000005c;
   /* The land as it looks on the map in the same theme: its fill at LAND_OPACITY over the map's ground. style.ts has the same colours. */
   --blm: #1f4c37; --blm-edge: #6cc79c; --usfs: #404919; --usfs-edge: #aebb52; --check: #5b451a; --check-edge: #dca23a; --walk-edge: #a79df5;

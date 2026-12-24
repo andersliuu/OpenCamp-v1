@@ -61,9 +61,9 @@ input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px;
 /* Left: the search box, and under it the chosen place, on one surface */
 #side { position: fixed; left: 12px; top: 12px; z-index: 3; display: flex; flex-direction: column; width: 400px; max-width: calc(100% - 24px); max-height: calc(100% - 24px); border-radius: 20px; }
 #side:has(#panel:not([hidden])) { height: calc(100% - 24px); }
-#tools { position: relative; z-index: 1; flex: none; padding: 12px; }
+#tools { position: relative; z-index: 2; flex: none; padding: 12px; }
 #search .field { display: flex; align-items: center; height: 44px; padding-right: 12px; background: var(--raised); border-radius: 8px; }
-#search .field:focus-within { outline: 2px solid var(--ink); }
+#search .field:has(input:focus) { outline: 2px solid var(--ink); }
 #search .field > svg { display: none; }
 #logo { flex: none; width: 48px; height: 44px; padding: 0; border: 0; border-radius: 8px; }
 #logo img { height: 24px; width: 32px; object-fit: contain; }
@@ -391,6 +391,7 @@ dialog > .primary { margin-top: 16px; }
   .collapsed .info > :not(.answer):not(#view-overview), .collapsed #view-overview > :not(.lead) { display: none; }
   .collapsed #view-overview { display: flex !important; }
   #panel .handle { display: block; flex: none; width: 100%; min-height: 24px; height: 24px; padding: 0; border: 0; border-radius: 20px 20px 0 0; touch-action: none; cursor: grab; }
+  #panel .handle:hover { background: none; }
   #panel .handle::before { content: ''; display: block; width: 36px; height: 4px; margin: 0 auto; background: var(--mute); border-radius: 2px; }
   #panel .close { top: 12px; width: 44px; }
   .content { border-radius: 0; }

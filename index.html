@@ -27,9 +27,9 @@
 <body>
   <!-- In the order the eye and Tab go: search with the panel under it, the bar beside them, the map, and the map's key. -->
   <div id="side"><aside id="panel" aria-label="This spot" hidden></aside></div>
-  <div id="bar"></div>
+  <div id="bar" role="region" aria-label="Map tools"></div>
   <main id="map"></main>
-  <div id="dock"></div>
+  <div id="dock" role="region" aria-label="Layers and map key"></div>
   <div id="stuck" role="alert" hidden style="position:fixed;inset:0;z-index:9;padding:30vh 24px 0;font:16px/1.5 system-ui,sans-serif;text-align:center;color:#e9eeea;background:#121815">
     <p style="margin:0 0 4px;font-weight:500">OpenCamp didn't load fully</p>
     <p style="margin:0 0 16px">The server sent an incomplete file. It usually works on the next try.</p>
