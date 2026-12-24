@@ -56,8 +56,8 @@ export function drawCurve(curve: Curve, width: number, now: number): SVGElement 
     if (hour !== 6 && hour !== 18) continue;
     const day = hour === 6 && ++mornings === 2 ? `${new Date(at).toLocaleDateString('en-US', { timeZone: ZONE, weekday: 'short' })} ` : '';
     const text = `${day}${hourName(at)}`, room = text.length * 7.3;
-    const from = x(at) + room > width ? x(at) - room : x(at);
-    if (from < taken + 8 || from < 0) continue;
+    const from = Math.min(x(at), width - room);
+    if (from < taken + 8 || x(at) - from > 28) continue; // no room, or too far from its hour
     taken = from + room;
     ticks.push(draw('text', { x: from.toFixed(1), y: HEIGHT - 4 }, text));
   }

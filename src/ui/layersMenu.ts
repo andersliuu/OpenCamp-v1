@@ -46,7 +46,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
     spots.querySelector('input')!.checked = chipPressed('spots');
     menu.querySelectorAll<HTMLInputElement>('#signs input').forEach((input, i) => { input.checked = signShown(SIGNS[i]); });
   });
-  const button = el('button', { type: 'button', id: 'layers-button', className: 'tile', popoverTargetElement: menu }, icon('layers'), 'Layers');
+  const button = el('button', { type: 'button', id: 'layers-button', className: 'tile', popoverTargetElement: menu }, icon('layers'), el('span', { textContent: 'Layers' }));
   // Opens over its tile where that sits at the bottom, and beside it at the right edge of a phone.
   menu.addEventListener('beforetoggle', () => {
     onOpen();

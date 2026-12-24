@@ -3,7 +3,7 @@
   color-scheme: dark;
   --ink: #e9eeea; --quiet: #a9b4ad; --mute: #86918a;
   /* What floats over the map lets a little of it through; menus and windows, which can lie over text, do not. */
-  --float: #121815eb; --solid: #121815; --raised: #e9eeea12; --press: #e9eeea1f; --hairline: #e9eeea1a; --night: #e9eeea0d;
+  --float: #121815eb; --solid: #121815; --raised: #e9eeea12; --press: #e9eeea1f; --hairline: #e9eeea1a; --thumb: url('../brand/layers-dark.webp'); --night: #e9eeea0d;
   --main: #e9eeea; --on-main: #0c1410; --main-hover: #fff;
   /* Amber says one thing: the weather would change where you camp. */
   --amber: #f2a765; --on-amber: #0c1410;
@@ -19,7 +19,7 @@
 [data-theme=light] {
   color-scheme: light;
   --ink: #1a1a1a; --quiet: #55524a; --mute: #6a665c;
-  --float: #f6f5f0f0; --solid: #f6f5f0; --raised: #1a1a1a0e; --press: #1a1a1a1a; --hairline: #1a1a1a1a; --night: #1a1a1a0d;
+  --float: #f6f5f0f0; --solid: #f6f5f0; --raised: #1a1a1a0e; --press: #1a1a1a1a; --hairline: #1a1a1a1a; --thumb: url('../brand/layers-light.webp'); --night: #1a1a1a0d;
   --main: #1a1a1a; --on-main: #f6f5f0; --main-hover: #000;
   --amber: #8a3d06; --on-amber: #f6f5f0;
   --edge: #7d796e; --danger: #b3202c; --backdrop: #1a1a1a59;

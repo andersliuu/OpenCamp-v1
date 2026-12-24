@@ -98,7 +98,10 @@ kbd { flex: none; padding: 0 4px; font: 400 12px/20px var(--mono); color: var(--
 /* Bottom left: layers and the map key */
 #dock { position: fixed; left: 12px; bottom: calc(20px + var(--strip)); z-index: 2; display: flex; align-items: flex-end; gap: 8px; max-width: calc(100% - 80px); }
 body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px); }
-#layers-button { flex: none; flex-direction: column; gap: 4px; width: 64px; height: 64px; padding: 0; font: var(--small); }
+/* A small picture of the map, with its name along the foot. */
+#layers-button { flex: none; align-items: flex-end; width: 64px; height: 64px; padding: 0; overflow: hidden; font: var(--small); background-image: var(--thumb); background-size: cover; }
+#layers-button svg { display: none; }
+#layers-button span { flex: 1; padding: 4px 0; background: var(--solid); }
 #layers { position: fixed; inset: auto; width: 264px; margin: 0; padding: 16px; overflow: auto; color: inherit; background: var(--solid); border: 0; border-radius: 20px; box-shadow: var(--shadow); }
 #layers fieldset { margin: 0 0 12px; padding: 0; border: 0; }
 #layers legend { padding: 0 0 4px; }
@@ -215,7 +218,7 @@ dialog .close { position: sticky; top: 0; float: right; margin: -8px -12px 0 8px
 .info footer a { color: var(--quiet); }
 
 /* A dotted line leads from each thing to how far it is. */
-.row { display: flex; align-items: baseline; gap: 8px; font: var(--label); color: var(--quiet); }
+.row { display: flex; align-items: baseline; gap: 8px; overflow-wrap: normal; font: var(--label); color: var(--quiet); }
 .row + .row { margin-top: -4px; }
 .row svg { align-self: center; }
 .row > span:not(.number) { display: flex; flex: 1; gap: 8px; min-width: 0; }
@@ -311,15 +314,17 @@ dialog > .primary { margin-top: 16px; }
 .pin .land { position: absolute; inset: 20px; border-width: 6px; border-radius: 50%; box-shadow: 0 0 0 2px #0c1410; }
 .pin .flag { position: absolute; left: 56px; top: 14px; padding: 4px 8px; font: 400 12px/16px var(--mono); color: var(--ink); white-space: nowrap; border-radius: 4px; }
 
+@media (min-width: 700px) and (max-width: 860px) { :root { --strip: 40px; } }
 /* Less room beside the panel: the credits take a line more, then the key gives its long names up. */
 @media (min-width: 700px) and (max-width: 1320px) {
   body:has(#panel:not([hidden])) { --strip: 40px; }
   body:has(#panel:not([hidden])) #map .maplibregl-ctrl-bottom-right { max-width: calc(100% - 436px); }
+  body:has(#panel:not([hidden])) #map .maplibregl-ctrl-scale { align-self: end; margin-right: 8px; border-radius: 10px; }
+  body:has(#panel:not([hidden])) #map .maplibregl-ctrl-attrib { border-radius: 10px; }
 }
 @media (min-width: 700px) and (max-width: 1140px) {
   .tile .long { display: none; }
   .tile .short { display: inline; }
-  body:has(#panel:not([hidden])) { --strip: 72px; }
   body:has(#panel:not([hidden])) #dock { flex-direction: column; align-items: flex-start; }
   body:has(#panel:not([hidden])) #notices { bottom: calc(20px + var(--strip) + 128px); }
   body:has(#panel:not([hidden])) #legend .keys { gap: 8px; }
@@ -327,6 +332,16 @@ dialog > .primary { margin-top: 16px; }
   body:has(#panel:not([hidden])) #legend summary { gap: 4px; min-height: 48px; padding: 0 8px; }
   body:has(#panel:not([hidden])) #legend .long { display: none; }
   body:has(#panel:not([hidden])) #legend .short { display: block; }
+}
+
+/* Barely wider than a phone: the key goes across, under the map's buttons. */
+@media (min-width: 700px) and (max-width: 900px) {
+  body:has(#panel:not([hidden])) { --strip: 72px; }
+  body:has(#panel:not([hidden])) #dock { right: 12px; max-width: none; }
+  body:has(#panel:not([hidden])) #legend { width: 100%; }
+  body:has(#panel:not([hidden])) #legend .keys { flex: 1; justify-content: space-between; }
+  body:has(#panel:not([hidden])) #map .maplibregl-ctrl-attrib, body:has(#panel:not([hidden])) #map .maplibregl-ctrl-scale { margin-top: 56px; }
+  body:has(#panel:not([hidden])) #map .maplibregl-ctrl-top-right { bottom: calc(20px + var(--strip) + 204px); }
 }
 
 @media (max-width: 699px) {
@@ -347,7 +362,10 @@ dialog > .primary { margin-top: 16px; }
   /* On the right, one under the other: layers, the rules, the list of spots, my location. */
   #layers-button { position: fixed; right: 12px; top: calc(var(--top) + 104px); z-index: 2; }
   #bar .group { position: fixed; right: 12px; top: calc(var(--top) + 160px); z-index: 2; flex-direction: column; }
-  .group > .tile, #layers-button { flex-direction: column; gap: 4px; width: 48px; height: 48px; min-height: 48px; padding: 0; font: var(--small); }
+  #layers-button svg { display: block; }
+  #layers-button span { flex: none; padding: 0; background: none; }
+  #layers-button { background-image: none; }
+  .group > .tile, #layers-button { flex-direction: column; align-items: center; gap: 4px; width: 48px; height: 48px; min-height: 48px; padding: 0; font: var(--small); }
   .group .long, #theme-button { display: none; }
   .group .short { display: inline; }
   #map .maplibregl-ctrl-top-right { top: calc(var(--top) + 216px); bottom: auto; }
