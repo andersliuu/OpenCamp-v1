@@ -157,6 +157,7 @@ function showBase(): void {
   const topo = base === 'topo' || (base === 'imagery' && down.has('imagery'));
   // Photographs stay as they are, and so do the colours made for them.
   const dark = shownTheme() === 'dark' && (base !== 'imagery' || topo);
+  document.documentElement.dataset.map = dark ? 'dark' : 'light'; // the key and the panel show the land in the map's colours
   setVisible('imagery', base === 'imagery');
   for (const id of ['topo', 'topo-saved']) setVisible(id, topo);
   const noRoads = down.has('roads') || down.has('roads-far');
@@ -262,7 +263,8 @@ export const onMove = (callback: () => void) => map.on('movestart', callback);
 /** The room the interface leaves free, as padding: beside the panel on a wide screen, and on a phone between the search box and the sheet or the map key. */
 function free(covered: number) {
   const box = map.getContainer().getBoundingClientRect(), wide = box.width >= 700;
-  const [side, panel, bar, dock] = ['side', 'panel', 'bar', 'legend'].map((id) => document.getElementById(id)?.getBoundingClientRect());
+  // On a phone the side and the bar have no box of their own, only what is in them.
+  const [side, panel, bar, dock] = [wide ? '#side' : '#tools', '#panel', wide ? '#bar' : '.chips button', '#legend'].map((what) => document.querySelector(what)?.getBoundingClientRect());
   const open = wide && !!panel?.height;
   const top = Math.max(!open && side ? side.bottom : 0, bar?.bottom ?? 0) - box.top;
   return { top: Math.max(top, 0) + 12, left: open ? panel.right - box.left + 16 : 16, right: wide ? 72 : 16, bottom: Math.max(covered, dock ? box.bottom - dock.top : 0) + 12 };

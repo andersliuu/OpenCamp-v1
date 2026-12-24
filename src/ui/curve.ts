@@ -24,11 +24,16 @@ function smooth(points: [x: number, y: number][]): string {
   }).join('');
 }
 
+/** "Next 48 hours", or how many of them the forecast still covers. */
+export const hoursLeft = ({ end }: Curve, now: number) => { const hours = Math.round((end - now) / HOUR); return `Next ${hours >= 46 ? 48 : hours} hours`; };
+
 /** What the picture shows, in a sentence. */
-export function inWords({ extremes, points }: Curve, now: number): string {
+export function inWords(curve: Curve, now: number): string {
+  const { extremes, points } = curve;
   const said = extremes.map(({ at, said, night }) => `${night ? 'low' : 'high'} ${said}°F at ${hourName(at)} ${dayName(at, now).replace(/^To/, 'to')}`);
   const cold = Math.min(...points.map((p) => p.degrees), ...extremes.map((e) => e.said)) < WARN.freezing;
-  return `Temperatures for the next 48 hours: ${said.join(', ')}.${cold ? ' Part of the line is below freezing.' : ''}`;
+  if (!said.length) said.push(...[points[0], points.at(-1)!].map((p) => `${Math.round(p.degrees)}°F at ${hourName(p.at)} ${dayName(p.at, now).replace(/^To/, 'to')}`));
+  return `Temperatures for the ${hoursLeft(curve, now).toLowerCase()}: ${said.join(', ')}.${cold ? ' Part of the line is below freezing.' : ''}`;
 }
 
 let count = 0; // for the ids of the clip paths

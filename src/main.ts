@@ -32,6 +32,7 @@ import { createRules } from './ui/rulesPanel.ts';
 import { createSearchBox } from './ui/searchBox.ts';
 import { showForecastDate, sourceNotes } from './ui/sources.ts';
 import { createSpotList } from './ui/spotList.ts';
+import { pressChip } from './ui/shown.ts';
 import { createThemeSwitch } from './ui/themeSwitch.ts';
 
 const mapEl = document.getElementById('map')!;
@@ -107,8 +108,8 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
       if (state.feet !== null) setPin(lngLat, said.swatch, `${flag} · ${formatHeight(state.feet)}`);
     });
     // One from Google Maps is in the list already, and only leaves it there; outside California there is no list to be in.
-    const save = (spot && !spot.own) || !(report.agency || report.fieldOffice) ? undefined : { saved: isSaved(lngLat), toggle: () => { const saved = toggleSaved(lngLat, said.where); showAllSpots(); return saved; } };
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save }, spot, near(lngLat), { glance: glance.node, full }), `${said.title}. ${said.where}. ${said.rule}`);
+    const save = (spot && !spot.own) || !(report.agency || report.fieldOffice) ? undefined : { saved: isSaved(lngLat), toggle: () => { const saved = toggleSaved(lngLat, said.where); showAllSpots(); if (saved) pressChip('spots', true); return saved; } };
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services }, spot, near(lngLat), { glance: glance.node, full }), `${said.title}. ${said.where}. ${said.rule}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -150,7 +151,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   document.getElementById('side')!.prepend(el('div', { id: 'tools', role: 'search' }, createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
   document.getElementById('bar')!.append(createChips(), el('div', { className: 'group' }, ...rules, createThemeSwitch()));
   document.getElementById('dock')!.append(...createLayersMenu(dates, hover.setEnabled, forecastDate), legend);
-  onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
+  onMapClick((lngLat, i) => { const spot = spots[i ?? -1]; select(spot?.lngLat ?? lngLat, false, spot); });
   addEventListener('hashchange', selectFromHash);
   if (!location.hash) showHome(0, false); // now that the tools and the key are there to fit around
   // Esc closes the top thing that is open. Windows and menus close themselves and give the focus back; then the map key, then the panel.

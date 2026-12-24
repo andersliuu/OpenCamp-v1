@@ -57,8 +57,8 @@ const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { 
 
 const OPEN_RULES = 2; // shown before "Show all"
 
-/** What renderInfo() leaves to others: showing the nearest open land, opening the statewide rules, and saving the point; toggle says whether it is saved now, or null if it could not be. */
-export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null } }
+/** What renderInfo() leaves to others: showing the nearest open land, opening the statewide rules, and saving the point. noServices: the list of water and services did not load; toggle says whether it is saved now, or null if it could not be. */
+export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean }
 /** The two parts that go online: the short weather for the overview, and all of it for its own tab. */
 export interface Live { glance: HTMLElement; full: HTMLElement }
 
@@ -148,7 +148,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
         ...(on.onAllRules ? [block('Everywhere in California', el('p', { textContent: 'Fires and stoves, stay limits, and how far to camp from water and roads.' }), el('button', { type: 'button', textContent: 'Open the camping rules', onclick: on.onAllRules }))] : []),
       ]],
       ['weather', 'Weather', live ? [live.full] : []],
-      ['nearby', 'Nearby', nearbyRows.length ? [block('Nearby', ...nearbyRows)] : [el('p', { textContent: 'Nothing on record within reach.' })]],
+      ['nearby', 'Nearby', nearbyRows.length ? [block('Nearby', ...nearbyRows)] : [el('p', { textContent: on.noServices ? 'The list of water and services did not load.' : 'Nothing on record.' })]],
     ]),
   );
 }

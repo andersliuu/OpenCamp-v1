@@ -2,9 +2,9 @@ import type { PointForecast } from '../hrrr.ts';
 import { typical, type NormalsFile } from '../normals.ts';
 import type { Forecast } from '../online.ts';
 import type { LngLat } from '../types.ts';
-import { columns, skyWords, smokeWords, warnings, wet, type Column } from '../weather.ts';
+import { columns, hrrrAge, skyWords, smokeWords, warnings, wet, type Column } from '../weather.ts';
 import { curveFor } from '../curve.ts';
-import { drawCurve } from './curve.ts';
+import { drawCurve, hoursLeft } from './curve.ts';
 import { el } from './el.ts';
 import { icon, POINTS, skyIcon } from './icons.ts';
 
@@ -53,16 +53,17 @@ export function createGlance(lngLat: LngLat, normals: NormalsFile): { node: HTML
     const own = cols[0].source === 'nws';
     wide = line.clientWidth;
     line.hidden = !expected && cols.every((c) => c.source === 'typical');
-    const title = (text = '') => el('p', { className: 'label' }, 'Next 48 hours', ...(text ? [' ', el('span', { textContent: text })] : []));
+    const title = () => el('p', { className: 'label', textContent: curve && !expected ? hoursLeft(curve, now) : 'Next 48 hours' });
     // The Weather Service's hours are a question of their own. Nothing is drawn meanwhile that would then change shape.
     if (expected || (own && hoursComing && curve?.source !== 'nws')) return line.replaceChildren(title(), el('div', { className: 'curve small', textContent: expected ? '' : 'Loading the hours…' }));
-    if (!curve) return line.replaceChildren(title(), el('p', { className: 'small', textContent: 'The hourly forecast did not load.' }));
+    if (!curve) return line.replaceChildren(title(), el('p', { className: 'small', textContent: hrrr ? 'Too little is left of the saved forecast to draw.' : 'The hourly forecast did not load.' }));
     const { most } = curve;
+    const instead = own && curve.source === 'hrrr' ? hrrrAge(hrrr!, now) : null; // the age above is the Weather Service's
     const notes = [
-      ...(own && curve.source === 'hrrr' ? ['The Weather Service\'s hours did not load, so this line is NOAA HRRR\'s. Its nights can be warmer than the figures above.'] : []),
+      ...(instead ? [`The Weather Service's hours did not load, so this line is from the ${instead.text}. Its nights can be warmer than the figures above.`] : []),
       ...(most ? [`Bars: ${'chance' in most ? `chance of rain or snow, up to ${most.chance}%` : `rain or snow, up to ${[most.snow >= 0.1 ? `${most.snow.toFixed(1)} in of snow` : '', most.rain >= 0.01 ? `${most.rain.toFixed(2)} in of rain` : ''].filter(Boolean).join(' or ')} in 3 hours`}.`] : []),
     ];
-    line.replaceChildren(title(), drawCurve(curve, wide || 360, now), ...notes.map((text) => el('p', { className: 'small', textContent: text })));
+    line.replaceChildren(title(), drawCurve(curve, wide || 360, now), ...notes.map((text, i) => el('p', { className: instead?.old && !i ? 'small ended' : 'small', textContent: text })));
   }
 
   function draw({ nws, hrrr, feet, measured, now, notes, age, expected }: LiveState) {

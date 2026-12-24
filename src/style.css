@@ -91,7 +91,7 @@ kbd { flex: none; padding: 0 4px; font: 400 12px/20px var(--mono); color: var(--
 /* Pressed: a step lighter, with an edge. */
 .chips [aria-pressed=true] { background-image: linear-gradient(var(--raised), var(--raised)); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .chips [aria-pressed=true] svg { color: var(--ink); }
-.dot { width: 8px; height: 8px; background: var(--blm-edge); border-radius: 50%; }
+.dot { width: 8px; height: 8px; background: var(--open); border-radius: 50%; }
 #bar .group { display: flex; flex: none; gap: 8px; }
 #theme-button { width: 36px; padding: 0; }
 

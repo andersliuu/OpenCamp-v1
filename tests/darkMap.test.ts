@@ -80,7 +80,9 @@ test('the map follows the theme switch and comes back as it was; photographs sta
   setBaseMap('imagery');
   expect(layers.get('blm-roads')!.paint!['line-color']).toBe(was.find((l) => l.id === 'blm-roads')!.paint!['line-color']);
   expect(shown('saved-roads')).toBe(false);
+  expect(document.documentElement.dataset.map).toBe('light'); // so the key matches the photographs' colours
   setBaseMap('topo');
+  expect(document.documentElement.dataset.map).toBe('dark');
   expect(shown('saved-roads')).toBe(true);
 
   setTheme('light');

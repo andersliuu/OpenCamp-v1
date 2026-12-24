@@ -132,7 +132,7 @@ test.each([[true, 'nws'], [false, 'hrrr']])('in the overview: hours that come (%
   expect(glance.node.querySelector('.chart')!.textContent).toContain('Loading the hours');
   answer();
   await vi.waitFor(() => expect(glance.node.querySelector('svg.curve')).toBeTruthy());
-  expect(glance.node.textContent!.includes('this line is NOAA HRRR\'s')).toBe(!comes);
+  expect(glance.node.textContent!.includes('so this line is from the NOAA HRRR forecast from 12 PM today')).toBe(!comes);
   expect(states.at(-1)!.hoursComing).toBe(false);
 });
 
@@ -156,4 +156,17 @@ test('only typical temperatures: marked as such, with no wind and no line', () =
 
 test('every kind of warning has its own tag', () => {
   expect(['Below freezing tonight (24°F)', 'Thunderstorms today', 'Gusts up to 40 mph tonight', 'Wind up to 40 mph tonight', 'Icy rain tonight', 'Snow tomorrow', 'Heavy rain today', 'Very thick smoke tonight'].map(tagFor)).toEqual(['Frost', 'Storm', 'Wind', 'Wind', 'Ice', 'Snow', 'Rain', 'Smoke']);
+});
+
+test('an old HRRR file: the title and the words say how many hours are left, its age stands out, and too little is said to be too little', () => {
+  const none = { ...nws(NOON, [50, 45, 47], [24, 26, 30]), hours: undefined }, glance = createGlance(PLACE, []);
+  const at = (hours: number, n: Forecast | null) => glance.update({ nws: n && { ...n, fetched: NOON + hours * HOUR }, hrrr: hrrr(), feet: null, measured: true, loading: false, hoursComing: false, now: NOON + hours * HOUR, notes: '', age: [] });
+  const chart = glance.node.querySelector('.chart')!;
+  at(27, none);
+  expect(chart.querySelector('.label')!.textContent).toBe('Next 20 hours');
+  expect(chart.querySelector('svg')!.getAttribute('aria-label')).toMatch(/^Temperatures for the next 20 hours: .*\d+°F at/);
+  expect(chart.querySelector('.ended')!.textContent).toContain('NOAA HRRR forecast from 12 PM yesterday, 27 hours old');
+  at(42, none);
+  expect(chart.textContent).toContain('Too little is left of the saved forecast to draw.');
+  expect(chart.querySelector('svg')).toBeNull();
 });

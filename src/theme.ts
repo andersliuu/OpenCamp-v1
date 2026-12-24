@@ -2,7 +2,10 @@
 export type Theme = 'dark' | 'light' | 'system';
 const light = matchMedia('(prefers-color-scheme: light)');
 
+let chosen: Theme | null = null; // also where the browser keeps nothing
+
 export function savedTheme(): Theme {
+  if (chosen) return chosen;
   try { return (localStorage.getItem('theme') as Theme | null) ?? 'dark'; } catch { return 'dark'; }
 }
 
@@ -21,6 +24,7 @@ function apply(theme: Theme): void {
 }
 
 export function setTheme(theme: Theme): void {
+  chosen = theme;
   try { localStorage.setItem('theme', theme); } catch { /* not remembered */ }
   apply(theme);
 }

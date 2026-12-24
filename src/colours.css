@@ -6,7 +6,7 @@
   --float: #121815eb; --solid: #121815; --raised: #e9eeea12; --press: #e9eeea1f; --hairline: #e9eeea1a; --thumb: url('../brand/layers-dark.webp'); --night: #e9eeea0d;
   --main: #e9eeea; --on-main: #0c1410; --main-hover: #fff;
   /* Amber says one thing: the weather would change where you camp. */
-  --amber: #f2a765; --on-amber: #0c1410;
+  --open: #6cc79c; --amber: #f2a765; --on-amber: #0c1410;
   --edge: #8b968f; --danger: #f2707b; --backdrop: #0009;
   --shadow: 0 0 0 1px var(--hairline), 0 4px 16px #0000005c;
   /* The land as it looks on the map in the same theme: its fill at LAND_OPACITY over the map's ground. style.ts has the same colours. */
@@ -21,9 +21,13 @@
   --ink: #1a1a1a; --quiet: #55524a; --mute: #6a665c;
   --float: #f6f5f0f0; --solid: #f6f5f0; --raised: #1a1a1a0e; --press: #1a1a1a1a; --hairline: #1a1a1a1a; --thumb: url('../brand/layers-light.webp'); --night: #1a1a1a0d;
   --main: #1a1a1a; --on-main: #f6f5f0; --main-hover: #000;
-  --amber: #8a3d06; --on-amber: #f6f5f0;
+  --open: #0f3f20; --amber: #8a3d06; --on-amber: #f6f5f0;
   --edge: #7d796e; --danger: #b3202c; --backdrop: #1a1a1a59;
   --shadow: 0 0 0 1px var(--hairline), 0 4px 16px #00000024;
+}
+
+/* The light map's land: under the light theme, and over photographs in the dark one. */
+[data-theme=light], [data-map=light] {
   --blm: #94c7a7; --blm-edge: #0f3f20; --usfs: #ced9a0; --usfs-edge: #4d5f0c; --check: #fbe8a9; --check-edge: #a8690f; --walk-edge: #4b3fb0;
   --no: #edacb2; --no-edge: #cf1f2e; --none: #e9ebe7; --military: #cbccd0; --military-edge: #3f4247; --park: #f6cce2; --park-edge: #b0307a;
   --route: #4a2410; --route-far: #c2410c; --dotted: #143d1c; --unmapped: #d97706; --highway: #b04a42;
