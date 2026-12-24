@@ -5,9 +5,11 @@
 
 # OpenCamp: California Edition
 
-A personal map that answers one question on a California dirt road: can I camp here? Search for a place, or click or rest the mouse on the map. The answer comes first, in the colour and pattern of the land under the pin, with the strictest rule that applies there, how far the nearest open land is, and a Directions button. Below it: the local rules, the nearest water, dump station and gas, the weather and elevation, and who to call. On a phone, press and hold for the short version.
+A personal map that answers one question on a California dirt road: can I camp here? Search for a place, or click or rest the mouse on the map. The answer comes first, in the colour and pattern of the land under the pin, with the strictest rule that applies there, and how far the nearest open land is. Under it are Directions, Save, Copy and Share, then the local rules, tonight and tomorrow, the next 48 hours as a line, the elevation, the nearest water, dump station and gas, and who to call. Rules, Weather and Nearby each have a tab with everything on them. On a phone, press and hold for the short version.
 
-It opens dark. Light, or the same as your device, is under Layers > Appearance. The map itself stays light in both, so the land colours look the same.
+It opens dark, with a dark map on which highways are drawn in clear red. The sun at the top right switches to light and the light map; "Same as this device" is under Layers > Appearance. Satellite imagery looks the same in both.
+
+The buttons along the top show drinking water, gas or campgrounds from any distance, or fade everything that isn't open land. Save keeps a point in this browser only; it is not sent anywhere, and clearing the browser's data removes it.
 
 ## Quickstart (Mac)
 
@@ -71,7 +73,7 @@ Spots outside California are in `public/data/my-spots.json` but not on the map. 
 
 ## What the colours mean
 
-Green is open, yellow means check first, red means no camping. Patterns say the same without relying on colour:
+Green is open, yellow means check first, red means no camping. Patterns say the same without relying on colour. On the dark map the colours are the same ones, darker, and lines are light instead of dark:
 
 | On the map | Status | Meaning |
 |---|---|---|
@@ -84,7 +86,7 @@ Green is open, yellow means check first, red means no camping. Patterns say the 
 | Plain pink | Park | Run by the National Park Service, with its own camping rules. Includes preserves, seashores and recreation areas. Click to see which one it is. |
 | Nothing | Not BLM, National Forest or any of the above | |
 
-Solid dark brown lines are roads on the National Forests' Motor Vehicle Use Maps; paler ones are open only part of the year. An orange dotted edge means you may drive or park up to 30 feet off the road. Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small dark triangles are BLM and Forest Service campgrounds.
+Solid dark brown lines are roads on the National Forests' Motor Vehicle Use Maps; paler ones are open only part of the year. An orange dotted edge means you may drive or park up to 30 feet off the road. Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small triangles are BLM and Forest Service campgrounds. The red highways on the dark map come from OpenStreetMap; on the light map they are USGS's.
 
 An amber dashed outline is a ranger district with closures this map does not show.
 
@@ -176,13 +178,12 @@ If the live site sends empty or damaged files although nothing changed, deploy i
 | Place names, background maps, the saved copy of the topo map, roads, elevation when the terrain tiles fail and of your own spots | [US Geological Survey, The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map). Map services and data available from U.S. Geological Survey, National Geospatial Program. | Public domain, no restrictions ([terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map), read 2026-12-21) |
 | Elevation, to the nearest 10 ft | [Terrain Tiles on AWS Open Data](https://registry.opendata.aws/terrain-tiles/) (Mapzen, a Linux Foundation project). United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. | Public domain in the United States, with credit ([terms](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), read 2026-12-23) |
 | BLM routes | [BLM Ground Transportation Linear Features](https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer), public display layers 0 and 1 | Public domain (US government) |
-| Water and services, the saved main roads and town names, online place search | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), extract by [Geofabrik](https://download.geofabrik.de/) | ODbL 1.0 |
+| Water and services, the highways on the dark map, the saved main roads and town names, online place search | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), extract by [Geofabrik](https://download.geofabrik.de/) | ODbL 1.0 |
 | Weather, next 48 hours, gusts and smoke, and without a connection | [NOAA High-Resolution Rapid Refresh (HRRR)](https://registry.opendata.aws/noaa-hrrr-pds/), downloaded with [Herbie](https://github.com/blaylockbk/Herbie) (Brian Blaylock, MIT, [doi 10.5281/zenodo.4567540](https://doi.org/10.5281/zenodo.4567540)) | Public domain (US government) |
 | Weather, tonight and tomorrow | [National Weather Service](https://www.weather.gov/documentation/services-web-api) | Public domain (US government) |
 | Typical temperatures | [NOAA NCEI, U.S. Climate Normals 1991–2020](https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals), monthly | Public domain (US government) |
 | Camping rules | BLM and Forest Service pages, linked from each rule | |
-| Public Sans typeface | US Web Design System | SIL OFL 1.1 |
-| Overpass typeface (the answer and window titles) | The Overpass Project Authors | SIL OFL 1.1 |
+| Geist and Geist Mono typefaces | The Geist Project Authors, by way of [Fontsource](https://fontsource.org/fonts/geist) | SIL OFL 1.1 |
 
 `public/data/services.json` and `public/data/roads.pmtiles` are databases made from OpenStreetMap, so they are shared under the ODbL too, and the map credits © OpenStreetMap contributors.
 

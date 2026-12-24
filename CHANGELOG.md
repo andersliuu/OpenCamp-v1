@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.0 (2026-12-23)
+
+**A new look, laid out like Google Maps**
+- One floating panel on the left, under the search box: the answer large, the land's colour and pattern as a band under it, then Directions, Save, Copy location and Share. On a phone it is still the sheet from below.
+- Four tabs. Overview has everything the panel showed before without a click; Rules, Weather and Nearby each show one part in full.
+- Layers, with a small picture of the map, and the map key at the bottom left; my location, zoom, north, scale and credits at the bottom right; Camping rules and a dark/light switch at the top right.
+- Search has the OpenCamp mark in it (a click still shows all of California) and opens with `/`, or Cmd+K on a Mac and Ctrl+K elsewhere.
+- Geist and Geist Mono instead of Overpass and Public Sans. Amber now only means that the weather would change where you camp.
+
+**A dark map**
+- The dark theme has a dark map. Highways and main roads are drawn in clear red from the farthest zoom to the closest, at least 3 to 1 against every kind of land. BLM routes, forest roads and dotted roads are light. The light theme keeps its map, and imagery looks the same in both.
+- The chosen point is a survey cross-hair in the land's colour, with a flag for the status and elevation.
+
+**New**
+- The next 48 hours as a line, from the Weather Service's hours or, without them, HRRR's 3-hour steps, amber where it is below freezing.
+- Save keeps a point in this browser only, as a heart and in the list of spots. Share opens the device's share window, or copies the link.
+- Buttons along the top for open land, water, gas, campgrounds and my spots. They agree with the Layers menu.
+
+Everything saved for offline use is still about 63 MB.
+
 ## 1.5.0 (2026-12-22)
 
 **A 48-hour forecast that works offline**

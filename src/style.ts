@@ -175,10 +175,10 @@ export const SPOT_LAYERS = [
 
 // The dark map. The topo map is a picture of black lines on white, so it is turned inside out: its darkest becomes light and its white the ground, while blue
 // stays blue (half a turn of the colours undoes what turning inside out does to them). Compared at zoom 6, 9, 12 and 14: names and contours read the same.
-const NIGHT = { 'raster-brightness-min': 0.82, 'raster-brightness-max': 0.145, 'raster-hue-rotate': 180, 'raster-saturation': -0.45, 'raster-contrast': 0.18 };
+const NIGHT = { 'raster-brightness-min': 0.82, 'raster-brightness-max': 0.125, 'raster-hue-rotate': 180, 'raster-saturation': -0.45, 'raster-contrast': 0.18 };
 const DARK_LINE = '#0c1410', LIGHT_LINE = '#e9eeea';
 /** The red of highways on dark ground: at least 3:1 against every kind of land there, which the USGS map's own dull red is not. */
-const HIGHWAY = '#ff6257';
+const HIGHWAY = '#ff675c';
 const darkHalo = { 'text-color': '#dfe6e1', 'text-halo-color': DARK_LINE };
 const darkAgency = ['match', ['get', 'agency'], 'USFS', '#6d791b', '#28835a'];
 // OpenStreetMap's classes for what the USGS map draws red.
@@ -191,7 +191,7 @@ export const DARK: Record<string, Record<string, unknown>> = {
   topo: NIGHT, 'topo-saved': NIGHT, roads: { ...NIGHT, 'raster-saturation': -0.8 }, 'roads-far': { ...NIGHT, 'raster-saturation': -0.8 },
   nearest: { 'line-color': LIGHT_LINE },
   outside: { 'fill-color': DARK_LINE, 'fill-opacity': 0.5 },
-  parks: { 'fill-color': '#a8437e', 'fill-opacity': 0.32 }, 'parks-edge': { 'line-color': '#d983b2' },
+  parks: { 'fill-color': '#a8437e', 'fill-opacity': 0.24 }, 'parks-edge': { 'line-color': '#d983b2' },
   open: { 'fill-color': darkAgency }, zones: { 'fill-color': ['match', ['get', 'status'], 'check', '#97700f', 'no', '#a82f3c', darkAgency] },
   'walk-in': { 'fill-pattern': 'walk-in-dark' }, check: { 'fill-pattern': 'check-dark' }, no: { 'fill-pattern': 'no-dark' }, military: { 'fill-pattern': 'military-dark' },
   'military-fill': { 'fill-color': '#4b5158' }, 'military-edge': { 'line-color': '#a7adb4' },

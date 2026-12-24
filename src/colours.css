@@ -10,11 +10,11 @@
   --edge: #8b968f; --danger: #f2707b; --backdrop: #0009;
   --shadow: 0 0 0 1px var(--hairline), 0 4px 16px #0000005c;
   /* The land as it looks on the map in the same theme: its fill at LAND_OPACITY over the map's ground. style.ts has the same colours. */
-  --blm: #1f4c37; --blm-edge: #6cc79c; --usfs: #404919; --usfs-edge: #aebb52; --check: #5b451a; --check-edge: #dca23a; --walk-edge: #a79df5;
-  --no: #5f2329; --no-edge: #ea7f8a; --none: #1d2420; --military: #33383c; --military-edge: #a7adb4; --park: #4b2b3f; --park-edge: #d983b2;
+  --blm: #1d4732; --blm-edge: #6cc79c; --usfs: #3b4118; --usfs-edge: #aebb52; --check: #4a390f; --check-edge: #dca23a; --walk-edge: #a79df5;
+  --no: #502026; --no-edge: #ea7f8a; --none: #1d2420; --military: #2b2e31; --military-edge: #a7adb4; --park: #3a2230; --park-edge: #d983b2;
   --check-pattern: var(--check-dark); --walk-in-pattern: var(--walk-in-dark); --no-pattern: var(--no-dark); --military-pattern: var(--military-dark);
   /* Lines as on the map; in the key they sit on a chip of the map's ground. */
-  --route: #f0cfa8; --route-far: #ff9f5a; --dotted: #a6e6c6; --unmapped: #f2a33a; --highway: #ff6257;
+  --route: #f0cfa8; --route-far: #ff9f5a; --dotted: #a6e6c6; --unmapped: #f2a33a; --highway: #ff675c;
 }
 [data-theme=light] {
   color-scheme: light;
