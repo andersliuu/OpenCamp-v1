@@ -19,10 +19,10 @@ import { setCssPatterns } from './style.ts';
 import type { LngLat, PlacedSpot, Spot } from './types.ts';
 import { el } from './ui/el.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
-import { answerFor, renderInfo } from './ui/infoPanel.ts';
+import { answerFor, flagFor, renderInfo } from './ui/infoPanel.ts';
 import { createLayersMenu } from './ui/layersMenu.ts';
 import { createLegend } from './ui/legend.ts';
-import { createLiveInfo } from './ui/liveInfo.ts';
+import { createLiveInfo, formatHeight } from './ui/liveInfo.ts';
 import { createLogo } from './ui/logo.ts';
 import { createPanel } from './ui/panel.ts';
 import { createRules } from './ui/rulesPanel.ts';
@@ -79,8 +79,10 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     const { nearestBlm, nearestOpen } = report;
     const target = (nearestBlm && !(nearestOpen && nearestOpen.miles < nearestBlm.miles) ? nearestBlm : nearestOpen)?.point ?? null;
     setNearestLine(lngLat, target);
-    const said = answerFor(report);
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot, normals, forecasts)), `${said.title}. ${said.where}. ${said.rule}`);
+    const said = answerFor(report), flag = flagFor(report);
+    setPin(lngLat, said.swatch, flag);
+    const onHeight = (feet: number | null) => { if (feet !== null) setPin(lngLat, said.swatch, `${flag} · ${formatHeight(feet)}`); };
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot, normals, forecasts, onHeight)), `${said.title}. ${said.where}. ${said.rule}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }

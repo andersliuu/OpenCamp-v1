@@ -3,12 +3,14 @@ import type { Point } from 'geojson';
 import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { LngLatBoundsLike, PointLike } from 'maplibre-gl';
+import type { FilterSpecification, LngLatBoundsLike, PointLike } from 'maplibre-gl';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { ABOVE_ROADS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { onTheme, shownTheme } from './theme.ts';
 import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
+import { el } from './ui/el.ts';
 
 setWorkerUrl(workerUrl);
 addProtocol('retry', async ({ url }, { signal }) => ({ data: await fetchRetrying(url.replace('retry://', ''), signal) }));
@@ -34,9 +36,9 @@ let map: MapLibreMap;
 let styleReady: Promise<unknown>;
 let pin: Marker | null = null;
 
-export function createMap(el: HTMLElement): MapLibreMap {
+export function createMap(box: HTMLElement): MapLibreMap {
   map = new MapLibreMap({
-    container: el,
+    container: box,
     bounds: CALIFORNIA,
     attributionControl: { customAttribution: ['Land: BLM', 'Forests: USFS', 'Weather: NOAA HRRR, NWS', '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'] },
     style: {
@@ -63,14 +65,14 @@ export function createMap(el: HTMLElement): MapLibreMap {
       ],
     },
   });
-  styleReady = map.once('style.load');
+  styleReady = map.once('style.load').then(showBase);
   map.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
   map.addControl(new GeolocateControl({ trackUserLocation: true }), 'top-right');
   map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-right');
   // On a phone the credits open over the map. They fold away after five seconds or the first touch; their button brings them back.
-  const fold = () => el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  const fold = () => box.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   setTimeout(fold, 5000);
-  el.addEventListener('pointerdown', fold, { once: true });
+  box.addEventListener('pointerdown', fold, { once: true });
   return map;
 }
 
@@ -96,6 +98,7 @@ export async function showLand(): Promise<void> {
   map.on('mouseenter', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = ''));
   showBase();
+  onTheme(showBase);
 }
 
 async function addImages(): Promise<void> {
@@ -135,9 +138,27 @@ export function setBaseMap(next: BaseMap): void {
 /** The chosen base map, and the saved copies in place of whatever is not answering: topo under failing imagery, main roads and town names for the USGS ones. */
 function showBase(): void {
   const topo = base === 'topo' || (base === 'imagery' && down.has('imagery'));
+  // Photographs stay as they are, and so do the colours made for them.
+  const dark = shownTheme() === 'dark' && (base !== 'imagery' || topo);
   setVisible('imagery', base === 'imagery');
   for (const id of ['topo', 'topo-saved']) setVisible(id, topo);
-  for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : down.has('roads') || down.has('roads-far'));
+  const noRoads = down.has('roads') || down.has('roads-far');
+  for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : noRoads || (dark && id !== 'saved-road-numbers'));
+  for (const id of ['saved-roads-case', 'saved-roads']) if (map.getLayer(id)) map.setFilter(id, noRoads ? null : (HIGHWAYS_ONLY as FilterSpecification));
+  paint(dark);
+}
+
+const lightPaint: Record<string, Record<string, unknown>> = {}; // what DARK has replaced
+let painted = false; // whether the map is dark now
+/** Turns the map dark or light again, layer by layer, so that the pin, the hearts and the signs keep their colours. */
+function paint(dark: boolean): void {
+  if (dark === painted && Object.keys(lightPaint).length === Object.keys(DARK).length) return;
+  for (const [id, colours] of Object.entries(DARK)) {
+    if (!map.getLayer(id)) continue; // still loading: showLand() comes back here
+    const before = (lightPaint[id] ??= Object.fromEntries(Object.keys(colours).map((key) => [key, map.getPaintProperty(id, key as never)])));
+    for (const [key, value] of Object.entries(dark ? colours : before)) map.setPaintProperty(id, key as never, value as never);
+  }
+  painted = dark;
 }
 
 export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads']) setVisible(id, visible); };
@@ -176,10 +197,15 @@ export function onTrouble(callback: (failed: ReadonlySet<OnlineLayer>) => void):
   });
 }
 
-export function setPin(lngLat: LngLat | null): void {
-  pin ??= new Marker({ color: '#2b2622' });
-  if (lngLat) pin.setLngLat(lngLat).addTo(map);
-  else pin.remove();
+const pinDot = el('span'), pinFlag = el('span', { className: 'flag' });
+/** Survey cross hairs on the chosen point. The dot is the land there (its class, as in the panel), and the flag says what it is and how high. */
+export function setPin(lngLat: LngLat | null, swatch = 'land none', flag = ''): void {
+  pin ??= new Marker({ element: el('div', { className: 'pin' }, el('span', { className: 'ring' }), pinDot, pinFlag) });
+  if (!lngLat) { pin.remove(); return; }
+  pinDot.className = swatch;
+  pinFlag.textContent = flag;
+  pinFlag.hidden = !flag;
+  pin.setLngLat(lngLat).addTo(map);
 }
 
 /** spot is the index of the saved spot that was clicked, if any. Clicking a cluster zooms in on it instead. */

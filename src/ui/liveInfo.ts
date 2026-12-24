@@ -126,7 +126,7 @@ const REDRAW = 5 * 60_000; // ms
 const PATIENCE = 4000; // ms for the Weather Service to answer before HRRR is shown or, until that file is there, what the month is usually like
 
 /** Weather and elevation, which fill themselves in as the answers arrive. A saved spot brings its own elevation, so it works offline. */
-export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot, normals: NormalsFile = [], forecasts?: Forecasts): HTMLElement {
+export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot, normals: NormalsFile = [], forecasts?: Forecasts, onHeight: (feet: number | null) => void = () => {}): HTMLElement {
   const height = el('div', {}, row('peak', 'Elevation', '', '…'));
   const sky = el('div', { className: 'sky' }), age = el('div'), higher = el('p', { className: 'small', hidden: true }), under = el('div', { className: 'under' }, higher, age), more = el('div');
   const live = el('section', { className: 'live' }, el('h3', { textContent: 'Weather and elevation' }), sky, height, under, more);
@@ -183,6 +183,7 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
   const showHeight = (found: number | null) => {
     feet = found;
     measured = true;
+    if (!signal.aborted) onHeight(found);
     height.replaceChildren(row('peak', 'Elevation', '', found === null ? 'unavailable' : formatHeight(found)));
     show();
   };

@@ -293,3 +293,12 @@ dialog > .primary { margin-top: 16px; }
   #legend summary .land { width: 24px; height: 14px; }
   #notices { inset: auto 8px calc(64px + env(safe-area-inset-bottom)); }
 }
+
+/* The chosen point: survey cross hairs with the land under them, and a flag. Clicks go through to the map. */
+.pin { width: 52px; height: 52px; pointer-events: none; }
+.pin .ring { position: absolute; inset: 8px; background: #0c141066; border: 2px solid #e9eeea; border-radius: 50%; box-shadow: 0 0 0 4px #0c141059; }
+.pin .ring::before, .pin .ring::after { content: ''; position: absolute; background: #e9eeea; }
+.pin .ring::before { inset: -10px calc(50% - 1px); }
+.pin .ring::after { inset: calc(50% - 1px) -10px; }
+.pin .land { position: absolute; inset: 18px; border: 2px solid #0c1410; border-radius: 50%; box-shadow: 0 0 0 1px #e9eeea; }
+.pin .flag { position: absolute; left: 56px; top: 14px; padding: 4px 8px; font: 400 12px/16px var(--mono); color: var(--ink); white-space: nowrap; background: var(--float); border-radius: 6px; box-shadow: var(--shadow); }

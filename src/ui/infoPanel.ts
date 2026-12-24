@@ -47,6 +47,12 @@ export function answerFor({ agency, status, military, park, fieldOffice, forest,
     : { swatch: 'land none', title: 'Outside California', where: 'This map only covers California', rule: '' };
 }
 
+/** The same in a word or two, for the flag on the pin. */
+export function flagFor({ agency, status, military, park, fieldOffice }: PointReport): string {
+  if (agency && status) return STATUS[status].label;
+  return military ? MILITARY.label : park ? PARK.label : fieldOffice ? 'Not public' : 'Outside California';
+}
+
 const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), STATUS[status].label);
 
 const OPEN_RULES = 2; // shown before "Show all"

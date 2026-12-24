@@ -38,6 +38,14 @@ const TILES: Record<Exclude<Status, 'open'> | 'military', [size: number, body: s
   military: [14, '<path d="M-4 10 4 18M-3-3 17 17M10-4 18 4" stroke="#3f4247" stroke-width="3.4" opacity=".62"/>'],
 };
 
+/** The same patterns for the dark map: lighter lines, as they lie on dark ground. */
+const DARK_TILES: typeof TILES = {
+  check: [12, '<path d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="#e0a63c" stroke-width="1.3" opacity=".75"/>'],
+  'walk-in': [8, '<g fill="#beb6ff"><circle cx="2" cy="2" r="1"/><circle cx="6" cy="6" r="1"/></g>'],
+  no: [10, '<path d="M-2 2 2-2M0 10 10 0M8 12 12 8M-2 8 2 12M0 0 10 10M8-2 12 2" stroke="#e58a93" stroke-width="1.2"/>'],
+  military: [14, '<path d="M-4 10 4 18M-3-3 17 17M10-4 18 4" stroke="#a7adb4" stroke-width="3" opacity=".5"/>'],
+};
+
 const HEART = 'M14 33C5 25 2 19.5 2 13A6.6 6.6 0 0 1 14 9.2 6.6 6.6 0 0 1 26 13C26 19.5 23 25 14 33Z';
 const heart = (inside = '') => `<path d="${HEART}" fill="#fff" stroke="#2b2622" stroke-width="3.6" stroke-linejoin="round"/><path d="${HEART}" fill="#d81b74" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>${inside}`;
 const mark = (d: string) => heart(`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
@@ -73,6 +81,7 @@ export const signUrl = (sign: Sign) => signSvg(sign, 1);
 /** Drawn at twice the size, for Retina screens. BLM's own campgrounds are small plain triangles. */
 export const MAP_IMAGES: [id: string, url: string][] = [
   ...Object.entries(TILES).map(([status, [size, tile]]): [string, string] => [status, svg(size, size, tile, 2)]),
+  ...Object.entries(DARK_TILES).map(([status, [size, tile]]): [string, string] => [`${status}-dark`, svg(size, size, tile, 2)]),
   ...(Object.keys(PINS) as PinKind[]).map((kind): [string, string] => [`pin-${kind}`, pinSvg(kind, 2)]),
   ...SIGNS.map((sign): [string, string] => [`sign-${sign}`, signSvg(sign, 2)]),
   ['recsite-camp', svg(16, 15, '<path d="M8 2 14.5 13.5H1.5Z" fill="#4a443c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>', 2)],
@@ -81,7 +90,7 @@ export const MAP_IMAGES: [id: string, url: string][] = [
 /** The same colours and patterns for the legend and the panel: see .land in style.css. */
 export function setCssPatterns(): void {
   const { style } = document.documentElement;
-  for (const [status, [size, tile]] of Object.entries(TILES)) style.setProperty(`--${status}-pattern`, `url("${svg(size, size, tile)}")`);
+  for (const [name, tiles] of [['light', TILES], ['dark', DARK_TILES]] as const) for (const [status, [size, tile]] of Object.entries(tiles)) style.setProperty(`--${status}-${name}`, `url("${svg(size, size, tile)}")`);
 }
 
 const byStatus = (status: Status) => ['==', ['get', 'status'], status] as const;
@@ -136,7 +145,7 @@ export const ABOVE_ROADS = [
   { id: 'unmapped-names', source: 'land', 'source-layer': 'labels', type: 'symbol', minzoom: 8, filter: ['==', ['get', 'kind'], 'unmapped'], layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 13, 'text-max-width': 11 }, paint: { ...halo, 'text-color': '#8a3d06', 'text-halo-width': 2 } },
 ] as unknown as LayerSpecification[];
 
-/** Main roads and town names from OpenStreetMap, shown only while the USGS servers do not answer. Hidden until then. */
+/** Main roads and town names from OpenStreetMap. On the light map they show only while the USGS servers do not answer; on the dark one the highways always do: see DARK. */
 const ROAD_WIDTH = ['match', ['get', 'highway'], ['motorway', 'trunk'], 2.4, 'primary', 1.9, 'secondary', 1.4, 1];
 const hidden = { visibility: 'none' };
 export const SAVED_LAYERS = [
@@ -160,3 +169,40 @@ export const SPOT_LAYERS = [
   { id: 'spot-clusters', source: 'spots', type: 'circle', filter: isCluster, paint: { 'circle-radius': ['step', ['get', 'point_count'], 11, 10, 14, 30, 17], 'circle-color': '#fff', 'circle-stroke-color': '#2b2622', 'circle-stroke-width': 2 } },
   { id: 'spot-counts', source: 'spots', type: 'symbol', filter: isCluster, layout: { ...FONT, 'text-field': ['get', 'point_count'], 'text-size': 13, 'text-allow-overlap': true }, paint: { 'text-color': '#2b2622' } },
 ] as unknown as LayerSpecification[];
+
+// The dark map. The topo map is a picture of black lines on white, so it is turned inside out: its darkest becomes light and its white the ground, while blue
+// stays blue (half a turn of the colours undoes what turning inside out does to them). Compared at zoom 6, 9, 12 and 14: names and contours read the same.
+const NIGHT = { 'raster-brightness-min': 0.82, 'raster-brightness-max': 0.145, 'raster-hue-rotate': 180, 'raster-saturation': -0.45, 'raster-contrast': 0.18 };
+const DARK_LINE = '#0c1410', LIGHT_LINE = '#e9eeea';
+/** The red of highways on dark ground: at least 3:1 against every kind of land there, which the USGS map's own dull red is not. */
+const HIGHWAY = '#ff6257';
+const darkHalo = { 'text-color': '#dfe6e1', 'text-halo-color': DARK_LINE };
+const darkAgency = ['match', ['get', 'agency'], 'USFS', '#6d791b', '#28835a'];
+// OpenStreetMap's classes for what the USGS map draws red.
+const isHighway = ['match', ['get', 'highway'], ['motorway', 'trunk', 'primary', 'secondary'], true, false];
+const byZoom = (low: number, high: number) => ['interpolate', ['linear'], ['zoom'], 5, ['*', ROAD_WIDTH, low], 14, ['*', ROAD_WIDTH, high]];
+
+/** What each layer changes on the dark map; everything else about it stays. Taking a colour out of here gives the light map's back. */
+export const DARK: Record<string, Record<string, unknown>> = {
+  background: { 'background-color': '#111614' },
+  topo: NIGHT, 'topo-saved': NIGHT, roads: { ...NIGHT, 'raster-saturation': -0.8 }, 'roads-far': { ...NIGHT, 'raster-saturation': -0.8 },
+  nearest: { 'line-color': LIGHT_LINE },
+  outside: { 'fill-color': DARK_LINE, 'fill-opacity': 0.5 },
+  parks: { 'fill-color': '#a8437e', 'fill-opacity': 0.32 }, 'parks-edge': { 'line-color': '#d983b2' },
+  open: { 'fill-color': darkAgency }, zones: { 'fill-color': ['match', ['get', 'status'], 'check', '#97700f', 'no', '#a82f3c', darkAgency] },
+  'walk-in': { 'fill-pattern': 'walk-in-dark' }, check: { 'fill-pattern': 'check-dark' }, no: { 'fill-pattern': 'no-dark' }, military: { 'fill-pattern': 'military-dark' },
+  'military-fill': { 'fill-color': '#4b5158' }, 'military-edge': { 'line-color': '#a7adb4' },
+  'land-outline': { 'line-color': ['match', ['get', 'agency'], 'USFS', '#aebb52', '#6cc79c'] },
+  'walk-in-edge': { 'line-color': '#a79df5' }, 'check-edge': { 'line-color': '#dca23a' }, 'no-edge': { 'line-color': '#ea7f8a' },
+  'special-rules': { 'line-color': '#a6e6c6' }, unmapped: { 'line-color': '#f2a33a' },
+  offices: { 'line-color': '#8f9a94' }, 'office-names': { ...darkHalo, 'text-color': '#a9b4ad' },
+  recsites: { 'circle-color': '#c5cec8', 'circle-stroke-color': DARK_LINE }, 'recsite-names': darkHalo,
+  'forest-roads-far': { 'line-color': '#ff9f5a' }, 'forest-roads-case': { 'line-color': DARK_LINE }, 'forest-roads': { 'line-color': ['case', ['get', 'seasonal'], '#c0a184', '#f0cfa8'] },
+  'blm-roads-case': { 'line-color': DARK_LINE }, 'blm-roads': { 'line-color': '#f0cfa8' }, 'unmapped-names': { 'text-color': '#f2b56a', 'text-halo-color': DARK_LINE },
+  'saved-roads-case': { 'line-color': DARK_LINE, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['+', ROAD_WIDTH, 1], 14, ['+', ['*', ROAD_WIDTH, 1.6], 3]], 'line-opacity': 0.9 },
+  'saved-roads': { 'line-color': ['case', isHighway, HIGHWAY, '#a9b4ad'], 'line-width': byZoom(0.7, 1.6) },
+  'saved-road-numbers': darkHalo, 'saved-places': darkHalo,
+  ...Object.fromEntries(SIGN_LAYERS.map(({ id }) => [id, darkHalo])),
+};
+/** Always on the dark map, the highways only; with the USGS roads down, the smaller main roads too. */
+export const HIGHWAYS_ONLY = isHighway;
