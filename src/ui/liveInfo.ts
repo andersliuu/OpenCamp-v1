@@ -1,6 +1,6 @@
 import type { Forecasts } from '../forecast.ts';
 import type { PointForecast, Spell } from '../hrrr.ts';
-import { elevation, forecast, savedForecast, usgs, type Forecast } from '../online.ts';
+import { elevation, forecast, savedForecast, usgs, withHours, type Forecast } from '../online.ts';
 import { typical, type NormalsFile } from '../normals.ts';
 import { terrain } from '../terrain.ts';
 import type { LngLat, Spot } from '../types.ts';
@@ -135,6 +135,7 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
   // One saved in the last 12 hours shows at once, and a newer one replaces it. An older one waits for the others.
   let nws: Forecast | null = savedForecast(lngLat);
   let answered = false, loaded = !forecasts, late = false, settled = false; // the Weather Service, the forecast file, our patience, and all of it
+  let hoursComing = true; // the Weather Service's hours, for the curve
   let feet: number | null = null, measured = false; // measured: the height has arrived, or never will
   const about = el('p', { className: 'small' }); // over the next 48 hours, which can differ from the Weather Service's tonight
   const near = typical(normals, lngLat);
@@ -164,7 +165,7 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
       sky.replaceChildren(...(alerts.length ? [el('p', { className: 'alert held', textContent: `${alerts.join('. ')}.` })] : []), el('p', { className: 'days small', textContent: 'Loading the forecast…' }));
       note(valleyNote(feet ?? hrrr?.ground ?? near?.feet ?? 0, 'nws'), true);
       age.replaceChildren(el('p', { className: 'small held', textContent: 'NWS forecast' }));
-      tell({ nws, hrrr, feet, measured, loading, now, expected: alerts, notes: higher.textContent!, age: [] });
+      tell({ nws, hrrr, feet, measured, loading, now, hoursComing, expected: alerts, notes: higher.textContent!, age: [] });
       return;
     }
     const cols = columns(hrrr, nws, now), [{ source }] = cols;
@@ -173,7 +174,7 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
     age.replaceChildren(small ?? '');
     if (source !== 'typical' && !measured && !hrrr) note(valleyNote(near?.feet ?? 0, source), true); // the height is still to come, and may bring this
     else note([cols.some((c) => c.source === 'hrrr') ? heightNote(feet, hrrr!.ground) : '', source === 'typical' ? '' : valleyNote(feet ?? hrrr?.ground ?? 0, source)].filter(Boolean).join(' '));
-    tell({ nws, hrrr, feet, measured, loading, now, notes: higher.classList.contains('held') ? '' : higher.textContent!, age: [...age.firstElementChild?.cloneNode(true).childNodes ?? []] });
+    tell({ nws, hrrr, feet, measured, loading, now, hoursComing, notes: higher.classList.contains('held') ? '' : higher.textContent!, age: [...age.firstElementChild?.cloneNode(true).childNodes ?? []] });
   };
   const showSteps = () => {
     const hrrr = place(), old = more.querySelector('details');
@@ -193,7 +194,15 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
   show();
   showSteps(); // apart from the rest, so that a late answer from the Weather Service does not disturb someone reading it
   if (spot?.elevation !== undefined) showHeight(spot.elevation); else elevation(lngLat, signal, [terrain, usgs]).then(showHeight);
-  forecast(lngLat, signal).then((found) => { nws = found; answered = true; show(); });
+  forecast(lngLat, signal).then(async (found) => {
+    nws = found;
+    answered = true;
+    show();
+    const full = found && !signal.aborted ? await withHours(lngLat, found, signal) : null;
+    if (full) nws = full;
+    hoursComing = false;
+    show();
+  });
   const timer = setTimeout(() => { late = true; show(); }, PATIENCE);
   signal.addEventListener('abort', () => clearTimeout(timer));
   if (forecasts) {

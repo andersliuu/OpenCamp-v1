@@ -2,7 +2,9 @@ import type { LngLat } from './types.ts';
 
 /** A day or a night of the forecast. Times are ISO strings with the place's own UTC offset. sky is missing from forecasts saved before version 1.3. */
 export interface Period { start: string; end: string; day: boolean; temperature: number; wind: string; rain: number | null; sky?: string }
-export interface Forecast { updated: string; fetched: number; periods: Period[] }
+/** hourly: where its hours are asked for. hours: the first 48 of them, from hourly(). Both are missing from forecasts saved before version 1.6. */
+export interface Forecast { updated: string; fetched: number; periods: Period[]; hourly?: string; hours?: Hours }
+export interface Hours { start: number; degrees: number[]; chance: (number | null)[] }
 
 const STORE = 'forecasts', KEEP = 100, FRESH = 60 * 60 * 1000, LIMIT = 15_000; // ms
 
@@ -54,17 +56,39 @@ export async function forecast([lng, lat]: LngLat, signal: AbortSignal, now = Da
   if (last && now - last.fetched < FRESH) return last;
   try {
     const limit = within(signal, LIMIT); // for the two questions together
-    const { properties: { forecast: url } } = await json(`https://api.weather.gov/points/${lat.toFixed(4)},${lng.toFixed(4)}`, limit);
+    const { properties: { forecast: url, forecastHourly } } = await json(`https://api.weather.gov/points/${lat.toFixed(4)},${lng.toFixed(4)}`, limit);
     const { properties: p } = await json(url, limit);
     const fresh: Forecast = {
-      updated: p.updateTime, fetched: now,
+      updated: p.updateTime, fetched: now, hourly: forecastHourly,
       periods: p.periods.map((x: any): Period => ({ start: x.startTime, end: x.endTime, day: x.isDaytime, temperature: x.temperature, wind: `${x.windSpeed} ${x.windDirection}`.trim(), rain: x.probabilityOfPrecipitation?.value ?? null, sky: x.shortForecast })),
     };
-    const all = Object.entries({ ...saved<Forecast>(), [key]: fresh }).sort((a, b) => b[1].fetched - a[1].fetched).slice(0, KEEP);
-    try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(all))); } catch { /* full or blocked: it just will not be there offline */ }
+    keep(key, fresh);
     return fresh;
   } catch {
     return last;
+  }
+}
+
+function keep(key: string, forecast: Forecast): void {
+  const all = Object.entries({ ...saved<Forecast>(), [key]: forecast }).sort((a, b) => b[1].fetched - a[1].fetched).slice(0, KEEP);
+  try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(all))); } catch { /* full or blocked: it just will not be there offline */ }
+}
+
+/** The same forecast with its next 48 hours, which are kept with it. Null when they do not come. */
+export async function withHours(p: LngLat, forecast: Forecast, signal: AbortSignal, now = Date.now()): Promise<Forecast | null> {
+  if (forecast.hours) return forecast;
+  if (!forecast.hourly) return null;
+  try {
+    const { properties: { periods } } = await json(forecast.hourly, within(signal, LIMIT));
+    const next = (periods as any[]).filter((x) => Date.parse(x.endTime) > now).slice(0, 49); // 48 hours have 49 ends
+    const start = Date.parse(next[0].startTime);
+    // One value an hour, or the line would lie about when.
+    if (next.some((x, i) => Date.parse(x.startTime) !== start + i * 3_600_000 || !Number.isFinite(x.temperature))) return null;
+    const full = { ...forecast, hours: { start, degrees: next.map((x) => x.temperature), chance: next.map((x) => x.probabilityOfPrecipitation?.value ?? null) } };
+    keep(forecastKey(p), full);
+    return full;
+  } catch {
+    return null;
   }
 }
 

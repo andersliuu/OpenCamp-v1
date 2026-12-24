@@ -3,11 +3,13 @@ import { typical, type NormalsFile } from '../normals.ts';
 import type { Forecast } from '../online.ts';
 import type { LngLat } from '../types.ts';
 import { columns, skyWords, smokeWords, warnings, wet, type Column } from '../weather.ts';
+import { curveFor } from '../curve.ts';
+import { drawCurve } from './curve.ts';
 import { el } from './el.ts';
 import { icon, POINTS, skyIcon } from './icons.ts';
 
 /** What the panel knows about the weather at this moment. notes and age are built by liveInfo.ts, so that both tabs say the same. expected: the forecast is still on its way, and these warnings may come with it. */
-export interface LiveState { nws: Forecast | null; hrrr: PointForecast | null; feet: number | null; measured: boolean; loading: boolean; now: number; notes: string; age: Node[]; expected?: string[] }
+export interface LiveState { nws: Forecast | null; hrrr: PointForecast | null; feet: number | null; measured: boolean; loading: boolean; hoursComing: boolean; now: number; notes: string; age: Node[]; expected?: string[] }
 
 // The first word of each warning in weather.ts, as a tag.
 const TAGS: [RegExp, string][] = [[/^Below freezing/, 'Frost'], [/^Thunder/, 'Storm'], [/^(Gusts|Wind)/, 'Wind'], [/^Icy/, 'Ice'], [/^Snow/, 'Snow'], [/^Heavy rain/, 'Rain'], [/smoke/, 'Smoke']];
@@ -37,11 +39,31 @@ function figure(name: string, amount: string, unit: string, sky?: SVGSVGElement)
   return el('div', {}, el('dt', {}, name), ' ', el('dd', {}, el('b', { textContent: amount }), ' ', el('span', {}, ...(sky ? [sky, ' '] : []), unit)));
 }
 
-/** The weather in the overview: warnings, four figures, a line for each half day, and where it is from. It fills itself in as liveInfo.ts learns more. */
+/** The weather in the overview: warnings, four figures with where they are from, the next 48 hours as a line, and a sentence for each half day. It fills itself in as liveInfo.ts learns more. */
 export function createGlance(lngLat: LngLat, normals: NormalsFile): { node: HTMLElement; update: (state: LiveState) => void } {
-  const alerts = el('div'), figures = el('dl', { className: 'figures' }), words = el('div', { className: 'small' });
-  const node = el('section', { className: 'glance' }, el('h3', { className: 'sr-only', textContent: 'Tonight and tomorrow' }), alerts, figures, words);
-  let settled = false;
+  const alerts = el('div'), figures = el('dl', { className: 'figures' }), source = el('div', { className: 'small' }), words = el('div', { className: 'small' });
+  const line = el('div', { className: 'chart' });
+  const node = el('section', { className: 'glance' }, el('h3', { className: 'sr-only', textContent: 'Tonight and tomorrow' }), alerts, figures, source, line, words);
+  let settled = false, last: LiveState | null = null, wide = 0;
+  // Drawn to the width there is, so that its letters keep their size.
+  if ('ResizeObserver' in globalThis) new ResizeObserver(() => { if (last && line.clientWidth && line.clientWidth !== wide) chart(last); }).observe(line);
+
+  function chart({ nws, hrrr, now, hoursComing, expected }: LiveState) {
+    const cols = columns(hrrr, nws, now), curve = curveFor(cols, nws, hrrr, now);
+    const own = cols[0].source === 'nws';
+    wide = line.clientWidth;
+    line.hidden = !expected && cols.every((c) => c.source === 'typical');
+    const title = (text = '') => el('p', { className: 'label' }, 'Next 48 hours', ...(text ? [' ', el('span', { textContent: text })] : []));
+    // The Weather Service's hours are a question of their own. Nothing is drawn meanwhile that would then change shape.
+    if (expected || (own && hoursComing && curve?.source !== 'nws')) return line.replaceChildren(title(), el('div', { className: 'curve small', textContent: expected ? '' : 'Loading the hours…' }));
+    if (!curve) return line.replaceChildren(title(), el('p', { className: 'small', textContent: 'The hourly forecast did not load.' }));
+    const { most } = curve;
+    const notes = [
+      ...(own && curve.source === 'hrrr' ? ['The Weather Service\'s hours did not load, so this line is NOAA HRRR\'s. Its nights can be warmer than the figures above.'] : []),
+      ...(most ? [`Bars: ${'chance' in most ? `chance of rain or snow, up to ${most.chance}%` : `rain or snow, up to ${[most.snow >= 0.1 ? `${most.snow.toFixed(1)} in of snow` : '', most.rain >= 0.01 ? `${most.rain.toFixed(2)} in of rain` : ''].filter(Boolean).join(' or ')} in 3 hours`}.`] : []),
+    ];
+    line.replaceChildren(title(), drawCurve(curve, wide || 360, now), ...notes.map((text) => el('p', { className: 'small', textContent: text })));
+  }
 
   function draw({ nws, hrrr, feet, measured, now, notes, age, expected }: LiveState) {
     const cols = columns(hrrr, nws, now), usual = typical(normals, lngLat, new Date(now));
@@ -56,27 +78,32 @@ export function createGlance(lngLat: LngLat, normals: NormalsFile): { node: HTML
       const held = (node: HTMLElement) => { node.classList.add('held'); return node; };
       alerts.replaceChildren(...expected.map((text) => held(warned(text))));
       figures.replaceChildren(...cols.map((c) => figure(c.when, '…', c.night ? 'low' : 'high')), figure('Wind', '…', 'mph'), height);
-      words.replaceChildren(el('p', { textContent: 'Loading the forecast…' }), ...['Tomorrow', notes, 'NWS forecast'].filter(Boolean).map((text) => held(el('p', { textContent: text }))));
+      source.replaceChildren(el('p', { textContent: 'Loading the forecast…' }), ...(notes ? [held(el('p', { textContent: notes }))] : []));
+      words.replaceChildren(...cols.map((c) => held(el('p', { textContent: c.when }))));
       return;
     }
     alerts.replaceChildren(...warnings(cols, hrrr, now).map(warned));
     if (cols.every((c) => c.source === 'typical')) {
       figures.replaceChildren(...(usual ? [figure('Nights', `${usual.low}°`, 'low'), figure('Days', `${usual.high}°`, 'high')] : []), height);
-      words.replaceChildren(...(usual ? [el('p', { className: 'typical', textContent: `Typical for ${usual.month}, not a forecast` })] : []), ...age);
+      words.replaceChildren();
+      source.replaceChildren(...(usual ? [el('p', { className: 'typical', textContent: `Typical for ${usual.month}, not a forecast` })] : []), ...age);
       return;
     }
     const wind = windOf(cols[0]) ?? windOf(cols[1]);
     figures.replaceChildren(...cols.map(temperature), ...(wind ? [figure('Wind', ...wind)] : []), height);
-    words.replaceChildren(...[...cols.map(inWords), notes].filter(Boolean).map((text) => el('p', { textContent: text })), ...age);
+    source.replaceChildren(...age, ...(notes ? [el('p', { textContent: notes })] : []));
+    words.replaceChildren(...cols.map(inWords).filter(Boolean).map((text) => el('p', { textContent: text })));
   }
 
   return {
     node,
     update(state) {
       // Until all is there, nothing gets shorter, so that what is below stays where it is.
-      if (!settled) for (const part of [alerts, words]) if (part.offsetHeight) part.style.minHeight = `${part.offsetHeight}px`;
+      if (!settled) for (const part of [alerts, source, words]) if (part.offsetHeight) part.style.minHeight = `${part.offsetHeight}px`;
       settled = !state.loading;
+      last = state;
       draw(state);
+      chart(state);
     },
   };
 }
