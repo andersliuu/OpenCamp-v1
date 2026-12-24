@@ -183,7 +183,7 @@ const darkHalo = { 'text-color': '#dfe6e1', 'text-halo-color': DARK_LINE };
 const darkAgency = ['match', ['get', 'agency'], 'USFS', '#6d791b', '#28835a'];
 // OpenStreetMap's classes for what the USGS map draws red.
 const isHighway = ['match', ['get', 'highway'], ['motorway', 'trunk', 'primary', 'secondary'], true, false];
-const byZoom = (low: number, high: number) => ['interpolate', ['linear'], ['zoom'], 5, ['*', ROAD_WIDTH, low], 14, ['*', ROAD_WIDTH, high]];
+const byZoom = (low: number, high: number) => ['interpolate', ['linear'], ['zoom'], 5, ['*', ROAD_WIDTH, low], 9, ROAD_WIDTH, 14, ['*', ROAD_WIDTH, high]];
 
 /** What each layer changes on the dark map; everything else about it stays. Taking a colour out of here gives the light map's back. */
 export const DARK: Record<string, Record<string, unknown>> = {
@@ -202,8 +202,8 @@ export const DARK: Record<string, Record<string, unknown>> = {
   recsites: { 'circle-color': '#c5cec8', 'circle-stroke-color': DARK_LINE }, 'recsite-names': darkHalo,
   'forest-roads-far': { 'line-color': '#ff9f5a' }, 'forest-roads-case': { 'line-color': DARK_LINE }, 'forest-roads': { 'line-color': ['case', ['get', 'seasonal'], '#c0a184', '#f0cfa8'] },
   'blm-roads-case': { 'line-color': DARK_LINE }, 'blm-roads': { 'line-color': '#f0cfa8' }, 'unmapped-names': { 'text-color': '#f2b56a', 'text-halo-color': DARK_LINE },
-  'saved-roads-case': { 'line-color': DARK_LINE, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['+', ROAD_WIDTH, 1], 14, ['+', ['*', ROAD_WIDTH, 1.6], 3]], 'line-opacity': 0.9 },
-  'saved-roads': { 'line-color': ['case', isHighway, HIGHWAY, '#a9b4ad'], 'line-width': byZoom(0.7, 1.6) },
+  'saved-roads-case': { 'line-color': DARK_LINE, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['+', ['*', ROAD_WIDTH, 0.55], 0.8], 9, ['+', ROAD_WIDTH, 1.6], 14, ['+', ['*', ROAD_WIDTH, 1.6], 3]], 'line-opacity': 0.9 },
+  'saved-roads': { 'line-color': ['case', isHighway, HIGHWAY, '#a9b4ad'], 'line-width': byZoom(0.55, 1.6) },
   'saved-road-numbers': darkHalo, 'saved-places': darkHalo,
   ...Object.fromEntries(SIGN_LAYERS.map(({ id }) => [id, darkHalo])),
 };

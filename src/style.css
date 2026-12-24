@@ -341,9 +341,9 @@ dialog > .primary { margin-top: 16px; }
   body:has(#spots-button) #map .maplibregl-ctrl-top-right { top: calc(var(--top) + 272px); }
   #map .maplibregl-ctrl-top-right button { width: 48px; }
   #map .maplibregl-ctrl-bottom-right { bottom: calc(var(--foot) + 56px); }
-  #map .maplibregl-ctrl-scale { border-radius: 10px; }
+  #map .maplibregl-ctrl-scale { align-self: end; border-radius: 10px; }
   #map .maplibregl-ctrl-attrib.maplibregl-compact { min-width: 44px; min-height: 44px; margin-left: 8px; padding: 0; font: var(--small); color: var(--quiet); border-radius: 22px; }
-  #map .maplibregl-ctrl-attrib.maplibregl-compact-show { padding: 12px 52px 12px 16px; }
+  #map .maplibregl-ctrl-attrib.maplibregl-compact-show { max-width: calc(100vw - 132px); padding: 12px 52px 12px 16px; border-radius: 10px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; border: 0; }
   /* Seven swatches in one row, their names in one line each. */
   #legend { position: fixed; inset: auto 12px var(--foot); z-index: 2; }
@@ -367,6 +367,7 @@ dialog > .primary { margin-top: 16px; }
   .label { margin-right: 44px; }
   .tabs button { min-height: 44px; min-width: 44px; }
   .view a:not(.button), dialog a { display: inline-flex; align-items: center; min-height: 44px; }
+  .here a:not(.button) { margin: -12px 0; }
   .pin .flag { left: 50%; top: 60px; transform: translateX(-50%); }
 }
 
