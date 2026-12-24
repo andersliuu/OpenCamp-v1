@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 (2026-12-24)
+
+- On a phone, dragging the sheet to the bottom closes it. It used to spring back to the short answer. Let go higher up, it still folds down to the answer.
+
 ## 1.6.0 (2026-12-23)
 
 **A new look, laid out like Google Maps**

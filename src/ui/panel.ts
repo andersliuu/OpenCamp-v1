@@ -2,7 +2,7 @@ import { closeButton, el } from './el.ts';
 
 const isPhone = () => matchMedia('(max-width: 699px)').matches;
 
-/** The panel about the chosen spot. On phones it is a bottom sheet: drag its handle, or tap it, to resize or fold it down to the answer. */
+/** The panel about the chosen spot. On phones it is a bottom sheet: drag its handle to resize it, fold it down to the answer or, at the bottom, close it; a tap folds and unfolds it. */
 export function createPanel(panel: HTMLElement, onClose: () => void) {
   const handle = el('button', { type: 'button', className: 'handle', onclick: () => { if (!dragged) setCollapsed(!panel.classList.contains('collapsed')); } });
   const close = closeButton(hide);
@@ -29,6 +29,7 @@ export function createPanel(panel: HTMLElement, onClose: () => void) {
   handle.addEventListener('pointerdown', (down) => {
     if (!isPhone()) return;
     const height = panel.offsetHeight;
+    const wasCollapsed = panel.classList.contains('collapsed');
     dragged = false;
     handle.setPointerCapture(down.pointerId);
     const move = (e: PointerEvent) => {
@@ -41,9 +42,16 @@ export function createPanel(panel: HTMLElement, onClose: () => void) {
     handle.addEventListener('pointermove', move);
     const end = () => {
       handle.removeEventListener('pointermove', move);
-      if (!dragged || panel.offsetHeight > 170) return;
+      if (!dragged) return;
+      const left = panel.offsetHeight;
       setCollapsed(true);
+      const answer = panel.offsetHeight;
+      if (left > answer) return setCollapsed(false);
+      // Shorter than the answer, it goes to whichever is nearer: the answer, or closed.
       panel.style.removeProperty('--sheet');
+      if (left > answer / 2) return;
+      setCollapsed(wasCollapsed);
+      hide();
     };
     handle.addEventListener('pointerup', end, { once: true });
     handle.addEventListener('pointercancel', end, { once: true });
