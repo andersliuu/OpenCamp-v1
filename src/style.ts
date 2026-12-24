@@ -181,8 +181,8 @@ const DARK_LINE = '#0c1410', LIGHT_LINE = '#e9eeea';
 const HIGHWAY = '#ff675c';
 const darkHalo = { 'text-color': '#dfe6e1', 'text-halo-color': DARK_LINE };
 const darkAgency = ['match', ['get', 'agency'], 'USFS', '#6d791b', '#28835a'];
-// OpenStreetMap's classes for what the USGS map draws red.
-const isHighway = ['match', ['get', 'highway'], ['motorway', 'trunk', 'primary', 'secondary'], true, false];
+// OpenStreetMap's classes for what the USGS map draws red. A secondary road counts when it has a number; the others are mostly city streets.
+const isHighway = ['any', ['match', ['get', 'highway'], ['motorway', 'trunk', 'primary'], true, false], ['all', ['==', ['get', 'highway'], 'secondary'], ['has', 'ref']]];
 const byZoom = (low: number, high: number) => ['interpolate', ['linear'], ['zoom'], 5, ['*', ROAD_WIDTH, low], 9, ROAD_WIDTH, 14, ['*', ROAD_WIDTH, high]];
 
 /** What each layer changes on the dark map; everything else about it stays. Taking a colour out of here gives the light map's back. */
