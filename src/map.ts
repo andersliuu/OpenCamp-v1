@@ -6,7 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FilterSpecification, LngLatBoundsLike, PointLike } from 'maplibre-gl';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { ABOVE_ROADS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NOT_OPEN, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
 import { onTheme, shownTheme } from './theme.ts';
 import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
@@ -117,6 +117,22 @@ export function showServices(services: ServicesFile): void {
     places.map(([lng, lat, name]) => point([lng, lat], { sign: kind === 'water-point' ? 'water' : kind, name: name ?? '' })))));
 }
 
+/** Makes one kind of thing stand out: at every zoom, and larger. Where they crowd, the map leaves some out until there is room. */
+export function setFeatured(kind: 'water' | 'gas' | 'campgrounds', on: boolean): void {
+  const id = kind === 'campgrounds' ? 'campgrounds' : `sign-${kind}`, layer = [...LAND_LAYERS, ...SIGN_LAYERS].find((l) => l.id === id)!;
+  if (!map.getLayer(id)) return;
+  map.setLayerZoomRange(id, on ? 0 : layer.minzoom!, 24);
+  map.setLayoutProperty(id, 'icon-size', on ? 1.25 : 1);
+  if (kind === 'campgrounds') map.setLayoutProperty(id, 'icon-allow-overlap', !on);
+}
+
+let openOnly = false;
+/** Everything that is not open to camping steps back. */
+export function setOpenOnly(on: boolean): void {
+  openOnly = on;
+  showBase();
+}
+
 export const setSignVisible = (sign: Sign, visible: boolean) => setVisible(`sign-${sign}`, visible);
 
 export function showSpots(spots: PlacedSpot[]): void {
@@ -134,7 +150,6 @@ export function setBaseMap(next: BaseMap): void {
   base = next;
   showBase();
   setVisible('roads-far', base !== 'topo');
-  for (const id of ['open', 'zones']) map.setPaintProperty(id, 'fill-opacity', LAND_OPACITY[base]);
 }
 
 /** The chosen base map, and the saved copies in place of whatever is not answering: topo under failing imagery, main roads and town names for the USGS ones. */
@@ -148,6 +163,7 @@ function showBase(): void {
   for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : noRoads || (dark && id !== 'saved-road-numbers'));
   for (const id of ['saved-roads-case', 'saved-roads']) if (map.getLayer(id)) map.setFilter(id, noRoads ? null : (HIGHWAYS_ONLY as FilterSpecification));
   paint(dark);
+  fade(dark);
 }
 
 const lightPaint: Record<string, Record<string, unknown>> = {}; // what DARK has replaced
@@ -161,6 +177,18 @@ function paint(dark: boolean): void {
     for (const [key, value] of Object.entries(dark ? colours : before)) map.setPaintProperty(id, key as never, value as never);
   }
   painted = dark;
+}
+
+/** Land shows more over photographs than over the topo map; and with the Open land chip pressed, what is not open is a quarter as strong. */
+function fade(dark: boolean): void {
+  if (!map.getLayer('open')) return;
+  map.setPaintProperty('open', 'fill-opacity', LAND_OPACITY[base]);
+  for (const { id, type, paint } of LAND_LAYERS) {
+    if (!NOT_OPEN.includes(id)) continue;
+    const key = type === 'line' ? 'line-opacity' : 'fill-opacity';
+    const usual = id === 'zones' ? LAND_OPACITY[base] : ((dark && DARK[id]?.[key]) || (paint as Record<string, unknown>)?.[key] || 1) as number;
+    map.setPaintProperty(id, key, openOnly ? usual / 4 : usual);
+  }
 }
 
 export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads']) setVisible(id, visible); };

@@ -14,9 +14,11 @@ import { createMap, fitTo, lngLatAt, onLandDrawn, onMapClick, onMove, onTrouble,
 import { keepForecast } from './forecast.ts';
 import { saveForOffline } from './offline.ts';
 import { loadData } from './retry.ts';
+import { isSaved, savedSpots, toggleSaved } from './saved.ts';
 import { loadSpots, placeSpots } from './spots.ts';
 import { setCssPatterns } from './style.ts';
 import type { LngLat, PlacedSpot, Spot } from './types.ts';
+import { createChips } from './ui/chips.ts';
 import { el } from './ui/el.ts';
 import { createGlance } from './ui/glance.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
@@ -51,7 +53,7 @@ document.body.append(notices);
 
 function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[], ServicesFile | null, NormalsFile]>) {
   let land: LandIndex | undefined; // undefined until the details have loaded; the map is already usable
-  let spots: PlacedSpot[] = [];
+  let spots: PlacedSpot[] = [], imported: Spot[] = [];
   let services: ServicesFile | null = null;
   let normals: NormalsFile = [];
   let online = new AbortController(); // for the questions about the place being shown
@@ -60,6 +62,22 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
 
   // After the land and the details, so that the answer never waits for the weather.
   const forecasts = keepForecast(details);
+
+  /** Those from Google Maps and those saved here: on the map, in the list, and everything that is only there when there are any. */
+  function showAllSpots() {
+    const had = spots.length > 0;
+    spots = placeSpots([...imported, ...savedSpots()], land!);
+    if (!had && !spots.length) return;
+    showSpots(spots);
+    for (const id of ['spots-button', 'spots']) document.getElementById(id)?.remove();
+    if (spots.length) rules[0].before(...createSpotList(spots, (spot) => select(spot.lngLat, true, spot)));
+    for (const id of ['spots-toggle', 'chip-spots']) document.getElementById(id)!.hidden = !spots.length;
+    if (had === spots.length > 0) return;
+    const next = createLegend(!had);
+    next.open = legend.open;
+    legend.replaceWith(next);
+    legend = next;
+  }
 
   const near = (p: LngLat) => (services ? nearbyServices(services, p) : []);
 
@@ -88,7 +106,9 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
       glance.update(state);
       if (state.feet !== null) setPin(lngLat, said.swatch, `${flag} · ${formatHeight(state.feet)}`);
     });
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click() }, spot, near(lngLat), { glance: glance.node, full }), `${said.title}. ${said.where}. ${said.rule}`);
+    // One from Google Maps is in the list already, and only leaves it there; outside California there is no list to be in.
+    const save = (spot && !spot.own) || !(report.agency || report.fieldOffice) ? undefined : { saved: isSaved(lngLat), toggle: () => { const saved = toggleSaved(lngLat, said.where); showAllSpots(); return saved; } };
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save }, spot, near(lngLat), { glance: glance.node, full }), `${said.title}. ${said.where}. ${said.rule}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -128,7 +148,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   forecasts.onNew(forecastDate, new AbortController().signal); // the menu can be open while it arrives
   let legend = createLegend(false);
   document.getElementById('side')!.prepend(el('div', { id: 'tools' }, createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
-  document.getElementById('bar')!.append(el('div', { className: 'group' }, ...rules, createThemeSwitch()));
+  document.getElementById('bar')!.append(createChips(), el('div', { className: 'group' }, ...rules, createThemeSwitch()));
   document.getElementById('dock')!.append(...createLayersMenu(dates, hover.setEnabled, forecastDate), legend);
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
   addEventListener('hashchange', selectFromHash);
@@ -145,14 +165,8 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     services = found;
     normals = typical;
     if (services) showServices(services);
-    spots = placeSpots(saved, land);
-    if (!spots.length) return;
-    showSpots(spots);
-    rules[0].before(...createSpotList(spots, (spot) => select(spot.lngLat, true, spot)));
-    document.getElementById('spots-toggle')!.hidden = false;
-    const withPins = createLegend(true);
-    legend.replaceWith(withPins);
-    legend = withPins;
+    imported = saved;
+    showAllSpots();
   });
   const missing = el('div', { className: 'notice', hidden: true });
   missing.setAttribute('role', 'status');

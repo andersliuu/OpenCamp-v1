@@ -1,8 +1,9 @@
-import { setBaseMap, setRoutesVisible, setSignVisible, setSpotsVisible, setVisible, type BaseMap } from '../map.ts';
+import { setBaseMap, setRoutesVisible, setVisible, type BaseMap } from '../map.ts';
 import { SIGNS, signLabel, signUrl } from '../style.ts';
 import { onTheme, savedTheme, setTheme, type Theme } from '../theme.ts';
 import { el } from './el.ts';
 import { icon } from './icons.ts';
+import { chipPressed, onShown, pressChip, showSign, signShown } from './shown.ts';
 import { savedDates } from './sources.ts';
 
 /** dates: when each saved copy was taken, as ISO dates. onOpen: brings what changes while the app is open up to date. */
@@ -14,7 +15,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
     const input = el('input', { type: 'checkbox', checked, onchange: () => onToggle(input.checked) });
     return el('label', {}, input, label);
   };
-  const spots = Object.assign(toggle('My spots', true, setSpotsVisible), { id: 'spots-toggle', hidden: true }); // shown once there are any
+  const spots = Object.assign(toggle('My spots', true, (on) => pressChip('spots', on)), { id: 'spots-toggle', hidden: true }); // shown once there are any
   const baseMaps: [BaseMap, string][] = [['topo', 'Topo'], ['imagery', 'Imagery'], ['none', 'None']];
   const themes: [Theme, string][] = [['dark', 'Dark'], ['light', 'Light'], ['system', 'Same as this device']];
   const menu = el('div', { id: 'layers', popover: 'auto' },
@@ -29,7 +30,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
         try { localStorage.setItem('hover-previews', on ? 'on' : 'off'); } catch { /* not remembered */ }
       })),
     el('fieldset', { id: 'signs' }, el('legend', { textContent: 'Water and services (zoom in)' }), ...SIGNS.map((sign) => {
-      const row = toggle(signLabel(sign), true, (on) => setSignVisible(sign, on));
+      const row = toggle(signLabel(sign), true, (on) => showSign(sign, on));
       row.append(el('img', { src: signUrl(sign), alt: '' }));
       return row;
     })),
@@ -40,6 +41,11 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
   );
   // The switch in the bar changes the theme too.
   onTheme(() => { for (const input of menu.querySelectorAll<HTMLInputElement>('[name=theme]')) input.checked = input.value === savedTheme(); });
+  // The chips over the map switch some of the same things.
+  onShown(() => {
+    spots.querySelector('input')!.checked = chipPressed('spots');
+    menu.querySelectorAll<HTMLInputElement>('#signs input').forEach((input, i) => { input.checked = signShown(SIGNS[i]); });
+  });
   const button = el('button', { type: 'button', id: 'layers-button', className: 'tile', popoverTargetElement: menu }, icon('layers'), 'Layers');
   // Opens over its tile where that sits at the bottom, and beside it at the right edge of a phone.
   menu.addEventListener('beforetoggle', () => {

@@ -129,6 +129,9 @@ export const LAND_LAYERS = [
   { id: 'recsite-names', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 12, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
 ] as unknown as LayerSpecification[];
 
+/** What steps back when only open land is asked for: all that the answer calls something other than open, walk-in land too. */
+export const NOT_OPEN = ['parks', 'parks-edge', 'zones', 'walk-in', 'check', 'no', 'walk-in-edge', 'check-edge', 'no-edge', 'military-fill', 'military', 'military-edge'];
+
 // Dark brown dashes on a white casing, as BLM's own server drew them: unlike the red no-camping pattern and the topo map's red roads, and visible on imagery.
 const ROUTES = [
   { id: 'blm-roads-case', source: 'blm-routes', 'source-layer': 'routes', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 12, 4.2], 'line-opacity': 0.84 } },

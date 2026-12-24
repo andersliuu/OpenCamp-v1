@@ -23,4 +23,4 @@ export interface SearchResult { label: string; detail: string; lngLat: LngLat; s
 /** Which rule made a saved spot a campground: BLM's or the Forest Service's own campground points, the geocoder's match, or the title. */
 export type CampgroundRule = 'blm-point' | 'geocoder' | 'title';
 /** A place saved in Google Maps. elevation is in feet. `found` is how its location was found; manual means typed into unresolved.csv. */
-export interface Spot { name: string; lists: string[]; note: string; lngLat: LngLat; url: string; found: 'pin'|'gazetteer'|'nominatim'|'manual'; category?: 'campground'; rule?: CampgroundRule; elevation?: number }
+export interface Spot { name: string; lists: string[]; note: string; lngLat: LngLat; url: string; found: 'pin'|'gazetteer'|'nominatim'|'manual'; category?: 'campground'; rule?: CampgroundRule; elevation?: number; own?: true } // own: saved here with the Save button

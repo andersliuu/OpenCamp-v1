@@ -57,8 +57,8 @@ const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { 
 
 const OPEN_RULES = 2; // shown before "Show all"
 
-/** What renderInfo() leaves to others: showing the nearest open land, and opening the statewide rules. */
-export interface Actions { onShowNearest: () => void; onAllRules?: () => void }
+/** What renderInfo() leaves to others: showing the nearest open land, opening the statewide rules, and saving the point; toggle says whether it is saved now, or null if it could not be. */
+export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null } }
 /** The two parts that go online: the short weather for the overview, and all of it for its own tab. */
 export interface Live { glance: HTMLElement; full: HTMLElement }
 
@@ -88,6 +88,21 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
   };
 
   const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  const saveName = el('span', { className: 'said' });
+  const save = el('button', { type: 'button', className: 'save', onclick: () => {
+    const now = on.save!.toggle();
+    if (now !== null) showSaved(now);
+    say(save, saveName, now === null ? 'This browser keeps nothing' : now ? 'Saved on this device' : 'Removed');
+  } }, icon('heart'), saveName);
+  const showSaved = (saved: boolean) => { save.setAttribute('aria-pressed', String(saved)); save.title = saved ? 'Remove from my spots' : 'Save'; saveName.textContent = 'Save'; };
+  showSaved(on.save?.saved ?? false);
+  const shareName = el('span', { className: 'said', textContent: 'Share' });
+  const share = el('button', { type: 'button', title: 'Share', onclick: async () => {
+    const url = `${location.origin}${location.pathname}#${lat.toFixed(5)},${lng.toFixed(5)}`;
+    // Where the device has nothing to share with, or fails, the link goes to the clipboard. Closing its window is not failing.
+    try { if (navigator.share) return await navigator.share({ title: `OpenCamp: ${title}`, url }); } catch (error) { if ((error as Error).name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); say(share, shareName, 'Link copied'); } catch { say(share, shareName, 'Copy failed'); }
+  } }, icon('share'), shareName);
   const copied = el('span', { className: 'said', textContent: 'Copy location' });
   const copy = el('button', { type: 'button', title: 'Copy location', onclick: async () => {
     try { await navigator.clipboard.writeText(coords); say(copy, copied, 'Copied'); } catch { say(copy, copied, 'Copy failed'); }
@@ -109,8 +124,8 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       el('h2', { textContent: title }),
       el('span', { className: `${swatch} swatch` }),
       el('p', { className: 'where', textContent: where }),
-      el('div', { className: 'actions' }, directions, copy)),
-    ...(spot ? [el('section', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }),
+      el('div', { className: 'actions' }, directions, ...(on.save ? [save] : []), copy, share)),
+    ...(spot && !spot.own ? [el('section', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }),
       ...(spot.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })] : []),
       ...(spot.note ? [el('p', { textContent: spot.note })] : []),
       el('p', {}, link(spot.url, 'Open the saved place in Google Maps')))] : []),
@@ -142,7 +157,8 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
 function say(button: HTMLElement, name: HTMLElement, text: string): void {
   name.textContent = text;
   button.classList.add('told');
-  setTimeout(() => { name.textContent = button.title; button.classList.remove('told'); }, 2000);
+  const before = button.classList.contains('save') ? 'Save' : button.title; // a pressed button keeps its name: aria-pressed says the rest
+  setTimeout(() => { name.textContent = before; button.classList.remove('told'); }, 2000);
 }
 
 /** Tabs as screen readers know them: one stop for the Tab key, and the arrow keys move between them. */

@@ -69,11 +69,44 @@ test('Directions is the main button where camping is possible, and a plain one w
 test('Copy location copies the coordinates and says so', async () => {
   const writeText = vi.fn(async () => {});
   vi.stubGlobal('navigator', { clipboard: { writeText } });
-  const button = render({}).querySelector<HTMLButtonElement>('.actions button')!;
+  const button = render({}).querySelector<HTMLButtonElement>('.actions [title="Copy location"]')!;
   button.click();
   await vi.waitFor(() => expect(button.textContent).toBe('Copied'));
   expect(writeText).toHaveBeenCalledWith('36.60660, -118.10900');
   vi.unstubAllGlobals();
+});
+
+test('Share opens the device\'s own window with the link to the point; without one, or when it fails, the link is copied; closing it does neither', async () => {
+  const link = `${location.origin}${location.pathname}#36.60660,-118.10900`;
+  const writeText = vi.fn(async () => {}), share = vi.fn(async () => {});
+  const press = () => { const button = render({}).querySelector<HTMLButtonElement>('.actions [title=Share]')!; button.click(); return button; };
+  vi.stubGlobal('navigator', { clipboard: { writeText }, share });
+  press();
+  await vi.waitFor(() => expect(share).toHaveBeenCalledWith({ title: 'OpenCamp: Open to camping', url: link }));
+  share.mockRejectedValueOnce(Object.assign(new Error('closed'), { name: 'AbortError' }));
+  press();
+  await new Promise((r) => setTimeout(r));
+  expect(writeText).not.toHaveBeenCalled();
+  for (const navigator of [{ clipboard: { writeText } }, { clipboard: { writeText }, share: async () => { throw new Error('no'); } }]) {
+    writeText.mockClear();
+    vi.stubGlobal('navigator', navigator);
+    const button = press();
+    await vi.waitFor(() => expect(button.textContent).toBe('Link copied'));
+    expect(writeText).toHaveBeenCalledWith(link);
+  }
+  vi.unstubAllGlobals();
+});
+
+test('Save says whether the point is saved, and is not there for a place from Google Maps', () => {
+  let saved = false;
+  const panel = renderInfo(base, [-118, 36], { onShowNearest: () => {}, save: { saved, toggle: () => (saved = !saved) } });
+  const button = panel.querySelector('.save')!;
+  expect([button.textContent, button.getAttribute('aria-pressed')]).toEqual(['Save', 'false']);
+  (button as HTMLElement).click();
+  expect([button.textContent, button.getAttribute('aria-pressed')]).toEqual(['Saved on this device', 'true']);
+  (button as HTMLElement).click();
+  expect([button.textContent, button.getAttribute('aria-pressed')]).toEqual(['Removed', 'false']);
+  expect(render({}).querySelector('.save')).toBeNull();
 });
 
 test('rules that say the same thing from the same page are joined, keeping both names', () => {
