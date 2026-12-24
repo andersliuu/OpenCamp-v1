@@ -86,7 +86,7 @@ export function setCssPatterns(): void {
 
 const byStatus = (status: Status) => ['==', ['get', 'status'], status] as const;
 const isCampground = ['in', 'Camp', ['slice', ['get', 'type'], 0, 4]] as const;
-const FONT = { 'text-font': ['Public Sans'] };
+const FONT = { 'text-font': ['Geist'] };
 const halo = { 'text-color': '#2b2622', 'text-halo-color': '#fff', 'text-halo-width': 1.5 };
 // From zoom 7: at state scale the edges of small parcels would bury their patterns.
 const edge = (status: Status, colour: string) => ({ id: `${status}-edge`, source: 'land', 'source-layer': 'zones', type: 'line', minzoom: 7, filter: byStatus(status), paint: { 'line-color': colour, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 10, 1.8], 'line-opacity': 0.9 } });

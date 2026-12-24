@@ -1,6 +1,7 @@
-import '@fontsource/overpass/latin-700.css';
-import '@fontsource/public-sans/latin-400.css';
-import '@fontsource/public-sans/latin-600.css';
+import '@fontsource/geist/latin-300.css';
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-500.css';
+import '@fontsource/geist-mono/latin-400.css';
 import './colours.css';
 import './type.css';
 import './style.css';

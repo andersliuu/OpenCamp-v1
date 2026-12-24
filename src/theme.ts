@@ -10,7 +10,7 @@ function apply(theme: Theme): void {
   const shown = theme === 'system' ? (light.matches ? 'light' : 'dark') : theme;
   document.documentElement.dataset.theme = shown;
   // The browser's own bars take the page's colour.
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', shown === 'light' ? '#ffffff' : '#171c19');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', shown === 'light' ? '#f6f5f0' : '#121815');
 }
 
 export function setTheme(theme: Theme): void {

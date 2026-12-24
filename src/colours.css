@@ -1,27 +1,27 @@
-/* Every colour lives here, dark first: the app opens dark unless Light or System is chosen in Layers. */
+/* Every colour lives here, dark first: the app opens dark unless Light or System is chosen. */
 :root {
   color-scheme: dark;
-  --ink: #e9eeea; --quiet: #a9b4ad; --link: #8fbde8;
-  --accent: #54b78a; --accent-deep: #6cc79c; --on-accent: #0c1410;
-  --edge: #8a968f; --hairline: #e9eeea1f; --focus: #7ab8f7;
-  /* Depth comes from lighter surfaces, not shadows: the page, then what floats over the map, then menus and windows. */
-  --surface: #171c19; --raised: #1f2622; --fill: #e9eeea14; --hover: #e9eeea14; --press: #e9eeea24;
-  --amber: #f2a765; --notice: #e39235; --danger: #f2707b; --backdrop: #000a;
-  --float: 0 0 0 1px var(--hairline), 0 4px 16px #0006;
+  --ink: #e9eeea; --quiet: #a9b4ad; --mute: #86918a;
+  /* What floats over the map lets a little of it through; menus and windows, which can lie over text, do not. */
+  --float: #121815eb; --solid: #121815; --raised: #e9eeea12; --press: #e9eeea1f; --hairline: #e9eeea1a;
+  --main: #e9eeea; --on-main: #0c1410; --main-hover: #fff;
+  /* Amber says one thing: the weather would change where you camp. */
+  --amber: #f2a765; --on-amber: #0c1410;
+  --edge: #86918a; --danger: #f2707b; --backdrop: #0009;
+  --shadow: 0 0 0 1px var(--hairline), 0 4px 16px #0000005c;
   /* The land as it looks on the map, which stays light in both modes. style.ts has the same colours. */
   --blm: #94c7a7; --blm-edge: #0f3f20; --usfs: #ced9a0; --usfs-edge: #4d5f0c; --check: #fbe8a9; --check-edge: #a8690f; --walk-edge: #4b3fb0;
   --no: #edacb2; --no-edge: #cf1f2e; --none: #e9ebe7; --military: #cbccd0; --military-edge: #3f4247; --park: #f6cce2; --park-edge: #b0307a;
-  /* Lines as on the map; in the key they sit on a chip of the map's ground. */
   --route: #4a2410; --route-far: #c2410c; --dotted: #143d1c; --unmapped: #d97706;
 }
 [data-theme=light] {
   color-scheme: light;
-  --ink: #1b2420; --quiet: #505b55; --link: #1c4f7a;
-  --accent: #14583b; --accent-deep: #0e4530; --on-accent: #fff;
-  --edge: #7b8680; --hairline: #1b24201f; --focus: #1769c4;
-  --surface: #fff; --raised: #fff; --fill: #1b24200d; --hover: #1b24200f; --press: #1b24201f;
-  --amber: #8a3d06; --notice: #d97706; --danger: #cf1f2e; --backdrop: #1b242066;
-  --float: 0 0 0 1px var(--hairline), 0 2px 10px #1b242026;
+  --ink: #1a1a1a; --quiet: #55524a; --mute: #6a665c;
+  --float: #f6f5f0f0; --solid: #f6f5f0; --raised: #1a1a1a0e; --press: #1a1a1a1a; --hairline: #1a1a1a1a;
+  --main: #1a1a1a; --on-main: #f6f5f0; --main-hover: #000;
+  --amber: #8a3d06; --on-amber: #f6f5f0;
+  --edge: #7d796e; --danger: #b3202c; --backdrop: #1a1a1a59;
+  --shadow: 0 0 0 1px var(--hairline), 0 4px 16px #00000024;
 }
 
 /* One logo drawing for each theme, and MapLibre's black icons turned light on dark. */
