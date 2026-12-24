@@ -21,7 +21,7 @@ test('highways, BLM routes, forest roads and dotted roads stand out 3 to 1 from 
   const ground = [22, 22, 22]; // the topo map's white, turned inside out
   const over = (fill: string, opacity: number) => rgb(fill).map((v, i) => v * opacity + ground[i] * (1 - opacity));
   const find = (value: unknown): string[] => (typeof value === 'string' && value.startsWith('#') ? [value.slice(0, 7)] : Array.isArray(value) ? value.flatMap(find) : []);
-  const lands = [ground, ...['open', 'zones'].flatMap((id) => find(DARK[id]['fill-color'])).map((c) => over(c, LAND_OPACITY.topo)), over(DARK.parks['fill-color'] as string, DARK.parks['fill-opacity'] as number), over(DARK['military-fill']['fill-color'] as string, 0.4)];
+  const lands = [ground, ...['open', 'zones'].flatMap((id) => find(DARK[id]['fill-color'])).map((c) => over(c, LAND_OPACITY.topo)), over(DARK.parks['fill-color'] as string, DARK.parks['fill-opacity'] as number), over(DARK['military-fill']['fill-color'] as string, 0.4), over('#3a86c8', 0.45)]; // the last is other public land
   const highway = find(DARK['saved-roads']['line-color'])[0];
   const [r, g, b] = rgb(highway);
   expect(r).toBeGreaterThan(2 * Math.max(g, b)); // red, not pink
@@ -31,10 +31,11 @@ test('highways, BLM routes, forest roads and dotted roads stand out 3 to 1 from 
 // A map that only remembers what it was told.
 const layers = new Map<string, Layer>();
 const filters = new Map<string, unknown>();
+const sources = new Map<string, unknown>();
 vi.mock('maplibre-gl', () => {
   class Fake {
     handlers: Record<string, ((e: unknown) => void)[]> = {};
-    constructor({ style }: { style: { layers: Layer[] } }) { for (const l of style.layers) this.addLayer(l); }
+    constructor({ style }: { style: { layers: Layer[]; sources: object } }) { for (const l of style.layers) this.addLayer(l); for (const [id, s] of Object.entries(style.sources)) sources.set(id, s); }
     addLayer(l: Layer) { layers.set(l.id, { id: l.id, paint: { ...l.paint }, layout: { ...l.layout } }); }
     getLayer(id: string) { return layers.get(id); }
     getPaintProperty(id: string, key: string) { return layers.get(id)!.paint![key]; }
@@ -73,7 +74,7 @@ test('the map follows the theme switch and comes back as it was; photographs sta
   setTheme('dark');
   expect(layers.get('background')!.paint!['background-color']).toBe(DARK.background['background-color']);
   for (const [id, paint] of Object.entries(DARK)) expect(layers.get(id)!.paint, id).toMatchObject(paint);
-  expect(shown('saved-roads')).toBe(true);
+  expect(shown('saved-roads') && shown('highways')).toBe(true);
   expect(shown('saved-road-numbers')).toBe(false);
   expect(filters.get('saved-roads')).toBeTruthy();
 
@@ -89,4 +90,13 @@ test('the map follows the theme switch and comes back as it was; photographs sta
   expect([...layers.values()].map((l) => l.paint)).toEqual(was.map((l) => l.paint));
   expect(shown('saved-roads')).toBe(false);
   expect(map).toBeTruthy();
+});
+
+test('other public land leaves private land clear, and asks for none of the land the map colours itself, nor tribal land', async () => {
+  const { createMap } = await import('../src/map.ts');
+  createMap(document.createElement('div'));
+  const [url] = (sources.get('other') as { tiles: string[] }).tiles;
+  expect(url).toContain('without_PriUnk');
+  const asked = JSON.parse(new URL(url.replace('retry://', '')).searchParams.get('dynamicLayers')!) as { id: number }[];
+  expect(asked.map((l) => l.id)).toEqual([24, 25, 27, 28, 29]);
 });

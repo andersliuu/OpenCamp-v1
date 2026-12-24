@@ -16,6 +16,8 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
     return el('label', {}, input, label);
   };
   const spots = Object.assign(toggle('My spots', true, (on) => pressChip('spots', on)), { id: 'spots-toggle', hidden: true }); // shown once there are any
+  const other = toggle('Other public land', false, (on) => setVisible('other', on));
+  other.append(el('span', { className: 'land other', title: 'State, local and other federal land, such as wildlife refuges' }));
   const baseMaps: [BaseMap, string][] = [['topo', 'Topo'], ['imagery', 'Imagery'], ['none', 'None']];
   const themes: [Theme, string][] = [['dark', 'Dark'], ['light', 'Light'], ['system', 'Same as this device']];
   const menu = el('div', { id: 'layers', popover: 'auto' },
@@ -24,7 +26,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
     el('fieldset', {}, el('legend', { textContent: 'Show' }),
       spots,
       toggle('BLM routes (zoom in)', true, setRoutesVisible),
-      toggle('Other public land', false, (on) => setVisible('other', on)),
+      other,
       toggle('Hover previews', previews, (on) => {
         setPreviews(on);
         try { localStorage.setItem('hover-previews', on ? 'on' : 'off'); } catch { /* not remembered */ }

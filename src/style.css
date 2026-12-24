@@ -30,8 +30,8 @@ input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px;
 #map .maplibregl-canvas:focus-visible { outline-offset: -4px; }
 #map .maplibregl-ctrl button:focus-visible, #map .maplibregl-ctrl-attrib-button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; box-shadow: none; }
 
-/* What floats over the map */
-#side, .tile, .chips button, #legend, .notice, #map .maplibregl-ctrl-group, #map .maplibregl-ctrl-attrib, #map .maplibregl-ctrl-scale, .pin .flag { background-color: var(--float); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--shadow); }
+/* What floats over the map. No blur behind it: hardly any map shows through, and a phone would blur it again for every frame of a moving map. */
+#side, .tile, .chips button, #legend, .notice, #map .maplibregl-ctrl-group, #map .maplibregl-ctrl-attrib, #map .maplibregl-ctrl-scale, .pin .flag { background-color: var(--float); box-shadow: var(--shadow); }
 .tile, .chips button { border: 0; }
 .tile:hover, .chips button:hover { background-image: linear-gradient(var(--raised), var(--raised)); }
 .tile:active, .chips button:active { background-image: linear-gradient(var(--press), var(--press)); }
@@ -107,7 +107,7 @@ body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px
 #layers legend { padding: 0 0 4px; }
 #layers label { display: flex; align-items: center; gap: 12px; min-height: 32px; cursor: pointer; }
 #layers .small + .small, #layers .small p, #dates ul { margin-top: 4px; }
-#signs img { width: 20px; height: 20px; margin-left: auto; }
+#signs img, #layers .land { width: 20px; height: 20px; margin-left: auto; }
 
 /* The land as on the map: its colour, plus a pattern set by setCssPatterns(). */
 .land { flex: none; background-color: var(--blm); border: 1px solid var(--blm-edge); border-radius: 4px; }
@@ -118,6 +118,8 @@ body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px
 .land.none { background-color: var(--none); border-color: var(--edge); }
 .land.military { background-color: var(--military); background-image: var(--military-pattern); border-color: var(--military-edge); }
 .land.park { background-color: var(--park); border-color: var(--park-edge); }
+/* The blue that src/map.ts asks BLM's server for. */
+.land.other { background-color: #3a86c873; border-color: #3a86c8; }
 #legend .land, .chip .land, #legend .route { display: inline-block; width: 24px; height: 16px; }
 #legend summary .land { width: 12px; height: 12px; }
 #legend .land.dotted { background: var(--blm); border: 2px dotted var(--dotted); }
@@ -349,7 +351,7 @@ dialog > .primary { margin-top: 16px; }
   /* Clear of the notch and the home bar. */
   :root { --top: calc(12px + env(safe-area-inset-top)); --foot: calc(12px + env(safe-area-inset-bottom)); }
   #side, #bar, #dock { display: contents; }
-  #tools { position: fixed; inset: var(--top) 12px auto; z-index: 3; padding: 0; background: var(--float); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 12px; box-shadow: var(--shadow); }
+  #tools { position: fixed; inset: var(--top) 12px auto; z-index: 3; padding: 0; background: var(--float); border-radius: 12px; box-shadow: var(--shadow); }
   #search .field { height: 48px; padding-right: 16px; background: none; border-radius: 12px; }
   #search .field > svg { display: block; }
   #logo { height: 48px; border-radius: 12px; }
@@ -385,7 +387,7 @@ dialog > .primary { margin-top: 16px; }
   #legend .short { display: block; }
   #notices, body:has(#panel:not([hidden])) #notices { left: 12px; bottom: calc(var(--foot) + 56px); max-width: calc(100% - 72px); }
   /* The sheet */
-  #panel { position: fixed; inset: auto 0 0; z-index: 4; height: var(--sheet, 50dvh); padding-bottom: env(safe-area-inset-bottom); background: var(--float); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 20px 20px 0 0; box-shadow: var(--shadow); }
+  #panel { position: fixed; inset: auto 0 0; z-index: 4; height: var(--sheet, 50dvh); padding-bottom: env(safe-area-inset-bottom); background: var(--float); border-radius: 20px 20px 0 0; box-shadow: var(--shadow); }
   #panel.collapsed { height: auto; }
   /* Folded down, it is the answer, what to do about it, and the rule behind it. */
   .collapsed .info > :not(.answer):not(#view-overview), .collapsed #view-overview > :not(.lead) { display: none; }

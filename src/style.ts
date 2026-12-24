@@ -151,12 +151,14 @@ export const ABOVE_ROADS = [
 /** Main roads and town names from OpenStreetMap. On the light map they show only while the USGS servers do not answer; on the dark one the highways always do: see DARK. */
 const ROAD_WIDTH = ['match', ['get', 'highway'], ['motorway', 'trunk'], 2.4, 'primary', 1.9, 'secondary', 1.4, 1];
 const hidden = { visibility: 'none' };
+/** The same lines out of two files: up to zoom 9 the highways, joined and simplified; from there every main road. */
+const roadLines = (suffix: string, paint: object) => [
+  { id: `highways${suffix}`, source: 'highways', 'source-layer': 'roads', type: 'line', maxzoom: 9, layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint },
+  { id: `saved-roads${suffix}`, source: 'roads-saved', 'source-layer': 'roads', type: 'line', minzoom: 9, layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint },
+];
 export const SAVED_LAYERS = [
-  // Farther out than the other file goes: a phone's first view of the state.
-  { id: 'highways-case', source: 'highways', 'source-layer': 'roads', type: 'line', maxzoom: 5, layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 2, 'line-opacity': 0.8 } },
-  { id: 'highways', source: 'highways', 'source-layer': 'roads', type: 'line', maxzoom: 5, layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#8a2a1c', 'line-width': 1.2 } },
-  { id: 'saved-roads-case', source: 'roads-saved', 'source-layer': 'roads', type: 'line', layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['+', ROAD_WIDTH, 2], 'line-opacity': 0.8 } },
-  { id: 'saved-roads', source: 'roads-saved', 'source-layer': 'roads', type: 'line', layout: { ...hidden, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'highway'], ['motorway', 'trunk'], '#8a2a1c', '#55504a'], 'line-width': ROAD_WIDTH } },
+  ...roadLines('-case', { 'line-color': '#fff', 'line-width': ['+', ROAD_WIDTH, 2], 'line-opacity': 0.8 }),
+  ...roadLines('', { 'line-color': ['match', ['get', 'highway'], ['motorway', 'trunk'], '#8a2a1c', '#55504a'], 'line-width': ROAD_WIDTH }),
   { id: 'saved-road-numbers', source: 'roads-saved', 'source-layer': 'roads', type: 'symbol', minzoom: 7, filter: ['has', 'ref'], layout: { ...hidden, ...FONT, 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['get', 'ref'], 'text-size': 12 }, paint: halo },
   { id: 'saved-places', source: 'roads-saved', 'source-layer': 'places', type: 'symbol', minzoom: 11, layout: { ...hidden, ...FONT, 'text-field': ['get', 'name'], 'text-size': ['match', ['get', 'place'], 'city', 16, 'town', 14, 13], 'text-max-width': 8 }, paint: { ...halo, 'text-halo-width': 2 } },
 ] as unknown as LayerSpecification[];
@@ -187,6 +189,8 @@ const darkAgency = ['match', ['get', 'agency'], 'USFS', '#6d791b', '#28835a'];
 // OpenStreetMap's classes for what the USGS map draws red. A secondary road counts when it has a number; the others are mostly city streets.
 const isHighway = ['any', ['match', ['get', 'highway'], ['motorway', 'trunk', 'primary'], true, false], ['all', ['==', ['get', 'highway'], 'secondary'], ['has', 'ref']]];
 const byZoom = (low: number, high: number) => ['interpolate', ['linear'], ['zoom'], 5, ['*', ROAD_WIDTH, low], 9, ROAD_WIDTH, 14, ['*', ROAD_WIDTH, high]];
+const DARK_CASE = { 'line-color': DARK_LINE, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['+', ['*', ROAD_WIDTH, 0.55], 0.8], 9, ['+', ROAD_WIDTH, 1.6], 14, ['+', ['*', ROAD_WIDTH, 1.6], 3]], 'line-opacity': 0.9 };
+const DARK_ROADS = { 'line-color': ['case', isHighway, HIGHWAY, '#a9b4ad'], 'line-width': byZoom(0.55, 1.6) };
 
 /** What each layer changes on the dark map; everything else about it stays. Taking a colour out of here gives the light map's back. */
 export const DARK: Record<string, Record<string, unknown>> = {
@@ -205,9 +209,7 @@ export const DARK: Record<string, Record<string, unknown>> = {
   recsites: { 'circle-color': '#c5cec8', 'circle-stroke-color': DARK_LINE }, 'recsite-names': darkHalo,
   'forest-roads-far': { 'line-color': '#ff9f5a' }, 'forest-roads-case': { 'line-color': DARK_LINE }, 'forest-roads': { 'line-color': ['case', ['get', 'seasonal'], '#c0a184', '#f0cfa8'] },
   'blm-roads-case': { 'line-color': DARK_LINE }, 'blm-roads': { 'line-color': '#f0cfa8' }, 'unmapped-names': { 'text-color': '#f2b56a', 'text-halo-color': DARK_LINE },
-  'highways-case': { 'line-color': DARK_LINE, 'line-opacity': 0.9 }, highways: { 'line-color': HIGHWAY },
-  'saved-roads-case': { 'line-color': DARK_LINE, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, ['+', ['*', ROAD_WIDTH, 0.55], 0.8], 9, ['+', ROAD_WIDTH, 1.6], 14, ['+', ['*', ROAD_WIDTH, 1.6], 3]], 'line-opacity': 0.9 },
-  'saved-roads': { 'line-color': ['case', isHighway, HIGHWAY, '#a9b4ad'], 'line-width': byZoom(0.55, 1.6) },
+  'highways-case': DARK_CASE, 'saved-roads-case': DARK_CASE, highways: DARK_ROADS, 'saved-roads': DARK_ROADS,
   'saved-road-numbers': darkHalo, 'saved-places': darkHalo,
   ...Object.fromEntries(SIGN_LAYERS.map(({ id }) => [id, darkHalo])),
 };

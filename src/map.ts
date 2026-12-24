@@ -21,7 +21,9 @@ const usgs = (service: string) => ({ type: 'raster' as const, tileSize: 256, max
 // Twice the pixels, for sharp lines on a Retina screen.
 const drawn = (service: string, params: Record<string, string>) => ({ type: 'raster' as const, tileSize: 512, tiles: [`retry://${service}/export?bbox={bbox-epsg-3857}&${new URLSearchParams({ bboxSR: '3857', imageSR: '3857', size: '1024,1024', dpi: '192', format: 'png32', transparent: 'true', f: 'image', ...params })}`] });
 const ROADS = 'show:8,9,29,30,31,32,33,35';
-/** The tiles that come from this site itself, and work offline. topo-saved and roads-saved stand in for the live map and roads when their servers do not answer. highways is one zoom level, for views too far out for roads-saved; it is not refreshed. */
+// Wildlife refuges, Reclamation, other federal, state and local land: what the map does not colour itself. All in one blue, as BLM's own colour for refuges looks like open BLM land.
+const OTHER_LAND = JSON.stringify([24, 25, 27, 28, 29].map((id) => ({ id, source: { type: 'mapLayer', mapLayerId: id }, drawingInfo: { showLabels: false, renderer: { type: 'simple', symbol: { type: 'esriSFS', style: 'esriSFSSolid', color: [58, 134, 200, 255], outline: { type: 'esriSLS', style: 'esriSLSSolid', color: [58, 134, 200, 255], width: 0.4 } } } } })));
+/** The tiles that come from this site itself, and work offline. topo-saved and roads-saved stand in for the live map and roads when their servers do not answer. highways is roads-saved zoomed out, with far fewer points; it is not refreshed. */
 const PACKED = ['land', 'forest-roads', 'blm-routes', 'topo-saved', 'roads-saved', 'highways'] as const;
 /** The layers other servers draw. */
 const LIVE = ['topo', 'imagery', 'other', 'roads', 'roads-far'] as const;
@@ -40,13 +42,15 @@ export function createMap(box: HTMLElement): MapLibreMap {
   map = new MapLibreMap({
     container: box,
     bounds: CALIFORNIA,
+    // iPhones have three pixels to the point. Two look the same here, and take a third less time to paint while the map moves.
+    pixelRatio: Math.min(devicePixelRatio, 2),
     attributionControl: { customAttribution: 'Map: USGS The National Map. Land: BLM, USFS. Weather: NOAA HRRR, NWS. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' },
     style: {
       version: 8,
       sources: {
         topo: usgs('USGSTopo'),
         imagery: usgs('USGSImageryOnly'),
-        other: { type: 'raster', tileSize: 256, tiles: ['https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/tile/{z}/{y}/{x}'] },
+        other: drawn('https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_without_PriUnk/MapServer', { dynamicLayers: OTHER_LAND }),
         // Road lines only: the topo map already has their names.
         roads: drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS }),
         // At 96 dpi the lines are half as thick.
@@ -57,7 +61,7 @@ export function createMap(box: HTMLElement): MapLibreMap {
         { id: 'background', type: 'background', paint: { 'background-color': '#eef0ec' } },
         { id: 'topo', type: 'raster', source: 'topo', paint: { 'raster-saturation': SATURATION } },
         { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' } },
-        { id: 'other', type: 'raster', source: 'other', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.5 } },
+        { id: 'other', type: 'raster', source: 'other', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.45 } },
         // Zoomed out, the topo map's own roads are enough; the other base maps have none.
         { id: 'roads-far', type: 'raster', source: 'roads-far', maxzoom: 9, layout: { visibility: 'none' } },
         { id: 'roads', type: 'raster', source: 'roads', minzoom: 9 },

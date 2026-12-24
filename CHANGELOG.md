@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.2 (2026-12-24)
+
+**Smoother panning and zooming, above all on phones**
+- Zoomed out, the dark map's highways are drawn from joined-up lines with a twelfth of the points. They were almost half of the work of painting that view.
+- The map is painted at two pixels to the point at most; iPhones used three. That takes a third to a half less time.
+- No blur behind the buttons and panels any more. It could hardly be seen, and had to be made again for every frame.
+
+**Other public land**
+- It no longer turns the map pale: BLM's server painted private land white. Now it shows only what the map does not colour itself, in one blue: state, local and other federal land, such as wildlife refuges. Tribal land is left out, as it is not public. The menu shows the colour.
+
 ## 1.6.1 (2026-12-24)
 
 - On a phone, dragging the sheet to the bottom closes it. It used to spring back to the short answer. Let go higher up, it still folds down to the answer.
