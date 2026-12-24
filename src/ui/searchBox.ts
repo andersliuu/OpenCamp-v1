@@ -4,9 +4,11 @@ import type { LngLat } from '../types.ts';
 import { el, link } from './el.ts';
 import { icon } from './icons.ts';
 
-/** swatchOf gives the class of the land a result sits on, so each one shows it before it is chosen; null while the land is still loading. */
-export function createSearchBox(onChoose: (result: SearchResult) => void, swatchOf: (lngLat: LngLat) => string | null = () => null): HTMLElement {
-  const input = el('input', { type: 'search', name: 'place', placeholder: 'Place or coordinates', autocomplete: 'off', spellcheck: false });
+const NAME = 'Search OpenCamp', HINT = 'Place or coordinates';
+
+/** swatchOf gives the class of the land a result sits on, so each one shows it before it is chosen; null while the land is still loading. logo sits at the start of the field. */
+export function createSearchBox(onChoose: (result: SearchResult) => void, swatchOf: (lngLat: LngLat) => string | null = () => null, logo: HTMLElement | '' = ''): HTMLElement {
+  const input = el('input', { type: 'search', name: 'place', placeholder: NAME, autocomplete: 'off', spellcheck: false });
   const list = el('ul', { id: 'results', hidden: true });
   const message = el('p', { className: 'message', hidden: true });
   for (const [node, attrs] of [
@@ -87,13 +89,20 @@ export function createSearchBox(onChoose: (result: SearchResult) => void, swatch
     else return;
     e.preventDefault();
   });
+  // What it is called, until it is used; then what it takes.
+  input.addEventListener('focus', () => { input.placeholder = HINT; });
+  input.addEventListener('blur', () => { input.placeholder = NAME; });
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform ?? '');
   document.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
+    const slash = e.key === '/' && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName);
+    const find = e.key.toLowerCase() === 'k' && (mac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey;
+    if ((!slash && !find) || document.querySelector('dialog[open]')) return;
     e.preventDefault();
+    input.focus();
     input.select();
   });
 
-  const key = el('kbd', { textContent: '/' });
+  const key = el('kbd', { textContent: mac ? '⌘K' : 'Ctrl K' });
   key.setAttribute('aria-hidden', 'true');
-  return el('div', { id: 'search' }, el('div', { className: 'field' }, icon('search'), input, key), list, message);
+  return el('div', { id: 'search' }, el('div', { className: 'field' }, logo, input, key, icon('search')), list, message);
 }

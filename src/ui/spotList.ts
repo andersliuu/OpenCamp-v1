@@ -32,5 +32,5 @@ export function createSpotList(spots: PlacedSpot[], onChoose: (spot: PlacedSpot)
   // A click on the backdrop lands on the dialog itself.
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   show();
-  return [el('button', { type: 'button', onclick: () => dialog.showModal() }, icon('heart'), 'My spots'), dialog];
+  return [el('button', { type: 'button', id: 'spots-button', className: 'tile', onclick: () => dialog.showModal() }, icon('list'), el('span', {}, el('span', { className: 'long', textContent: 'Spot list' }), el('span', { className: 'short', textContent: 'Spots' }))), dialog];
 }

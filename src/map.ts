@@ -17,7 +17,7 @@ addProtocol('retry', async ({ url }, { signal }) => ({ data: await fetchRetrying
 
 export type BaseMap = 'topo' | 'imagery' | 'none';
 const CALIFORNIA: LngLatBoundsLike = [[-124.48, 32.53], [-114.13, 42.01]];
-const usgs = (service: string) => ({ type: 'raster' as const, tileSize: 256, maxzoom: 16, attribution: 'Map: USGS The National Map', tiles: [`https://basemap.nationalmap.gov/arcgis/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`] });
+const usgs = (service: string) => ({ type: 'raster' as const, tileSize: 256, maxzoom: 16, tiles: [`https://basemap.nationalmap.gov/arcgis/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`] });
 // Twice the pixels, for sharp lines on a Retina screen.
 const drawn = (service: string, params: Record<string, string>) => ({ type: 'raster' as const, tileSize: 512, tiles: [`retry://${service}/export?bbox={bbox-epsg-3857}&${new URLSearchParams({ bboxSR: '3857', imageSR: '3857', size: '1024,1024', dpi: '192', format: 'png32', transparent: 'true', f: 'image', ...params })}`] });
 const ROADS = 'show:8,9,29,30,31,32,33,35';
@@ -40,13 +40,13 @@ export function createMap(box: HTMLElement): MapLibreMap {
   map = new MapLibreMap({
     container: box,
     bounds: CALIFORNIA,
-    attributionControl: { customAttribution: ['Land: BLM', 'Forests: USFS', 'Weather: NOAA HRRR, NWS', '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>', '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'] },
+    attributionControl: { customAttribution: 'Map: USGS The National Map. Land: BLM, USFS. Weather: NOAA HRRR, NWS. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' },
     style: {
       version: 8,
       sources: {
         topo: usgs('USGSTopo'),
         imagery: usgs('USGSImageryOnly'),
-        other: { type: 'raster', tileSize: 256, attribution: 'Other public land: BLM', tiles: ['https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/tile/{z}/{y}/{x}'] },
+        other: { type: 'raster', tileSize: 256, tiles: ['https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/tile/{z}/{y}/{x}'] },
         // Road lines only: the topo map already has their names.
         roads: drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS }),
         // At 96 dpi the lines are half as thick.
@@ -66,9 +66,11 @@ export function createMap(box: HTMLElement): MapLibreMap {
     },
   });
   styleReady = map.once('style.load').then(showBase);
-  map.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
-  map.addControl(new GeolocateControl({ trackUserLocation: true }), 'top-right');
+  // Bottom right, each new one on top of the last: the credits, the scale beside them, north, zoom. My location is apart, as phones have it higher up.
   map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-right');
+  map.addControl(new NavigationControl({ visualizePitch: false, showZoom: false }), 'bottom-right');
+  map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right');
+  map.addControl(new GeolocateControl({ trackUserLocation: true }), 'top-right');
   // On a phone the credits open over the map. They fold away after five seconds or the first touch; their button brings them back.
   const fold = () => box.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   setTimeout(fold, 5000);
@@ -229,13 +231,13 @@ export const lngLatAt = (x: number, y: number): LngLat => map.unproject([x, y]).
 export const spotAt = (x: number, y: number): number | undefined => map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['spots'] })[0]?.properties.i;
 export const onMove = (callback: () => void) => map.on('movestart', callback);
 
-/** The room the interface leaves free, as padding: beside the tools on a wide screen, below them on a phone, and above the map key or the phone sheet. */
+/** The room the interface leaves free, as padding: beside the panel on a wide screen, and on a phone between the search box and the sheet or the map key. */
 function free(covered: number) {
-  const box = map.getContainer().getBoundingClientRect();
-  const [tools, legend] = ['tools', 'legend'].map((id) => document.getElementById(id)?.getBoundingClientRect());
-  // Beside the tools only where the state still gets most of the width; otherwise below them.
-  const wide = box.width >= 1100;
-  return { top: wide || !tools ? 16 : tools.bottom - box.top + 8, left: wide && tools ? tools.right - box.left + 16 : 16, right: box.width >= 700 ? 56 : 16, bottom: Math.max(covered, legend ? box.bottom - legend.top : 0) + 16 };
+  const box = map.getContainer().getBoundingClientRect(), wide = box.width >= 700;
+  const [side, panel, bar, dock] = ['side', 'panel', 'bar', 'legend'].map((id) => document.getElementById(id)?.getBoundingClientRect());
+  const open = wide && !!panel?.height;
+  const top = Math.max(!open && side ? side.bottom : 0, bar?.bottom ?? 0) - box.top;
+  return { top: Math.max(top, 0) + 12, left: open ? panel.right - box.left + 16 : 16, right: wide ? 72 : 16, bottom: Math.max(covered, dock ? box.bottom - dock.top : 0) + 12 };
 }
 
 /** The whole of California in the free part of the screen. */
@@ -251,13 +253,14 @@ export function onLandDrawn(callback: () => void): void {
   map.on('sourcedata', drawn);
 }
 
-/** Flies to the point, or just pans if it is hidden. covered is how many pixels of the map's bottom the phone sheet hides. */
+/** Flies to the point, or just pans if something hides it, to the middle of what the interface leaves free. covered is how many pixels of the map's bottom the phone sheet hides. */
 export function showPoint(lngLat: LngLat, fly: boolean, covered: number): void {
-  map.resize(); // the panel may have just opened
-  const { clientHeight } = map.getContainer();
-  const offset: [number, number] = [0, -covered / 2];
+  const { clientWidth: width, clientHeight: height } = map.getContainer();
+  const { top, left, right, bottom } = free(covered);
+  const offset: [number, number] = [(left - right) / 2, (top - bottom) / 2];
+  const { x, y } = map.project(lngLat);
   if (fly) map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 12), offset });
-  else if (!map.getBounds().contains(lngLat) || map.project(lngLat).y > clientHeight - covered) map.easeTo({ center: lngLat, offset });
+  else if (x < left || x > width - 16 || y < top || y > height - Math.max(covered, 16)) map.easeTo({ center: lngLat, offset });
 }
 
 export function setNearestLine(from: LngLat, to: LngLat | null): void {

@@ -6,6 +6,7 @@ import { terrain } from '../terrain.ts';
 import type { LngLat, Spot } from '../types.ts';
 import { answers, columns, comingSteps, dayName, heightNote, hourName, hrrrAge, pacificHour, skyWords, smokeWords, span, valleyNote, warnings, WARN, wet, ZONE, type Column } from '../weather.ts';
 import { el, row } from './el.ts';
+import type { LiveState } from './glance.ts';
 import { icon, POINTS, skyIcon, windTurn } from './icons.ts';
 
 export const formatFeet = (feet: number) => `${feet.toLocaleString('en-US')} ft`;
@@ -125,8 +126,8 @@ export function coming(hrrr: PointForecast, now = Date.now()): HTMLDetailsElemen
 const REDRAW = 5 * 60_000; // ms
 const PATIENCE = 4000; // ms for the Weather Service to answer before HRRR is shown or, until that file is there, what the month is usually like
 
-/** Weather and elevation, which fill themselves in as the answers arrive. A saved spot brings its own elevation, so it works offline. */
-export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot, normals: NormalsFile = [], forecasts?: Forecasts, onHeight: (feet: number | null) => void = () => {}): HTMLElement {
+/** Weather and elevation, which fill themselves in as the answers arrive. A saved spot brings its own elevation, so it works offline. tell hears the same, for the overview and the pin. */
+export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot, normals: NormalsFile = [], forecasts?: Forecasts, tell: (state: LiveState) => void = () => {}): HTMLElement {
   const height = el('div', {}, row('peak', 'Elevation', '', '…'));
   const sky = el('div', { className: 'sky' }), age = el('div'), higher = el('p', { className: 'small', hidden: true }), under = el('div', { className: 'under' }, higher, age), more = el('div');
   const live = el('section', { className: 'live' }, el('h3', { textContent: 'Weather and elevation' }), sky, height, under, more);
@@ -163,6 +164,7 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
       sky.replaceChildren(...(alerts.length ? [el('p', { className: 'alert held', textContent: `${alerts.join('. ')}.` })] : []), el('p', { className: 'days small', textContent: 'Loading the forecast…' }));
       note(valleyNote(feet ?? hrrr?.ground ?? near?.feet ?? 0, 'nws'), true);
       age.replaceChildren(el('p', { className: 'small held', textContent: 'NWS forecast' }));
+      tell({ nws, hrrr, feet, measured, loading, now, expected: alerts, notes: higher.textContent!, age: [] });
       return;
     }
     const cols = columns(hrrr, nws, now), [{ source }] = cols;
@@ -171,19 +173,19 @@ export function createLiveInfo(lngLat: LngLat, signal: AbortSignal, spot?: Spot,
     age.replaceChildren(small ?? '');
     if (source !== 'typical' && !measured && !hrrr) note(valleyNote(near?.feet ?? 0, source), true); // the height is still to come, and may bring this
     else note([cols.some((c) => c.source === 'hrrr') ? heightNote(feet, hrrr!.ground) : '', source === 'typical' ? '' : valleyNote(feet ?? hrrr?.ground ?? 0, source)].filter(Boolean).join(' '));
+    tell({ nws, hrrr, feet, measured, loading, now, notes: higher.classList.contains('held') ? '' : higher.textContent!, age: [...age.firstElementChild?.cloneNode(true).childNodes ?? []] });
   };
   const showSteps = () => {
     const hrrr = place(), old = more.querySelector('details');
     const list = hrrr && coming(hrrr);
     const same = (['summary', 'table'] as const).every((part) => old?.querySelector(part)?.textContent === list?.querySelector(part)?.textContent);
     if (same) return; // someone may be reading it
-    if (list) { list.open = old?.open ?? false; list.querySelector('summary')!.after(about); }
+    if (list) { list.open = old?.open ?? true; list.querySelector('summary')!.after(about); }
     more.replaceChildren(list ?? '');
   };
   const showHeight = (found: number | null) => {
     feet = found;
     measured = true;
-    if (!signal.aborted) onHeight(found);
     height.replaceChildren(row('peak', 'Elevation', '', found === null ? 'unavailable' : formatHeight(found)));
     show();
   };

@@ -18,6 +18,7 @@ import { loadSpots, placeSpots } from './spots.ts';
 import { setCssPatterns } from './style.ts';
 import type { LngLat, PlacedSpot, Spot } from './types.ts';
 import { el } from './ui/el.ts';
+import { createGlance } from './ui/glance.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
 import { answerFor, flagFor, renderInfo } from './ui/infoPanel.ts';
 import { createLayersMenu } from './ui/layersMenu.ts';
@@ -29,6 +30,7 @@ import { createRules } from './ui/rulesPanel.ts';
 import { createSearchBox } from './ui/searchBox.ts';
 import { showForecastDate, sourceNotes } from './ui/sources.ts';
 import { createSpotList } from './ui/spotList.ts';
+import { createThemeSwitch } from './ui/themeSwitch.ts';
 
 const mapEl = document.getElementById('map')!;
 setCssPatterns();
@@ -45,7 +47,7 @@ const loading = el('p', { className: 'notice plain', textContent: 'Loading land 
 loading.setAttribute('role', 'status');
 onLandDrawn(() => loading.remove());
 const notices = el('div', { id: 'notices' }, loading, update);
-mapEl.append(notices);
+document.body.append(notices);
 
 function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[], ServicesFile | null, NormalsFile]>) {
   let land: LandIndex | undefined; // undefined until the details have loaded; the map is already usable
@@ -81,8 +83,12 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     setNearestLine(lngLat, target);
     const said = answerFor(report), flag = flagFor(report);
     setPin(lngLat, said.swatch, flag);
-    const onHeight = (feet: number | null) => { if (feet !== null) setPin(lngLat, said.swatch, `${flag} · ${formatHeight(feet)}`); };
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()) }, spot, near(lngLat), createLiveInfo(lngLat, online.signal, spot, normals, forecasts, onHeight)), `${said.title}. ${said.where}. ${said.rule}`);
+    const glance = createGlance(lngLat, normals);
+    const full = createLiveInfo(lngLat, online.signal, spot, normals, forecasts, (state) => {
+      glance.update(state);
+      if (state.feet !== null) setPin(lngLat, said.swatch, `${flag} · ${formatHeight(state.feet)}`);
+    });
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click() }, spot, near(lngLat), { glance: glance.node, full }), `${said.title}. ${said.where}. ${said.rule}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -120,11 +126,10 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     if (newest && line) showForecastDate(line, newest);
   };
   forecasts.onNew(forecastDate, new AbortController().signal); // the menu can be open while it arrives
-  const toolbar = el('div', { id: 'toolbar' }, ...createLayersMenu(dates, hover.setEnabled, forecastDate), ...rules);
   let legend = createLegend(false);
-  // First in the page, so that Tab reaches the name, search and tools before the map's own buttons, as the eye does.
-  mapEl.prepend(el('div', { id: 'tools' }, createLogo(() => showHome(panel.covered())), createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null)), toolbar));
-  mapEl.append(legend);
+  document.getElementById('side')!.prepend(el('div', { id: 'tools' }, createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
+  document.getElementById('bar')!.append(el('div', { className: 'group' }, ...rules, createThemeSwitch()));
+  document.getElementById('dock')!.append(...createLayersMenu(dates, hover.setEnabled, forecastDate), legend);
   onMapClick((lngLat, i) => (i === undefined ? select(lngLat, false) : select(spots[i].lngLat, false, spots[i])));
   addEventListener('hashchange', selectFromHash);
   if (!location.hash) showHome(0, false); // now that the tools and the key are there to fit around
@@ -170,7 +175,7 @@ try {
   await start({ land: manifest.builtAt, ...manifest.dates }, details);
 } catch (error) {
   console.error(error);
-  mapEl.append(el('p', { className: 'error', textContent: 'Could not load the land data. Check your connection and reload. If you run this yourself, see "Refresh the land data" in the README.' }));
+  document.body.append(el('p', { className: 'error', textContent: 'Could not load the land data. Check your connection and reload. If you run this yourself, see "Refresh the land data" in the README.' }));
 }
 // Last, so that saving everything for offline use never slows down the first visit. Also after a failed start: the saved copy is what repairs it.
 if (import.meta.env.PROD) saveForOffline((text) => { const line = document.getElementById('offline'); if (line) line.textContent = text; }, (apply) => {

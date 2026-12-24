@@ -57,56 +57,125 @@ const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { 
 
 const OPEN_RULES = 2; // shown before "Show all"
 
-/** Top to bottom: the answer and what to do about it, my spot, the rules, what is nearby, weather, who to call, and the small print. nearby: water and services. live: the part that goes online, see liveInfo.ts. */
-export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: { onShowNearest: () => void }, spot?: Spot, nearby: Nearby[] = [], live?: HTMLElement): HTMLElement {
+/** What renderInfo() leaves to others: showing the nearest open land, and opening the statewide rules. */
+export interface Actions { onShowNearest: () => void; onAllRules?: () => void }
+/** The two parts that go online: the short weather for the overview, and all of it for its own tab. */
+export interface Live { glance: HTMLElement; full: HTMLElement }
+
+/**
+ * The answer with what to do about it, my spot, then four tabs. The overview has everything worth knowing at once: the rules, the weather,
+ * what is nearby, who to call, and the small print. Each of the others shows one part in full.
+ */
+export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions, spot?: Spot, nearby: Nearby[] = [], live?: Live): HTMLElement {
   const { agency, status, fieldOffice, forest, campground, nearestBlm, nearestOpen } = report;
   const { swatch, title, where, rule, unconfirmed } = answerFor(report);
   const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
   const block = (heading: string, ...children: (Node | string)[]) => el('section', {}, el('h3', { textContent: heading }), ...children);
-  const distance = (name: Icon, label: string, detail: string, { miles, bearing }: { miles: number; bearing: string }) => row(name, label, detail, `${formatMiles(miles)} mi`, bearing);
 
   const crossing = nearestBlm?.crossesMilitary ? 'BLM land' : nearestOpen?.crossesMilitary ? 'open land' : null;
   // BLM land that is closer than the nearest open land is worth its own line: it may be walk-in or permit land.
   const closerBlm = nearestBlm && nearestOpen && nearestOpen.miles - nearestBlm.miles >= 0.05;
-  const around = [
-    ...(nearestOpen ? [distance('open land', 'Open land', AGENCY[nearestOpen.agency], nearestOpen)] : []),
-    ...(closerBlm ? [distance('open land', 'BLM land', 'not all open', nearestBlm)] : []),
-    ...(campground && !spot?.category ? [row('campground', campground, 'campground', 'within 200 m')] : []),
-    ...nearby.map((place) => distance(place.label, NEARBY[place.label], place.what, place)),
-    ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
-    ...(nearestOpen ? [el('button', { type: 'button', textContent: 'Show nearest open land', onclick: on.onShowNearest }), el('p', { className: 'small', textContent: 'The dashed line on the map runs straight to it.' })] : []),
-  ];
+  const around = (icons: boolean) => {
+    const distance = (name: Icon, label: string, detail: string, { miles, bearing }: { miles: number; bearing: string }) => row(icons ? name : null, label, detail, `${formatMiles(miles)} mi`, bearing);
+    return [
+      ...(nearestOpen ? [distance('open land', 'Open land', AGENCY[nearestOpen.agency], nearestOpen)] : []),
+      ...(closerBlm ? [distance('open land', 'BLM land', 'not all open', nearestBlm)] : []),
+      ...(campground && !spot?.category ? [row(icons ? 'campground' : null, campground, 'campground', 'within 200 m')] : []),
+      ...nearby.map((place) => distance(place.label, NEARBY[place.label], place.what, place)),
+      ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
+      ...(nearestOpen ? [el('button', { type: 'button', textContent: 'Show nearest open land', onclick: on.onShowNearest }), el('p', { className: 'small', textContent: 'The dashed line on the map runs straight to it.' })] : []),
+    ];
+  };
 
   const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-  const copied = el('span', { textContent: 'Copy location' });
-  const copy = el('button', { type: 'button', onclick: async () => {
-    try { await navigator.clipboard.writeText(coords); copied.textContent = 'Copied'; } catch { copied.textContent = 'Copy failed'; }
+  const copied = el('span', { className: 'said', textContent: 'Copy location' });
+  const copy = el('button', { type: 'button', title: 'Copy location', onclick: async () => {
+    try { await navigator.clipboard.writeText(coords); say(copy, copied, 'Copied'); } catch { say(copy, copied, 'Copy failed'); }
   } }, icon('copy'), copied);
   const directions = el('a', { href: `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lng.toFixed(5)}`, target: '_blank', rel: 'noopener',
-    // The main thing to do where camping is possible; elsewhere it is one link among others.
+    // The main thing to do where camping is possible; elsewhere it is one button among others.
     className: status && status !== 'no' ? 'button primary' : 'button' }, icon('directions'), 'Directions');
+
+  const officeLine = () => (office ? [block(forest ? 'Forest office' : 'Field office', el('p', {}, link(office.url, office.name), forest?.district ? `, ${forest.district}` : ''))] : []);
+  const doubts = () => [
+    ...(forest?.unmapped ? [el('p', { className: 'rule caution' }, icon('alert'), el('span', { textContent: UNMAPPED }))] : []),
+    ...(unconfirmed ? [el('p', { className: 'rule caution' }, icon('alert'), el('span', { textContent: `An area here has rules of its own that are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you rely on this.` }))] : []),
+  ];
+  const nearbyRows = around(true);
 
   return el('div', { className: 'info' },
     el('header', { className: `answer ${swatch.replace('land ', '')}` },
+      el('p', { className: 'label' }, 'Can I camp here?', ' ', el('span', { className: 'number', textContent: coords })),
+      el('h2', { textContent: title }),
       el('span', { className: `${swatch} swatch` }),
-      el('div', {}, el('h2', { textContent: title }), el('p', { className: 'where', textContent: where })),
-      ...(rule ? [el('p', { className: 'rule', textContent: rule })] : []),
-      ...(forest?.unmapped ? [el('p', { className: 'rule caution', textContent: UNMAPPED })] : []),
-      ...(unconfirmed ? [el('p', { className: 'rule caution', textContent: `An area here has rules of its own that are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you rely on this.` })] : []),
-      ...(nearestOpen ? [el('p', { className: 'rule', textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` })] : []),
+      el('p', { className: 'where', textContent: where }),
       el('div', { className: 'actions' }, directions, copy)),
     ...(spot ? [el('section', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }),
       ...(spot.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })] : []),
       ...(spot.note ? [el('p', { textContent: spot.note })] : []),
       el('p', {}, link(spot.url, 'Open the saved place in Google Maps')))] : []),
-    ...(agency ? [block('Rules here', ...rules(report, office, rule))] : []),
-    ...(around.length ? [block('Nearby', ...around)] : []),
-    ...(live ? [live] : []),
-    ...(office ? [block(forest ? 'Forest office' : 'Field office', el('p', {}, link(office.url, office.name), forest?.district ? `, ${forest.district}` : ''))] : []),
-    el('footer', {},
-      el('p', { className: 'number', textContent: coords }),
-      el('p', { textContent: 'A planning aid: boundaries are approximate, most local closures and all fire restrictions are not shown, and the local office has the final word.' })),
+    ...tabs([
+      ['overview', 'Overview', [
+        // What decides the answer. On a phone it stays when the sheet is folded down.
+        el('div', { className: 'lead' },
+          ...(rule ? [el('p', { className: 'rule' }, icon('rules'), el('span', { textContent: rule }))] : []),
+          ...doubts(),
+          ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : [])),
+        ...(agency ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
+        ...(live ? [live.glance] : []),
+        ...(nearbyRows.length ? [block('Nearby', ...around(false))] : []),
+        el('footer', {}, el('p', {}, 'A planning aid: boundaries are approximate, and most local closures and all fire restrictions are not shown. The local office has the final word',
+          ...(office ? [': ', link(office.url, office.name), forest?.district ? `, ${forest.district}.` : '.'] : ['.']))),
+      ]],
+      ['rules', 'Rules', [
+        ...(agency ? [block('Rules here', ...doubts(), ...rules(report, office))] : [el('p', { textContent: rule || 'No rules on record here.' })]),
+        ...officeLine(),
+        ...(on.onAllRules ? [block('Everywhere in California', el('p', { textContent: 'Fires and stoves, stay limits, and how far to camp from water and roads.' }), el('button', { type: 'button', textContent: 'Open the camping rules', onclick: on.onAllRules }))] : []),
+      ]],
+      ['weather', 'Weather', live ? [live.full] : []],
+      ['nearby', 'Nearby', nearbyRows.length ? [block('Nearby', ...nearbyRows)] : [el('p', { textContent: 'Nothing on record within reach.' })]],
+    ]),
   );
+}
+
+/** Says for a moment, in place of the button's name, what a press did. */
+function say(button: HTMLElement, name: HTMLElement, text: string): void {
+  name.textContent = text;
+  button.classList.add('told');
+  setTimeout(() => { name.textContent = button.title; button.classList.remove('told'); }, 2000);
+}
+
+/** Tabs as screen readers know them: one stop for the Tab key, and the arrow keys move between them. */
+function tabs(views: [id: string, name: string, content: HTMLElement[]][]): HTMLElement[] {
+  const panels = views.map(([id, , content], i) => {
+    const panel = el('div', { id: `view-${id}`, className: 'view', hidden: i > 0, tabIndex: 0 }, ...content);
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', `tab-${id}`);
+    return panel;
+  });
+  const buttons = views.map(([id, name], i) => {
+    const button = el('button', { type: 'button', id: `tab-${id}`, textContent: name, onclick: () => choose(i) });
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-controls', `view-${id}`);
+    return button;
+  });
+  function choose(at: number) {
+    buttons.forEach((button, i) => { button.setAttribute('aria-selected', String(i === at)); button.tabIndex = i === at ? 0 : -1; });
+    panels.forEach((panel, i) => { panel.hidden = i !== at; });
+  }
+  const list = el('div', { className: 'tabs' }, ...buttons);
+  list.setAttribute('role', 'tablist');
+  list.setAttribute('aria-label', 'About this spot');
+  list.addEventListener('keydown', (e) => {
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement), last = buttons.length - 1;
+    const next = ({ ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last } as Record<string, number>)[e.key];
+    if (at < 0 || next === undefined) return;
+    e.preventDefault();
+    choose(next);
+    buttons[next].focus();
+  });
+  choose(0);
+  return [list, ...panels];
 }
 
 /** Rules that say the same thing, from the same page, become one entry that keeps every name: an area is often both a monument and a recreation area. */
@@ -123,21 +192,22 @@ export function joined(rules: Restriction[]): (Restriction & { kinds: string[] }
   return out;
 }
 
-/** The strictest first. */
-function rules({ restrictions, forest, status }: PointReport, office: PointReport['fieldOffice'], said: string): HTMLElement[] {
+/** The strictest first. said: the rule already printed above, which is not printed again; without it, the list is complete and nothing is folded. */
+function rules({ restrictions, forest, status }: PointReport, office: PointReport['fieldOffice'], said?: string): HTMLElement[] {
   const item = (name: string, kind: string, note: string | undefined, source: HTMLElement | null, limit?: Status, over?: HTMLElement | null) => el('li', {},
-    el('strong', { textContent: name }),
-    el('div', { className: 'small' }, ...(limit && limit !== 'open' ? [chip(limit), ' '] : []), kind),
-    // The rule already printed under the answer is not printed again.
-    ...(note && note !== said ? [el('div', { textContent: note })] : []),
-    ...(over ? [over] : []),
+    el('strong', { textContent: name }), ' ',
+    ...(limit && limit !== 'open' ? [chip(limit), ' '] : []), el('span', { className: 'small', textContent: kind }),
+    ...(note && note !== said ? [el('p', { textContent: note })] : []),
+    ...(over ? [over] : []), ' ',
     ...(source ? [source] : []));
+  /** Short to look at; a screen reader hears which page it is. */
+  const page = (url: string, whose: string, name: string) => { const a = link(url, `${whose} page`); a.append(el('span', { className: 'sr-only', textContent: ` for ${name}` })); return a; };
   const who = forest ? 'forest' : 'field office';
   const items = joined(strictestFirst(restrictions)).map(({ kinds, name, status: limit, note, sourceUrl, expires }) =>
-    item(name, kinds.join(', '), note, sourceUrl ? link(sourceUrl, `${sourceUrl.includes('fs.usda.gov') ? 'Forest Service' : 'BLM'} page for ${name.split(' · ')[0]}`) : office && link(office.url, office.name), limit, ended(expires, who)));
+    item(name, kinds.join(', '), note, sourceUrl ? page(sourceUrl, sourceUrl.includes('fs.usda.gov') ? 'Forest Service' : 'BLM', name.split(' · ')[0]) : office && link(office.url, office.name), limit, ended(expires, who)));
   if (forest && (status === 'open' || status === 'check')) items.push(item('Driving off the road', 'Forest rule', FORESTS[forest.forest].offRoad, link(mvumUrl(forest.forest), `Motor Vehicle Use Maps, ${FORESTS[forest.forest].name}`)));
   if (!items.length) return [el('p', { textContent: 'No local rules on record.' })];
-  const extra = items.slice(OPEN_RULES);
+  const extra = said === undefined ? [] : items.slice(OPEN_RULES);
   if (!extra.length) return [el('ul', {}, ...items)];
   const more = el('button', { type: 'button' });
   more.onclick = () => show(more.getAttribute('aria-expanded') === 'false');

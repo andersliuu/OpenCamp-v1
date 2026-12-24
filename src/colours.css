@@ -14,7 +14,7 @@
   --no: #5f2329; --no-edge: #ea7f8a; --none: #1d2420; --military: #33383c; --military-edge: #a7adb4; --park: #4b2b3f; --park-edge: #d983b2;
   --check-pattern: var(--check-dark); --walk-in-pattern: var(--walk-in-dark); --no-pattern: var(--no-dark); --military-pattern: var(--military-dark);
   /* Lines as on the map; in the key they sit on a chip of the map's ground. */
-  --route: #f0cfa8; --route-far: #ff9f5a; --dotted: #a6e6c6; --unmapped: #f2a33a;
+  --route: #f0cfa8; --route-far: #ff9f5a; --dotted: #a6e6c6; --unmapped: #f2a33a; --highway: #ff6257;
 }
 [data-theme=light] {
   color-scheme: light;
@@ -26,7 +26,7 @@
   --shadow: 0 0 0 1px var(--hairline), 0 4px 16px #00000024;
   --blm: #94c7a7; --blm-edge: #0f3f20; --usfs: #ced9a0; --usfs-edge: #4d5f0c; --check: #fbe8a9; --check-edge: #a8690f; --walk-edge: #4b3fb0;
   --no: #edacb2; --no-edge: #cf1f2e; --none: #e9ebe7; --military: #cbccd0; --military-edge: #3f4247; --park: #f6cce2; --park-edge: #b0307a;
-  --route: #4a2410; --route-far: #c2410c; --dotted: #143d1c; --unmapped: #d97706;
+  --route: #4a2410; --route-far: #c2410c; --dotted: #143d1c; --unmapped: #d97706; --highway: #b04a42;
   --check-pattern: var(--check-light); --walk-in-pattern: var(--walk-in-light); --no-pattern: var(--no-light); --military-pattern: var(--military-light);
 }
 

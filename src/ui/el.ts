@@ -9,7 +9,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial
 
 /** The cross in a window's top corner: on a phone the Close button at the end is a long scroll away. */
 export function closeButton(onclick: () => void): HTMLButtonElement {
-  const button = el('button', { type: 'button', className: 'close', textContent: '×', onclick });
+  const button = el('button', { type: 'button', className: 'close', onclick }, icon('close'));
   button.setAttribute('aria-label', 'Close');
   return button;
 }
@@ -27,9 +27,9 @@ export function ended(expires: string | undefined, who: string): HTMLElement | n
   return expires && expires < today() ? el('div', { className: 'ended', textContent: `This order ended on ${longDate(expires)} and may have been renewed. Check with the ${who}.` }) : null;
 }
 
-/** A fact on one line: an icon, what it is, and a number on the right, with its compass direction if it has one. */
-export function row(name: Icon, label: string, detail: string, number: string, bearing?: string): HTMLElement {
-  return el('div', { className: 'row' }, icon(name),
-    el('span', {}, label, ...(detail ? [' ', el('span', { className: 'small', textContent: detail })] : [])), ' ',
+/** A fact on one line: an icon if it has one, what it is, a dotted leader, and a number on the right, with its compass direction if it has one. */
+export function row(name: Icon | null, label: string, detail: string, number: string, bearing?: string): HTMLElement {
+  return el('div', { className: 'row' }, ...(name ? [icon(name)] : []),
+    el('span', {}, label, ...(detail ? [' ', el('span', { className: 'detail', textContent: detail })] : [])), ' ',
     el('span', { className: 'number' }, number, ...(bearing ? [' ', el('span', { textContent: bearing })] : [])));
 }

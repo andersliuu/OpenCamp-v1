@@ -68,5 +68,5 @@ export function createRules(): HTMLElement[] {
   );
   // A click on the backdrop lands on the dialog itself.
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  return [el('button', { type: 'button', onclick: () => dialog.showModal() }, icon('rules'), 'Rules'), dialog];
+  return [el('button', { type: 'button', id: 'rules-button', className: 'tile', onclick: () => dialog.showModal() }, icon('rules'), el('span', {}, el('span', { className: 'long', textContent: 'Camping rules' }), el('span', { className: 'short', textContent: 'Rules' }))), dialog];
 }

@@ -7,8 +7,9 @@ const office = { name: 'Test Field Office', url: 'https://www.blm.gov/office/tes
 const base: PointReport = { agency: 'BLM', status: 'open', military: null, park: null, forest: null, fieldOffice: office, restrictions: [], campground: null, nearestBlm: null, nearestOpen: null };
 const near = (miles: number, bearing: string, crossesMilitary = false, agency: Agency = 'BLM') => ({ point: [-117, 36] as [number, number], miles, bearing, crossesMilitary, agency });
 const render = (report: Partial<PointReport>, onShowNearest = () => {}) => renderInfo({ ...base, ...report }, [-118.109, 36.6066], { onShowNearest });
+const overview = (report: Partial<PointReport>, onShowNearest?: () => void) => render(report, onShowNearest).querySelector('#view-overview')!;
 const answer = (report: Partial<PointReport>) => answerFor({ ...base, ...report });
-const head = (report: Partial<PointReport>) => render(report).querySelector('.answer')!.textContent!;
+const head = (report: Partial<PointReport>) => overview(report).querySelector('.lead')!.textContent!;
 const forest = { forest: 'Inyo National Forest', district: 'Mt. Whitney Ranger District', unmapped: false };
 const acec: Restriction = { kind: 'acec', name: 'Test ACEC', status: 'check', note: 'Designated sites only.', sourceUrl: 'https://www.blm.gov/x' };
 
@@ -49,10 +50,10 @@ test('where camping is not open, the answer says how far the nearest open land i
 });
 
 test('nearby: open land, and BLM land too when it is closer than the open land', () => {
-  const rows = (report: Partial<PointReport>) => [...render(report).querySelectorAll('.row')].map((r) => r.textContent);
+  const rows = (report: Partial<PointReport>) => [...overview(report).querySelectorAll('.row')].map((r) => r.textContent);
   expect(rows({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(12.4, 'S') })).toEqual(['Open land BLM 12 mi S', 'BLM land not all open 3.2 mi NE']);
   expect(rows({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(3.24, 'NE') })).toEqual(['Open land BLM 3.2 mi NE']);
-  expect(render({}).textContent).not.toContain('Nearby');
+  expect(overview({}).textContent).not.toContain('Nearby');
 });
 
 test('Directions is the main button where camping is possible, and a plain one where it is not; it leads to the point', () => {
@@ -83,13 +84,13 @@ test('rules that say the same thing from the same page are joined, keeping both 
   ];
   expect(joined(twice).map((r) => [r.name, r.kinds.join(', ')])).toEqual([
     ['Alabama Hills National Scenic Area · Alabama Hills', 'National monument or conservation area, Special recreation area'], ['Test Field Office', 'Local rule']]);
-  const items = render({ status: 'check', restrictions: twice }).querySelectorAll('section li');
+  const items = overview({ status: 'check', restrictions: twice }).querySelectorAll('section li');
   expect(items).toHaveLength(2);
   expect(items[0].querySelector('a')!.textContent).toBe('BLM page for Alabama Hills National Scenic Area');
 });
 
 test('restricted land lists every rule, the strictest first, each with its page or the office', () => {
-  const panel = render({ status: 'check', nearestOpen: near(0.6, 'E'), restrictions: [{ kind: 'wilderness', name: 'Test Wilderness', status: 'walk-in' }, acec] });
+  const panel = overview({ status: 'check', nearestOpen: near(0.6, 'E'), restrictions: [{ kind: 'wilderness', name: 'Test Wilderness', status: 'walk-in' }, acec] });
   expect([...panel.querySelectorAll('section li strong')].map((s) => s.textContent)).toEqual(['Test ACEC', 'Test Wilderness']);
   expect(panel.querySelector('.chip')!.textContent).toBe('Check first');
   expect([...panel.querySelectorAll('section li a')].map((a) => a.getAttribute('href'))).toEqual(['https://www.blm.gov/x', office.url]);
@@ -98,14 +99,14 @@ test('restricted land lists every rule, the strictest first, each with its page 
 
 test('a rule whose order has ended stays, as strict as before, and says so', () => {
   const old: Restriction = { kind: 'override', name: 'Modoc National Forest', status: 'open', note: 'Stay limit: 14 days in a row.', expires: '2023-03-17' };
-  const panel = render({ agency: 'USFS', forest, restrictions: [old, { ...old, name: 'Other', note: 'Other limit.', expires: '2999-01-01' }] });
+  const panel = overview({ agency: 'USFS', forest, restrictions: [old, { ...old, name: 'Other', note: 'Other limit.', expires: '2999-01-01' }] });
   expect([...panel.querySelectorAll('.ended')].map((n) => n.textContent)).toEqual(['This order ended on March 17, 2023 and may have been renewed. Check with the forest.']);
   expect(panel.textContent).toContain('Stay limit: 14 days in a row.');
 });
 
 test('more than two rules are folded away, the strictest staying in view', () => {
   const rule = (name: string, status: 'open' | 'check' | 'no'): Restriction => ({ kind: 'acec', name, status, note: name });
-  const panel = render({ status: 'no', restrictions: [rule('A', 'open'), rule('B', 'check'), rule('C', 'no')] });
+  const panel = overview({ status: 'no', restrictions: [rule('A', 'open'), rule('B', 'check'), rule('C', 'no')] });
   const shown = () => [...panel.querySelectorAll<HTMLElement>('section li')].filter((li) => !li.hidden).map((li) => li.querySelector('strong')!.textContent);
   expect(shown()).toEqual(['C', 'B']);
   const more = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Show all 3 rules')!;
@@ -118,12 +119,12 @@ test('National Forest land adds the off-road rule with a link that names its map
   const panel = render({ agency: 'USFS', forest });
   expect(panel.textContent).toContain('Driving off the road');
   expect([...panel.querySelectorAll('a')].map((a) => a.textContent)).toContain('Motor Vehicle Use Maps, Inyo National Forest');
-  expect(panel.textContent).toContain('Forest office');
+  expect(panel.querySelector('#view-overview footer')!.textContent).toMatch(/The local office has the final word: Inyo National Forest, Mt\. Whitney Ranger District\.$/);
 });
 
 test('"Show nearest open land" appears only with somewhere to show, and explains the dashed line', () => {
   const onShowNearest = vi.fn();
-  const panel = render({ status: 'no', nearestOpen: near(2, 'E') }, onShowNearest);
+  const panel = overview({ status: 'no', nearestOpen: near(2, 'E') }, onShowNearest);
   const button = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Show nearest open land')!;
   button.click();
   expect(onShowNearest).toHaveBeenCalledOnce();
@@ -134,7 +135,7 @@ test('"Show nearest open land" appears only with somewhere to show, and explains
 test('military land warns when the direct line to open land crosses a range', () => {
   const t = render({ agency: null, status: null, military: { name: 'Fort Test' }, nearestBlm: near(4, 'W', true), nearestOpen: near(4, 'W', true) }).textContent!;
   expect(t).toContain('The direct line to the nearest BLM land crosses a closed military range.');
-  expect(t).not.toContain('Rules here');
+  expect(t).not.toContain('No local rules');
 });
 
 test('a saved spot adds its name, lists and note, and a link to the saved place', () => {
@@ -146,16 +147,49 @@ test('a saved spot adds its name, lists and note, and a link to the saved place'
 
 test('lists the nearest water, dump station and gas', () => {
   const panel = renderInfo(base, [-118, 36], { onShowNearest: () => {} }, undefined, [{ label: 'water', what: 'drinking water tap', miles: 4.2, bearing: 'NE' }, { label: 'dump station', what: '', miles: 21, bearing: 'S' }]);
-  expect([...panel.querySelectorAll('.row')].map((p) => p.textContent)).toEqual(['Water drinking water tap 4.2 mi NE', 'Dump station 21 mi S']);
+  expect([...panel.querySelectorAll('#view-overview .row')].map((p) => p.textContent)).toEqual(['Water drinking water tap 4.2 mi NE', 'Dump station 21 mi S']);
 });
 
-test('the blocks come in order: the answer, my spot, rules, nearby, weather, office, small print', () => {
+const heading = (node: Element) => node.querySelector('h3')?.textContent ?? node.className ?? node.tagName;
+const live = () => { const [glance, full] = ['Tonight and tomorrow', 'Weather and elevation'].map((text) => { const s = document.createElement('section'); s.innerHTML = `<h3>${text}</h3>`; return s; }); return { glance, full }; };
+
+test('the blocks come in order: the answer with its buttons, my spot, the tabs; then the rule, the rules, weather, nearby, small print with the office', () => {
   const spot = { name: 'My place', lists: [], note: '', lngLat: [-118, 36] as [number, number], url: 'https://x', found: 'pin' as const };
-  const live = document.createElement('section');
-  live.innerHTML = '<h3>Weather and elevation</h3>';
-  const panel = renderInfo(base, spot.lngLat, { onShowNearest: () => {} }, spot, [{ label: 'gas', what: '', miles: 1, bearing: 'N' }], live);
-  expect([...panel.children].map((c) => c.querySelector('h3')?.textContent ?? c.tagName)).toEqual(['HEADER', 'My place', 'Rules here', 'Nearby', 'Weather and elevation', 'Field office', 'FOOTER']);
-  expect(panel.lastElementChild!.textContent).toMatch(/^36\.00000, -118\.00000A planning aid/);
+  const panel = renderInfo(base, spot.lngLat, { onShowNearest: () => {} }, spot, [{ label: 'gas', what: '', miles: 1, bearing: 'N' }], live());
+  expect([...panel.children].slice(0, 4).map(heading)).toEqual(['answer blm open', 'My place', 'tabs', 'Rules here']);
+  expect([...panel.querySelector('.answer')!.children].map((c) => c.className || c.tagName)).toEqual(['label', 'H2', 'land blm open swatch', 'where', 'actions']);
+  expect(panel.querySelector('.label')!.textContent).toBe('Can I camp here? 36.00000, -118.00000');
+  expect([...panel.querySelector('#view-overview')!.children].map((c) => c.querySelector('h3')?.textContent ?? (c.className || c.tagName))).toEqual(['lead', 'Rules here', 'Tonight and tomorrow', 'Nearby', 'FOOTER']);
+});
+
+test('tabs: one is shown, the arrow keys, Home and End move, and each says whether it is chosen', () => {
+  const panel = renderInfo(base, [-118, 36], { onShowNearest: () => {} }, undefined, [], live());
+  document.body.replaceChildren(panel);
+  const tabs = [...panel.querySelectorAll<HTMLElement>('[role=tab]')];
+  const state = () => [tabs.filter((t) => t.getAttribute('aria-selected') === 'true').map((t) => t.textContent), [...panel.querySelectorAll<HTMLElement>('[role=tabpanel]')].filter((p) => !p.hidden).map((p) => p.id), tabs.filter((t) => t.tabIndex === 0).length];
+  const press = (key: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  expect(state()).toEqual([['Overview'], ['view-overview'], 1]);
+  tabs[0].focus();
+  press('ArrowRight');
+  expect(state()).toEqual([['Rules'], ['view-rules'], 1]);
+  expect(document.activeElement).toBe(tabs[1]);
+  press('End'); expect(state()[0]).toEqual(['Nearby']);
+  press('ArrowRight'); expect(state()[0]).toEqual(['Overview']);
+  press('ArrowLeft'); expect(state()[0]).toEqual(['Nearby']);
+  press('Home'); expect(state()[0]).toEqual(['Overview']);
+  tabs[2].click(); expect(state()).toEqual([['Weather'], ['view-weather'], 1]);
+  for (const [i, tab] of tabs.entries()) expect(panel.querySelector(`#${tab.getAttribute('aria-controls')}`)!.getAttribute('aria-labelledby')).toBe(tabs[i].id);
+});
+
+test('the Rules tab lists every rule unfolded, the office, and the way to the statewide rules', () => {
+  const rule = (name: string, status: 'open' | 'check' | 'no'): Restriction => ({ kind: 'acec', name, status, note: `Rule ${name}` });
+  const onAllRules = vi.fn();
+  const view = renderInfo({ ...base, status: 'no', restrictions: [rule('A', 'open'), rule('B', 'check'), rule('C', 'no')] }, [-118, 36], { onShowNearest: () => {}, onAllRules }).querySelector('#view-rules')!;
+  expect([...view.querySelectorAll<HTMLElement>('li')].filter((li) => !li.hidden)).toHaveLength(3);
+  expect(view.textContent).toContain('Rule C'); // also the one already under the answer
+  expect(view.querySelector(`a[href="${office.url}"]`)).toBeTruthy();
+  [...view.querySelectorAll('button')].at(-1)!.click();
+  expect(onAllRules).toHaveBeenCalledOnce();
 });
 
 test('miles: one decimal under ten, none above, and never zero', () => {
@@ -165,13 +199,13 @@ test('miles: one decimal under ten, none above, and never zero', () => {
 test('"rules not confirmed" is not passed off as the rule: the answer keeps a real one and adds the doubt on its own line', () => {
   const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
   expect(answer({ restrictions: [vague] })).toMatchObject({ rule: 'Stay up to 14 days in any 28, unless posted otherwise.', unconfirmed: true });
-  expect([...render({ restrictions: [vague] }).querySelectorAll('.answer .caution')].map((p) => p.textContent)).toEqual(['An area here has rules of its own that are not confirmed. Ask the field office before you rely on this.']);
-  expect(render({}).querySelector('.answer .caution')).toBeNull();
+  expect([...render({ restrictions: [vague] }).querySelectorAll('.lead .caution')].map((p) => p.textContent)).toEqual(['An area here has rules of its own that are not confirmed. Ask the field office before you rely on this.']);
+  expect(render({}).querySelector('.caution')).toBeNull();
 });
 
 test('the rule printed under the answer is not printed again in the list below', () => {
-  const panel = render({ status: 'check', restrictions: [acec, { kind: 'srma', name: 'Other', status: 'open', note: 'Another rule.' }] });
+  const panel = overview({ status: 'check', restrictions: [acec, { kind: 'srma', name: 'Other', status: 'open', note: 'Another rule.' }] });
   expect(panel.textContent!.split('Designated sites only.')).toHaveLength(2);
   expect(panel.textContent).toContain('Another rule.');
-  expect(panel.querySelector('section li')!.textContent).toBe('Test ACECCheck first Area of Critical Environmental ConcernBLM page for Test ACEC');
+  expect(panel.querySelector('section li')!.textContent).toBe('Test ACEC Check first Area of Critical Environmental Concern BLM page for Test ACEC');
 });
