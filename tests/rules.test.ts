@@ -52,6 +52,12 @@ test('Kanaka Valley allows no camping', () => {
   expect(drawnAt([-121.05, 38.74])).toEqual([]);
 });
 
+test('The East Mesa No Camping Zone allows no camping', () => {
+  // 69 FR 19221: "No person may camp on the public lands within the 'No Camping Zone' of the East Mesa Flat-tailed Horned Lizard Management Area", with its sections. It gives no end date.
+  expect(drawnAt([-114.985134, 32.728829])).toMatchObject([{ status: 'no', sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2004-04-12/pdf/04-8145.pdf' }]);
+  expect(drawnAt([-115.1, 32.85])).toEqual([]);
+});
+
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
 });

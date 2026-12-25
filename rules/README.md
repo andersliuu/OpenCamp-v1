@@ -37,6 +37,7 @@ The BLM entries were filled from BLM pages on 2026-12-10, the National Forest on
 **Drawn from rules in the Federal Register.** BLM publishes no polygon for these, so they are in `areas.geojson` (read 2026-12-25).
 
 - Kanaka Valley, 695 acres next to the Pine Hill Preserve (79 FR 65985, November 6, 2014): no camping. Drawn as the sections the notice names; all other BLM land in them is in the Pine Hill ACEC or along the South Fork American River.
+- East Mesa No Camping Zone, about 5,900 acres of BLM land near Interstate 8 (69 FR 19221, April 12, 2004): no camping. Drawn as the sections the notice names, cut at the Coachella Canal as USGS draws it.
 
 **10 largest SRMAs.**
 
