@@ -255,6 +255,16 @@
   {
     "match": {
       "source": "acec",
+      "name": "Cosumnes River"
+    },
+    "status": "no",
+    "note": "Day use only: BLM's page for the Cosumnes River Preserve says there is no camping at the preserve.",
+    "sourceUrl": "https://www.blm.gov/visit/cosumnes-river-preserve",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "acec",
       "name": "Ma-le'l Dunes"
     },
     "status": "no",

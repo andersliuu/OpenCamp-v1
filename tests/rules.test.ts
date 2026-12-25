@@ -17,6 +17,11 @@ test('Big Morongo Canyon is day use only, not open to camping', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'Big Morongo Canyon' })).toMatchObject({ status: 'no', note: expect.stringMatching(/day use/i), sourceUrl: 'https://www.blm.gov/visit/big-morongo-canyon-preserve' });
 });
 
+test('Cosumnes River Preserve is day use only, not open to camping', () => {
+  // BLM's page: "No camping at the Preserve. Day-Use area only." (read 2026-12-25).
+  expect(ruleFor('acec', { ACEC_NAME: 'Cosumnes River' })).toMatchObject({ status: 'no', note: expect.stringMatching(/no camping/i), sourceUrl: 'https://www.blm.gov/visit/cosumnes-river-preserve' });
+});
+
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
 });
