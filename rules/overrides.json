@@ -304,6 +304,16 @@
   },
   {
     "match": {
+      "source": "rma",
+      "name": "South Fork American River"
+    },
+    "status": "check",
+    "note": "Camp only at a designated site, with a BLM special recreation permit. No dispersed camping along the South Fork American River.",
+    "sourceUrl": "https://www.blm.gov/visit/south-fork-american-river",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
       "source": "acec",
       "name": "Ma-le'l Dunes"
     },
