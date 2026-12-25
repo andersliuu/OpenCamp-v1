@@ -295,6 +295,16 @@
   {
     "match": {
       "source": "acec",
+      "name": "Mill Creek"
+    },
+    "status": "no",
+    "note": "Day use only: BLM's rules for the King Range (Federal Register, May 24, 2006) do not allow camping in the Mill Creek area.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2006-05-24/pdf/E6-7404.pdf",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "acec",
       "name": "Ma-le'l Dunes"
     },
     "status": "no",

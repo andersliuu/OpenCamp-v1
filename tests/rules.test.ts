@@ -36,6 +36,11 @@ test('Ione Manzanita is closed to the public, not open to camping', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'Ione Manzanita' })).toMatchObject({ status: 'no', note: expect.stringMatching(/closed to the public/i), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2010-05-13/pdf/2010-11464.pdf' });
 });
 
+test('Mill Creek in the King Range is day use only, not open to camping', () => {
+  // 71 FR 29974, "Mill Creek ACEC Only": "The area is open to day-use only ... Camping is not permitted." In effect until final rules are published; none found by 2026-12-25.
+  expect(ruleFor('acec', { ACEC_NAME: 'Mill Creek' })).toMatchObject({ status: 'no', note: expect.stringMatching(/day use only/i), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2006-05-24/pdf/E6-7404.pdf' });
+});
+
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
 });
