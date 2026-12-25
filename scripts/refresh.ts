@@ -8,7 +8,8 @@ import { describe, isTiny, morePermissive } from '../pipeline/compare.ts';
 import type { IndexFile } from '../src/geo/landIndex.ts';
 import { unpack } from '../src/geo/packed.ts';
 
-const OUTPUTS = ['index.json', 'manifest.json', 'land.pmtiles', 'forest-roads.pmtiles', 'blm-routes.pmtiles', 'gazetteer.json', 'services.json', 'roads.pmtiles', 'topo.pmtiles'];
+// crags.json only once there is one: it came later than the rest.
+const OUTPUTS = ['index.json', 'manifest.json', 'land.pmtiles', 'forest-roads.pmtiles', 'blm-routes.pmtiles', 'gazetteer.json', 'services.json', 'roads.pmtiles', 'topo.pmtiles', 'crags.json'].filter((file) => existsSync(`public/data/${file}`));
 const KEPT = 'data/build/last-good';
 
 /** Runs each step; one that throws is noted and the rest carry on. Returns a line per step. */
@@ -34,6 +35,8 @@ if (import.meta.main) {
   const { lines, failed } = runSteps([
     // Each land source falls back by itself inside the download; data/raw/failed.json names the ones that did.
     ['Land, forests, parks, military, recreation sites and BLM routes', () => { node('pipeline/download.ts'); node('pipeline/process.ts'); }],
+    // After the land: each crag's distance to open land is measured on it. Without OpenBeta, the last download is measured again.
+    ['Climbing crags (OpenBeta)', () => node('pipeline/crags.ts')],
     ['Place names (GNIS)', () => node('pipeline/gnis.ts')],
     // The OpenStreetMap extract is fetched afresh; without it, water, services and main roads keep their copies.
     ['Water and services (OpenStreetMap)', () => { rmSync('data/raw/california.osm.pbf', { force: true }); node('pipeline/services.ts'); }],

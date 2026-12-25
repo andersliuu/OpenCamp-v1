@@ -57,6 +57,11 @@ export class LandIndex {
     return this.#at(p).status;
   }
 
+  /** How far the nearest open land is, in a straight line: 0 on it, null if there is none. For the many points of a whole layer, so without the rest of a report. */
+  milesToOpen(p: LngLat): number | null {
+    return this.#at(p).status === 'open' ? 0 : nearest(this.#open, p)?.miles ?? null;
+  }
+
   report(p: LngLat): PointReport {
     const { military, agency, district, restrictions, status } = this.#at(p);
     return {

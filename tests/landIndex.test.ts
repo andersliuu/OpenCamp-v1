@@ -25,6 +25,12 @@ describe('on BLM land', () => {
     expect(r.restrictions.map((x) => x.name).sort()).toEqual(['Test ACEC', 'Test Wilderness']);
   });
 
+  test('miles to open land, for a whole layer of points: none on it, and as the report says off it', () => {
+    expect(index.milesToOpen([-116.9831, 36.004])).toBe(0);
+    expect(index.milesToOpen([-116.9965, 36.01])).toBeCloseTo(index.report([-116.9965, 36.01]).nearestOpen!.miles, 6);
+    expect(new LandIndex({ ...JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8')), open: { type: 'FeatureCollection', features: [] } }).milesToOpen([-116.9965, 36.01])).toBeNull();
+  });
+
   test('in a wilderness: walk-in, with the nearest open land to the east', () => {
     const r = index.report([-116.9965, 36.01]);
     expect(r.status).toBe('walk-in');

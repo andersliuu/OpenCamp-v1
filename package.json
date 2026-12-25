@@ -18,6 +18,7 @@
     "data:roads": "node pipeline/roads.ts",
     "data:basemap": "node pipeline/basemap.ts",
     "data:normals": "node pipeline/normals.ts",
+    "data:crags": "node pipeline/crags.ts",
     "data:refresh": "node scripts/refresh.ts",
     "data:all": "npm run data:download && npm run data:process && npm run data:gnis",
     "publish:site": "sh scripts/publish.sh"

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { tilesOver } from '../pipeline/basemap.ts';
 import { toNormals } from '../pipeline/normals.ts';
 import { runSteps } from '../scripts/refresh.ts';
-import { FILES, snapshots, toDrop } from '../scripts/snapshot.ts';
+import { FILES, inArchive, OPTIONAL, snapshots, toDrop } from '../scripts/snapshot.ts';
 import { deadPages, ending } from '../scripts/watch-rules.ts';
 import { typical } from '../src/normals.ts';
 
@@ -29,6 +29,15 @@ test('a snapshot can never carry saved places', () => {
   expect(FILES.filter((f) => /spot|place/i.test(f))).toEqual([]);
   expect(FILES).toContain('public/data/index.json');
   expect(FILES).toContain('data/raw/blm.geojson');
+});
+
+test('a snapshot from before the crags existed still restores, and one is still saved when OpenBeta never answered', () => {
+  // tar stops at a name the archive lacks, and both publishing and the monthly refresh start from a snapshot.
+  const listing = 'public/data/index.json\npublic/data/manifest.json\ndata/raw/blm.geojson\nsomething/else.txt\n';
+  expect(inArchive([...FILES, ...OPTIONAL], listing)).toEqual(['public/data/index.json', 'public/data/manifest.json', 'data/raw/blm.geojson']);
+  expect(OPTIONAL).toEqual(['public/data/crags.json', 'data/raw/crags.json']);
+  expect(FILES.filter((f) => /crags/.test(f))).toEqual([]); // never required
+  expect(OPTIONAL.filter((f) => /spot|place/i.test(f))).toEqual([]);
 });
 
 test('rules to recheck: ended, or ending within 45 days, soonest first', () => {

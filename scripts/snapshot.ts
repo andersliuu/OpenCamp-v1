@@ -14,6 +14,13 @@ export const FILES = [
   ...['index.json', 'manifest.json', 'land.pmtiles', 'forest-roads.pmtiles', 'blm-routes.pmtiles', 'gazetteer.json', 'services.json', 'roads.pmtiles', 'topo.pmtiles', 'normals.json'].map((f) => `public/data/${f}`),
   ...SOURCES.map(({ key }) => `data/raw/${key}.geojson`), 'data/raw/manifest.json',
 ];
+/** Saved when they are there, and never needed: the climbing crags came later than the first snapshots, and their download may not have worked yet. */
+export const OPTIONAL = ['public/data/crags.json', 'data/raw/crags.json'];
+/** The files a snapshot really holds, out of those one may hold: tar stops at a name it cannot find. listing is what `tar -tzf` prints. */
+export function inArchive(files: string[], listing: string): string[] {
+  const held = new Set(listing.split('\n').map((line) => line.trim().replace(/^\.\//, '')));
+  return files.filter((file) => held.has(file));
+}
 const gh = (...args: string[]) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
 /** The data-YYYY-MM-DD tags among the repository's tags, newest first. */
@@ -30,7 +37,7 @@ if (import.meta.main) {
     const { builtAt } = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
     const tag = `data-${new Date().toISOString().slice(0, 10)}`, file = `data/build/${tag}.tar.gz`;
     mkdirSync('data/build', { recursive: true });
-    execFileSync('tar', ['-czf', file, ...FILES]);
+    execFileSync('tar', ['-czf', file, ...FILES, ...OPTIONAL.filter((f) => existsSync(f))]);
     const notes = `The data behind the map as of this day, with each source's last good download. Land data from ${builtAt.slice(0, 10)}. Put it back with \`npm run publish:site -- --snapshot ${tag.slice(5)}\`.`;
     if (tags().includes(tag)) gh('release', 'upload', tag, file, '--clobber');
     else gh('release', 'create', tag, file, '--title', `Data snapshot ${tag.slice(5)}`, '--notes', notes, '--latest=false');
@@ -41,8 +48,9 @@ if (import.meta.main) {
     if (!tag) throw new Error('There is no snapshot to restore yet.');
     mkdirSync(join(folder, 'data/build'), { recursive: true });
     gh('release', 'download', tag, '--pattern', `${tag}.tar.gz`, '--dir', join(folder, 'data/build'), '--clobber');
-    // Only the files a snapshot is made of are taken out, whatever the archive holds.
-    execFileSync('tar', ['-xzf', join(folder, 'data/build', `${tag}.tar.gz`), '-C', folder, ...FILES]);
+    // Only the files a snapshot is made of are taken out, whatever the archive holds. What an older snapshot lacks stays as the commit has it.
+    const archive = join(folder, 'data/build', `${tag}.tar.gz`);
+    execFileSync('tar', ['-xzf', archive, '-C', folder, ...inArchive([...FILES, ...OPTIONAL], execFileSync('tar', ['-tzf', archive], { encoding: 'utf8', maxBuffer: 1 << 26 }))]);
     console.log(`Restored ${tag} into ${folder}`);
   } else throw new Error('Usage: node scripts/snapshot.ts list | save | restore <date|latest> [folder]');
 }
