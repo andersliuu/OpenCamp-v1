@@ -275,6 +275,16 @@
   {
     "match": {
       "source": "acec",
+      "name": "Pine Hill"
+    },
+    "status": "no",
+    "note": "No camping: BLM's rules for the Pine Hill Preserve (Federal Register, May 13, 2010) do not allow it.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2010-05-13/pdf/2010-11464.pdf",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "acec",
       "name": "Ma-le'l Dunes"
     },
     "status": "no",

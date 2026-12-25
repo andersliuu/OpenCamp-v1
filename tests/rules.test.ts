@@ -26,6 +26,11 @@ test("Dos Palmas Preserve is day use only, not open to camping", () => {
   expect(ruleFor("acec", { ACEC_NAME: "Dos Palmas" })).toMatchObject({ status: "no", note: expect.stringMatching(/day use/i), sourceUrl: "https://www.blm.gov/visit/dos-palmas-preserve" });
 });
 
+test('Pine Hill Preserve allows no camping', () => {
+  // Supplementary rules for the Mother Lode Field Office, 75 FR 26981: "The following rules apply to the Pine Hill Preserve ACEC: Camping is not allowed." In effect until final rules are published; none found by 2026-12-25.
+  expect(ruleFor('acec', { ACEC_NAME: 'Pine Hill' })).toMatchObject({ status: 'no', note: expect.stringMatching(/no camping/i), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2010-05-13/pdf/2010-11464.pdf' });
+});
+
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
 });
