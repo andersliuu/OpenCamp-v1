@@ -2,7 +2,7 @@
 import { expect, test, vi } from 'vitest';
 import type { Agency, PointReport, Restriction } from '../src/types.ts';
 import type { Crag } from '../src/geo/crags.ts';
-import { answerFor, cragLines, flagFor, formatMiles, joined, renderInfo } from '../src/ui/infoPanel.ts';
+import { answerFor, cragLines, flagFor, formatMiles, joined, renderInfo, spoken } from '../src/ui/infoPanel.ts';
 
 const office = { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' };
 const base: PointReport = { agency: 'BLM', status: 'open', military: null, park: null, forest: null, fieldOffice: office, restrictions: [], campground: null, nearestBlm: null, nearestOpen: null };
@@ -299,4 +299,12 @@ test('land this map knows nothing about is never called "not public": a state pa
   expect(answer(other).title).not.toMatch(/not public/i);
   expect(answer(other).rule).toBe('It may be state, local or other public land, tribal land or private land. This map cannot say whether you may camp here.');
   expect(flagFor({ ...base, ...other })).toBe('Not covered');
+});
+
+test('what a screen reader hears carries the same doubts as the panel shows, not just "Open to camping"', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
+  expect(spoken(answer({}))).toBe('Open to camping. BLM land, Test Field Office. Stay up to 14 days in any 28, unless posted otherwise.');
+  expect(spoken(answer({ restrictions: [vague] }))).toBe('Open to camping. BLM land, Soda Mountains. Stay up to 14 days in any 28, unless posted otherwise. An area here has rules of its own that are not confirmed. Ask the field office before you rely on this.');
+  expect(spoken(answer({ agency: 'USFS', forest: { ...forest, unmapped: true } }))).toMatch(/^Open to camping\. .*Some closures here are not on this map\. Check before you go\.$/);
+  expect(spoken(answer({ agency: null, status: null, fieldOffice: null }))).toBe('Outside California. This map only covers California.');
 });

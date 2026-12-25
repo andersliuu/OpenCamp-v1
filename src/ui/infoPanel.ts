@@ -42,18 +42,25 @@ const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVER
  * The answer, for the top of the panel and the hover card: the swatch of what is under the pin, the answer in a few words,
  * whose land it is, and the strictest rule that applies there.
  */
-export function answerFor({ agency, status, military, park, fieldOffice, forest, restrictions }: PointReport): { swatch: string; title: string; where: string; rule: string; unconfirmed?: boolean } {
+export interface Answer { swatch: string; title: string; where: string; rule: string; unconfirmed?: boolean; cautions?: string[] } // cautions: what the map does not know here, each a full sentence
+
+export function answerFor({ agency, status, military, park, fieldOffice, forest, restrictions }: PointReport): Answer {
   if (agency && status) {
     const ranked = strictestFirst(restrictions);
     // Rules for a whole forest, district or office say nothing about where this is.
     const area = ranked.find((r) => r.kind !== 'override')?.name;
     const owner = forest ? FORESTS[forest.forest].name : 'BLM land';
+    const unconfirmed = ranked.some((r) => UNCONFIRMED.test(r.note ?? ''));
     return {
       swatch: `land ${agency.toLowerCase()} ${status}`, title: STATUS[status].answer,
       where: [owner, area ?? (forest ? forest.district : fieldOffice?.name)].filter(Boolean).join(', '),
       // "Rules not confirmed" is no rule. The line is a real one, and the doubt gets a line of its own.
       rule: ranked.find((r) => r.note && !UNCONFIRMED.test(r.note))?.note ?? (status === 'open' ? USUAL[agency] : STATUS[status].meaning),
-      unconfirmed: ranked.some((r) => UNCONFIRMED.test(r.note ?? '')),
+      unconfirmed,
+      cautions: [
+        ...(forest?.unmapped ? [UNMAPPED] : []),
+        ...(unconfirmed ? [`An area here has rules of its own that are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you rely on this.`] : []),
+      ],
     };
   }
   if (military) return { swatch: 'land military', title: MILITARY.answer, where: military.name ?? 'Military land', rule: MILITARY.meaning };
@@ -64,6 +71,9 @@ export function answerFor({ agency, status, military, park, fieldOffice, forest,
     ? { swatch: 'land none', title: 'Not covered by this map', where: 'Not BLM or National Forest land', rule: 'It may be state, local or other public land, tribal land or private land. This map cannot say whether you may camp here.' }
     : { swatch: 'land none', title: 'Outside California', where: 'This map only covers California', rule: '' };
 }
+
+/** The answer as one line for a screen reader: with its doubts, so that nobody hears "Open to camping" without the warning that is printed under it. */
+export const spoken = ({ title, where, rule, cautions = [] }: Answer): string => [`${title}.`, `${where}.`, rule, ...cautions].filter(Boolean).join(' ');
 
 /** The same in a word or two, for the flag on the pin. */
 export function flagFor({ agency, status, military, park, fieldOffice }: PointReport): string {
@@ -86,7 +96,7 @@ export interface Live { glance: HTMLElement; full: HTMLElement }
  */
 export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions, spot?: Spot, nearby: Nearby[] = [], live?: Live, crags?: Crag[]): HTMLElement {
   const { agency, status, fieldOffice, forest, campground, nearestBlm, nearestOpen } = report;
-  const { swatch, title, where, rule, unconfirmed } = answerFor(report);
+  const { swatch, title, where, rule, cautions = [] } = answerFor(report);
   const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
   const block = (heading: string, ...children: (Node | string)[]) => el('section', {}, el('h3', { textContent: heading }), ...children);
 
@@ -130,10 +140,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
     className: status && status !== 'no' ? 'button primary' : 'button' }, icon('directions'), 'Directions');
 
   const officeLine = () => (office ? [block(forest ? 'Forest office' : 'Field office', el('p', {}, link(office.url, office.name), forest?.district ? `, ${forest.district}` : ''))] : []);
-  const doubts = () => [
-    ...(forest?.unmapped ? [el('p', { className: 'rule caution' }, icon('alert'), el('span', { textContent: UNMAPPED }))] : []),
-    ...(unconfirmed ? [el('p', { className: 'rule caution' }, icon('alert'), el('span', { textContent: `An area here has rules of its own that are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you rely on this.` }))] : []),
-  ];
+  const doubts = () => cautions.map((text) => el('p', { className: 'rule caution' }, icon('alert'), el('span', { textContent: text })));
   const nearbyRows = around(true);
 
   return el('div', { className: 'info' },

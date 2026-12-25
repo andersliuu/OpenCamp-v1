@@ -139,3 +139,9 @@ test('warns where closures are missing from the map, and names an area rule that
   expect(text({ restrictions: [rule('Office'), rule('Eastern Test County')] })).toContain('Eastern Test County');
   expect(text({ restrictions: [rule('Office')] })).toBe('Open to campingBLM land, OfficeClick for details'); // an office-wide rule is no news, so only whose land it is
 });
+
+test('warns where an area has rules nobody has confirmed, as the panel does', () => {
+  const vague = { kind: 'acec' as const, name: 'Soda Mountains', status: 'open' as const, note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
+  expect(text({ restrictions: [vague] })).toContain('rules of its own that are not confirmed');
+  expect(text({})).not.toContain('not confirmed');
+});

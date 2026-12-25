@@ -23,7 +23,7 @@ import { createChips } from './ui/chips.ts';
 import { el } from './ui/el.ts';
 import { createGlance } from './ui/glance.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
-import { answerFor, flagFor, placeLines, renderInfo } from './ui/infoPanel.ts';
+import { answerFor, flagFor, placeLines, renderInfo, spoken } from './ui/infoPanel.ts';
 import { createLayersMenu, showClimbing } from './ui/layersMenu.ts';
 import { createLegend } from './ui/legend.ts';
 import { createLiveInfo, formatHeight } from './ui/liveInfo.ts';
@@ -117,7 +117,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     });
     // One from Google Maps is in the list already, and only leaves it there; outside California there is no list to be in.
     const save = (spot && !spot.own) || !(report.agency || report.fieldOffice) ? undefined : { saved: isSaved(lngLat), toggle: () => { const saved = toggleSaved(lngLat, said.where); showAllSpots(); if (saved) pressChip('spots', true); return saved; } };
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services }, spot, near(lngLat), { glance: glance.node, full }, here), `${here.length ? `${placeLines(here).name}. ` : ''}${said.title}. ${said.where}. ${said.rule}`);
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services }, spot, near(lngLat), { glance: glance.node, full }, here), `${here.length ? `${placeLines(here).name}. ` : ''}${spoken(said)}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }

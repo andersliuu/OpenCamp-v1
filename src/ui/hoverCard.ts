@@ -1,4 +1,4 @@
-import { AGENCY, UNMAPPED } from '../style.ts';
+import { AGENCY } from '../style.ts';
 import { FORESTS } from '../forests.ts';
 import type { Crag } from '../geo/crags.ts';
 import type { Nearby, PointReport, Spot } from '../types.ts';
@@ -13,7 +13,7 @@ const SEVERITY = ['open', 'walk-in', 'check', 'no'];
 /** What the card says. Everything comes from the report, so hovering never goes online. */
 export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = [], crags?: Crag[]): HTMLElement {
   const climbing = crags?.length ? placeLines(crags) : null;
-  const { swatch, title, where } = answerFor(report);
+  const { swatch, title, where, cautions = [] } = answerFor(report);
   const { nearestOpen, forest, restrictions } = report;
   // Rules for a whole forest, ranger district or field office apply everywhere around, so they are no news here.
   const everywhere = [forest && FORESTS[forest.forest]?.name, forest?.district, report.fieldOffice?.name];
@@ -28,7 +28,7 @@ export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] =
     ...(spot ? [el('div', { className: 'spot' }, el('b', { textContent: spot.name }), el('span', { textContent: spot.lists.join(', ') }))] : []),
     ...(climbing ? [el('div', { className: 'spot' }, el('b', { textContent: climbing.name }), el('span', { textContent: climbing.summary }))] : []),
     el('div', { className: 'answer' }, el('span', { className: `${swatch} swatch` }), el('div', {}, el('strong', { textContent: title }), el('span', { textContent: notable && !where.includes(notable.name) ? notable.name : where }))),
-    ...(forest?.unmapped ? [el('p', { className: 'caution', textContent: UNMAPPED })] : []),
+    ...cautions.map((text) => el('p', { className: 'caution', textContent: text })),
     ...(facts.length ? [el('ul', {}, ...facts)] : []),
     el('p', { className: 'hint', textContent: matchMedia('(hover: hover)').matches ? 'Click for details' : 'Tap for details' }),
   );
