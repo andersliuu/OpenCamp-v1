@@ -31,6 +31,11 @@ test('Pine Hill Preserve allows no camping', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'Pine Hill' })).toMatchObject({ status: 'no', note: expect.stringMatching(/no camping/i), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2010-05-13/pdf/2010-11464.pdf' });
 });
 
+test('Ione Manzanita is closed to the public, not open to camping', () => {
+  // 75 FR 26981: "The Ione Manzanita ACEC is closed to all public entry, unless written permission from the BLM has been obtained".
+  expect(ruleFor('acec', { ACEC_NAME: 'Ione Manzanita' })).toMatchObject({ status: 'no', note: expect.stringMatching(/closed to the public/i), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2010-05-13/pdf/2010-11464.pdf' });
+});
+
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
 });
