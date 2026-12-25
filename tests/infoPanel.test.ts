@@ -230,10 +230,34 @@ test('miles: one decimal under ten, none above, and never zero', () => {
   expect([0.02, 0.6, 3.24, 9.96, 12.4].map(formatMiles)).toEqual(['less than 0.1', '0.6', '3.2', '10', '12']);
 });
 
-test('"rules not confirmed" is not passed off as the rule: the answer keeps a real one and adds the doubt on its own line', () => {
+test('land whose rules nobody has checked is never "Open to camping": not in the headline, on the pin, or by way of the statewide rule', () => {
   const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
-  expect(answer({ restrictions: [vague] })).toMatchObject({ rule: 'Stay up to 14 days in any 28, unless posted otherwise.', unconfirmed: true });
-  expect([...render({ restrictions: [vague] }).querySelectorAll('.lead .caution')].map((p) => p.textContent)).toEqual(['An area here has rules of its own that are not confirmed. Ask the field office before you rely on this.']);
+  const unchecked = { restrictions: [vague] }, undrawn = { agency: 'USFS' as const, forest: { ...forest, unmapped: true } };
+  expect(answer(unchecked)).toMatchObject({ title: 'Rules not checked', rule: '', swatch: 'land blm open', where: 'BLM land, Soda Mountains' });
+  expect(flagFor({ ...base, ...unchecked })).toBe('Not checked');
+  expect(answer(undrawn).title).toBe('Closures not mapped');
+  expect(flagFor({ ...base, ...undrawn })).toBe('Closures not mapped');
+  // Both at once: that nobody knows the rules weighs more, and both doubts are told.
+  expect(answer({ ...undrawn, ...unchecked })).toMatchObject({ title: 'Rules not checked', cautions: [expect.stringContaining('Some closures here'), expect.stringContaining('Ask the ranger station')] });
+  // A stricter answer is an answer: it stays, with the doubt under it.
+  const strict = { status: 'check' as const, restrictions: [vague, acec] };
+  expect(answer(strict)).toMatchObject({ title: 'Check first', rule: 'Designated sites only.', unconfirmed: true });
+  expect(flagFor({ ...base, ...strict })).toBe('Check first');
+  // And where nothing is in doubt, nothing changes.
+  expect([answer({}).title, flagFor(base), answer({ agency: 'USFS', forest }).title]).toEqual(['Open to camping', 'Open', 'Open to camping']);
+});
+
+test('on unchecked land the doubt comes before any rule that does hold there', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
+  const stay: Restriction = { kind: 'override', name: 'Test Field Office', status: 'open', note: 'Limited to 14 days per year in this field office.' };
+  const lines = [...render({ restrictions: [vague, stay] }).querySelectorAll('.lead .rule')].map((p) => p.textContent);
+  expect(lines).toEqual(['The camping rules for this area are not confirmed. Ask the field office before you camp.', stay.note]);
+});
+
+test('"rules not confirmed" is not passed off as the rule: the doubt has its own line', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
+  expect(answer({ restrictions: [vague] })).toMatchObject({ rule: '', unconfirmed: true });
+  expect([...render({ restrictions: [vague] }).querySelectorAll('.lead .caution')].map((p) => p.textContent)).toEqual(['The camping rules for this area are not confirmed. Ask the field office before you camp.']);
   expect(render({}).querySelector('.caution')).toBeNull();
 });
 
@@ -304,7 +328,7 @@ test('land this map knows nothing about is never called "not public": a state pa
 test('what a screen reader hears carries the same doubts as the panel shows, not just "Open to camping"', () => {
   const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
   expect(spoken(answer({}))).toBe('Open to camping. BLM land, Test Field Office. Stay up to 14 days in any 28, unless posted otherwise.');
-  expect(spoken(answer({ restrictions: [vague] }))).toBe('Open to camping. BLM land, Soda Mountains. Stay up to 14 days in any 28, unless posted otherwise. An area here has rules of its own that are not confirmed. Ask the field office before you rely on this.');
-  expect(spoken(answer({ agency: 'USFS', forest: { ...forest, unmapped: true } }))).toMatch(/^Open to camping\. .*Some closures here are not on this map\. Check before you go\.$/);
+  expect(spoken(answer({ restrictions: [vague] }))).toBe('Rules not checked. BLM land, Soda Mountains. The camping rules for this area are not confirmed. Ask the field office before you camp.');
+  expect(spoken(answer({ agency: 'USFS', forest: { ...forest, unmapped: true } }))).toMatch(/^Closures not mapped\. .*Some closures here are not on this map\. Check before you go\.$/);
   expect(spoken(answer({ agency: null, status: null, fieldOffice: null }))).toBe('Outside California. This map only covers California.');
 });

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.7.1 (2026-12-25)
+
+**No more "Open to camping" where nobody knows**
+- Land inside an area whose camping rules are not confirmed now answers **Rules not checked**, and says to ask the field office. The usual 14-day rule is no longer shown there: it read as permission.
+- National Forest districts with closures that cannot be drawn answer **Closures not mapped**.
+- That is about 8.6 million of the 24 million acres that said "Open to camping". The colours on the map are the same: a dotted edge or amber dashes mark these places.
+
+**From the audit of 24 December**
+- Camping is banned, or needs a permit or a set site, in twelve more areas, from Big Morongo Canyon to Tumco. The rules come from BLM's pages and the Federal Register.
+- State parks, city land and other places this map does not cover are no longer called "not public land".
+- On a phone, the panel is solid and hides the buttons under it from the keyboard. On short screens, the first view shows the land colours.
+- The monthly refresh works again: it deleted the copy it compares the new data with.
+
 ## 1.7.0 (2026-12-24)
 
 **Climbing crags, and Camp and climb**

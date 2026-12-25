@@ -44,7 +44,15 @@ const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVER
  */
 export interface Answer { swatch: string; title: string; where: string; rule: string; unconfirmed?: boolean; cautions?: string[] } // cautions: what the map does not know here, each a full sentence
 
-export function answerFor({ agency, status, military, park, fieldOffice, forest, restrictions }: PointReport): Answer {
+/** Open as far as this map knows, which is not enough to say so: the rules here are not confirmed, or some closures are not drawn. */
+function unsure({ status, restrictions, forest }: PointReport): { title: string; flag: string } | null {
+  if (status !== 'open') return null;
+  if (restrictions.some((r) => UNCONFIRMED.test(r.note ?? ''))) return { title: 'Rules not checked', flag: 'Not checked' };
+  return forest?.unmapped ? { title: 'Closures not mapped', flag: 'Closures not mapped' } : null;
+}
+
+export function answerFor(report: PointReport): Answer {
+  const { agency, status, military, park, fieldOffice, forest, restrictions } = report;
   if (agency && status) {
     const ranked = strictestFirst(restrictions);
     // Rules for a whole forest, district or office say nothing about where this is.
@@ -52,14 +60,15 @@ export function answerFor({ agency, status, military, park, fieldOffice, forest,
     const owner = forest ? FORESTS[forest.forest].name : 'BLM land';
     const unconfirmed = ranked.some((r) => UNCONFIRMED.test(r.note ?? ''));
     return {
-      swatch: `land ${agency.toLowerCase()} ${status}`, title: STATUS[status].answer,
+      swatch: `land ${agency.toLowerCase()} ${status}`, title: unsure(report)?.title ?? STATUS[status].answer,
       where: [owner, area ?? (forest ? forest.district : fieldOffice?.name)].filter(Boolean).join(', '),
       // "Rules not confirmed" is no rule. The line is a real one, and the doubt gets a line of its own.
-      rule: ranked.find((r) => r.note && !UNCONFIRMED.test(r.note))?.note ?? (status === 'open' ? USUAL[agency] : STATUS[status].meaning),
+      // Where they are not confirmed, the statewide rule is not offered in their place: it would read as permission.
+      rule: ranked.find((r) => r.note && !UNCONFIRMED.test(r.note))?.note ?? (status !== 'open' ? STATUS[status].meaning : unconfirmed ? '' : USUAL[agency]),
       unconfirmed,
       cautions: [
         ...(forest?.unmapped ? [UNMAPPED] : []),
-        ...(unconfirmed ? [`An area here has rules of its own that are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you rely on this.`] : []),
+        ...(unconfirmed ? [`The camping rules for this area are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you camp.`] : []),
       ],
     };
   }
@@ -76,8 +85,9 @@ export function answerFor({ agency, status, military, park, fieldOffice, forest,
 export const spoken = ({ title, where, rule, cautions = [] }: Answer): string => [`${title}.`, `${where}.`, rule, ...cautions].filter(Boolean).join(' ');
 
 /** The same in a word or two, for the flag on the pin. */
-export function flagFor({ agency, status, military, park, fieldOffice }: PointReport): string {
-  if (agency && status) return STATUS[status].label;
+export function flagFor(report: PointReport): string {
+  const { agency, status, military, park, fieldOffice } = report;
+  if (agency && status) return unsure(report)?.flag ?? STATUS[status].label;
   return military ? MILITARY.label : park ? PARK.label : fieldOffice ? 'Not covered' : 'Outside California';
 }
 
@@ -159,8 +169,10 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       ['overview', 'Overview', [
         // What decides the answer. On a phone it stays when the sheet is folded down.
         el('div', { className: 'lead' },
+          // Where the doubt is the answer, it comes first.
+          ...(unsure(report) ? doubts() : []),
           ...(rule ? [el('p', { className: 'rule' }, icon('rules'), el('span', { textContent: rule }))] : []),
-          ...doubts(),
+          ...(unsure(report) ? [] : doubts()),
           ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : [])),
         ...(agency ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
         ...(live ? [live.glance] : []),
