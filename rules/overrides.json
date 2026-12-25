@@ -265,6 +265,16 @@
   {
     "match": {
       "source": "acec",
+      "name": "Dos Palmas"
+    },
+    "status": "no",
+    "note": "Day use only: BLM lists the stay limit of Dos Palmas Preserve as day use. No camping.",
+    "sourceUrl": "https://www.blm.gov/visit/dos-palmas-preserve",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "acec",
       "name": "Ma-le'l Dunes"
     },
     "status": "no",
