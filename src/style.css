@@ -394,7 +394,8 @@ dialog > .primary { margin-top: 16px; }
   #legend .short { display: block; }
   #notices, body:has(#panel:not([hidden])) #notices { left: 12px; bottom: calc(var(--foot) + 56px); max-width: calc(100% - 72px); }
   /* The sheet */
-  #panel { position: fixed; inset: auto 0 0; z-index: 4; height: var(--sheet, 50dvh); padding-bottom: env(safe-area-inset-bottom); background: var(--float); border-radius: 20px 20px 0 0; box-shadow: var(--shadow); }
+  /* Solid: the sheet lies over the notices, the map key and the map's buttons, whose text would show through its own. */
+  #panel { position: fixed; inset: auto 0 0; z-index: 4; height: var(--sheet, 50dvh); padding-bottom: env(safe-area-inset-bottom); background: var(--solid); border-radius: 20px 20px 0 0; box-shadow: var(--shadow); }
   #panel.collapsed { height: auto; }
   /* Folded down, it is the answer, what to do about it, and the rule behind it. */
   .collapsed .info > :not(.answer):not(#view-overview), .collapsed #view-overview > :not(.lead) { display: none; }
