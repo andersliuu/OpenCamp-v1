@@ -60,14 +60,15 @@ export function answerFor({ agency, status, military, park, fieldOffice, forest,
   if (park) return { swatch: 'land park', title: PARK.answer, where: park.name ?? PARK.band, rule: PARK.meaning };
   // The offices cover all of California.
   return fieldOffice
-    ? { swatch: 'land none', title: 'Not public land', where: 'Not BLM or National Forest land', rule: 'It may be private, state, tribal or city land. This map cannot say whether you may camp here.' }
+    // Not "not public land": state parks, wildlife areas and city land are public, and the map draws them as other public land.
+    ? { swatch: 'land none', title: 'Not covered by this map', where: 'Not BLM or National Forest land', rule: 'It may be state, local or other public land, tribal land or private land. This map cannot say whether you may camp here.' }
     : { swatch: 'land none', title: 'Outside California', where: 'This map only covers California', rule: '' };
 }
 
 /** The same in a word or two, for the flag on the pin. */
 export function flagFor({ agency, status, military, park, fieldOffice }: PointReport): string {
   if (agency && status) return STATUS[status].label;
-  return military ? MILITARY.label : park ? PARK.label : fieldOffice ? 'Not public' : 'Outside California';
+  return military ? MILITARY.label : park ? PARK.label : fieldOffice ? 'Not covered' : 'Outside California';
 }
 
 const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), STATUS[status].label);

@@ -2,7 +2,7 @@
 import { expect, test, vi } from 'vitest';
 import type { Agency, PointReport, Restriction } from '../src/types.ts';
 import type { Crag } from '../src/geo/crags.ts';
-import { answerFor, cragLines, formatMiles, joined, renderInfo } from '../src/ui/infoPanel.ts';
+import { answerFor, cragLines, flagFor, formatMiles, joined, renderInfo } from '../src/ui/infoPanel.ts';
 
 const office = { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' };
 const base: PointReport = { agency: 'BLM', status: 'open', military: null, park: null, forest: null, fieldOffice: office, restrictions: [], campground: null, nearestBlm: null, nearestOpen: null };
@@ -21,7 +21,7 @@ test.each<[Partial<PointReport>, string, string, string]>([
   [{ agency: 'USFS', status: 'no', forest }, 'No camping', 'Inyo National Forest, Mt. Whitney Ranger District', 'land usfs no'],
   [{ agency: null, status: null, military: { name: 'Fort Test' } }, 'Closed: military land', 'Fort Test', 'land military'],
   [{ agency: null, status: null, park: { name: 'Test Park' } }, 'Park rules apply', 'Test Park', 'land park'],
-  [{ agency: null, status: null }, 'Not public land', 'Not BLM or National Forest land', 'land none'],
+  [{ agency: null, status: null }, 'Not covered by this map', 'Not BLM or National Forest land', 'land none'],
   [{ agency: null, status: null, fieldOffice: null }, 'Outside California', 'This map only covers California', 'land none'],
 ])('%j answers "%s", on "%s", with the swatch of what is under the pin', (report, title, where, swatch) => {
   expect(answer(report)).toMatchObject({ title, where, swatch });
@@ -292,4 +292,11 @@ test('several crags on one point: the panel names the place and lists every one 
   expect(section.textContent).toContain('Being on this map does not mean climbing is allowed.');
   // Six or fewer: all at once, and nothing to unfold.
   expect(renderInfo(base, [-117.9, 34.3], { onShowNearest() {} }, undefined, [], undefined, crags.slice(0, 2)).querySelector('section.crag button')).toBeNull();
+});
+
+test('land this map knows nothing about is never called "not public": a state park, a wildlife area or city land may well be', () => {
+  const other = { agency: null, status: null };
+  expect(answer(other).title).not.toMatch(/not public/i);
+  expect(answer(other).rule).toBe('It may be state, local or other public land, tribal land or private land. This map cannot say whether you may camp here.');
+  expect(flagFor({ ...base, ...other })).toBe('Not covered');
 });
