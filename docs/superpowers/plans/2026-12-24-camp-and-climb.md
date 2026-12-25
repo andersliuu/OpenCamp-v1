@@ -14,7 +14,7 @@
 
 - Legal camping means open BLM or National Forest land only (`status === 'open'`).
 - Marks: solid within 2 miles of open land (or on it), outlined within 15, small and grey beyond.
-- Zoomed out, only crags with more than 15 routes; from zoom 12, all.
+- Zoomed out, only crags with more than 15 routes; from zoom 10, all (12 when this plan was written; changed once the real count was in).
 - More than 30,000 crags: keep only those with more than 15 routes, and say so in the Layers menu.
 - Fewer than 1,000 crags is a broken download: publish nothing.
 - Use only names, coordinates, route counts and grades. No photos, descriptions or route lists.
@@ -106,7 +106,7 @@ export function inArchive(files: string[], listing: string): string[]; // the fi
 
 ```ts
 // src/style.ts
-export const CRAG_LAYERS: LayerSpecification[]; // ids 'crags-small' (routes <= 15, minzoom 12) then 'crags-big' (minzoom 8); images 'crag-camp' | 'crag-near' | 'crag-far'
+export const CRAG_LAYERS: LayerSpecification[]; // ids 'crags-small' (routes <= 15, minzoom 10) then 'crags-big' (minzoom 7); images 'crag-camp' | 'crag-near' | 'crag-far'
 export const cragMarkUrl: (camp: Camp) => string;
 // src/map.ts
 export function showCrags(file: CragsFile): void;        // properties: i, routes, camp, name

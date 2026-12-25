@@ -100,7 +100,7 @@ test('Camp and climb shows crags from the farthest zoom, without those far from 
   setCampAndClimb(true); // before the layers are in: nothing to do, and no error
   await showLand();
   const usual = Object.fromEntries((CRAG_LAYERS as unknown as { id: string; minzoom: number; filter: unknown }[]).map((l) => [l.id, l]));
-  expect([usual['crags-small'].minzoom, usual['crags-big'].minzoom]).toEqual([12, 8]);
+  expect([usual['crags-small'].minzoom, usual['crags-big'].minzoom]).toEqual([10, 7]);
   expect(usual['crags-big'].filter).toEqual(['>', ['get', 'routes'], 15]);
   setCampAndClimb(true);
   for (const id of ['crags-small', 'crags-big']) {

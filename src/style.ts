@@ -79,12 +79,16 @@ export const signLabel = (sign: Sign) => SIGN[sign].label;
 const signSvg = (sign: Sign, scale: number) => svg(20, 20, `<rect x="1" y="1" width="18" height="18" rx="4" fill="${SIGN[sign].colour}" stroke="${sign === 'spring' ? '#1667b7' : '#fff'}" stroke-width="1.5"/>${SIGN[sign].mark}`, scale);
 export const signUrl = (sign: Sign) => signSvg(sign, 1);
 
-/** Climbing crags: a small rock, in the ink of the signs so that it reads on both maps. Solid where open land is close enough to camp at the crag, an outline where it is a drive away, small and grey where it is neither. */
+/**
+ * Climbing crags: a small rock. White with a tent in it where open land is close enough to camp at the crag, only an outline where it is a drive away,
+ * small and grey where it is neither. White and ink together, like the signs, so each reads the same on the light map and the dark one.
+ */
 const ROCK = 'M4.4 14.6 3.4 9.4 7 4.4 13.2 3.4 16.8 8 15.6 14.6 10 16.8Z';
+const rock = (width: number, colour: string, fill = 'none') => `<path d="${ROCK}" fill="${fill}" stroke="${colour}" stroke-width="${width}" stroke-linejoin="round"/>`;
 export const CRAG: Record<Camp, { label: string; svg: string }> = {
-  camp: { label: 'Open land within 2 mi', svg: `<path d="${ROCK}" fill="${INK}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>` },
-  near: { label: 'Within 15 mi', svg: `<path d="${ROCK}" fill="#fff" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/><path d="${ROCK}" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>` },
-  far: { label: 'Farther', svg: `<path d="${ROCK}" transform="translate(3.5 3.5) scale(.65)" fill="#7b827e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>` },
+  camp: { label: 'Open land within 2 mi', svg: `${rock(3.6, '#fff', '#fff')}${rock(1.5, INK, '#fff')}<path d="M10 6.4 13.3 12.6H6.7Z" fill="${INK}"/>` },
+  near: { label: 'Within 15 mi', svg: `${rock(4, '#fff')}${rock(1.7, INK)}` },
+  far: { label: 'Farther', svg: `<g transform="translate(3.5 3.5) scale(.65)">${rock(2, '#fff', '#7b827e')}</g>` },
 };
 const cragSvg = (camp: Camp, scale: number) => svg(20, 20, CRAG[camp].svg, scale);
 export const cragMarkUrl = (camp: Camp) => cragSvg(camp, 1);
@@ -183,15 +187,15 @@ export const SIGN_LAYERS = [...SIGNS].reverse().map((sign) => ({
   paint: halo,
 })) as unknown as LayerSpecification[];
 
-/** Zoomed out, only the crags with more than BIG routes; the rest wait for zoom 12. Where marks would overlap, the crag with more routes wins. */
+/** Zoomed out, only the crags with more than BIG routes; the rest wait for zoom 10, like the signs. Where marks would overlap, the crag with more routes wins. */
 const cragLayer = (id: string, minzoom: number, filter: unknown) => ({
   id, source: 'crags', type: 'symbol', minzoom, filter,
   layout: { ...FONT, 'icon-image': ['concat', 'crag-', ['get', 'camp']], 'symbol-sort-key': ['-', ['get', 'routes']], 'text-field': ['step', ['zoom'], '', 13, ['get', 'name']], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.9], 'text-optional': true, 'text-max-width': 8 },
   paint: halo,
 });
 export const CRAG_LAYERS = [
-  cragLayer('crags-small', 12, ['<=', ['get', 'routes'], BIG]),
-  cragLayer('crags-big', 8, ['>', ['get', 'routes'], BIG]),
+  cragLayer('crags-small', 10, ['<=', ['get', 'routes'], BIG]),
+  cragLayer('crags-big', 7, ['>', ['get', 'routes'], BIG]),
 ] as unknown as LayerSpecification[];
 /** With Camp and climb pressed: only the crags with open land within reach. */
 export const NEAR_CAMPING = ['!=', ['get', 'camp'], 'far'];

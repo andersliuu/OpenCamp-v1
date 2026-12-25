@@ -64,3 +64,24 @@ test.skipIf(!index || !checks.length)('three of my own spots are National Forest
   expect(checks).toHaveLength(3);
   for (const [point, forest] of checks) expect(index!.report(point)).toMatchObject({ agency: 'USFS', forest: { forest } });
 });
+
+// Climbing crags, from OpenBeta on 2026-12-24. Their distances are measured on the land above, so they are checked against it.
+const CRAGS = 'public/data/crags.json';
+const crags: [number, number, string, string, number, number | null, ...unknown[]][] | null = existsSync(CRAGS) ? JSON.parse(readFileSync(CRAGS, 'utf8')).crags : null;
+
+test.skipIf(!crags || !index)('crags: thousands of them, all in California, the largest first, each as far from open land as the land says', () => {
+  expect(crags!.length).toBeGreaterThan(1000);
+  for (const [lng, lat, name, , routes] of crags!) expect(lng < -114 && lng > -124.5 && lat > 32.5 && lat < 42.1 && !!name && routes > 0, name).toBe(true);
+  expect(crags!.map((crag) => crag[4])).toEqual(crags!.map((crag) => crag[4]).sort((a, b) => b - a));
+  for (const crag of crags!.filter((_, i) => i % 97 === 0)) expect(crag[5], crag[2]).toBeCloseTo(index!.milesToOpen([crag[0], crag[1]])!, 1);
+});
+
+test.skipIf(!crags).each<[string, string, 'at' | 'drive']>([
+  ['Birthday Boulders', 'Buttermilks Main', 'at'], // on open National Forest land
+  ['Sports Challenge Rock - West Face', 'Sports Challenge Rock', 'drive'], // in Joshua Tree National Park: open BLM land is about 9 miles north
+])('%s (%s): open land is %s the crag', (name, where, how) => {
+  const crag = crags!.find((c) => c[2] === name && c[3] === where)!;
+  expect(crag, 'not in the file').toBeTruthy();
+  if (how === 'at') expect(crag[5]).toBeLessThanOrEqual(2);
+  else { expect(crag[5]).toBeGreaterThan(2); expect(crag[5]).toBeLessThanOrEqual(15); }
+});

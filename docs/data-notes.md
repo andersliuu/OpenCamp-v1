@@ -199,6 +199,22 @@ OpenStreetMap, Geofabrik's California extract of 2026-12-12 (1.3 GB, checked aga
 
 One Overpass request was tried first; the server answered 502.
 
+## Climbing crags (2026-12-24)
+
+OpenBeta's GraphQL API (`https://api.openbeta.io`, no key), the `areas` query for leaves under USA > California, 500 at a time sorted by name: 16 requests, under a minute. A leaf is a wall, formation or boulder with the routes themselves on it. 7,698 leaves came back; 7,208 have routes and a place inside California, with 36,521 routes between them. Only 359 have more than 15 routes, and 9 more than 50, so "all crags" is not too much to map: `crags.json` is 0.9 MB. The limit of 30,000, past which only crags over 15 routes would be kept, is nowhere near.
+
+Distance to open land, straight line, from the land index (18 seconds for all): 2,351 are on open land, 3,958 within 2 miles, 7,015 within 15, 193 farther. So the 15-mile line leaves out little (the Bay Area, the coast, Malibu); the 2-mile mark is the one that tells crags apart. Joshua Tree's Hidden Valley is 9 miles from open BLM land, Yosemite Valley 7 to 10.
+
+Names carry Mountain Project's ordering marks ("6. Middle Cathedral Rock", "B. El Capitan", "(t) Eagle Pinnacle", "* Tuolumne Bouldering") and 1,260 are inverted ("Cookie Cliff, The"). `cragName()` cleans both, for display only. Grades come as labels with counts; the range shown is the lowest to the highest Yosemite grade and V grade, and "Unknown", "4th", "Easy 5th", aid and ice grades are left out. 74 crags have no grade it knows, and 97 no kind of route.
+
+211 places hold more than one crag on exactly the same point (up to 27): an area's own coordinates given to every wall in it. The map shows one of them. Not fixed.
+
+The server sorts by name only, and names repeat, so a page boundary could in theory drop one crag and repeat another. A repeat makes the download ask for everything once more and keep what either round saw.
+
+The workspace this was built in could not reach the API, so the first download ran as a one-off GitHub Actions job on the branch; the monthly refresh does it from now on, after the land.
+
+Not used: photos (not CC0), descriptions, route lists. Not known: closures and access.
+
 ## Elevation and weather (2026-12-13)
 
 - **Elevation, since 1.5.0 the fallback and what `npm run spots:import` uses:** `https://epqs.nationalmap.gov/v1/json?x=LNG&y=LAT&units=Feet&wkid=4326`, no key, allows browsers. Outside its coverage it answers with plain text or -1000000, both treated as no elevation.

@@ -43,6 +43,8 @@ npm run data:services
 npm run data:roads
 ```
 
+Climbing crags come from OpenBeta's API and take a minute or two (`npm run data:crags`). Run it after the land: each crag's distance to open land is measured on it. If OpenBeta does not answer, the last download is measured again.
+
 The saved copy of the USGS topo map (`npm run data:basemap`, about 6 minutes at two requests a second, needs `brew install pmtiles`) and the typical temperatures (`npm run data:normals`, which only change when NOAA publishes a new 30 years) have their own commands too.
 
 `npm run data:refresh` does all of it the way the monthly job does: each source on its own, then the checks. See "Snapshots" below.
@@ -94,6 +96,8 @@ Forest lots under 5 acres are marked "check first": most are offices, work yards
 
 From zoom 10, small square signs show drinking water (blue) and, in dark ink, RV dump stations, gas, propane and trash. Springs (white with a blue outline: untreated, and may be dry) appear from zoom 13, and give way to the others where they would overlap. Each can be switched off under Layers.
 
+Small rocks are climbing crags, from [OpenBeta](https://openbeta.io): walls, formations and boulders with routes on them. Zoomed out you see the ones with more than 15 routes, and from zoom 10 all 7,200 or so. The mark says how far open land is, in a straight line: white with a tent in it means within 2 miles, so you can camp at the crag or next to it; an outline means within 15 miles; small and grey means farther. **Camp and climb**, along the top, shows them from any distance and leaves out the grey ones. Click a crag for its routes and grades and a link to its page on OpenBeta. They can be switched off under Layers.
+
 Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an exclamation mark (check first), a cross (no camping) or a tent (developed campground, whoever runs it; click it for the land status underneath). A plain heart is on neither BLM nor National Forest land. Zoomed out, nearby pins join into a numbered circle.
 
 ## Known limits
@@ -108,6 +112,7 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 - Long-Term Visitor Area, Clear Creek, Eastern San Diego County and West Mojave closure boundaries are partly approximate.
 - A saved spot found by name can be up to 2 km off. Check it before relying on its colour.
 - Military land comes from BLM's ownership data, which still includes some closed bases and scattered parcels around Fort Irwin. Army Corps of Engineers lakes are left out because they are open to the public.
+- **A crag on the map is not permission to climb.** Seasonal closures (nesting raptors above all), private land and access rules are not shown. Crags come from OpenBeta's volunteers: some are missing or misplaced, and 211 places hold more than one crag on the same point, of which the map can show one. "Near open land" is a straight line; the drive can be much longer, and a campground does not count.
 - Water and services come from OpenStreetMap volunteers. Some are missing, seasonal or gone; do not rely on a single tap. Only places in California are included, so near the border something closer may be in the next state.
 - The forecast is a 3 km model. In a week of checks its lows in the mountains were usually 9°F off, mostly too warm in valleys, so with a connection the National Weather Service gives tonight and tomorrow: usually 6°F off there. The panel warns of colder valleys from 4,000 ft. Nothing is corrected. On the coast the nearest point of the model can lie in the sea, which is milder than the land.
 - California only.
@@ -118,7 +123,7 @@ The app keeps a copy of everything it draws on, so that it still shows something
 
 | Source | When it does not answer |
 |---|---|
-| Land, forests, parks, military land, recreation sites, BLM routes, place names, water and services | Always drawn from the saved copy |
+| Land, forests, parks, military land, recreation sites, BLM routes, place names, water and services, climbing crags | Always drawn from the saved copy |
 | USGS topo map | The saved copy of California (zoom 5 to 10), stretched when you zoom in further, with town names from OpenStreetMap |
 | USGS road lines | Main roads from OpenStreetMap |
 | USGS imagery | The topo map |
@@ -178,6 +183,7 @@ If the live site sends empty or damaged files although nothing changed, deploy i
 | Place names, background maps, the saved copy of the topo map, roads, elevation when the terrain tiles fail and of your own spots | [US Geological Survey, The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map). Map services and data available from U.S. Geological Survey, National Geospatial Program. | Public domain, no restrictions ([terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map), read 2026-12-21) |
 | Elevation, to the nearest 10 ft | [Terrain Tiles on AWS Open Data](https://registry.opendata.aws/terrain-tiles/) (Mapzen, a Linux Foundation project). United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. | Public domain in the United States, with credit ([terms](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), read 2026-12-23) |
 | BLM routes | [BLM Ground Transportation Linear Features](https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer), public display layers 0 and 1 | Public domain (US government) |
+| Climbing crags: names, places, route counts and grades. No photos or descriptions | [OpenBeta](https://openbeta.io), through its [GraphQL API](https://github.com/OpenBeta/openbeta-graphql) | CC0 (public domain); OpenBeta's photos are not, and none are used |
 | Water and services, the highways on the dark map, the saved main roads and town names, online place search | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), extract by [Geofabrik](https://download.geofabrik.de/) | ODbL 1.0 |
 | Weather, next 48 hours, gusts and smoke, and without a connection | [NOAA High-Resolution Rapid Refresh (HRRR)](https://registry.opendata.aws/noaa-hrrr-pds/), downloaded with [Herbie](https://github.com/blaylockbk/Herbie) (Brian Blaylock, MIT, [doi 10.5281/zenodo.4567540](https://doi.org/10.5281/zenodo.4567540)) | Public domain (US government) |
 | Weather, tonight and tomorrow | [National Weather Service](https://www.weather.gov/documentation/services-web-api) | Public domain (US government) |
