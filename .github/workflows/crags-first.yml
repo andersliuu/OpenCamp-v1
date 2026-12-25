@@ -1,6 +1,6 @@
 # Temporary: the first download of the climbing crags, on the branch that adds them. Removed before the branch is merged;
 # after that the monthly refresh does it.
-name: First crag download (temporary)
+name: First crag download (temporary, second run)
 on:
   push:
     branches: [camp-and-climb]
