@@ -1,0 +1,92 @@
+{
+ "read": "2026-12-25 08:04 to 08:10 UTC, same-origin fetch from a tab on www.blm.gov, 0.4 s apart",
+ "how": "Each page's main text was searched for the 'Stay Limit' field, the Activities list and every sentence with camp/overnight/day use. Verdicts below are mine, from those extracts.",
+ "app_open_but_page_bans_camping": {
+  "big-morongo-canyon-preserve": "ACEC Big Morongo Canyon. Stay Limit: Day Use. Camping not among activities.",
+  "cosumnes-river-preserve": "ACEC Cosumnes River. 'No camping at the Preserve. Day-Use area only.'",
+  "dos-palmas-preserve": "ACEC Dos Palmas. Stay Limit: Day Use.",
+  "south-fork-american-river": "SRMA South Fork American River. Dispersed camping of any type is not permitted along the river; a designated site needs a Special Recreation Permit. (Read 08:40 UTC in round 3; my name matching had missed this page.)"
+ },
+ "app_open_and_page_states_camping_is_allowed": {
+  "trona-pinnacles": "ACEC. Dispersed camping allowed, 14 days in 28 (read 2026-12-24).",
+  "harper-dry-lake": "ACEC. 'Camping in any one location is limited to 14 days.'",
+  "juniper-flats": "ACEC. 'Dispersed camping and parking are allowed in are[as]...'",
+  "sacramento-river-bend-area": "ACEC. 'camping is allowed on most BLM lands'",
+  "lacks-creek-management-area-0": "ACEC. Stay Limit: 14 days; 'find your own secluded campsite'",
+  "red-mountain": "SRMA. 'Parking and Camping is allowed along designated routes of travel ... within 50 feet of the centerline ... in previously disturbed areas.'",
+  "olancha-dunes-ohv-area": "SRMA. 'The entire OHV area and surrounding public lands are open to primitive camping.'"
+ },
+ "app_open_and_page_lists_camping_as_an_activity_without_a_rule": [
+  "plaster-city-highway-vehicle-open-area",
+  "superstition-mountain-highway-vehicle-open-area",
+  "rasor-highway-vehicle-area",
+  "merced-river",
+  "el-mirage-ohv-area",
+  "johnson-valley-ohv-area",
+  "knoxville-management-area",
+  "indian-valley-management-area",
+  "cache-creek-natural-area",
+  "amboy-crater-national-natural-landmark",
+  "rainbow-basin-natural-area (also names Owl Canyon Campground)",
+  "tumey-hills",
+  "griswold-hills",
+  "temblor-recreation-area",
+  "dove-springs-ohv-area",
+  "iron-mountain-divisional-camp-patton",
+  "bizz-johnson"
+ ],
+ "unclear": {
+  "camp-clipper-divisional-camp-patton": "ACEC Patton Military Camps. Stay Limit: Day Use, yet CAMPING is in its Activities list.",
+  "red-hills-recreation-management-area": "'Red Hills ACEC is Day Use Only. No camping on public lands within the Red Hills ACEC.' The ACEC is already red in the app; the page does not speak for SRMA land outside the ACEC.",
+  "fish-slough-area-critical-environmental-concern": "Camping not among activities; no rule stated.",
+  "point-sal": "Activities: hiking, wildlife viewing. No rule stated.",
+  "lost-coast-headlands": "Stay Limit: Day use only, sunrise to sunset. Not an unchecked area: the app already answers No camping there (California Coastal National Monument). Test point R04."
+ },
+ "page_says_nothing_about_camping": [
+  "spanglerred-mountain",
+  "soda-mountains-wsa-0",
+  "ivanpah-dry-lake-east",
+  "ivanpah-windsailing-special-recreation-management-area",
+  "amargosa-canyon (only: No campfires)",
+  "avawatz-mountains",
+  "fish-slough-petroglyphs",
+  "chappie-shasta",
+  "timbered-crater-wilderness-study-area",
+  "great-falls-basin-wsa",
+  "north-fork-american-river",
+  "south-fork-american-river",
+  "american-river-north-middle-south-forks",
+  "point-arena-stornetta-unit",
+  "eagle-lake-recreation-area",
+  "king-range-national-conservation-area",
+  "atwell-recreation-area",
+  "case-mountain-extensive-recreation-management-area",
+  "desert-discovery-center",
+  "kingston-range-wilderness",
+  "headwaters",
+  "coachella-valley-preserve (points to the Center for Natural Lands Management)",
+  "jawbonebutterbredt-recreation-management-area",
+  "swasey-recreation-area",
+  "granite-mountain",
+  "afton-canyon (campground fee and limit only)",
+  "corn-springs-campground (campground only)",
+  "fossil-falls-campground (campground only)",
+  "pacific-crest-owens-peak-segment",
+  "north-cow-mountain-recreation-area (not an unchecked area)"
+ ],
+ "other_states_same_name": [
+  "pacific-crest-trail (Oregon)",
+  "cascade-siskiyou-national-monument (Oregon)",
+  "bitter-creek-overlook-camping-area (Utah)",
+  "willow-creek-wsa (Colorado)",
+  "mccoy (Colorado)",
+  "baker-cypress-trail (Oregon)"
+ ],
+ "no_blm_visit_page_found_in_the_sitemap_for": "the other unchecked areas, among them the largest: Chemehuevi, National Trails, Chuckwalla to Chemehuevi tortoise linkage, Superior-Cronese, Fremont-Kramer, Bristol, Ord-Rodman, Shadow Valley, Cadiz Valley, Mohave Ground Squirrel, Piute-Fenner, Panamint Valley, Amargosa North and South, Pinto Mountains, Panamints and Argus, East Mesa; and the preserve-like Desert Lily Preserve, Salt Creek Hills, Whitewater Canyon, Desert Tortoise Research Natural Area, Bodie Bowl, Santa Margarita Ecological Reserve",
+ "corrections": {
+  "pine-hill-preserve": "Listed here in round 2 as banning camping in the preserve. Wrong: the two list items stand under the page's KANAKA VALLEY heading, and the page calls Kanaka Valley adjacent to the preserve. The ban in the preserve comes from 75 FR 26981."
+ },
+ "page_says_nothing_about_camping_in_the_area_itself": {
+  "pine-hill-preserve": "see corrections"
+ }
+}

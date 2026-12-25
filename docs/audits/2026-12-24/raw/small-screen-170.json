@@ -1,0 +1,101 @@
+[
+ {
+  "viewport": "640x400",
+  "after15s": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "Loading land colours…",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "300 mi"
+  },
+  "landTileRequestsBeforeZoom": 1,
+  "afterZoomingIn": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "100 mi"
+  },
+  "landTileRequestsAfterZoom": 8
+ },
+ {
+  "viewport": "667x375",
+  "after15s": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "Loading land colours…",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "300 mi"
+  },
+  "landTileRequestsBeforeZoom": 1,
+  "afterZoomingIn": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "100 mi"
+  },
+  "landTileRequestsAfterZoom": 8
+ },
+ {
+  "viewport": "568x320",
+  "after15s": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "Loading land colours…",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "300 mi"
+  },
+  "landTileRequestsBeforeZoom": 1,
+  "afterZoomingIn": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "Loading land colours…",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "300 mi"
+  },
+  "landTileRequestsAfterZoom": 1
+ },
+ {
+  "viewport": "390x844",
+  "after15s": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "100 mi"
+  },
+  "landTileRequestsBeforeZoom": 4,
+  "afterZoomingIn": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "50 mi"
+  },
+  "landTileRequestsAfterZoom": 12
+ },
+ {
+  "viewport": "1280x800",
+  "after15s": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "100 mi"
+  },
+  "landTileRequestsBeforeZoom": 22,
+  "afterZoomingIn": {
+   "notices": [
+    "Tap the map to see if you can camp there",
+    "USGS map isn't answering. Showing the copy from Dec 22."
+   ],
+   "scale": "50 mi"
+  },
+  "landTileRequestsAfterZoom": 30
+ }
+]

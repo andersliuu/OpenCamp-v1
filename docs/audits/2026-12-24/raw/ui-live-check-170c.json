@@ -1,0 +1,75 @@
+{
+ "checked": "2026-12-25T08:45:24Z, live 1.7.0 (index-C_kouVVD.js)",
+ "columns": [
+  "id",
+  "point",
+  "place",
+  "title",
+  "panel shows the 'rules of its own that are not confirmed' caution"
+ ],
+ "rows": [
+  [
+   "R05",
+   "38.24357, -120.88629",
+   "BLM land, Ione Manzanita",
+   "Open to camping",
+   true
+  ],
+  [
+   "R06",
+   "40.27827, -124.29844",
+   "BLM land, Mill Creek",
+   "Open to camping",
+   true
+  ],
+  [
+   "R07",
+   "38.80948, -120.97216",
+   "BLM land, South Fork American River",
+   "Open to camping",
+   true
+  ],
+  [
+   "R08",
+   "40.55285, -122.48301",
+   "BLM land, Swasey Drive",
+   "Open to camping",
+   true
+  ],
+  [
+   "R09",
+   "38.74074, -121.03226",
+   "BLM land, Mother Lode Field Office",
+   "Open to camping",
+   false
+  ],
+  [
+   "R10",
+   "32.72883, -114.98513",
+   "BLM land, East Mesa",
+   "Open to camping",
+   true
+  ],
+  [
+   "R11",
+   "38.61850, -120.69769",
+   "BLM land, Mother Lode Field Office",
+   "Open to camping",
+   false
+  ],
+  [
+   "R12",
+   "32.88800, -114.82253",
+   "BLM land, Picacho",
+   "Open to camping",
+   false
+  ],
+  [
+   "R13",
+   "37.60150, -119.97350",
+   "BLM land, Limestone Salamander",
+   "Open to camping",
+   true
+  ]
+ ]
+}

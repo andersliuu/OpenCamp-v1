@@ -1,0 +1,446 @@
+{
+ "Ione Manzanita ACEC": {
+  "polygons": 5,
+  "acres": 272,
+  "answers": {
+   "BLM open (Ione Manzanita + Mother Lode Field Office)": {
+    "acres": 272,
+    "point": [
+     -120.886293,
+     38.24357
+    ]
+   }
+  }
+ },
+ "Mill Creek ACEC": {
+  "polygons": 1,
+  "acres": 929,
+  "answers": {
+   "BLM check (King Range Wilderness)": {
+    "acres": 843,
+    "point": [
+     -124.293246,
+     40.292907
+    ]
+   },
+   "BLM open (Mill Creek)": {
+    "acres": 95,
+    "point": [
+     -124.298441,
+     40.278269
+    ]
+   },
+   "not covered": {
+    "acres": 1,
+    "point": [
+     -124.300329,
+     40.276852
+    ]
+   }
+  }
+ },
+ "Stornetta ACEC": {
+  "polygons": 1,
+  "acres": 883,
+  "answers": {
+   "BLM no (California Coastal National Monument)": {
+    "acres": 881,
+    "point": [
+     -123.720762,
+     38.934314
+    ]
+   },
+   "not covered": {
+    "acres": 1,
+    "point": [
+     -123.723064,
+     38.945361
+    ]
+   }
+  }
+ },
+ "Swasey Drive ACEC": {
+  "polygons": 1,
+  "acres": 468,
+  "answers": {
+   "BLM open (Swasey Drive)": {
+    "acres": 476,
+    "point": [
+     -122.483007,
+     40.552846
+    ]
+   }
+  }
+ },
+ "South Fork American River SRMA": {
+  "polygons": 8,
+  "acres": 6290,
+  "answers": {
+   "BLM open (South Fork American River + Mother Lode Field Office)": {
+    "acres": 4122,
+    "point": [
+     -120.972159,
+     38.809484
+    ]
+   },
+   "BLM open (Pine Hill + South Fork American River + Mother Lode Field Office)": {
+    "acres": 2094,
+    "point": [
+     -121.010248,
+     38.773852
+    ]
+   }
+  }
+ },
+ "Merced River SRMA": {
+  "polygons": 4,
+  "acres": 23274,
+  "answers": {
+   "BLM walk-in (Merced River Wilderness Study Area)": {
+    "acres": 10704,
+    "point": [
+     -120.06561,
+     37.594655
+    ]
+   },
+   "BLM open (Merced River + Mother Lode Field Office)": {
+    "acres": 8875,
+    "point": [
+     -119.992345,
+     37.634833
+    ]
+   },
+   "BLM open (Merced River + Merced River + Mother Lode Field Office)": {
+    "acres": 1517,
+    "point": [
+     -119.978164,
+     37.601745
+    ]
+   },
+   "BLM open (Bagby Serpentine + Merced River + Mother Lode Field Office)": {
+    "acres": 935,
+    "point": [
+     -120.138876,
+     37.630106
+    ]
+   },
+   "BLM open (Limestone Salamander + Merced River + Mother Lode Field Office)": {
+    "acres": 556,
+    "point": [
+     -119.989981,
+     37.587565
+    ]
+   },
+   "BLM open (Limestone Salamander + Merced River + Merced River + Mother Lode Field Office)": {
+    "acres": 474,
+    "point": [
+     -119.949803,
+     37.623016
+    ]
+   }
+  }
+ },
+ "Red Hills SRMA": {
+  "polygons": 6,
+  "acres": 9613,
+  "answers": {
+   "BLM no (Red Hills)": {
+    "acres": 9714,
+    "point": [
+     -120.432214,
+     37.815536
+    ]
+   },
+   "BLM open (Red Hills + Mother Lode Field Office)": {
+    "acres": 22,
+    "point": [
+     -120.515756,
+     37.874775
+    ]
+   }
+  }
+ },
+ "Pine Hill ACEC": {
+  "polygons": 14,
+  "acres": 3262,
+  "answers": {
+   "BLM open (Pine Hill + South Fork American River + Mother Lode Field Office)": {
+    "acres": 2103,
+    "point": [
+     -121.011588,
+     38.774036
+    ]
+   },
+   "BLM open (Pine Hill + Mother Lode Field Office)": {
+    "acres": 1192,
+    "point": [
+     -120.965578,
+     38.720948
+    ]
+   },
+   "not covered": {
+    "acres": 2,
+    "point": [
+     -120.979735,
+     38.682016
+    ]
+   }
+  }
+ },
+ "Cosumnes River ACEC": {
+  "polygons": 6,
+  "acres": 1780,
+  "answers": {
+   "BLM open (Cosumnes River + Mother Lode Field Office)": {
+    "acres": 1804,
+    "point": [
+     -121.414731,
+     38.281646
+    ]
+   }
+  }
+ },
+ "Kanaka Valley (5 sections)": {
+  "polygons": 5,
+  "acres": 2905,
+  "answers": {
+   "not covered": {
+    "acres": 1412,
+    "point": [
+     -121.00387,
+     38.739072
+    ]
+   },
+   "BLM open (Mother Lode Field Office)": {
+    "acres": 693,
+    "point": [
+     -121.032257,
+     38.740742
+    ]
+   },
+   "BLM open (Pine Hill + South Fork American River + Mother Lode Field Office)": {
+    "acres": 586,
+    "point": [
+     -121.022238,
+     38.764955
+    ]
+   },
+   "BLM open (Pine Hill + Mother Lode Field Office)": {
+    "acres": 155,
+    "point": [
+     -121.035597,
+     38.734898
+    ]
+   },
+   "BLM open (South Fork American River + Mother Lode Field Office)": {
+    "acres": 13,
+    "point": [
+     -121.016394,
+     38.754936
+    ]
+   }
+  }
+ },
+ "East Mesa No Camping Zone (14 whole sections)": {
+  "polygons": 14,
+  "acres": 8967,
+  "answers": {
+   "BLM open (East Mesa + El Centro Field Office)": {
+    "acres": 3587,
+    "point": [
+     -114.985134,
+     32.728829
+    ]
+   },
+   "not covered": {
+    "acres": 3004,
+    "point": [
+     -114.966063,
+     32.728829
+    ]
+   },
+   "BLM check (Imperial Sand Dunes)": {
+    "acres": 2422,
+    "point": [
+     -114.977799,
+     32.755235
+    ]
+   }
+  }
+ },
+ "East Mesa zone, T16S R20E 30-31": {
+  "polygons": 2,
+  "acres": 1277,
+  "answers": {
+   "BLM check (Imperial Sand Dunes)": {
+    "acres": 988,
+    "point": [
+     -114.941009,
+     32.727282
+    ]
+   },
+   "BLM open (East Mesa + Imperial Sand Dunes + El Centro Field Office)": {
+    "acres": 304,
+    "point": [
+     -114.95042,
+     32.717318
+    ]
+   },
+   "BLM open (Imperial Sand Dunes + El Centro Field Office)": {
+    "acres": 6,
+    "point": [
+     -114.946545,
+     32.720639
+    ]
+   }
+  }
+ },
+ "Middle Fork Cosumnes (2 sections)": {
+  "polygons": 2,
+  "acres": 1302,
+  "answers": {
+   "not covered": {
+    "acres": 1084,
+    "point": [
+     -120.721733,
+     38.624089
+    ]
+   },
+   "BLM open (Mother Lode Field Office)": {
+    "acres": 244,
+    "point": [
+     -120.697693,
+     38.618498
+    ]
+   }
+  }
+ },
+ "Honeydew Creek parcel (2 sections)": {
+  "polygons": 2,
+  "acres": 1267,
+  "answers": {
+   "not covered": {
+    "acres": 1124,
+    "point": [
+     -124.118986,
+     40.240005
+    ]
+   },
+   "BLM open (no named area)": {
+    "acres": 144,
+    "point": [
+     -124.112368,
+     40.229526
+    ]
+   }
+  }
+ },
+ "Tumco (4 sections)": {
+  "polygons": 4,
+  "acres": 2627,
+  "answers": {
+   "BLM open (Picacho + El Centro Field Office)": {
+    "acres": 2292,
+    "point": [
+     -114.83773,
+     32.891089
+    ]
+   },
+   "BLM open (El Centro Field Office)": {
+    "acres": 376,
+    "point": [
+     -114.844082,
+     32.893471
+    ]
+   }
+  }
+ },
+ "Kane Spring Road (2 of 10 sections)": {
+  "polygons": 2,
+  "acres": 1315,
+  "answers": {
+   "BLM open (San Sebastian Marsh/San Felipe Creek + El Centro Field Office)": {
+    "acres": 1156,
+    "point": [
+     -115.893721,
+     33.094276
+    ]
+   },
+   "BLM open (West Mesa + El Centro Field Office)": {
+    "acres": 172,
+    "point": [
+     -115.913381,
+     33.088658
+    ]
+   },
+   "BLM open (West Mesa + San Sebastian Marsh/San Felipe Creek + El Centro Field Office)": {
+    "acres": 9,
+    "point": [
+     -115.911696,
+     33.082479
+    ]
+   }
+  }
+ },
+ "Elliot Mine (3 sections)": {
+  "polygons": 3,
+  "acres": 1001,
+  "answers": {
+   "BLM open (El Centro Field Office)": {
+    "acres": 662,
+    "point": [
+     -116.094399,
+     32.620902
+    ]
+   },
+   "BLM walk-in (Jacumba Wilderness)": {
+    "acres": 316,
+    "point": [
+     -116.087047,
+     32.632175
+    ]
+   },
+   "BLM open (no named area)": {
+    "acres": 2,
+    "point": [
+     -116.081656,
+     32.620412
+    ]
+   },
+   "not covered": {
+    "acres": 1,
+    "point": [
+     -116.106161,
+     32.619922
+    ]
+   }
+  }
+ },
+ "Round Mountain (secs 29, 30)": {
+  "polygons": 2,
+  "acres": 1307,
+  "answers": {
+   "BLM check (South Yuba River)": {
+    "acres": 740,
+    "point": [
+     -120.990376,
+     39.31109
+    ]
+   },
+   "not covered": {
+    "acres": 564,
+    "point": [
+     -121.01278,
+     39.303248
+    ]
+   },
+   "BLM open (Mother Lode Field Office)": {
+    "acres": 1,
+    "point": [
+     -121.003258,
+     39.31165
+    ]
+   }
+  }
+ }
+}

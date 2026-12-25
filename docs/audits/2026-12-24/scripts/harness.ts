@@ -1,10 +1,10 @@
 // Runs the app's own code for a list of points against the shipped public/data/index.json.
 // usage: node scripts/harness.ts <points.json> <out.json>   (points: [{id, lat, lon, ...}])
 import { readFileSync, writeFileSync } from 'node:fs';
-import { JSDOM } from '/home/claude/opencamp-v1/node_modules/jsdom/lib/api.js';
+import { JSDOM } from '/home/claude/opencamp-v1/node_modules/jsdom/lib/api.js'; // jsdom from the main clone's node_modules
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' });
 for (const k of ['window', 'document', 'HTMLElement', 'Node', 'navigator', 'location', 'history']) { try { (globalThis as any)[k] = (dom.window as any)[k]; } catch { /* read-only in node */ } }
-const REPO = '/home/claude/opencamp-v1';
+const REPO = process.env.OC_REPO ?? '/home/claude/opencamp-v1';
 const { LandIndex } = await import(`${REPO}/src/geo/landIndex.ts`);
 const { unpack } = await import(`${REPO}/src/geo/packed.ts`);
 const { answerFor, flagFor, renderInfo } = await import(`${REPO}/src/ui/infoPanel.ts`);

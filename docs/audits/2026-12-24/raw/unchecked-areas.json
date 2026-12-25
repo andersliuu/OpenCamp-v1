@@ -1,0 +1,2692 @@
+[
+ {
+  "kind": "acec",
+  "name": "Chemehuevi",
+  "agency": "BLM",
+  "acres": 867038,
+  "point": [
+   -114.99318,
+   34.49038
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "National Trails",
+  "agency": "BLM",
+  "acres": 418275,
+  "point": [
+   -115.4745,
+   34.73254
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Chuckwalla to Chemehuevi tortoise linkage",
+  "agency": "BLM",
+  "acres": 318739,
+  "point": [
+   -114.98035,
+   34.07434
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Superior-Cronese",
+  "agency": "BLM",
+  "acres": 317708,
+  "point": [
+   -117.09134,
+   35.03787
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Red Mountain",
+  "agency": "BLM",
+  "acres": 287916,
+  "point": [
+   -117.56735,
+   35.40343
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Stoddard/Johnson",
+  "agency": "BLM",
+  "acres": 287441,
+  "point": [
+   -116.85048,
+   34.64401
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Fremont-Kramer",
+  "agency": "BLM",
+  "acres": 235958,
+  "point": [
+   -117.41896,
+   34.86482
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Chuckwalla",
+  "agency": "BLM",
+  "acres": 228671,
+  "point": [
+   -115.31116,
+   33.56954
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Chemehuevi Valley Rock Collecting and Touring",
+  "agency": "BLM",
+  "acres": 224026,
+  "point": [
+   -114.60414,
+   34.40649
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Bristol",
+  "agency": "BLM",
+  "acres": 213675,
+  "point": [
+   -115.91267,
+   34.7288
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ord-Rodman",
+  "agency": "BLM",
+  "acres": 201497,
+  "point": [
+   -116.73378,
+   34.68797
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Shadow Valley",
+  "agency": "BLM",
+  "acres": 197443,
+  "point": [
+   -115.92425,
+   35.46689
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cadiz Valley",
+  "agency": "BLM",
+  "acres": 191765,
+  "point": [
+   -115.28732,
+   34.31562
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "El Paso/Rand",
+  "agency": "BLM",
+  "acres": 177196,
+  "point": [
+   -117.78164,
+   35.39077
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mohave Ground Squirrel",
+  "agency": "BLM",
+  "acres": 165328,
+  "point": [
+   -117.66666,
+   36.31395
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Piute-Fenner",
+  "agency": "BLM",
+  "acres": 155602,
+  "point": [
+   -114.95773,
+   35.03673
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Panamint Valley",
+  "agency": "BLM",
+  "acres": 148892,
+  "point": [
+   -117.27814,
+   36.05741
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Amargosa South",
+  "agency": "BLM",
+  "acres": 148340,
+  "point": [
+   -116.15451,
+   35.87757
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Jawbone/Butterbredt",
+  "agency": "BLM",
+  "acres": 145651,
+  "point": [
+   -118.0984,
+   35.5295
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Superior/Rainbow",
+  "agency": "BLM",
+  "acres": 115527,
+  "point": [
+   -117.14558,
+   35.10206
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Amargosa North",
+  "agency": "BLM",
+  "acres": 114716,
+  "point": [
+   -116.48728,
+   36.30401
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Pinto Mountains",
+  "agency": "BLM",
+  "acres": 108329,
+  "point": [
+   -115.8163,
+   34.0476
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Panamints and Argus",
+  "agency": "BLM",
+  "acres": 102817,
+  "point": [
+   -117.24618,
+   35.97301
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cady Mountains WSA",
+  "agency": "BLM",
+  "acres": 101437,
+  "point": [
+   -116.33081,
+   34.93391
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Soda Mountains WSA",
+  "agency": "BLM",
+  "acres": 88722,
+  "point": [
+   -116.24704,
+   35.2472
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "East Mesa",
+  "agency": "BLM",
+  "acres": 88569,
+  "point": [
+   -115.12636,
+   32.8483
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Sand to Snow",
+  "agency": "BLM",
+  "acres": 82675,
+  "point": [
+   -116.58877,
+   34.03413
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ivanpah",
+  "agency": "BLM",
+  "acres": 78376,
+  "point": [
+   -115.45103,
+   35.52398
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Pacific Crest Trail",
+  "agency": "BLM",
+  "acres": 61941,
+  "point": [
+   -118.1658,
+   35.48909
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Amargosa/Grimshaw",
+  "agency": "BLM",
+  "acres": 60111,
+  "point": [
+   -116.19845,
+   35.8511
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "El Paso to Golden",
+  "agency": "BLM",
+  "acres": 57865,
+  "point": [
+   -117.77566,
+   35.46626
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Antelope/Shaffer/Bald Mountain",
+  "agency": "BLM",
+  "acres": 56989,
+  "point": [
+   -120.45083,
+   40.45545
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Old Woman Springs Wildlife Linkage",
+  "agency": "BLM",
+  "acres": 55765,
+  "point": [
+   -116.62625,
+   34.33028
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Black Mountain",
+  "agency": "BLM",
+  "acres": 52387,
+  "point": [
+   -117.18874,
+   35.14097
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mule McCoy Linkage",
+  "agency": "BLM",
+  "acres": 51277,
+  "point": [
+   -114.82837,
+   33.48572
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "North Searles",
+  "agency": "BLM",
+  "acres": 50902,
+  "point": [
+   -117.30413,
+   35.84623
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Turtle Mountains",
+  "agency": "BLM",
+  "acres": 50421,
+  "point": [
+   -114.79918,
+   34.26845
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "East Sierra",
+  "agency": "BLM",
+  "acres": 49926,
+  "point": [
+   -117.92538,
+   35.81324
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Avawatz Mountains WSA",
+  "agency": "BLM",
+  "acres": 49817,
+  "point": [
+   -116.27631,
+   35.51792
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Pisgah",
+  "agency": "BLM",
+  "acres": 46478,
+  "point": [
+   -116.39953,
+   34.80649
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Taft",
+  "agency": "BLM",
+  "acres": 45553,
+  "point": [
+   -119.55824,
+   35.1337
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Palen Ford",
+  "agency": "BLM",
+  "acres": 41527,
+  "point": [
+   -115.02658,
+   33.65269
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Kingston Range WSA",
+  "agency": "BLM",
+  "acres": 40001,
+  "point": [
+   -116.12993,
+   35.59454
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Granite Mountain Corridor",
+  "agency": "BLM",
+  "acres": 39317,
+  "point": [
+   -117.03514,
+   34.51573
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Upper McCoy",
+  "agency": "BLM",
+  "acres": 37377,
+  "point": [
+   -114.95217,
+   33.88496
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Fish Slough",
+  "agency": "BLM",
+  "acres": 34756,
+  "point": [
+   -118.45101,
+   37.54624
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Sacramento Mountains",
+  "agency": "BLM",
+  "acres": 32924,
+  "point": [
+   -114.69702,
+   34.81256
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Chappie-Shasta OHV Area",
+  "agency": "BLM",
+  "acres": 30962,
+  "point": [
+   -122.52929,
+   40.77849
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Eagle Lake Basin",
+  "agency": "BLM",
+  "acres": 30385,
+  "point": [
+   -120.67142,
+   40.69692
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Eagle Lake Basin",
+  "agency": "BLM",
+  "acres": 30372,
+  "point": [
+   -120.67142,
+   40.69692
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Santos Manuel",
+  "agency": "BLM",
+  "acres": 27546,
+  "point": [
+   -115.78317,
+   34.17982
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Plaster City",
+  "agency": "BLM",
+  "acres": 27411,
+  "point": [
+   -115.87086,
+   32.81508
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Dead Mountains",
+  "agency": "BLM",
+  "acres": 27221,
+  "point": [
+   -114.73546,
+   34.98783
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Kaweah",
+  "agency": "BLM",
+  "acres": 26860,
+  "point": [
+   -118.81905,
+   36.42339
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Sierra Canyons",
+  "agency": "BLM",
+  "acres": 26472,
+  "point": [
+   -117.92616,
+   35.84765
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "McCoy Valley",
+  "agency": "BLM",
+  "acres": 26157,
+  "point": [
+   -114.78946,
+   33.80505
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Dagget Ridge Monkey Flower",
+  "agency": "BLM",
+  "acres": 26011,
+  "point": [
+   -116.85002,
+   34.79273
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Olancha Greasewood",
+  "agency": "BLM",
+  "acres": 25600,
+  "point": [
+   -117.89991,
+   36.33229
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Temblor Range",
+  "agency": "BLM",
+  "acres": 25533,
+  "point": [
+   -119.55653,
+   35.12336
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Big Morongo Canyon",
+  "agency": "BLM",
+  "acres": 25405,
+  "point": [
+   -116.52795,
+   34.04035
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Middle Knob",
+  "agency": "BLM",
+  "acres": 24487,
+  "point": [
+   -118.21074,
+   35.16065
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Rasor",
+  "agency": "BLM",
+  "acres": 24008,
+  "point": [
+   -116.20197,
+   35.10215
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Merced River",
+  "agency": "BLM",
+  "acres": 23274,
+  "point": [
+   -120.04005,
+   37.60782
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mojave Fringe-toed Lizard",
+  "agency": "BLM",
+  "acres": 22514,
+  "point": [
+   -115.65636,
+   34.11082
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Desert Tortoise Research Natural Area",
+  "agency": "BLM",
+  "acres": 22186,
+  "point": [
+   -117.89704,
+   35.25051
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Northen Lucerne Wildlife Linkage",
+  "agency": "BLM",
+  "acres": 21932,
+  "point": [
+   -117.06713,
+   34.66593
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Panamint Lake",
+  "agency": "BLM",
+  "acres": 21826,
+  "point": [
+   -117.23243,
+   36.00868
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Tecopa Pass Historic Trails",
+  "agency": "BLM",
+  "acres": 21754,
+  "point": [
+   -115.85019,
+   35.75512
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Ocotillo Wells East",
+  "agency": "BLM",
+  "acres": 21534,
+  "point": [
+   -115.8917,
+   33.14858
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Death Valley 17 WSA",
+  "agency": "BLM",
+  "acres": 20602,
+  "point": [
+   -116.42615,
+   35.60306
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Sacramento River Bend",
+  "agency": "BLM",
+  "acres": 20391,
+  "point": [
+   -122.14648,
+   40.32798
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Grass Valley Creek",
+  "agency": "BLM",
+  "acres": 19267,
+  "point": [
+   -122.74292,
+   40.61317
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Barstow Woolly Sunflower",
+  "agency": "BLM",
+  "acres": 19150,
+  "point": [
+   -117.4989,
+   35.11343
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Kingston Range",
+  "agency": "BLM",
+  "acres": 18869,
+  "point": [
+   -115.92762,
+   35.81646
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Afton Canyon",
+  "agency": "BLM",
+  "acres": 18431,
+  "point": [
+   -116.33299,
+   35.04617
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Timbered Crater WSA",
+  "agency": "BLM",
+  "acres": 18023,
+  "point": [
+   -121.44183,
+   41.17421
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Middle Knob",
+  "agency": "BLM",
+  "acres": 17764,
+  "point": [
+   -118.21075,
+   35.16065
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "El Mirage",
+  "agency": "BLM",
+  "acres": 17296,
+  "point": [
+   -117.56104,
+   34.69165
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Soda Mountains Expansion",
+  "agency": "BLM",
+  "acres": 16800,
+  "point": [
+   -116.16511,
+   35.21949
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Mule Mountains",
+  "agency": "BLM",
+  "acres": 16793,
+  "point": [
+   -114.89408,
+   33.46241
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Patton Military Camps",
+  "agency": "BLM",
+  "acres": 16439,
+  "point": [
+   -115.13059,
+   34.06403
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Whitewater Canyon",
+  "agency": "BLM",
+  "acres": 14928,
+  "point": [
+   -116.6748,
+   34.00666
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ocotillo",
+  "agency": "BLM",
+  "acres": 14651,
+  "point": [
+   -116.07269,
+   32.68981
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Superstition Mountain",
+  "agency": "BLM",
+  "acres": 13341,
+  "point": [
+   -115.77459,
+   32.92186
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Lake Cahuilla Shoreline",
+  "agency": "BLM",
+  "acres": 11882,
+  "point": [
+   -116.02912,
+   33.05879
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Brisbane Valley Monkey Flower",
+  "agency": "BLM",
+  "acres": 11677,
+  "point": [
+   -117.27711,
+   34.67407
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cache Creek Corridor",
+  "agency": "BLM",
+  "acres": 11341,
+  "point": [
+   -122.40746,
+   38.95191
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Lokern-Buena Vista",
+  "agency": "BLM",
+  "acres": 11249,
+  "point": [
+   -119.43836,
+   35.20235
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Eagles Flyway",
+  "agency": "BLM",
+  "acres": 10972,
+  "point": [
+   -117.88993,
+   35.53936
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Keyesville",
+  "agency": "BLM",
+  "acres": 10833,
+  "point": [
+   -118.50572,
+   35.65994
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Eden Valley",
+  "agency": "BLM",
+  "acres": 10798,
+  "point": [
+   -123.14736,
+   39.62695
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Slinkard Valley",
+  "agency": "BLM",
+  "acres": 10456,
+  "point": [
+   -119.5451,
+   38.60911
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cerro Gordo",
+  "agency": "BLM",
+  "acres": 10380,
+  "point": [
+   -117.77587,
+   36.54612
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Great Falls Basin",
+  "agency": "BLM",
+  "acres": 10310,
+  "point": [
+   -117.39241,
+   35.86535
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Owens Lake",
+  "agency": "BLM",
+  "acres": 10292,
+  "point": [
+   -117.88416,
+   36.3886
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Coachella Valley Fringe-toed Lizard",
+  "agency": "BLM",
+  "acres": 10271,
+  "point": [
+   -116.3276,
+   33.84565
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Redding Trails",
+  "agency": "BLM",
+  "acres": 9870,
+  "point": [
+   -122.51069,
+   40.54172
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Coolgardie Mesa",
+  "agency": "BLM",
+  "acres": 9841,
+  "point": [
+   -116.99341,
+   35.09628
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Bendire's Thrasher",
+  "agency": "BLM",
+  "acres": 9775,
+  "point": [
+   -117.03843,
+   34.58575
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Red Hills",
+  "agency": "BLM",
+  "acres": 9613,
+  "point": [
+   -120.42732,
+   37.82983
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Gilham Butte",
+  "agency": "BLM",
+  "acres": 9155,
+  "point": [
+   -123.99759,
+   40.21565
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Dos Palmas",
+  "agency": "BLM",
+  "acres": 8744,
+  "point": [
+   -115.81754,
+   33.46968
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Pipes Canyon",
+  "agency": "BLM",
+  "acres": 8681,
+  "point": [
+   -116.48511,
+   34.21516
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Ivanpah",
+  "agency": "BLM",
+  "acres": 8560,
+  "point": [
+   -115.39549,
+   35.5632
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cronese Basin",
+  "agency": "BLM",
+  "acres": 8468,
+  "point": [
+   -116.3198,
+   35.13922
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Symmes Creek WSA",
+  "agency": "BLM",
+  "acres": 8370,
+  "point": [
+   -118.21407,
+   36.74703
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "In-Ko-Pah Mountains",
+  "agency": "BLM",
+  "acres": 7678,
+  "point": [
+   -116.26165,
+   32.7377
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Dumont Dunes",
+  "agency": "BLM",
+  "acres": 7626,
+  "point": [
+   -116.2347,
+   35.67421
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Joaquin Rocks",
+  "agency": "BLM",
+  "acres": 7295,
+  "point": [
+   -120.4463,
+   36.29711
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Fort Ord Public Lands",
+  "agency": "BLM",
+  "acres": 7188,
+  "point": [
+   -121.71816,
+   36.60703
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "North Fork American River",
+  "agency": "BLM",
+  "acres": 6984,
+  "point": [
+   -120.85495,
+   39.14063
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Alligator Rock",
+  "agency": "BLM",
+  "acres": 6811,
+  "point": [
+   -115.39248,
+   33.68917
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mesquite Lake",
+  "agency": "BLM",
+  "acres": 6756,
+  "point": [
+   -115.60211,
+   35.70685
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Kettleman Hills",
+  "agency": "BLM",
+  "acres": 6734,
+  "point": [
+   -120.04857,
+   36.0288
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "San Sebastian Marsh/San Felipe Creek",
+  "agency": "BLM",
+  "acres": 6579,
+  "point": [
+   -115.96934,
+   33.09754
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Independence Creek WSA",
+  "agency": "BLM",
+  "acres": 6477,
+  "point": [
+   -118.18488,
+   36.67429
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "McCoy Wash",
+  "agency": "BLM",
+  "acres": 6446,
+  "point": [
+   -114.73499,
+   33.72586
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Upper Cuyama Valley",
+  "agency": "BLM",
+  "acres": 6351,
+  "point": [
+   -119.47469,
+   34.90547
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Million Dollar Spring",
+  "agency": "BLM",
+  "acres": 6294,
+  "point": [
+   -116.70958,
+   33.43778
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "South Fork American River",
+  "agency": "BLM",
+  "acres": 6290,
+  "point": [
+   -120.99483,
+   38.78742
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cedar Roughs",
+  "agency": "BLM",
+  "acres": 6278,
+  "point": [
+   -122.2893,
+   38.57657
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Rodman Mountains Cultural Area",
+  "agency": "BLM",
+  "acres": 6212,
+  "point": [
+   -116.6258,
+   34.70521
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Bodie Bowl",
+  "agency": "BLM",
+  "acres": 6124,
+  "point": [
+   -119.01669,
+   38.21312
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Bodie Bowl",
+  "agency": "BLM",
+  "acres": 6021,
+  "point": [
+   -119.01669,
+   38.21312
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Coyote Mountains Fossil Site",
+  "agency": "BLM",
+  "acres": 5880,
+  "point": [
+   -116.05738,
+   32.82004
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Bagby Serpentine",
+  "agency": "BLM",
+  "acres": 5767,
+  "point": [
+   -120.15073,
+   37.6496
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Crater Mountain",
+  "agency": "BLM",
+  "acres": 5642,
+  "point": [
+   -118.299,
+   37.11362
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Lake Cahuilla - C",
+  "agency": "BLM",
+  "acres": 5482,
+  "point": [
+   -115.24616,
+   32.73692
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Last Chance Canyon",
+  "agency": "BLM",
+  "acres": 5136,
+  "point": [
+   -117.88219,
+   35.45551
+  ]
+ },
+ {
+  "kind": "nlcs",
+  "name": "Cascade-Siskiyou National Monument",
+  "agency": "BLM",
+  "acres": 5135,
+  "point": [
+   -122.53037,
+   41.99549
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mesquite Hills/Crucero",
+  "agency": "BLM",
+  "acres": 5027,
+  "point": [
+   -116.16013,
+   35.02495
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Carbonate Endemic Plants RNA",
+  "agency": "BLM",
+  "acres": 5006,
+  "point": [
+   -116.81061,
+   34.35767
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Salton Sea Hazardous",
+  "agency": "BLM",
+  "acres": 4990,
+  "point": [
+   -115.87415,
+   33.22099
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Table Mountain",
+  "agency": "BLM",
+  "acres": 4930,
+  "point": [
+   -116.14844,
+   32.65864
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Surprise Canyon",
+  "agency": "BLM",
+  "acres": 4642,
+  "point": [
+   -117.16306,
+   36.11782
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Beegum Creek Gorge",
+  "agency": "BLM",
+  "acres": 4477,
+  "point": [
+   -122.89452,
+   40.32874
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Upper and Lower Clear Creek",
+  "agency": "BLM",
+  "acres": 4452,
+  "point": [
+   -122.52419,
+   40.5355
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Bigelow Cholla",
+  "agency": "BLM",
+  "acres": 4350,
+  "point": [
+   -114.87293,
+   34.88217
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Knoxville",
+  "agency": "BLM",
+  "acres": 4134,
+  "point": [
+   -122.42641,
+   38.791
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Rainbow Basin/Owl Canyon",
+  "agency": "BLM",
+  "acres": 4103,
+  "point": [
+   -117.04809,
+   35.03552
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mule Mountains",
+  "agency": "BLM",
+  "acres": 4090,
+  "point": [
+   -114.79823,
+   33.53541
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Big Marias",
+  "agency": "BLM",
+  "acres": 4060,
+  "point": [
+   -114.53279,
+   33.76776
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Trona Pinnacles",
+  "agency": "BLM",
+  "acres": 4053,
+  "point": [
+   -117.36583,
+   35.61697
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cyrus Canyon",
+  "agency": "BLM",
+  "acres": 3759,
+  "point": [
+   -118.37659,
+   35.71072
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mountain Peaks",
+  "agency": "BLM",
+  "acres": 3754,
+  "point": [
+   -120.41238,
+   40.94224
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Palen Dry Lake",
+  "agency": "BLM",
+  "acres": 3635,
+  "point": [
+   -115.15154,
+   33.6894
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Johnson Canyon",
+  "agency": "BLM",
+  "acres": 3612,
+  "point": [
+   -116.63516,
+   33.3841
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Merced River",
+  "agency": "BLM",
+  "acres": 3506,
+  "point": [
+   -120.00026,
+   37.61143
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Walker Ridge",
+  "agency": "BLM",
+  "acres": 3366,
+  "point": [
+   -122.51758,
+   39.16208
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Pine Hill",
+  "agency": "BLM",
+  "acres": 3262,
+  "point": [
+   -121.0253,
+   38.769
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Chico Martinez",
+  "agency": "BLM",
+  "acres": 3238,
+  "point": [
+   -119.79584,
+   35.42513
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Willis Ridge",
+  "agency": "BLM",
+  "acres": 3180,
+  "point": [
+   -123.33816,
+   39.56
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Blue Ridge",
+  "agency": "BLM",
+  "acres": 3180,
+  "point": [
+   -118.84992,
+   36.2665
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Castle Mountain",
+  "agency": "BLM",
+  "acres": 3173,
+  "point": [
+   -115.10958,
+   35.25861
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Old Growth Juniper",
+  "agency": "BLM",
+  "acres": 3043,
+  "point": [
+   -120.9287,
+   40.89785
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Erskine Creek",
+  "agency": "BLM",
+  "acres": 3019,
+  "point": [
+   -118.42509,
+   35.57441
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Manix",
+  "agency": "BLM",
+  "acres": 2901,
+  "point": [
+   -116.55157,
+   34.96883
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Pine Dunes",
+  "agency": "BLM",
+  "acres": 2854,
+  "point": [
+   -120.19293,
+   40.84322
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Forks of Butte Creek",
+  "agency": "BLM",
+  "acres": 2852,
+  "point": [
+   -121.62476,
+   39.89421
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Whipple Mountains",
+  "agency": "BLM",
+  "acres": 2806,
+  "point": [
+   -114.26757,
+   34.28225
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Southern Inyo WSA",
+  "agency": "BLM",
+  "acres": 2691,
+  "point": [
+   -118.00649,
+   36.6505
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Conway Summit",
+  "agency": "BLM",
+  "acres": 2686,
+  "point": [
+   -119.19558,
+   38.09512
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Sand Canyon",
+  "agency": "BLM",
+  "acres": 2607,
+  "point": [
+   -117.93053,
+   35.78135
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Corn Springs",
+  "agency": "BLM",
+  "acres": 2457,
+  "point": [
+   -115.33024,
+   33.62886
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Bizz Johnson Trail",
+  "agency": "BLM",
+  "acres": 2443,
+  "point": [
+   -120.72122,
+   40.40803
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Buena Vista",
+  "agency": "BLM",
+  "acres": 2417,
+  "point": [
+   -119.3677,
+   35.1447
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Juniper Flats",
+  "agency": "BLM",
+  "acres": 2384,
+  "point": [
+   -117.16671,
+   34.39269
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Susan River",
+  "agency": "BLM",
+  "acres": 2324,
+  "point": [
+   -120.73148,
+   40.4073
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Piute Cypress",
+  "agency": "BLM",
+  "acres": 2307,
+  "point": [
+   -118.4824,
+   35.56033
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Salt Creek Hills",
+  "agency": "BLM",
+  "acres": 2208,
+  "point": [
+   -116.26994,
+   35.62495
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Chuckwalla Valley Dune Thicket",
+  "agency": "BLM",
+  "acres": 2198,
+  "point": [
+   -114.92824,
+   33.58787
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Butte Creek",
+  "agency": "BLM",
+  "acres": 2186,
+  "point": [
+   -123.69913,
+   40.41103
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Limestone Salamander",
+  "agency": "BLM",
+  "acres": 2174,
+  "point": [
+   -119.97889,
+   37.59503
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Keynot Peak",
+  "agency": "BLM",
+  "acres": 2159,
+  "point": [
+   -117.96176,
+   36.69556
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Willow Creek",
+  "agency": "BLM",
+  "acres": 2139,
+  "point": [
+   -120.45851,
+   40.47336
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Lacks Creek",
+  "agency": "BLM",
+  "acres": 2101,
+  "point": [
+   -123.81031,
+   41.05107
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Desert Lily Preserve",
+  "agency": "BLM",
+  "acres": 2059,
+  "point": [
+   -115.29698,
+   33.78561
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Hopper Mountain",
+  "agency": "BLM",
+  "acres": 2028,
+  "point": [
+   -118.88931,
+   34.4612
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Lake Cahuilla - B",
+  "agency": "BLM",
+  "acres": 1934,
+  "point": [
+   -115.24657,
+   32.91206
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mopah Spring",
+  "agency": "BLM",
+  "acres": 1921,
+  "point": [
+   -114.77907,
+   34.30384
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Indian Pass",
+  "agency": "BLM",
+  "acres": 1888,
+  "point": [
+   -114.78196,
+   33.01597
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Singer Geoglyphs",
+  "agency": "BLM",
+  "acres": 1828,
+  "point": [
+   -114.96855,
+   33.0078
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cosumnes River",
+  "agency": "BLM",
+  "acres": 1780,
+  "point": [
+   -121.42057,
+   38.26861
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Halloran Wash",
+  "agency": "BLM",
+  "acres": 1744,
+  "point": [
+   -115.85935,
+   35.39956
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Conglomerate Mesa",
+  "agency": "BLM",
+  "acres": 1725,
+  "point": [
+   -117.7566,
+   36.50106
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Yankee Jim",
+  "agency": "BLM",
+  "acres": 1708,
+  "point": [
+   -120.37012,
+   41.39632
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Olancha",
+  "agency": "BLM",
+  "acres": 1693,
+  "point": [
+   -117.97532,
+   36.26757
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Emigrant Trails",
+  "agency": "BLM",
+  "acres": 1671,
+  "point": [
+   -121.26746,
+   40.96332
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "White Mountains WSA",
+  "agency": "BLM",
+  "acres": 1662,
+  "point": [
+   -117.97373,
+   37.45795
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Fossil Falls",
+  "agency": "BLM",
+  "acres": 1649,
+  "point": [
+   -117.90308,
+   35.96249
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cedars",
+  "agency": "BLM",
+  "acres": 1552,
+  "point": [
+   -123.11717,
+   38.61678
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ancient Lakeshores - Sand Ridge",
+  "agency": "BLM",
+  "acres": 1543,
+  "point": [
+   -119.55566,
+   35.86247
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ayers Rock",
+  "agency": "BLM",
+  "acres": 1527,
+  "point": [
+   -117.84627,
+   36.11364
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mount Dome",
+  "agency": "BLM",
+  "acres": 1509,
+  "point": [
+   -121.70233,
+   41.81582
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Horse Canyon",
+  "agency": "BLM",
+  "acres": 1488,
+  "point": [
+   -118.30066,
+   35.20359
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Potrero",
+  "agency": "BLM",
+  "acres": 1418,
+  "point": [
+   -116.93493,
+   33.89647
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Sheep Rock",
+  "agency": "BLM",
+  "acres": 1401,
+  "point": [
+   -122.23413,
+   41.60147
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Saline Valley",
+  "agency": "BLM",
+  "acres": 1381,
+  "point": [
+   -117.84116,
+   36.69892
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Santa Margarita Ecological Reserve",
+  "agency": "BLM",
+  "acres": 1268,
+  "point": [
+   -117.1471,
+   33.45766
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Shasta and Klamath River Canyon",
+  "agency": "BLM",
+  "acres": 1264,
+  "point": [
+   -122.59917,
+   41.80855
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ash Valley",
+  "agency": "BLM",
+  "acres": 1222,
+  "point": [
+   -120.72784,
+   41.06813
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Lake Cahuilla - A",
+  "agency": "BLM",
+  "acres": 1207,
+  "point": [
+   -115.28562,
+   32.86864
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Iaqua Buttes",
+  "agency": "BLM",
+  "acres": 1105,
+  "point": [
+   -123.90904,
+   40.67297
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cypress Mountain",
+  "agency": "BLM",
+  "acres": 1078,
+  "point": [
+   -120.94809,
+   35.59933
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Bitter Creek",
+  "agency": "BLM",
+  "acres": 1020,
+  "point": [
+   -119.30751,
+   34.91048
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mill Creek",
+  "agency": "BLM",
+  "acres": 929,
+  "point": [
+   -124.29293,
+   40.28295
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Salinas River",
+  "agency": "BLM",
+  "acres": 906,
+  "point": [
+   -120.53227,
+   35.36877
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Stornetta",
+  "agency": "BLM",
+  "acres": 883,
+  "point": [
+   -123.7167,
+   38.9415
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Pilot Knob",
+  "agency": "BLM",
+  "acres": 870,
+  "point": [
+   -114.74841,
+   32.72796
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Calico Early Man Site",
+  "agency": "BLM",
+  "acres": 845,
+  "point": [
+   -116.7592,
+   34.94984
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Rose Spring",
+  "agency": "BLM",
+  "acres": 838,
+  "point": [
+   -117.96134,
+   36.11615
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "White Mountain City",
+  "agency": "BLM",
+  "acres": 820,
+  "point": [
+   -117.99389,
+   37.40854
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Kuchamaa",
+  "agency": "BLM",
+  "acres": 805,
+  "point": [
+   -116.68315,
+   32.5802
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Santa Ana River Wash",
+  "agency": "BLM",
+  "acres": 755,
+  "point": [
+   -117.18249,
+   34.09897
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Short Canyon",
+  "agency": "BLM",
+  "acres": 752,
+  "point": [
+   -117.92883,
+   35.71679
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Deadmans Flat",
+  "agency": "BLM",
+  "acres": 730,
+  "point": [
+   -121.12435,
+   39.21733
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Beale Slough Riparian & Cultural",
+  "agency": "BLM",
+  "acres": 728,
+  "point": [
+   -114.50483,
+   34.71358
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Red Mountain Spring",
+  "agency": "BLM",
+  "acres": 718,
+  "point": [
+   -117.56057,
+   35.36787
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cedar Canyon",
+  "agency": "BLM",
+  "acres": 713,
+  "point": [
+   -116.8272,
+   32.6278
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mattole Beach",
+  "agency": "BLM",
+  "acres": 654,
+  "point": [
+   -124.34345,
+   40.28925
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Amboy Crater",
+  "agency": "BLM",
+  "acres": 640,
+  "point": [
+   -115.79112,
+   34.5434
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mojave Fishhook Cactus",
+  "agency": "BLM",
+  "acres": 636,
+  "point": [
+   -117.31709,
+   34.74033
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Iron Mtn Road Shooting Area",
+  "agency": "BLM",
+  "acres": 631,
+  "point": [
+   -122.46769,
+   40.64299
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Cerro Gordo WSA",
+  "agency": "BLM",
+  "acres": 626,
+  "point": [
+   -117.86275,
+   36.51971
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Mountain Pass Dinosaur Trackway",
+  "agency": "BLM",
+  "acres": 596,
+  "point": [
+   -115.51683,
+   35.43402
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Deer Creek",
+  "agency": "BLM",
+  "acres": 539,
+  "point": [
+   -121.9295,
+   40.01033
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Manzanar",
+  "agency": "BLM",
+  "acres": 531,
+  "point": [
+   -118.17425,
+   36.732
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "North Fork Cosumnes River",
+  "agency": "BLM",
+  "acres": 526,
+  "point": [
+   -120.80926,
+   38.61906
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Parish's Phacelia",
+  "agency": "BLM",
+  "acres": 516,
+  "point": [
+   -116.65402,
+   35.0179
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "North Fork Eel",
+  "agency": "BLM",
+  "acres": 488,
+  "point": [
+   -123.28265,
+   40.04158
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Harper Dry Lake",
+  "agency": "BLM",
+  "acres": 485,
+  "point": [
+   -117.29724,
+   35.01775
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Swasey Drive",
+  "agency": "BLM",
+  "acres": 468,
+  "point": [
+   -122.48278,
+   40.5528
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Bedrock Spring",
+  "agency": "BLM",
+  "acres": 442,
+  "point": [
+   -117.50874,
+   35.46373
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Upper Mattole",
+  "agency": "BLM",
+  "acres": 430,
+  "point": [
+   -123.91937,
+   40.00555
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Plank Road",
+  "agency": "BLM",
+  "acres": 416,
+  "point": [
+   -114.91558,
+   32.7177
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Denning Springs",
+  "agency": "BLM",
+  "acres": 409,
+  "point": [
+   -116.47297,
+   35.58676
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ancient Lakeshores - Alkali Sinks",
+  "agency": "BLM",
+  "acres": 401,
+  "point": [
+   -119.17228,
+   35.12683
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Warm Sulfur Springs",
+  "agency": "BLM",
+  "acres": 348,
+  "point": [
+   -117.21887,
+   36.12271
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Tierra Redonda",
+  "agency": "BLM",
+  "acres": 331,
+  "point": [
+   -120.98569,
+   35.76967
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Upper Johnson Valley Yucca Rings",
+  "agency": "BLM",
+  "acres": 329,
+  "point": [
+   -116.72229,
+   34.53365
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Dutch Flat/Indian Hill RNA",
+  "agency": "BLM",
+  "acres": 316,
+  "point": [
+   -120.85027,
+   39.15656
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Imperial Sand Dunes",
+  "agency": "BLM",
+  "acres": 310,
+  "point": [
+   -114.94924,
+   32.71682
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Big Rock Creek Wash",
+  "agency": "BLM",
+  "acres": 309,
+  "point": [
+   -117.86183,
+   34.54624
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Compensation Lands",
+  "agency": "BLM",
+  "acres": 280,
+  "point": [
+   -119.56942,
+   35.36505
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ione Manzanita",
+  "agency": "BLM",
+  "acres": 272,
+  "point": [
+   -120.89033,
+   38.24288
+  ]
+ },
+ {
+  "kind": "nlcs",
+  "name": "Avi Kwa Ame",
+  "agency": "BLM",
+  "acres": 262,
+  "point": [
+   -114.77883,
+   35.11927
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "West Paradise",
+  "agency": "BLM",
+  "acres": 241,
+  "point": [
+   -116.92938,
+   35.16155
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Black Forest",
+  "agency": "BLM",
+  "acres": 241,
+  "point": [
+   -122.76065,
+   38.99698
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Piute/Eldorado",
+  "agency": "BLM",
+  "acres": 239,
+  "point": [
+   -114.79744,
+   35.13423
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Marble Mountain Fossil Bed",
+  "agency": "BLM",
+  "acres": 231,
+  "point": [
+   -115.4762,
+   34.52976
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Upper Burney Dry Lake and Baker Cypress",
+  "agency": "BLM",
+  "acres": 209,
+  "point": [
+   -121.70243,
+   40.78079
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Soggy Dry Lake Creosote Rings",
+  "agency": "BLM",
+  "acres": 185,
+  "point": [
+   -116.69008,
+   34.43153
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Travertine Hot Springs",
+  "agency": "BLM",
+  "acres": 162,
+  "point": [
+   -119.20857,
+   38.24632
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Corning Vernal Pools",
+  "agency": "BLM",
+  "acres": 162,
+  "point": [
+   -122.29869,
+   39.8697
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Nissenan Manzanita",
+  "agency": "BLM",
+  "acres": 123,
+  "point": [
+   -120.40017,
+   37.97324
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Indian Valley",
+  "agency": "BLM",
+  "acres": 101,
+  "point": [
+   -122.53836,
+   39.17803
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ione Tertiary Oxisol Soil",
+  "agency": "BLM",
+  "acres": 92,
+  "point": [
+   -120.89241,
+   38.28632
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Sacramento Island",
+  "agency": "BLM",
+  "acres": 91,
+  "point": [
+   -122.3488,
+   40.50118
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Upper Klamath Bench",
+  "agency": "BLM",
+  "acres": 88,
+  "point": [
+   -122.17499,
+   42.00564
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Point Sal",
+  "agency": "BLM",
+  "acres": 82,
+  "point": [
+   -120.66692,
+   34.905
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Spivey Pond",
+  "agency": "BLM",
+  "acres": 54,
+  "point": [
+   -120.59862,
+   38.74587
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "North Table Mountain",
+  "agency": "BLM",
+  "acres": 53,
+  "point": [
+   -121.53525,
+   39.56697
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Steam Well",
+  "agency": "BLM",
+  "acres": 41,
+  "point": [
+   -117.54174,
+   35.38916
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Ancient Lakeshores - Goose Lake",
+  "agency": "BLM",
+  "acres": 40,
+  "point": [
+   -119.56509,
+   35.58469
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Lost Valley",
+  "agency": "BLM",
+  "acres": 39,
+  "point": [
+   -123.09794,
+   39.08062
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Hawes Corner",
+  "agency": "BLM",
+  "acres": 38,
+  "point": [
+   -122.24926,
+   40.4821
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Johnson Valley Shared OHV",
+  "agency": "BLM",
+  "acres": 16,
+  "point": [
+   -116.71791,
+   34.50235
+  ]
+ },
+ {
+  "kind": "srma",
+  "name": "Desert Discovery Center",
+  "agency": "BLM",
+  "acres": 13,
+  "point": [
+   -117.021,
+   34.89043
+  ]
+ },
+ {
+  "kind": "acec",
+  "name": "Los Osos",
+  "agency": "BLM",
+  "acres": 5,
+  "point": [
+   -120.81943,
+   35.32719
+  ]
+ }
+]

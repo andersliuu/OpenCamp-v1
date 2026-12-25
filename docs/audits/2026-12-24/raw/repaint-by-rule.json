@@ -1,0 +1,48 @@
+{
+ "Big Morongo Canyon": {
+  "open -> no": 25085,
+  "walk-in -> no": 369
+ },
+ "Cosumnes River": {
+  "open -> no": 1766
+ },
+ "Dos Palmas": {
+  "open -> no": 8752
+ },
+ "Pine Hill": {
+  "open -> no": 3254
+ },
+ "Ione Manzanita": {
+  "open -> no": 269
+ },
+ "Mill Creek": {
+  "check -> no": 836,
+  "open -> no": 98
+ },
+ "Kanaka Valley": {
+  "open -> no": 1105
+ },
+ "East Mesa No Camping Zone": {
+  "open -> no": 3831,
+  "check -> no": 2217
+ },
+ "Tumco Historic Townsite": {
+  "open -> no": 492
+ },
+ "Middle Fork Cosumnes River": {
+  "open -> no": 244
+ },
+ "South Fork American River": {
+  "open -> no": 2114,
+  "open -> check": 4235
+ },
+ "Swasey Drive": {
+  "open -> check": 464
+ },
+ "together (overlaps counted once)": {
+  "open -> no": 44507,
+  "walk-in -> no": 369,
+  "check -> no": 3052,
+  "open -> check": 4699
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "note": "round 3, queried 2026-12-25T08:44:34Z (R13 09:48:06Z) from a tab on www.blm.gov. BLM ownership, ACEC, wilderness, monuments, recreation areas and PAD-US only.",
+ "at": "2026-12-25T08:44:34.955Z",
+ "out": [
+  {
+   "id": "R05",
+   "sma": [
+    "BLM|CA"
+   ],
+   "pd": [
+    "BLM|ACEC|Ione Manzanita Area of Critical Environmental Concern|OA",
+    "BLM|PUB|Mother Lode Field Office|OA"
+   ],
+   "ac": [
+    "Ione Manzanita"
+   ]
+  },
+  {
+   "id": "R06",
+   "sma": [
+    "BLM|CA"
+   ],
+   "pd": [
+    "BLM|ACEC|Mill Creek|OA",
+    "BLM|PUB|Arcata Field Office|OA",
+    "BLM|WSR|Mill Creek|OA"
+   ],
+   "ac": [
+    "Mill Creek"
+   ]
+  },
+  {
+   "id": "R07",
+   "sma": [
+    "BLM|CA"
+   ],
+   "pd": [
+    "BLM|PUB|Mother Lode Field Office|OA",
+    "BLM|WSR|South Fork American River|OA"
+   ],
+   "rm": [
+    "South Fork American River|SRMA"
+   ]
+  },
+  {
+   "id": "R08",
+   "sma": [
+    "BLM|CA"
+   ],
+   "pd": [
+    "BLM|ACEC|Swasey Drive Area of Critical Environmental Concern|OA",
+    "BLM|PUB|Redding Field Office|OA"
+   ],
+   "ac": [
+    "Swasey Drive"
+   ],
+   "rm": [
+    "Swasey|ERMA"
+   ]
+  },
+  {
+   "id": "R09",
+   "sma": [
+    "BLM|CA"
+   ],
+   "pd": [
+    "BLM|PUB|Mother Lode Field Office|OA"
+   ]
+  },
+  {
+   "id": "R10",
+   "sma": [
+    "BLM|CA"
+   ],
+   "pd": [
+    "BLM|ACEC|East Mesa Area of Critical Environmental Concern|OA",
+    "BLM|PUB|El Centro Field Office|OA"
+   ],
+   "ac": [
+    "East Mesa"
+   ]
+  },
+  {
+   "id": "R11",
+   "sma": [
+    "BLM|CA"
+   ],
+   "pd": [
+    "BLM|PUB|Mother Lode Field Office|OA"
+   ]
+  },
+  {
+   "id": "R12",
+   "sma": [
+    "BLM|CA"
+   ],
+   "pd": [
+    "BLM|PUB|El Centro Field Office|OA",
+    "BLM|ACEC|Picacho Area of Critical Environmental Concern|OA"
+   ],
+   "ac": [
+    "Picacho"
+   ]
+  },
+  {
+   "id": "R13",
+   "sma": [
+    "BLM|CA"
+   ],
+   "ac": [
+    "Limestone Salamander",
+    "Merced River"
+   ],
+   "rm": [
+    "Merced River|SRMA"
+   ],
+   "pd": [
+    "BLM|PUB|Mother Lode Field Office|OA",
+    "BLM|ACEC|Limestone Salamander Area of Critical Environmental Concern|OA",
+    "BLM|ACEC|Merced River Area of Critical Environmental Concern|OA"
+   ]
+  }
+ ]
+}

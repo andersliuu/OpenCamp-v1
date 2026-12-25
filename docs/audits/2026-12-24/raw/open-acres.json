@@ -1,0 +1,20 @@
+{
+ "grid": 0.02,
+ "acres": {
+  "USFS open, no caution": 11332000,
+  "not open (walk-in)": 9535000,
+  "BLM open, rules not confirmed": 4518000,
+  "BLM open, no caution": 4259000,
+  "USFS open, closures not mapped": 3992000,
+  "not open (check)": 1781000,
+  "not open (no)": 400000,
+  "USFS open, rules not confirmed": 65000
+ },
+ "unconfirmedByKind": {
+  "acec": 2618000,
+  "acec+srma": 1114000,
+  "srma": 779000,
+  "override": 65000,
+  "nlcs": 6000
+ }
+}

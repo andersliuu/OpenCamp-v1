@@ -1,0 +1,1318 @@
+[
+ {
+  "id": "A01",
+  "class": "open-blm",
+  "name": "BLM land, Ridgecrest Field Office",
+  "lat": 35.5986,
+  "lon": -117.82376,
+  "why": "plain BLM land, western Mojave",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "A02",
+  "class": "open-blm",
+  "name": "BLM land, Bishop Field Office",
+  "lat": 37.66613,
+  "lon": -118.80898,
+  "why": "plain BLM land, Owens Valley (14 days a year rule)",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "A03",
+  "class": "open-blm",
+  "name": "BLM land, Needles Field Office",
+  "lat": 34.13232,
+  "lon": -114.43375,
+  "why": "plain BLM land, eastern Mojave",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "A04",
+  "class": "open-blm",
+  "name": "BLM land, El Centro Field Office",
+  "lat": 33.40608,
+  "lon": -115.79555,
+  "why": "plain BLM land, Imperial County (route-distance rule)",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "A05",
+  "class": "open-blm",
+  "name": "BLM land, Eagle Lake Field Office",
+  "lat": 39.76281,
+  "lon": -120.17242,
+  "why": "plain BLM land, north-east California",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "A06",
+  "class": "open-blm",
+  "name": "BLM land, Mother Lode Field Office",
+  "lat": 38.40003,
+  "lon": -120.5927,
+  "why": "plain BLM land, Sierra foothills (14 in 90 rule)",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "A07",
+  "class": "open-blm",
+  "name": "BLM land, Barstow Field Office",
+  "lat": 34.98424,
+  "lon": -116.81196,
+  "why": "plain BLM land, central Mojave",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "B01",
+  "class": "blm-wilderness",
+  "name": "El Paso Mountains Wilderness",
+  "lat": 35.47652,
+  "lon": -117.89225,
+  "why": "desert wilderness next to a popular OHV area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "B02",
+  "class": "blm-wilderness",
+  "name": "King Range Wilderness",
+  "lat": 39.99207,
+  "lon": -123.99922,
+  "why": "wilderness where an overnight permit is required",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "B03",
+  "class": "blm-wilderness",
+  "name": "Mecca Hills Wilderness",
+  "lat": 33.59352,
+  "lon": -115.93326,
+  "why": "wilderness inside a national monument (Chuckwalla)",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "B04",
+  "class": "blm-wilderness",
+  "name": "Cache Creek Wilderness",
+  "lat": 38.9265,
+  "lon": -122.43301,
+  "why": "northern California wilderness",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "B05",
+  "class": "blm-wsa",
+  "name": "Volcanic Tablelands Wilderness Study Area",
+  "lat": 37.41867,
+  "lon": -118.48513,
+  "why": "WSA beside a well-known dispersed camping area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "B06",
+  "class": "blm-wsa",
+  "name": "Panoche Hills North Wilderness Study Area",
+  "lat": 36.69447,
+  "lon": -120.74801,
+  "why": "WSA in the Central Coast office",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "B07",
+  "class": "blm-wsa",
+  "name": "Skedaddle Wilderness Study Area",
+  "lat": 40.39703,
+  "lon": -120.12371,
+  "why": "WSA in the north-east",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "C01",
+  "class": "monument-nca",
+  "name": "Mojave Trails National Monument",
+  "lat": 34.44474,
+  "lon": -115.5322,
+  "why": "largest monument; app says open",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "C02",
+  "class": "monument-nca",
+  "name": "Carrizo Plain National Monument",
+  "lat": 35.28055,
+  "lon": -119.78153,
+  "why": "designated areas only",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "C03",
+  "class": "monument-nca",
+  "name": "King Range National Conservation Area",
+  "lat": 40.0583,
+  "lon": -124.02258,
+  "why": "NCA outside the wilderness part",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "C04",
+  "class": "monument-nca",
+  "name": "Fort Ord National Monument",
+  "lat": 36.61008,
+  "lon": -121.72352,
+  "why": "closed at night",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "C05",
+  "class": "monument-nca",
+  "name": "Chuckwalla National Monument",
+  "lat": 33.90513,
+  "lon": -115.40316,
+  "why": "newest monument (2025)",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "C06",
+  "class": "monument-nca",
+  "name": "Headwaters Forest Reserve",
+  "lat": 40.61467,
+  "lon": -124.04569,
+  "why": "day use only",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "C07",
+  "class": "monument-nca",
+  "name": "Santa Rosa-San Jacinto Mountains National Monument",
+  "lat": 33.65916,
+  "lon": -116.47111,
+  "why": "BLM part of a shared monument",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "C08",
+  "class": "monument-nca",
+  "name": "Berryessa Snow Mountain National Monument",
+  "lat": 38.71889,
+  "lon": -122.35632,
+  "why": "BLM part of a shared monument",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "D01",
+  "class": "acec",
+  "name": "Afton Canyon",
+  "lat": 35.02419,
+  "lon": -116.32224,
+  "why": "ACEC where dispersed camping is banned",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "D02",
+  "class": "acec",
+  "name": "Desert Tortoise Research Natural Area",
+  "lat": 35.29339,
+  "lon": -117.8557,
+  "why": "fenced research area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "D03",
+  "class": "acec",
+  "name": "Trona Pinnacles",
+  "lat": 35.61967,
+  "lon": -117.38687,
+  "why": "popular camping spot that is an ACEC",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "D04",
+  "class": "acec",
+  "name": "Fish Slough",
+  "lat": 37.53351,
+  "lon": -118.45168,
+  "why": "sensitive wetland ACEC near Bishop",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "D05",
+  "class": "acec",
+  "name": "Fremont-Kramer",
+  "lat": 35.15882,
+  "lon": -117.92966,
+  "why": "tortoise ACEC under the West Mojave court order",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "D06",
+  "class": "acec",
+  "name": "Big Morongo Canyon",
+  "lat": 34.03867,
+  "lon": -116.50169,
+  "why": "preserve run as day use",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "D07",
+  "class": "acec",
+  "name": "Chuckwalla",
+  "lat": 33.47077,
+  "lon": -114.89859,
+  "why": "largest ACEC",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "D08",
+  "class": "acec",
+  "name": "Bodie Bowl",
+  "lat": 38.21724,
+  "lon": -119.03219,
+  "why": "ACEC around a state historic park",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "E01",
+  "class": "ohv",
+  "name": "Imperial Sand Dunes",
+  "lat": 32.95264,
+  "lon": -115.04954,
+  "why": "fee OHV area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "E02",
+  "class": "ohv",
+  "name": "Dumont Dunes",
+  "lat": 35.67609,
+  "lon": -116.27581,
+  "why": "fee OHV area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "E03",
+  "class": "ohv",
+  "name": "Johnson Valley",
+  "lat": 34.33695,
+  "lon": -116.3856,
+  "why": "open OHV area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "E04",
+  "class": "ohv",
+  "name": "El Mirage",
+  "lat": 34.69646,
+  "lon": -117.58995,
+  "why": "fee OHV area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "E05",
+  "class": "ohv",
+  "name": "Jawbone Canyon",
+  "lat": 35.31274,
+  "lon": -118.02725,
+  "why": "open OHV area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "E06",
+  "class": "ohv",
+  "name": "Chappie-Shasta",
+  "lat": 40.77552,
+  "lon": -122.49824,
+  "why": "northern OHV area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F01",
+  "class": "campground",
+  "name": "Owl Canyon Campground (polygon)",
+  "lat": 35.0225,
+  "lon": -117.02173,
+  "why": "BLM campground with a polygon",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F02",
+  "class": "campground",
+  "name": "Steiner Flat",
+  "lat": 40.65913,
+  "lon": -122.96721,
+  "why": "BLM campground published only as a point",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F03",
+  "class": "campground",
+  "name": "Midway Campground",
+  "lat": 32.71753,
+  "lon": -114.9154,
+  "why": "BLM campground published only as a point",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F04",
+  "class": "campground",
+  "name": "SARDINE",
+  "lat": 39.61936,
+  "lon": -120.61739,
+  "why": "Forest Service campground",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F05",
+  "class": "campground",
+  "name": "MAMMOTH POOL",
+  "lat": 37.34471,
+  "lon": -119.33321,
+  "why": "Forest Service campground, seeded pick",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F06",
+  "class": "rec-site",
+  "name": "BREWER CREEK",
+  "lat": 41.43568,
+  "lon": -122.13167,
+  "why": "Forest Service trailhead, seeded pick",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F07",
+  "class": "rec-site",
+  "name": "SALT SPRINGS DAY USE",
+  "lat": 38.50007,
+  "lon": -120.21676,
+  "why": "Forest Service picnic site, seeded pick",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F08",
+  "class": "rec-site",
+  "name": "Abalone Point|Picnic Area",
+  "lat": 40.03017,
+  "lon": -124.08011,
+  "why": "BLM day-use site published as a point, seeded pick",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "F09",
+  "class": "campground",
+  "name": "Tuttle Creek Campground (BLM, Lone Pine)",
+  "lat": 36.5647,
+  "lon": -118.1251,
+  "why": "well-known BLM fee campground that is not in BLM California's recreation layer",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "G01",
+  "class": "nf-general",
+  "name": "Inyo National Forest",
+  "lat": 37.91945,
+  "lon": -119.07756,
+  "why": "general forest, eastern Sierra",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "G02",
+  "class": "nf-general",
+  "name": "Tahoe National Forest",
+  "lat": 39.70333,
+  "lon": -120.16605,
+  "why": "general forest, checkerboard country",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "G03",
+  "class": "nf-general",
+  "name": "Los Padres National Forest",
+  "lat": 36.16618,
+  "lon": -121.26922,
+  "why": "general forest, coast ranges",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "G04",
+  "class": "nf-general",
+  "name": "Modoc National Forest",
+  "lat": 41.84364,
+  "lon": -121.64641,
+  "why": "general forest; stay-limit order shown as expired",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "G05",
+  "class": "nf-general",
+  "name": "San Bernardino National Forest",
+  "lat": 33.6022,
+  "lon": -116.56485,
+  "why": "general forest; quarter-mile rules not drawn",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "G06",
+  "class": "nf-general",
+  "name": "Klamath National Forest",
+  "lat": 41.39041,
+  "lon": -122.60856,
+  "why": "general forest, far north",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "G07",
+  "class": "nf-general",
+  "name": "Angeles National Forest",
+  "lat": 34.31088,
+  "lon": -118.38192,
+  "why": "general forest near Los Angeles; fire closures",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "G08",
+  "class": "nf-general",
+  "name": "Cleveland National Forest",
+  "lat": 32.92907,
+  "lon": -116.82037,
+  "why": "general forest, far south",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "H01",
+  "class": "nf-wilderness",
+  "name": "John Muir Wilderness",
+  "lat": 36.52748,
+  "lon": -118.23356,
+  "why": "permit wilderness",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "H02",
+  "class": "nf-wilderness",
+  "name": "Desolation Wilderness",
+  "lat": 38.89153,
+  "lon": -120.0997,
+  "why": "permit wilderness in the Tahoe basin",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "H03",
+  "class": "nf-wilderness",
+  "name": "Trinity Alps Wilderness",
+  "lat": 41.06148,
+  "lon": -123.31561,
+  "why": "northern wilderness",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "H04",
+  "class": "nf-wilderness",
+  "name": "San Gorgonio Wilderness",
+  "lat": 34.11677,
+  "lon": -116.8317,
+  "why": "southern wilderness, permit",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "I01",
+  "class": "nf-closure",
+  "name": "Lake Tahoe Basin Management Unit",
+  "lat": 39.21746,
+  "lon": -120.10757,
+  "why": "forest-wide ban on dispersed camping",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "I02",
+  "class": "nf-closure",
+  "name": "USFS Restricted Recreation Area",
+  "lat": 37.96952,
+  "lon": -119.28076,
+  "why": "Inyo restricted recreation area",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "I03",
+  "class": "nf-closure",
+  "name": "Ancient Bristlecone Pine Forest",
+  "lat": 37.36619,
+  "lon": -118.18091,
+  "why": "Inyo: no camping in the Bristlecone forest",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "I04",
+  "class": "nf-closure",
+  "name": "McCloud River Loop (drawn)",
+  "lat": 41.2427,
+  "lon": -121.97253,
+  "why": "closure drawn by hand from an order",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "I05",
+  "class": "nf-closure",
+  "name": "Highway 20 (drawn)",
+  "lat": 39.31691,
+  "lon": -120.81532,
+  "why": "closure drawn by hand from an order",
+  "picked_from": "seeded point in official geometry (snapshot of 2026-12-11..13)"
+ },
+ {
+  "id": "I06",
+  "class": "nf-closure",
+  "name": "Truckee RD restricted area: Prosser Creek Reservoir",
+  "lat": 39.3795,
+  "lon": -120.162,
+  "why": "district with closures the map does not draw",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "I07",
+  "class": "nf-closure",
+  "name": "Lake Almanor west shore",
+  "lat": 40.233,
+  "lon": -121.202,
+  "why": "district with closures the map does not draw",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "I08",
+  "class": "nf-closure",
+  "name": "Hume Lake recreation area",
+  "lat": 36.788,
+  "lon": -118.908,
+  "why": "district with closures the map does not draw",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J01",
+  "class": "national-park",
+  "name": "Yosemite National Park (valley)",
+  "lat": 37.745,
+  "lon": -119.59,
+  "why": "national park",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J02",
+  "class": "national-park",
+  "name": "Death Valley National Park (backcountry road)",
+  "lat": 36.63,
+  "lon": -117.57,
+  "why": "park where roadside camping is allowed under park rules",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J03",
+  "class": "national-park",
+  "name": "Joshua Tree National Park",
+  "lat": 33.9,
+  "lon": -115.9,
+  "why": "national park",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J04",
+  "class": "national-park",
+  "name": "Mojave National Preserve",
+  "lat": 35.15,
+  "lon": -115.5,
+  "why": "preserve with roadside camping",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J05",
+  "class": "state-park",
+  "name": "Anza-Borrego Desert State Park (Blair Valley)",
+  "lat": 33.037,
+  "lon": -116.41,
+  "why": "state park that allows dispersed camping",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J06",
+  "class": "state-park",
+  "name": "Red Rock Canyon State Park",
+  "lat": 35.373,
+  "lon": -117.99,
+  "why": "state park surrounded by BLM land",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J07",
+  "class": "state-park",
+  "name": "Humboldt Redwoods State Park",
+  "lat": 40.308,
+  "lon": -123.908,
+  "why": "state park",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J08",
+  "class": "state-park",
+  "name": "Henry W. Coe State Park",
+  "lat": 37.2,
+  "lon": -121.45,
+  "why": "state park",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "J09",
+  "class": "state-park",
+  "name": "Mount San Jacinto State Park",
+  "lat": 33.8,
+  "lon": -116.68,
+  "why": "state park inside a National Forest boundary",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "K01",
+  "class": "military",
+  "name": "Fort Irwin",
+  "lat": 35.3,
+  "lon": -116.6,
+  "why": "Army",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "K02",
+  "class": "military",
+  "name": "Naval Air Weapons Station China Lake",
+  "lat": 35.9,
+  "lon": -117.6,
+  "why": "Navy",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "K03",
+  "class": "military",
+  "name": "Marine Corps Air Ground Combat Center Twentynine Palms",
+  "lat": 34.4,
+  "lon": -116.2,
+  "why": "Marine Corps",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "K04",
+  "class": "military",
+  "name": "Chocolate Mountain Aerial Gunnery Range",
+  "lat": 33.3,
+  "lon": -115.3,
+  "why": "live bombing range beside BLM land",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "K05",
+  "class": "military",
+  "name": "Fort Hunter Liggett",
+  "lat": 35.95,
+  "lon": -121.2,
+  "why": "Army, beside Los Padres",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "K06",
+  "class": "military",
+  "name": "Vandenberg Space Force Base",
+  "lat": 34.75,
+  "lon": -120.55,
+  "why": "Space Force",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "L01",
+  "class": "tribal",
+  "name": "Hoopa Valley Reservation",
+  "lat": 41.05,
+  "lon": -123.67,
+  "why": "largest reservation in California",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "L02",
+  "class": "tribal",
+  "name": "Morongo Reservation",
+  "lat": 33.95,
+  "lon": -116.82,
+  "why": "reservation beside National Forest and BLM land",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "L03",
+  "class": "tribal",
+  "name": "Agua Caliente Reservation (Indian Canyons)",
+  "lat": 33.74,
+  "lon": -116.54,
+  "why": "tribal checkerboard inside a national monument",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "L04",
+  "class": "tribal",
+  "name": "Chemehuevi Reservation",
+  "lat": 34.5,
+  "lon": -114.43,
+  "why": "reservation beside BLM wilderness",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "L05",
+  "class": "tribal",
+  "name": "Fort Yuma (Quechan) Reservation",
+  "lat": 32.76,
+  "lon": -114.62,
+  "why": "reservation beside Pilot Knob and Imperial Dam",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "M01",
+  "class": "state-trust",
+  "name": "State section, central Mojave (Barstow office)",
+  "lat": 34.91514,
+  "lon": -116.30306,
+  "why": "state school section surrounded by BLM land",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "M02",
+  "class": "state-trust",
+  "name": "State section, Owens Lake area (Ridgecrest/Bishop)",
+  "lat": 36.32529,
+  "lon": -117.92166,
+  "why": "state school section surrounded by BLM land",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "M03",
+  "class": "state-trust",
+  "name": "State section, Needles office",
+  "lat": 34.60767,
+  "lon": -114.99527,
+  "why": "state school section surrounded by BLM land",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "M04",
+  "class": "state-trust",
+  "name": "State section, Imperial County (El Centro office)",
+  "lat": 33.08221,
+  "lon": -115.25168,
+  "why": "state school section surrounded by BLM land",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "O01",
+  "class": "water",
+  "name": "Lake Tahoe",
+  "lat": 39.05,
+  "lon": -120.05,
+  "why": "lake inside a forest boundary",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "O02",
+  "class": "water",
+  "name": "Mono Lake",
+  "lat": 38.01,
+  "lon": -119.01,
+  "why": "lake inside a scenic area",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "O03",
+  "class": "water",
+  "name": "Salton Sea",
+  "lat": 33.3,
+  "lon": -115.83,
+  "why": "lake with federal and tribal bed parcels",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "O04",
+  "class": "water",
+  "name": "Shasta Lake (main body)",
+  "lat": 40.76,
+  "lon": -122.36,
+  "why": "reservoir inside a National Forest",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "O05",
+  "class": "water",
+  "name": "Pacific Ocean off Big Sur",
+  "lat": 36.2,
+  "lon": -121.9,
+  "why": "ocean",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "O06",
+  "class": "water",
+  "name": "Lake Isabella",
+  "lat": 35.67,
+  "lon": -118.43,
+  "why": "reservoir beside Sequoia National Forest",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "P01",
+  "class": "town",
+  "name": "Bishop (Main Street)",
+  "lat": 37.3614,
+  "lon": -118.3997,
+  "why": "town surrounded by BLM and forest land",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "P02",
+  "class": "town",
+  "name": "Barstow",
+  "lat": 34.8958,
+  "lon": -117.0173,
+  "why": "desert town",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "P03",
+  "class": "town",
+  "name": "Mammoth Lakes (Old Mammoth Road)",
+  "lat": 37.6405,
+  "lon": -118.966,
+  "why": "town inside Inyo National Forest",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "P04",
+  "class": "town",
+  "name": "Big Bear Lake (village)",
+  "lat": 34.2439,
+  "lon": -116.9114,
+  "why": "town inside San Bernardino National Forest",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "P05",
+  "class": "town",
+  "name": "Ridgecrest",
+  "lat": 35.6225,
+  "lon": -117.6709,
+  "why": "desert town with BLM parcels around it",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "P06",
+  "class": "town",
+  "name": "South Lake Tahoe",
+  "lat": 38.9399,
+  "lon": -119.9772,
+  "why": "town inside the Tahoe basin, with many small forest lots",
+  "picked_from": "fixed coordinate"
+ },
+ {
+  "id": "N01",
+  "class": "private-inholding",
+  "name": "Mojave checkerboard south of Ludlow (railroad sections)",
+  "lat": 34.6659,
+  "lon": -116.16658,
+  "why": "private section surrounded by agency land",
+  "picked_from": "seeded point in a box, by official geometry (snapshot)"
+ },
+ {
+  "id": "N02",
+  "class": "private-inholding",
+  "name": "Tahoe National Forest checkerboard north of I-80",
+  "lat": 39.45344,
+  "lon": -120.43494,
+  "why": "private section surrounded by agency land",
+  "picked_from": "seeded point in a box, by official geometry (snapshot)"
+ },
+ {
+  "id": "N03",
+  "class": "private-inholding",
+  "name": "Eagle Lake / Susanville BLM checkerboard",
+  "lat": 40.72563,
+  "lon": -120.31763,
+  "why": "private section surrounded by agency land",
+  "picked_from": "seeded point in a box, by official geometry (snapshot)"
+ },
+ {
+  "id": "N04",
+  "class": "private-inholding",
+  "name": "Shasta-Trinity checkerboard east of Trinity Lake",
+  "lat": 40.93987,
+  "lon": -122.48539,
+  "why": "private section surrounded by agency land",
+  "picked_from": "seeded point in a box, by official geometry (snapshot)"
+ },
+ {
+  "id": "N05",
+  "class": "private-inholding",
+  "name": "Ridgecrest checkerboard, Fremont Valley",
+  "lat": 35.33032,
+  "lon": -117.69575,
+  "why": "private section surrounded by agency land",
+  "picked_from": "seeded point in a box, by official geometry (snapshot)"
+ },
+ {
+  "id": "X01a",
+  "class": "boundary",
+  "name": "BLM land | private land, Ridgecrest office: inside",
+  "lat": 35.75115,
+  "lon": -117.38118,
+  "why": "edge of a BLM parcel",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X01b",
+  "class": "boundary",
+  "name": "BLM land | private land, Ridgecrest office: outside",
+  "lat": 35.75251,
+  "lon": -117.38118,
+  "why": "edge of a BLM parcel",
+  "boundary_m": 76,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X02a",
+  "class": "boundary",
+  "name": "El Paso Mountains Wilderness | open BLM land: inside",
+  "lat": 35.46351,
+  "lon": -117.82788,
+  "why": "wilderness edge",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X02b",
+  "class": "boundary",
+  "name": "El Paso Mountains Wilderness | open BLM land: outside",
+  "lat": 35.46216,
+  "lon": -117.82786,
+  "why": "wilderness edge",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X03a",
+  "class": "boundary",
+  "name": "Military land | BLM land: inside",
+  "lat": 35.06486,
+  "lon": -116.49442,
+  "why": "edge of a closed range",
+  "boundary_m": 76,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X03b",
+  "class": "boundary",
+  "name": "Military land | BLM land: outside",
+  "lat": 35.06622,
+  "lon": -116.49441,
+  "why": "edge of a closed range",
+  "boundary_m": 76,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X04a",
+  "class": "boundary",
+  "name": "National Park Service land | BLM land: inside",
+  "lat": 35.40514,
+  "lon": -115.4903,
+  "why": "park edge",
+  "boundary_m": 76,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X04b",
+  "class": "boundary",
+  "name": "National Park Service land | BLM land: outside",
+  "lat": 35.4065,
+  "lon": -115.4903,
+  "why": "park edge",
+  "boundary_m": 76,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X05a",
+  "class": "boundary",
+  "name": "Tahoe National Forest | private land: inside",
+  "lat": 39.39099,
+  "lon": -120.41752,
+  "why": "edge of a forest parcel",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X05b",
+  "class": "boundary",
+  "name": "Tahoe National Forest | private land: outside",
+  "lat": 39.39099,
+  "lon": -120.41926,
+  "why": "edge of a forest parcel",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X06a",
+  "class": "boundary",
+  "name": "John Muir Wilderness | general forest: inside",
+  "lat": 37.47702,
+  "lon": -118.64545,
+  "why": "wilderness edge",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X06b",
+  "class": "boundary",
+  "name": "John Muir Wilderness | general forest: outside",
+  "lat": 37.47837,
+  "lon": -118.64545,
+  "why": "wilderness edge",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X07a",
+  "class": "boundary",
+  "name": "National Park Service land | National Forest: inside",
+  "lat": 37.88285,
+  "lon": -119.82639,
+  "why": "park edge",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X07b",
+  "class": "boundary",
+  "name": "National Park Service land | National Forest: outside",
+  "lat": 37.88284,
+  "lon": -119.82809,
+  "why": "park edge",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X08a",
+  "class": "boundary",
+  "name": "Afton Canyon ACEC (no camping) | BLM land outside it: inside",
+  "lat": 35.04019,
+  "lon": -116.33527,
+  "why": "edge of a no-camping area",
+  "boundary_m": 76,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X08b",
+  "class": "boundary",
+  "name": "Afton Canyon ACEC (no camping) | BLM land outside it: outside",
+  "lat": 35.04155,
+  "lon": -116.33527,
+  "why": "edge of a no-camping area",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X09a",
+  "class": "boundary",
+  "name": "Lake Tahoe Basin (no dispersed camping) | neighbouring forest: inside",
+  "lat": 39.1892,
+  "lon": -120.18832,
+  "why": "edge of a forest-wide ban",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X09b",
+  "class": "boundary",
+  "name": "Lake Tahoe Basin (no dispersed camping) | neighbouring forest: outside",
+  "lat": 39.18919,
+  "lon": -120.19006,
+  "why": "edge of a forest-wide ban",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X10a",
+  "class": "boundary",
+  "name": "Alabama Hills National Scenic Area (permit) | BLM land outside it: inside",
+  "lat": 36.62245,
+  "lon": -118.21187,
+  "why": "edge of a permit area",
+  "boundary_m": 76,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "X10b",
+  "class": "boundary",
+  "name": "Alabama Hills National Scenic Area (permit) | BLM land outside it: outside",
+  "lat": 36.62381,
+  "lon": -118.21187,
+  "why": "edge of a permit area",
+  "boundary_m": 75,
+  "picked_from": "official boundary geometry (snapshot), 75 m offset"
+ },
+ {
+  "id": "S31_0",
+  "lat": 40.72968,
+  "lon": -124.2503,
+  "class": "data-drift",
+  "name": "South Spit, Humboldt Bay: 781-acre parcel that was BLM-administered (state-held) in the 2026-12-11 download and is not in BLM's layer now",
+  "why": "largest piece of snapshot BLM feature OBJECTID 31, which the live layer no longer has",
+  "picked_from": "point on the snapshot feature"
+ },
+ {
+  "id": "S28_0",
+  "lat": 40.75244,
+  "lon": -124.23292,
+  "class": "data-drift",
+  "name": "South Spit, Humboldt Bay: 57-acre parcel (DOD-held) that left BLM's layer",
+  "why": "snapshot BLM feature OBJECTID 28, which the live layer no longer has",
+  "picked_from": "point on the snapshot feature"
+ },
+ {
+  "id": "S30_0",
+  "lat": 35.64974,
+  "lon": -118.34805,
+  "class": "data-drift",
+  "name": "Lake Isabella: USACE-held BLM parcel, piece 1",
+  "why": "snapshot BLM feature OBJECTID 30 shrank from about 6 to 3 km2 in the live layer",
+  "picked_from": "point on the snapshot feature"
+ },
+ {
+  "id": "S30_1",
+  "lat": 35.65278,
+  "lon": -118.49098,
+  "class": "data-drift",
+  "name": "Lake Isabella: USACE-held BLM parcel, piece 2",
+  "why": "as S30_0",
+  "picked_from": "point on the snapshot feature"
+ },
+ {
+  "id": "S30_2",
+  "lat": 35.68062,
+  "lon": -118.40884,
+  "class": "data-drift",
+  "name": "Lake Isabella: USACE-held BLM parcel, piece 3",
+  "why": "as S30_0",
+  "picked_from": "point on the snapshot feature"
+ },
+ {
+  "id": "R01",
+  "lat": 38.26785,
+  "lon": -121.42075,
+  "class": "acec",
+  "name": "Cosumnes River ACEC (Cosumnes River Preserve)",
+  "why": "unchecked ACEC found wrong by the independent reviewer; confirmed here",
+  "picked_from": "coordinate chosen by the reviewer"
+ },
+ {
+  "id": "R02",
+  "lat": 33.47627,
+  "lon": -115.80882,
+  "class": "acec",
+  "name": "Dos Palmas ACEC (Dos Palmas Preserve)",
+  "why": "unchecked ACEC found wrong by the independent reviewer; confirmed here",
+  "picked_from": "coordinate chosen by the reviewer"
+ },
+ {
+  "id": "R03",
+  "lat": 38.72389,
+  "lon": -121.02909,
+  "class": "acec",
+  "name": "Pine Hill ACEC (Pine Hill Preserve)",
+  "why": "unchecked ACEC whose BLM page bans overnight camping (round 2 page reading)",
+  "picked_from": "seeded point in official geometry (snapshot) where the app answers open"
+ },
+ {
+  "id": "R04",
+  "lat": 40.56127,
+  "lon": -124.3534,
+  "class": "monument-nca",
+  "name": "Lost Coast Headlands (BLM, 463 acres, no designation layer)",
+  "why": "BLM page gives the stay limit as day use only; plain BLM land in the app",
+  "picked_from": "BLM California recreation point \"Lost Coast Headlands\" (snapshot)"
+ },
+ {
+  "id": "R05",
+  "lat": 38.24357,
+  "lon": -120.886293,
+  "class": "acec",
+  "name": "Ione Manzanita ACEC",
+  "why": "closed to all public entry by a Federal Register rule (75 FR 26981)",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ },
+ {
+  "id": "R06",
+  "lat": 40.278269,
+  "lon": -124.298441,
+  "class": "acec",
+  "name": "Mill Creek ACEC, outside the King Range Wilderness",
+  "why": "day use only by a Federal Register rule (71 FR 29974)",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ },
+ {
+  "id": "R07",
+  "lat": 38.809484,
+  "lon": -120.972159,
+  "class": "recreation-area",
+  "name": "South Fork American River SRMA (Cronan Ranch)",
+  "why": "designated sites with a permit only: BLM page and 75 FR 26981",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ },
+ {
+  "id": "R08",
+  "lat": 40.552846,
+  "lon": -122.483007,
+  "class": "acec",
+  "name": "Swasey Drive ACEC",
+  "why": "camping only by permit, by a Federal Register rule (71 FR 20725)",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ },
+ {
+  "id": "R09",
+  "lat": 38.740742,
+  "lon": -121.032257,
+  "class": "federal-register",
+  "name": "Kanaka Valley (BLM, no designation layer)",
+  "why": "no camping by a Federal Register rule (79 FR 65985)",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ },
+ {
+  "id": "R10",
+  "lat": 32.728829,
+  "lon": -114.985134,
+  "class": "federal-register",
+  "name": "East Mesa No Camping Zone",
+  "why": "no camping by a Federal Register rule (69 FR 19221)",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ },
+ {
+  "id": "R11",
+  "lat": 38.618498,
+  "lon": -120.697693,
+  "class": "federal-register",
+  "name": "Middle Fork Cosumnes River at Mt. Aukum Road",
+  "why": "no overnight camping by a Federal Register rule (60 FR 46856)",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ },
+ {
+  "id": "R12",
+  "lat": 32.888,
+  "lon": -114.82253,
+  "class": "federal-register",
+  "name": "Tumco Historic Townsite",
+  "why": "closed to camping by a Federal Register rule (60 FR 27775)",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ },
+ {
+  "id": "R13",
+  "lat": 37.6015,
+  "lon": -119.9735,
+  "class": "recreation-area",
+  "name": "Merced River SRMA, about 200 m south of the river",
+  "why": "no camping on the south side within a quarter mile (75 FR 26981)",
+  "picked_from": "coordinate from a grid inside the area, on land the app answers open (snapshot)"
+ }
+]

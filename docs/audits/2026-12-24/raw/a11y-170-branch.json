@@ -1,0 +1,780 @@
+{
+ "base": "http://127.0.0.1:4101/",
+ "at": "2026-12-25T08:20:26.631Z",
+ "axe": [
+  {
+   "label": "dark/phone/start",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 20,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "label": "dark/phone/panel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 9,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 50
+  },
+  {
+   "label": "dark/phone/rules",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 16,
+     "sample": "#rules > h2"
+    }
+   ],
+   "passes": 22
+  },
+  {
+   "label": "dark/phone/layers",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 26,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 50
+  },
+  {
+   "label": "dark/phone/search",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 20,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 43
+  },
+  {
+   "label": "dark/desktop/start",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 21,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "label": "dark/desktop/panel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 50,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 51
+  },
+  {
+   "label": "dark/desktop/rules",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "label": "dark/desktop/layers",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 50,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 52
+  },
+  {
+   "label": "dark/desktop/search",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 20,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 42
+  },
+  {
+   "label": "light/phone/start",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 20,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "label": "light/phone/panel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 9,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 50
+  },
+  {
+   "label": "light/phone/rules",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 16,
+     "sample": "#rules > h2"
+    }
+   ],
+   "passes": 22
+  },
+  {
+   "label": "light/phone/layers",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 26,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 50
+  },
+  {
+   "label": "light/phone/search",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 20,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 43
+  },
+  {
+   "label": "light/desktop/start",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 21,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 39
+  },
+  {
+   "label": "light/desktop/panel",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 50,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 51
+  },
+  {
+   "label": "light/desktop/rules",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "label": "light/desktop/layers",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 50,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 52
+  },
+  {
+   "label": "light/desktop/search",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "count": 20,
+     "sample": "input[type=\"search\"]"
+    }
+   ],
+   "passes": 42
+  }
+ ],
+ "targets": {
+  "phonePanel": {
+   "total": 30,
+   "under24": [
+    {
+     "el": "a",
+     "name": "OpenBeta",
+     "w": 55,
+     "h": 16,
+     "inline": true
+    }
+   ],
+   "under44": 8
+  },
+  "phoneRulesDialog": {
+   "total": 34,
+   "under24": []
+  }
+ },
+ "tab": {
+  "dark/desktop": {
+   "count": 29,
+   "order": [
+    "#logo \"Show all of California\"",
+    "input[combobox] \"Search for a place or coordinates\"",
+    "button.close \"Close\"",
+    "a.button \"Directions\"",
+    "button.save \"Save\"",
+    "button \"Copy location\"",
+    "button \"Share\"",
+    "#tab-overview[tab] \"Overview\"",
+    "#view-overview[tabpanel] \"Stay up to 14 days in any 28, unless\"",
+    "a \"Ridgecrest Field Office\"",
+    "a \"Ridgecrest Field Office\"",
+    "#chip-open \"Open land\"",
+    "#chip-water \"Water\"",
+    "#chip-gas \"Gas\"",
+    "#chip-campgrounds \"Campgrounds\"",
+    "#chip-climb \"Camp and climb\"",
+    "#rules-button \"Camping rulesRules\"",
+    "#theme-button \"Switch to light\"",
+    "canvas.maplibregl-canvas[region] \"Map\"",
+    "button.maplibregl-ctrl-geolocate \"Find my location\"",
+    "button.maplibregl-ctrl-zoom-in \"Zoom in\"",
+    "button.maplibregl-ctrl-zoom-out \"Zoom out\"",
+    "button.maplibregl-ctrl-compass \"Drag to rotate map, click to reset n\"",
+    "a \"OpenBeta\"",
+    "a \"Elevation: USGS, NOAA\"",
+    "a \"© OpenStreetMap contributors\"",
+    "#layers-button \"Layers\"",
+    "summary \"BLMBLMForestForestWalk-inWalk-inChec\"",
+    "(body or browser chrome) \"\""
+   ],
+   "noRing": [],
+   "outOfView": [],
+   "covered": []
+  },
+  "rulesDialog": {
+   "focusMovesIn": true,
+   "staysInAfter25Tabs": true,
+   "focusAfterEsc": "rules-button"
+  },
+  "coordsByKeyboard": {
+   "answer": "Check first",
+   "statusText": "Check first. BLM land, Alabama Hills National Scenic Area. Camp only at designated campsites, marked with a tent symbol, and get the free Alabama Hills camping permit first.",
+   "focusNow": "BODY",
+   "nextTabStop": "button.close in panel: true"
+  },
+  "light/desktop": {
+   "count": 29,
+   "order": [
+    "#logo \"Show all of California\"",
+    "input[combobox] \"Search for a place or coordinates\"",
+    "button.close \"Close\"",
+    "a.button \"Directions\"",
+    "button.save \"Save\"",
+    "button \"Copy location\"",
+    "button \"Share\"",
+    "#tab-overview[tab] \"Overview\"",
+    "#view-overview[tabpanel] \"Stay up to 14 days in any 28, unless\"",
+    "a \"Ridgecrest Field Office\"",
+    "a \"Ridgecrest Field Office\"",
+    "#chip-open \"Open land\"",
+    "#chip-water \"Water\"",
+    "#chip-gas \"Gas\"",
+    "#chip-campgrounds \"Campgrounds\"",
+    "#chip-climb \"Camp and climb\"",
+    "#rules-button \"Camping rulesRules\"",
+    "#theme-button \"Switch to dark\"",
+    "canvas.maplibregl-canvas[region] \"Map\"",
+    "button.maplibregl-ctrl-geolocate \"Find my location\"",
+    "button.maplibregl-ctrl-zoom-in \"Zoom in\"",
+    "button.maplibregl-ctrl-zoom-out \"Zoom out\"",
+    "button.maplibregl-ctrl-compass \"Drag to rotate map, click to reset n\"",
+    "a \"OpenBeta\"",
+    "a \"Elevation: USGS, NOAA\"",
+    "a \"© OpenStreetMap contributors\"",
+    "#layers-button \"Layers\"",
+    "summary \"BLMBLMForestForestWalk-inWalk-inChec\"",
+    "(body or browser chrome) \"\""
+   ],
+   "noRing": [],
+   "outOfView": [],
+   "covered": []
+  },
+  "dark/phone": {
+   "count": 22,
+   "order": [
+    "#logo \"Show all of California\"",
+    "input[combobox] \"Search for a place or coordinates\"",
+    "button.handle \"Show less\"",
+    "button.close \"Close\"",
+    "a.button \"Directions\"",
+    "button.save \"Save\"",
+    "button \"Copy location\"",
+    "button \"Share\"",
+    "#tab-overview[tab] \"Overview\"",
+    "#view-overview[tabpanel] \"Stay up to 14 days in any 28, unless\"",
+    "a \"Ridgecrest Field Office\"",
+    "a \"Ridgecrest Field Office\"",
+    "#chip-open \"Open land\"",
+    "#chip-water \"Water\"",
+    "#chip-gas \"Gas\"",
+    "#chip-campgrounds \"Campgrounds\"",
+    "#chip-climb \"Camp and climb\"",
+    "#rules-button \"Camping rulesRules\"",
+    "canvas.maplibregl-canvas[region] \"Map\"",
+    "button.maplibregl-ctrl-geolocate \"Find my location\"",
+    "#layers-button \"Layers\"",
+    "(body or browser chrome) \"\""
+   ],
+   "noRing": [],
+   "outOfView": [
+    "#view-overview \"Stay up to 14 days in any 28, unless\""
+   ],
+   "covered": [
+    "canvas.maplibregl-canvas \"Map\""
+   ]
+  }
+ },
+ "names": {
+  "dark/desktop": {
+   "interactive": 30,
+   "unnamed": [],
+   "landmarks": [
+    "search \"\"",
+    "complementary \"This spot\"",
+    "region \"Map tools\"",
+    "main \"\"",
+    "region \"Map\"",
+    "region \"Layers and map key\""
+   ],
+   "headings": [
+    "h2 Check first",
+    "h3 Rules here",
+    "h3 Tonight and tomorrow",
+    "h3 Nearby"
+   ],
+   "mapNode": [
+    "region \"Map tools\"",
+    "region \"Map\"",
+    "region \"Layers and map key\""
+   ]
+  },
+  "light/desktop": {
+   "interactive": 28,
+   "unnamed": [],
+   "landmarks": [
+    "search \"\"",
+    "complementary \"This spot\"",
+    "region \"Map tools\"",
+    "main \"\"",
+    "region \"Map\"",
+    "region \"Layers and map key\""
+   ],
+   "headings": [
+    "h2 Open to camping",
+    "h3 Rules here",
+    "h3 Tonight and tomorrow",
+    "h3 Nearby"
+   ],
+   "mapNode": [
+    "region \"Map tools\"",
+    "region \"Map\"",
+    "region \"Layers and map key\""
+   ]
+  },
+  "dark/phone": {
+   "interactive": 22,
+   "unnamed": [],
+   "landmarks": [
+    "search \"\"",
+    "complementary \"This spot\"",
+    "region \"Map tools\"",
+    "main \"\"",
+    "region \"Map\"",
+    "region \"Layers and map key\""
+   ],
+   "headings": [
+    "h2 Open to camping",
+    "h3 Rules here",
+    "h3 Tonight and tomorrow",
+    "h3 Nearby"
+   ],
+   "mapNode": [
+    "region \"Map tools\"",
+    "region \"Map\"",
+    "region \"Layers and map key\""
+   ]
+  }
+ },
+ "reflow": {
+  "320x568 start": {
+   "pageScrollsSideways": false,
+   "docWidth": 320,
+   "offScreen": [
+    {
+     "el": "#chip-campgrounds",
+     "text": "Campgrounds",
+     "left": 304,
+     "right": 444,
+     "inHorizontalScroller": "chips"
+    },
+    {
+     "el": "#chip-climb",
+     "text": "Camp and climb",
+     "left": 452,
+     "right": 606,
+     "inHorizontalScroller": "chips"
+    }
+   ],
+   "offScreenCount": 2,
+   "textClipped": []
+  },
+  "320x568 panel open": {
+   "pageScrollsSideways": false,
+   "docWidth": 320,
+   "offScreen": [
+    {
+     "el": "#chip-campgrounds",
+     "text": "Campgrounds",
+     "left": 304,
+     "right": 444,
+     "inHorizontalScroller": "chips"
+    },
+    {
+     "el": "#chip-climb",
+     "text": "Camp and climb",
+     "left": 452,
+     "right": 606,
+     "inHorizontalScroller": "chips"
+    }
+   ],
+   "offScreenCount": 2,
+   "textClipped": []
+  },
+  "640x400 (1280x800 at 200%) start": {
+   "pageScrollsSideways": false,
+   "docWidth": 640,
+   "offScreen": [],
+   "offScreenCount": 0,
+   "textClipped": []
+  },
+  "640x400 (1280x800 at 200%) panel open": {
+   "pageScrollsSideways": false,
+   "docWidth": 640,
+   "offScreen": [],
+   "offScreenCount": 0,
+   "textClipped": []
+  }
+ },
+ "motion": {
+  "reduce": {
+   "matches": true,
+   "elementsWithAnimationOrTransition": [],
+   "count": 0
+  },
+  "noPreference": 34
+ },
+ "sheet": {
+  "handle": {
+   "label": "Show less",
+   "expanded": "true",
+   "w": 390,
+   "h": 24,
+   "tag": "BUTTON"
+  },
+  "afterEnter": {
+   "collapsed": true,
+   "label": "Show more",
+   "expanded": "false",
+   "panelHeight": 334,
+   "viewport": 844
+  },
+  "focusStopsOutOfSightWhileFolded": []
+ },
+ "contrast": {
+  "dark": {
+   "vars": {
+    "--ink": "#e9eeea",
+    "--surface": "",
+    "--muted": "",
+    "--line": "",
+    "--accent": ""
+   },
+   "text": [
+    {
+     "sel": "#panel .answer h2",
+     "fg": "rgb(233, 238, 234)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 15.32,
+     "px": "40px",
+     "weight": "300"
+    },
+    {
+     "sel": "#panel .answer .label",
+     "fg": "rgb(169, 180, 173)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 8.41,
+     "px": "13px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel .answer .where",
+     "fg": "rgb(233, 238, 234)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 15.32,
+     "px": "14px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel .rule span",
+     "fg": "rgb(233, 238, 234)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 15.32,
+     "px": "14px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel .rule.caution span",
+     "fg": "rgb(233, 238, 234)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 15.32,
+     "px": "14px",
+     "weight": "500"
+    },
+    {
+     "sel": "#panel .small",
+     "fg": "rgb(169, 180, 173)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 8.41,
+     "px": "13px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel footer p",
+     "fg": "rgb(139, 150, 143)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 5.87,
+     "px": "12px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel footer a",
+     "fg": "rgb(169, 180, 173)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 8.41,
+     "px": "12px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel [role=tab][aria-selected=true]",
+     "fg": "rgb(233, 238, 234)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 15.32,
+     "px": "14px",
+     "weight": "500"
+    },
+    {
+     "sel": "#panel [role=tab][aria-selected=false]",
+     "fg": "rgb(169, 180, 173)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 8.41,
+     "px": "14px",
+     "weight": "400"
+    },
+    {
+     "sel": "#search input",
+     "fg": "rgb(233, 238, 234)",
+     "bg": "rgba(233, 238, 234, 0.07)",
+     "ratio": 1,
+     "px": "14px",
+     "weight": "400"
+    },
+    {
+     "sel": "#legend summary",
+     "fg": "rgb(169, 180, 173)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 8.41,
+     "px": "12px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel .actions .button.primary",
+     "fg": "rgb(12, 20, 16)",
+     "bg": "rgb(233, 238, 234)",
+     "ratio": 15.92,
+     "px": "14px",
+     "weight": "500"
+    },
+    {
+     "sel": "#panel .actions button",
+     "fg": "rgb(233, 238, 234)",
+     "bg": "rgba(18, 24, 21, 0.92)",
+     "ratio": 15.32,
+     "px": "14px",
+     "weight": "400"
+    }
+   ],
+   "focusRingVsSurface": 15.32
+  },
+  "light": {
+   "vars": {
+    "--ink": "#1a1a1a",
+    "--surface": "",
+    "--muted": "",
+    "--line": "",
+    "--accent": ""
+   },
+   "text": [
+    {
+     "sel": "#panel .answer h2",
+     "fg": "rgb(26, 26, 26)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 15.94,
+     "px": "40px",
+     "weight": "300"
+    },
+    {
+     "sel": "#panel .answer .label",
+     "fg": "rgb(85, 82, 74)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 7.15,
+     "px": "13px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel .answer .where",
+     "fg": "rgb(26, 26, 26)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 15.94,
+     "px": "14px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel .rule span",
+     "fg": "rgb(26, 26, 26)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 15.94,
+     "px": "14px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel .rule.caution span",
+     "fg": "rgb(26, 26, 26)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 15.94,
+     "px": "14px",
+     "weight": "500"
+    },
+    {
+     "sel": "#panel .small",
+     "fg": "rgb(85, 82, 74)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 7.15,
+     "px": "13px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel footer p",
+     "fg": "rgb(106, 102, 92)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 5.24,
+     "px": "12px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel footer a",
+     "fg": "rgb(85, 82, 74)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 7.15,
+     "px": "12px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel [role=tab][aria-selected=true]",
+     "fg": "rgb(26, 26, 26)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 15.94,
+     "px": "14px",
+     "weight": "500"
+    },
+    {
+     "sel": "#panel [role=tab][aria-selected=false]",
+     "fg": "rgb(85, 82, 74)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 7.15,
+     "px": "14px",
+     "weight": "400"
+    },
+    {
+     "sel": "#search input",
+     "fg": "rgb(26, 26, 26)",
+     "bg": "rgba(26, 26, 26, 0.055)",
+     "ratio": 1,
+     "px": "14px",
+     "weight": "400"
+    },
+    {
+     "sel": "#legend summary",
+     "fg": "rgb(85, 82, 74)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 7.15,
+     "px": "12px",
+     "weight": "400"
+    },
+    {
+     "sel": "#panel .actions .button.primary",
+     "fg": "rgb(246, 245, 240)",
+     "bg": "rgb(26, 26, 26)",
+     "ratio": 15.94,
+     "px": "14px",
+     "weight": "500"
+    },
+    {
+     "sel": "#panel .actions button",
+     "fg": "rgb(26, 26, 26)",
+     "bg": "rgba(246, 245, 240, 0.94)",
+     "ratio": 15.94,
+     "px": "14px",
+     "weight": "400"
+    }
+   ],
+   "focusRingVsSurface": 15.94
+  }
+ }
+}

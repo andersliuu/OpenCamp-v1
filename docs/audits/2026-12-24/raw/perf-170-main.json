@@ -1,0 +1,153 @@
+{
+ "base": "http://127.0.0.1:4100/",
+ "at": "2026-12-25T08:23:14.416Z",
+ "firstLoad": {
+  "cpuThrottle": 4,
+  "msUntilLandColoursDrawn": 5004,
+  "nav": {
+   "domContentLoaded": 374,
+   "load": 782,
+   "first-paint": 120,
+   "first-contentful-paint": 768
+  },
+  "ownRequests": 36,
+  "ownKB": 4416,
+  "byKind": {
+   "html/other": {
+    "requests": 1,
+    "kB": 2
+   },
+   "js": {
+    "requests": 2,
+    "kB": 363
+   },
+   "css": {
+    "requests": 1,
+    "kB": 17
+   },
+   "data json": {
+    "requests": 6,
+    "kB": 3731
+   },
+   "fonts": {
+    "requests": 2,
+    "kB": 27
+   },
+   "pmtiles (range requests)": {
+    "requests": 22,
+    "kB": 267
+   },
+   "images": {
+    "requests": 2,
+    "kB": 8
+   }
+  },
+  "thirdParty": {
+   "requests": 29,
+   "failed": 28,
+   "hosts": [
+    "basemap.nationalmap.gov",
+    "raw.githubusercontent.com"
+   ]
+  },
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "ei: AJAXError: Failed to fetch (0): https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/6/24/10",
+   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "http4xx": [
+   "404 data/my-spots.json"
+  ]
+ },
+ "offline": {
+  "workerActive": true,
+  "msToSaveAfterLandDrawn": 1010,
+  "cache": {
+   "caches": [
+    {
+     "name": "opencamp-c3486f65e635",
+     "entries": 31,
+     "MB": 62
+    },
+    {
+     "name": "forecast",
+     "entries": 1,
+     "MB": 2.8
+    }
+   ],
+   "storageUsageMB": 64.7,
+   "persisted": false
+  },
+  "filesInWorkerList": 31,
+  "missingFromCache": [],
+  "reload": {
+   "startedOffline": true,
+   "why": "",
+   "answer": [
+    "Check first",
+    "BLM land, Alabama Hills National Scenic Area",
+    [
+     "USGS map isn't answering. Showing the copy from Dec 22."
+    ]
+   ],
+   "servedByWorker": 124,
+   "ownRequests": 131,
+   "ownFailedByReason": [
+    [
+     "net::ERR_ABORTED data/topo.pmtiles",
+     3
+    ],
+    [
+     "net::ERR_ABORTED data/forest-roads.pmtiles",
+     2
+    ],
+    [
+     "net::ERR_ABORTED data/blm-routes.pmtiles",
+     1
+    ],
+    [
+     "net::ERR_ABORTED data/roads.pmtiles",
+     2
+    ],
+    [
+     "net::ERR_ABORTED data/land.pmtiles",
+     4
+    ]
+   ],
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "ei: AJAXError: Failed to fetch (0): https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/6/24/10",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "ei: AJAXError: Failed to fetch (0): https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/6/25/10",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ]
+  }
+ },
+ "panZoom": {
+  "cpuThrottle": 4,
+  "gestures": 33,
+  "seconds": 63,
+  "frames": 994,
+  "fpsAverage": 15.4,
+  "frameGapMs": {
+   "median": 83.3,
+   "p90": 116.7,
+   "p95": 133.2,
+   "p99": 150,
+   "max": 200.1
+  },
+  "framesOver50ms": 579,
+  "framesOver100ms": 178,
+  "longTasks": {
+   "count": 579,
+   "totalMs": 54927,
+   "maxMs": 181
+  },
+  "jsHeapMB": {
+   "afterLoad": 90.4,
+   "afterPanZoom": 92.9
+  }
+ }
+}
