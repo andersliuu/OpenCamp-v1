@@ -63,3 +63,22 @@ test('dragged taller, it stays where it was let go', () => {
   dragTo(600);
   expect([folded(), panel.offsetHeight]).toEqual([false, 600]);
 });
+
+// WCAG 2.4.11: what the sheet hides must not take the keyboard focus out of sight.
+test('on a phone, the map key and the map buttons that lie wholly under the sheet cannot be focused while it is open', () => {
+  const at = (top: number) => { const node = document.createElement('div'); node.getBoundingClientRect = () => ({ top, bottom: top + 44, left: 0, right: 44, width: 44, height: 44, x: 0, y: top, toJSON: () => ({}) }); return node; };
+  const key = Object.assign(at(680), { id: 'legend' });
+  const zoom = Object.assign(at(600), { className: 'maplibregl-ctrl' }), locate = Object.assign(at(250), { className: 'maplibregl-ctrl' });
+  const corner = Object.assign(document.createElement('div'), { className: 'maplibregl-ctrl-bottom-right' });
+  corner.append(zoom, locate);
+  const map = Object.assign(document.createElement('main'), { id: 'map' });
+  map.append(corner);
+  document.body.append(map, key);
+  panel.getBoundingClientRect = () => ({ top: panel.hidden ? 740 : 740 - panel.offsetHeight, bottom: 740, left: 0, right: 390, width: 390, height: panel.offsetHeight, x: 0, y: 0, toJSON: () => ({}) });
+
+  sheet.show(document.createElement('p'), 'Walk-in only'); // 370 px tall: its top edge is at 370
+  expect([key, zoom, locate].map((node) => node.hasAttribute('inert'))).toEqual([true, true, false]);
+  sheet.hide();
+  expect([key, zoom, locate].map((node) => node.hasAttribute('inert'))).toEqual([false, false, false]);
+  map.remove(); key.remove();
+});

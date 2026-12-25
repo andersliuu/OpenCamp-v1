@@ -1,6 +1,8 @@
 import { closeButton, el } from './el.ts';
 
 const isPhone = () => matchMedia('(max-width: 699px)').matches;
+/** What the sheet can lie over on a phone. */
+const UNDER = '#legend, #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl, #map .maplibregl-ctrl-bottom-left .maplibregl-ctrl';
 
 /** The panel about the chosen spot. On phones it is a bottom sheet: drag its handle to resize it, fold it down to the answer or, at the bottom, close it; a tap folds and unfolds it. */
 export function createPanel(panel: HTMLElement, onClose: () => void) {
@@ -13,9 +15,20 @@ export function createPanel(panel: HTMLElement, onClose: () => void) {
   panel.replaceChildren(handle, close, content, said);
   let dragged = false;
 
+  /**
+   * On a phone the sheet lies over the map key and the map's lower buttons. Wholly under it they cannot be seen or pressed,
+   * so they must not take the keyboard's focus either, nor be read out as if they were there.
+   */
+  function shut() {
+    const top = isPhone() && !panel.hidden ? panel.getBoundingClientRect().top : Infinity;
+    for (const node of document.querySelectorAll<HTMLElement>(UNDER)) node.toggleAttribute('inert', node.getBoundingClientRect().top >= top);
+  }
+  addEventListener('resize', shut);
+
   function hide() {
     if (panel.hidden) return;
     panel.hidden = true;
+    shut();
     onClose();
   }
 
@@ -23,6 +36,7 @@ export function createPanel(panel: HTMLElement, onClose: () => void) {
     panel.classList.toggle('collapsed', collapsed);
     handle.setAttribute('aria-label', collapsed ? 'Show more' : 'Show less');
     handle.setAttribute('aria-expanded', String(!collapsed));
+    shut();
   }
   setCollapsed(false);
 
@@ -64,6 +78,7 @@ export function createPanel(panel: HTMLElement, onClose: () => void) {
       panel.hidden = false;
       content.scrollTop = 0;
       said.textContent = answer;
+      shut();
     },
     hide,
     /** How many pixels of the map's bottom edge it hides. */
