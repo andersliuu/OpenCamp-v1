@@ -1,0 +1,155 @@
+[
+  {
+    "match": {
+      "source": "recs",
+      "name": "Sand Mountain Recreation Area OHV"
+    },
+    "status": "check",
+    "note": "Camp only in the designated camping area, with the fee paid. No camping elsewhere here or within 3 miles.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2003-02-10/pdf/03-3168.pdf",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "fieldOffice": "Sierra Front Field Office"
+    },
+    "note": "BLM has closed parts of this field office to camping: around Reno, Carson City, Hidden Valley and Jumbo Grade, and in Douglas and Lyon counties. Those closures are not drawn here. Check the maps on the BLM page before you go.",
+    "sourceUrl": "https://blm.gov/office/carson-city-district-office",
+    "checkedOn": "2026-12-25",
+    "unmapped": true
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Red Rock Canyon"
+    },
+    "status": "no",
+    "note": "Camp only in the Red Rock Canyon campground on State Route 159. No camping on the Scenic Drive, along the base of the escarpment or in the canyons.",
+    "sourceUrl": "https://blm.gov/site-page/nevada-RRCNCA-recreation",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Sloan Canyon"
+    },
+    "status": "check",
+    "note": "Rules not confirmed: no BLM page was found that says whether camping is allowed here. Ask the field office.",
+    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/nevada",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Basin and Range"
+    },
+    "note": "Free camping is allowed, for at most 14 days.",
+    "sourceUrl": "https://blm.gov/programs/national-conservation-lands/nevada/basin-and-range-national-monument",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Gold Butte"
+    },
+    "note": "Primitive camping is available along the byway. Other rules not confirmed, call the field office.",
+    "sourceUrl": "https://www.blm.gov/site-page/nevada-gold-butte",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Black Rock Desert / High Rock Canyon"
+    },
+    "note": "Dispersed camping is allowed, except in High Rock Canyon and Soldier Meadows, which have designated campsites. No fires directly on the playa. Park or camp within 50 feet of the center of the road.",
+    "sourceUrl": "https://www.blm.gov/black-rock-desert-high-rock-canyon-emigrant-trails-nca",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "recs",
+      "name": "Black Rock OHV Open Area"
+    },
+    "status": "open",
+    "note": "The playa: dispersed camping is allowed, and you may drive off the roads on its bare, flat surface. No fires directly on the playa. Check that it is dry before driving out.",
+    "sourceUrl": "https://www.blm.gov/black-rock-desert-high-rock-canyon-emigrant-trails-nca",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "High Rock Canyon"
+    },
+    "status": "check",
+    "note": "Camp only in designated campsites. The canyon road is closed each year from about February into spring.",
+    "sourceUrl": "https://www.blm.gov/visit/high-rock-canyon",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Soldier Meadows"
+    },
+    "status": "check",
+    "note": "Camp only in designated campsites.",
+    "sourceUrl": "https://www.blm.gov/black-rock-desert-high-rock-canyon-emigrant-trails-nca",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Water Canyon - Zone 1 Rmz"
+    },
+    "note": "Camping is limited to 3 days in Zone 1. Vehicles must stay on the main canyon road.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2014-02-18/pdf/2014-03386.pdf",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Walker Lake SRMA"
+    },
+    "note": "A 1992 notice closed part of this area to camping. Where is not confirmed, call the field office.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2003-02-10/pdf/03-3168.pdf",
+    "checkedOn": "2026-12-25",
+    "unmapped": true
+  },
+  {
+    "match": {
+      "forest": "Humboldt-Toiyabe National Forest"
+    },
+    "note": "Stay limit: 14 days in any 30.",
+    "sourceUrl": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/camping-occupancy-and-use-restrictions-forest-wide",
+    "checkedOn": "2026-12-12",
+    "expires": "2029-04-08"
+  },
+  {
+    "match": {
+      "forest": "Inyo National Forest"
+    },
+    "note": "Stay limit: 14 days in a row, then move 10 miles; 28 days a year in all.",
+    "sourceUrl": "https://www.fs.usda.gov/r05/inyo/alerts/stay-limits-parking-and-developed-recreation-site-use",
+    "checkedOn": "2026-12-12",
+    "expires": "2027-07-03"
+  },
+  {
+    "match": {
+      "forest": "Lake Tahoe Basin Management Unit"
+    },
+    "status": "no",
+    "note": "Dispersed camping is not allowed in the Lake Tahoe Basin. Camp in campgrounds, in Desolation Wilderness with a permit, or within 300 feet of the Pacific Crest and Tahoe Rim trails (not near roads or trailheads).",
+    "sourceUrl": "https://www.fs.usda.gov/r05/laketahoebasin/alerts/camping-overnight-stay-restriction",
+    "checkedOn": "2026-12-21",
+    "expires": "2027-12-01"
+  },
+  {
+    "match": {
+      "district": "Carson Ranger District"
+    },
+    "note": "No camping or fires within half a mile of the Dog Valley Road entrances and the other listed staging areas.",
+    "sourceUrl": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/occupancy-and-use-restrictions-carson-ranger-district",
+    "checkedOn": "2026-12-12",
+    "expires": "2029-03-23",
+    "unmapped": true
+  }
+]

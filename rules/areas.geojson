@@ -1,0 +1,138 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Las Vegas Valley camping closure",
+    "status": "no",
+    "note": "Closed to camping since 1998. This is the block of townships the order names (T. 17 to 22 S., R. 59 to 63 E.), so its edge is approximate: the order's own limits are roads and other boundaries. BLM's map shows the exact line.",
+    "sourceUrl": "https://blm.gov/southern-nevada-district-recreation",
+    "checkedOn": "2026-12-25"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -115.42387,
+       35.98356
+      ],
+      [
+       -114.88718,
+       35.98356
+      ],
+      [
+       -114.88718,
+       36.51374
+      ],
+      [
+       -115.42387,
+       36.51374
+      ],
+      [
+       -115.42387,
+       35.98356
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "No camping near Sand Mountain",
+    "status": "no",
+    "note": "No camping in the Sand Mountain Recreation Area or within 3 miles of it, outside the designated camping area.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2003-02-10/pdf/03-3168.pdf",
+    "checkedOn": "2026-12-25"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.48147,
+       39.22774
+      ],
+      [
+       -118.31297,
+       39.22774
+      ],
+      [
+       -118.31297,
+       39.38728
+      ],
+      [
+       -118.48147,
+       39.38728
+      ],
+      [
+       -118.48147,
+       39.22774
+      ]
+     ],
+     [
+      [
+       -118.40662,
+       39.30025
+      ],
+      [
+       -118.40662,
+       39.30751
+      ],
+      [
+       -118.39722,
+       39.30751
+      ],
+      [
+       -118.39722,
+       39.30025
+      ],
+      [
+       -118.40662,
+       39.30025
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sand Mountain designated camping area",
+    "status": "check",
+    "note": "Camp here only with the recreation area fee paid. First come, first served.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2003-02-10/pdf/03-3168.pdf",
+    "checkedOn": "2026-12-25"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -118.40662,
+       39.30025
+      ],
+      [
+       -118.39722,
+       39.30025
+      ],
+      [
+       -118.39722,
+       39.30751
+      ],
+      [
+       -118.40662,
+       39.30751
+      ],
+      [
+       -118.40662,
+       39.30025
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
