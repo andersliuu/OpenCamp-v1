@@ -1,0 +1,22 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { applyOverrides, restrictionFor, type Override, type RestrictionFeature } from '../pipeline/process.ts';
+
+// The rules as they are in rules/overrides.json, applied to an area named as BLM's own layer names it.
+const overrides: Override[] = JSON.parse(readFileSync('rules/overrides.json', 'utf8'));
+const square = { type: 'Polygon' as const, coordinates: [[[-116.6, 34], [-116.5, 34], [-116.5, 34.1], [-116.6, 34.1], [-116.6, 34]]] };
+
+function ruleFor(source: string, props: Record<string, unknown>) {
+  const area: RestrictionFeature = { type: 'Feature', geometry: square, properties: { source, ...restrictionFor(source, props)! } };
+  const mine = overrides.filter(({ match }) => match.source === source && match.name === area.properties.name);
+  return applyOverrides([area], [], mine)[0].properties;
+}
+
+test('Big Morongo Canyon is day use only, not open to camping', () => {
+  // BLM's page for the preserve gives its stay limit as "Day Use" (read 2026-12-24). Without a rule it took the green of an unchecked ACEC.
+  expect(ruleFor('acec', { ACEC_NAME: 'Big Morongo Canyon' })).toMatchObject({ status: 'no', note: expect.stringMatching(/day use/i), sourceUrl: 'https://www.blm.gov/visit/big-morongo-canyon-preserve' });
+});
+
+test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
+  expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
+});

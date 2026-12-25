@@ -32,6 +32,8 @@ The BLM entries were filled from BLM pages on 2026-12-10, the National Forest on
 | Chemehuevi, Bristol, Cadiz Valley | green; the Mojave Trails rule covers the parts inside the monument; no page of their own found |
 | Chuckwalla to Chemehuevi tortoise linkage, Shadow Valley | could not confirm |
 
+**Other ACECs with a rule of their own.** Big Morongo Canyon is red: BLM's page for the preserve gives its stay limit as "Day Use" (read 2026-12-24). The Sand to Snow monument around it stays green.
+
 **10 largest SRMAs.**
 
 | SRMA | Result |

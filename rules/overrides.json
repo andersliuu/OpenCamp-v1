@@ -245,6 +245,16 @@
   {
     "match": {
       "source": "acec",
+      "name": "Big Morongo Canyon"
+    },
+    "status": "no",
+    "note": "Day use only: BLM lists the stay limit of Big Morongo Canyon Preserve as day use. No camping.",
+    "sourceUrl": "https://www.blm.gov/visit/big-morongo-canyon-preserve",
+    "checkedOn": "2026-12-24"
+  },
+  {
+    "match": {
+      "source": "acec",
       "name": "Ma-le'l Dunes"
     },
     "status": "no",
