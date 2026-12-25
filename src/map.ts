@@ -298,8 +298,16 @@ function free(covered: number) {
   return { top: Math.max(top, 0) + 12, left: open ? panel.right - box.left + 16 : 16, right: wide ? 72 : 16, bottom: Math.max(covered, dock ? box.bottom - dock.top : 0) + 12 };
 }
 
-/** The whole of California in the free part of the screen. */
-export const showHome = (covered: number, animate = true) => map.fitBounds(CALIFORNIA, { padding: free(covered), animate });
+/** land.pmtiles starts at zoom 4 (pipeline/process.ts). Farther out no land is drawn at all, and "Loading land colours" never goes away. */
+const LAND_FROM = 4;
+
+/** The whole of California in the free part of the screen. On a short screen that would need a zoom with no land colours, so it stops where they start and lets the interface cover the state's ends. */
+export function showHome(covered: number, animate = true): void {
+  const padding = free(covered);
+  const fitted = map.cameraForBounds(CALIFORNIA, { padding });
+  if (fitted?.zoom !== undefined && fitted.zoom < LAND_FROM) map[animate ? 'easeTo' : 'jumpTo']({ ...fitted, zoom: LAND_FROM });
+  else map.fitBounds(CALIFORNIA, { padding, animate });
+}
 
 /** Runs once the land colours are on screen. */
 export function onLandDrawn(callback: () => void): void {
