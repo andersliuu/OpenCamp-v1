@@ -259,7 +259,7 @@ test.each<[number[], string]>([
 
 test('a crag leads the panel: its name and area, routes, grades, OpenBeta, and that being on the map is no permission to climb', () => {
   const crag: Crag = [-118.109, 36.6066, 'Shark\'s Fin', 'Alabama Hills', 42, 0, 30, 12, 0, '5.6 to 5.11c', 'abc-123'];
-  const panel = renderInfo(base, [-118.109, 36.6066], { onShowNearest() {} }, undefined, [], undefined, crag);
+  const panel = renderInfo(base, [-118.109, 36.6066], { onShowNearest() {} }, undefined, [], undefined, [crag]);
   const section = panel.querySelector('section.crag')!;
   expect(section.querySelector('h3')!.textContent).toBe('Shark\'s Fin');
   expect([...section.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['Alabama Hills', '42 routes: 30 sport, 12 trad · 5.6 to 5.11c', 'About this crag on OpenBeta', 'Being on this map does not mean climbing is allowed. Closures and access rules are not shown.']);
@@ -269,6 +269,27 @@ test('a crag leads the panel: its name and area, routes, grades, OpenBeta, and t
 });
 
 test('a crag with no area or grades on record leaves those out', () => {
-  const section = renderInfo(base, [-118, 36], { onShowNearest() {} }, undefined, [], undefined, [-118, 36, 'Lone Rock', '', 3, null, 0, 0, 3, '', 'x']).querySelector('section.crag')!;
+  const section = renderInfo(base, [-118, 36], { onShowNearest() {} }, undefined, [], undefined, [[-118, 36, 'Lone Rock', '', 3, null, 0, 0, 3, '', 'x']]).querySelector('section.crag')!;
   expect([...section.querySelectorAll('p')].map((p) => p.textContent).slice(0, 2)).toEqual(['3 boulder problems', 'About this crag on OpenBeta']);
+});
+
+test('several crags on one point: the panel names the place and lists every one of them, the first six at once', () => {
+  const here = (n: number, where = 'Williamson Rock'): Crag => [-117.9, 34.3, `Wall ${n}`, where, 10 - n, 0.4, 10 - n, 0, 0, '5.9 to 5.11a', `id-${n}`];
+  const crags = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => here(n, n === 8 ? 'The Pyramid' : undefined));
+  const section = renderInfo(base, [-117.9, 34.3], { onShowNearest() {} }, undefined, [], undefined, crags).querySelector('section.crag')!;
+  expect(section.querySelector('h3')!.textContent).toBe('Williamson Rock');
+  expect(section.querySelector('p')!.textContent).toBe('8 crags on this point · 44 routes');
+  const items = [...section.querySelectorAll('li')];
+  expect(items.map((li) => li.hidden)).toEqual([false, false, false, false, false, false, true, true]);
+  expect(items[0].textContent).toBe('Wall 1 9 sport routes · 5.9 to 5.11a');
+  expect(items[7].textContent).toBe('Wall 8 The Pyramid · 2 sport routes · 5.9 to 5.11a'); // in another area than the place is named for
+  expect(items[0].querySelector('a')!.href).toBe('https://openbeta.io/area/id-1');
+  const more = section.querySelector('button')!;
+  expect([more.textContent, more.getAttribute('aria-expanded')]).toEqual(['Show all 8 crags', 'false']);
+  more.click();
+  expect(items.every((li) => !li.hidden)).toBe(true);
+  expect([more.textContent, more.getAttribute('aria-expanded')]).toEqual(['Show fewer', 'true']);
+  expect(section.textContent).toContain('Being on this map does not mean climbing is allowed.');
+  // Six or fewer: all at once, and nothing to unfold.
+  expect(renderInfo(base, [-117.9, 34.3], { onShowNearest() {} }, undefined, [], undefined, crags.slice(0, 2)).querySelector('section.crag button')).toBeNull();
 });

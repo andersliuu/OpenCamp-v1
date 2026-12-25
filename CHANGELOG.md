@@ -7,6 +7,7 @@
 - The mark says how near open land is, in a straight line. White with a tent: within 2 miles, so you can camp at the crag. An outline: within 15 miles. Small and grey: farther.
 - **Camp and climb**, along the top, shows them from any distance and leaves out the ones far from open land.
 - Click a crag for its name and area, its routes by kind, its grades, and a link to its page on OpenBeta. The answer under it is still whether you may camp there, with the nearest open land.
+- Crags that share one point (211 places, 768 crags) are one larger rock with their number on it. Click it for the list of them, the largest first, each with its routes, grades and OpenBeta page.
 - A crag on the map is not permission to climb: closures and access rules are not shown.
 - "Climbing crags" can be switched off under Layers, which also has the date of the copy. It is refreshed every month after the land, and works offline.
 

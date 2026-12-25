@@ -4,7 +4,7 @@ import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, 
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FilterSpecification, LngLatBoundsLike, PointLike } from 'maplibre-gl';
-import { campOf, type CragsFile } from './geo/crags.ts';
+import { cragMarks, type CragsFile } from './geo/crags.ts';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
 import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, NOT_OPEN, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
@@ -126,9 +126,9 @@ export function showServices(services: ServicesFile): void {
 }
 
 const CRAGS = CRAG_LAYERS.map(({ id }) => id);
-/** Draws the climbing crags. i is the crag's place in the file. */
+/** Draws the climbing crags, one mark for each place: see cragMarks(). i is the place of its first crag in the file. */
 export function showCrags({ crags }: CragsFile): void {
-  map.getSource<GeoJSONSource>('crags')!.setData(featureCollection(crags.map(([lng, lat, name, , routes, miles], i) => point([lng, lat], { i, name, routes, camp: campOf(miles) }))));
+  map.getSource<GeoJSONSource>('crags')!.setData(featureCollection(cragMarks(crags).map(({ at, ...mark }) => point(at, mark))));
 }
 
 export const setCragsVisible = (visible: boolean) => { for (const id of CRAGS) setVisible(id, visible); };
@@ -284,7 +284,7 @@ export function onMapClick(callback: (lngLat: LngLat, spot?: number, crag?: numb
 export const surface = () => map.getCanvasContainer();
 export const lngLatAt = (x: number, y: number): LngLat => map.unproject([x, y]).wrap().toArray();
 export const spotAt = (x: number, y: number): number | undefined => map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['spots'] })[0]?.properties.i;
-/** The crag under a pixel, as its place in the file. */
+/** The crag under a pixel, as its place in the file; where several stand on one point, the first of them. */
 export const cragHit = (x: number, y: number): number | undefined => (map.getLayer(CRAGS[0]) ? map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: CRAGS })[0]?.properties.i : undefined);
 export const onMove = (callback: () => void) => map.on('movestart', callback);
 

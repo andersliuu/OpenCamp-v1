@@ -7,9 +7,11 @@ const base: PointReport = { agency: 'BLM', status: 'open', military: null, park:
 const text = (report: Partial<PointReport>, spot?: Spot) => cardContent({ ...base, ...report }, spot).textContent!;
 
 test('over a crag, the card leads with its name and what is on it', () => {
-  const card = cardContent(base, undefined, [], [-118, 36, 'Shark\'s Fin', 'Alabama Hills', 42, 0, 30, 12, 0, '5.6 to 5.11c', 'id']);
+  const card = cardContent(base, undefined, [], [[-118, 36, 'Shark\'s Fin', 'Alabama Hills', 42, 0, 30, 12, 0, '5.6 to 5.11c', 'id']]);
   expect([...card.querySelectorAll('.spot > *')].map((line) => line.textContent)).toEqual(['Shark\'s Fin', '42 routes: 30 sport, 12 trad · 5.6 to 5.11c']);
   expect(card.querySelector('.answer strong')!.textContent).toBe('Open to camping');
+  const several = cardContent(base, undefined, [], [[-118, 36, 'A', 'Williamson Rock', 10, 0, 10, 0, 0, '', 'a'], [-118, 36, 'B', 'Williamson Rock', 1, 0, 0, 1, 0, '', 'b']]);
+  expect([...several.querySelectorAll('.spot > *')].map((line) => line.textContent)).toEqual(['Williamson Rock', '2 crags on this point · 11 routes']);
 });
 const open = { point: [-118, 36] as [number, number], miles: 4.2, bearing: 'NE', crossesMilitary: false, agency: 'USFS' as const };
 

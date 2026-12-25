@@ -92,6 +92,11 @@ export const CRAG: Record<Camp, { label: string; svg: string }> = {
 };
 const cragSvg = (camp: Camp, scale: number) => svg(20, 20, CRAG[camp].svg, scale);
 export const cragMarkUrl = (camp: Camp) => cragSvg(camp, 1);
+/** Several crags on one point: a larger rock with their number on it, as Mountain Project's map has its numbered rings. White still means open land is close; ink, a drive away; grey, neither. */
+const STACK: Record<Camp, { fill: string; size: number }> = { camp: { fill: '#fff', size: 1.4 }, near: { fill: INK, size: 1.4 }, far: { fill: '#7b827e', size: 1.2 } };
+const stackSvg = (camp: Camp, scale: number, number = '') => svg(28, 28, `<g transform="translate(14 14) scale(${STACK[camp].size}) translate(-10.1 -10.1)">${rock(3.4, '#fff', '#fff')}${rock(1.3, camp === 'far' ? '#fff' : INK, STACK[camp].fill)}</g>${number}`, scale);
+/** For the map key, where nothing writes the number on it. */
+export const cragStackUrl = () => stackSvg('camp', 1, `<text x="14" y="18.2" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="${INK}">3</text>`);
 
 /** Drawn at twice the size, for Retina screens. BLM's own campgrounds are small plain triangles. */
 export const MAP_IMAGES: [id: string, url: string][] = [
@@ -99,7 +104,7 @@ export const MAP_IMAGES: [id: string, url: string][] = [
   ...Object.entries(DARK_TILES).map(([status, [size, tile]]): [string, string] => [`${status}-dark`, svg(size, size, tile, 2)]),
   ...(Object.keys(PINS) as PinKind[]).map((kind): [string, string] => [`pin-${kind}`, pinSvg(kind, 2)]),
   ...SIGNS.map((sign): [string, string] => [`sign-${sign}`, signSvg(sign, 2)]),
-  ...(Object.keys(CRAG) as Camp[]).map((camp): [string, string] => [`crag-${camp}`, cragSvg(camp, 2)]),
+  ...(Object.keys(CRAG) as Camp[]).flatMap((camp): [string, string][] => [[`crag-${camp}`, cragSvg(camp, 2)], [`crag-${camp}-stack`, stackSvg(camp, 2)]]),
   ['recsite-camp', svg(16, 15, '<path d="M8 2 14.5 13.5H1.5Z" fill="#4a443c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>', 2)],
 ];
 
@@ -187,15 +192,25 @@ export const SIGN_LAYERS = [...SIGNS].reverse().map((sign) => ({
   paint: halo,
 })) as unknown as LayerSpecification[];
 
-/** Zoomed out, only the crags with more than BIG routes; the rest wait for zoom 10, like the signs. Where marks would overlap, the crag with more routes wins. */
-const cragLayer = (id: string, minzoom: number, filter: unknown) => ({
-  id, source: 'crags', type: 'symbol', minzoom, filter,
-  layout: { ...FONT, 'icon-image': ['concat', 'crag-', ['get', 'camp']], 'symbol-sort-key': ['-', ['get', 'routes']], 'text-field': ['step', ['zoom'], '', 13, ['get', 'name']], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.9], 'text-optional': true, 'text-max-width': 8 },
-  paint: halo,
-});
+/**
+ * Zoomed out, only the crags with more than BIG routes; the rest wait for zoom 10, like the signs. Where marks would overlap, the one with more routes wins.
+ * A mark for several crags on one point carries their number and counts all their routes; it lies over the single ones.
+ */
+const several = ['>', ['get', 'n'], 1], sorted = { 'symbol-sort-key': ['-', ['get', 'routes']] };
+const SIZES: [name: string, minzoom: number, filter: unknown][] = [['small', 10, ['<=', ['get', 'routes'], BIG]], ['big', 7, ['>', ['get', 'routes'], BIG]]];
+const nameBelow = (offset: number) => ({ 'text-field': ['step', ['zoom'], '', 13, ['get', 'name']], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, offset], 'text-max-width': 8 });
 export const CRAG_LAYERS = [
-  cragLayer('crags-small', 10, ['<=', ['get', 'routes'], BIG]),
-  cragLayer('crags-big', 7, ['>', ['get', 'routes'], BIG]),
+  ...SIZES.map(([size, minzoom, filter]) => ({
+    id: `crags-${size}`, source: 'crags', type: 'symbol', minzoom, filter: ['all', ['!', several], filter],
+    layout: { ...FONT, ...sorted, 'icon-image': ['concat', 'crag-', ['get', 'camp']], ...nameBelow(0.9), 'text-optional': true }, paint: halo,
+  })),
+  ...SIZES.map(([size, minzoom, filter]) => ({
+    id: `crag-stacks-${size}`, source: 'crags', type: 'symbol', minzoom, filter: ['all', several, filter],
+    layout: { ...FONT, ...sorted, 'icon-image': ['concat', 'crag-', ['get', 'camp'], '-stack'], 'text-field': ['to-string', ['get', 'n']], 'text-size': 11, 'text-offset': [0, 0.08] },
+    paint: { 'text-color': ['match', ['get', 'camp'], 'camp', INK, '#fff'] },
+  })),
+  // The number is the mark's own text, so the name of the place is a layer of its own.
+  { id: 'crag-stack-names', source: 'crags', type: 'symbol', minzoom: 13, filter: several, layout: { ...FONT, ...sorted, ...nameBelow(1.4) }, paint: halo },
 ] as unknown as LayerSpecification[];
 /** With Camp and climb pressed: only the crags with open land within reach. */
 export const NEAR_CAMPING = ['!=', ['get', 'camp'], 'far'];
@@ -240,7 +255,8 @@ export const DARK: Record<string, Record<string, unknown>> = {
   'blm-roads-case': { 'line-color': DARK_LINE }, 'blm-roads': { 'line-color': '#f0cfa8' }, 'unmapped-names': { 'text-color': '#f2b56a', 'text-halo-color': DARK_LINE },
   'highways-case': DARK_CASE, 'saved-roads-case': DARK_CASE, highways: DARK_ROADS, 'saved-roads': DARK_ROADS,
   'saved-road-numbers': darkHalo, 'saved-places': darkHalo,
-  ...Object.fromEntries([...SIGN_LAYERS, ...CRAG_LAYERS].map(({ id }) => [id, darkHalo])),
+  // Not the numbers on the marks for several crags: they are written on the mark, not on the map.
+  ...Object.fromEntries([...SIGN_LAYERS, ...CRAG_LAYERS.filter(({ id }) => !id.startsWith('crag-stacks-'))].map(({ id }) => [id, darkHalo])),
 };
 /** Always on the dark map, the highways only; with the USGS roads down, the smaller main roads too. */
 export const HIGHWAYS_ONLY = isHighway;

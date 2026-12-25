@@ -1,5 +1,5 @@
 import type { Camp } from '../geo/crags.ts';
-import { CRAG, cragMarkUrl, MILITARY, PARK, PINS, pinUrl, STATUS } from '../style.ts';
+import { CRAG, cragMarkUrl, cragStackUrl, MILITARY, PARK, PINS, pinUrl, STATUS } from '../style.ts';
 import type { PinKind } from '../types.ts';
 import { el } from './el.ts';
 
@@ -27,7 +27,7 @@ export function createLegend(hasSpots: boolean, hasCrags = false): HTMLDetailsEl
       row('route forest', 'Forest road', 'Open to vehicles. Paler: part of the year only.'),
       row('route far', 'Dotted road', 'You may drive or park up to 30 feet off this road.')),
     ...(hasCrags ? [el('p', {}, el('b', { textContent: 'Climbing crags' }), ' by how near open land is, in a straight line'), el('p', { className: 'pins' }, ...(Object.keys(CRAG) as Camp[]).map((camp) =>
-      el('span', {}, el('img', { src: cragMarkUrl(camp), alt: '' }), CRAG[camp].label)))] : []),
+      el('span', {}, el('img', { src: cragMarkUrl(camp), alt: '' }), CRAG[camp].label)), el('span', {}, el('img', { src: cragStackUrl(), alt: '' }), 'Several on one point'))] : []),
     ...(hasSpots ? [el('p', {}, el('b', { textContent: 'My spots' })), el('p', { className: 'pins' }, ...(Object.keys(PINS) as PinKind[]).map((kind) =>
       el('span', {}, el('img', { src: pinUrl(kind), alt: '' }), PINS[kind].label)))] : []),
   );

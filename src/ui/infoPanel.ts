@@ -1,5 +1,5 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
-import { cragUrl, type Crag } from '../geo/crags.ts';
+import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
 import { AGENCY, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, ended, link, row } from './el.ts';
@@ -27,6 +27,13 @@ export function cragLines([, , name, where, routes, , sport, trad, boulders, gra
   // One kind only: its count is the crag's, whatever the kinds add up to (a route can be led and top-roped).
   const said = kinds.length > 1 ? `${count(routes, 'route')}: ${kinds.join(', ')}` : boulders ? count(routes, 'boulder problem') : count(routes, sport ? 'sport route' : trad ? 'trad route' : 'route');
   return { name, where, routes: said, summary: [said, grades].filter(Boolean).join(' · ') };
+}
+
+/** A place with one crag or several on the same point: what to call it, and what is there in a line. */
+export function placeLines(here: Crag[]): { name: string; summary: string } {
+  if (here.length === 1) return cragLines(here[0]);
+  const [{ name, n, routes }] = cragMarks(here);
+  return { name, summary: `${n} crags on this point · ${count(routes, 'route')}` };
 }
 
 const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status));
@@ -76,7 +83,7 @@ export interface Live { glance: HTMLElement; full: HTMLElement }
  * The answer with what to do about it, my spot, then four tabs. The overview has everything worth knowing at once: the rules, the weather,
  * what is nearby, who to call, and the small print. Each of the others shows one part in full.
  */
-export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions, spot?: Spot, nearby: Nearby[] = [], live?: Live, crag?: Crag): HTMLElement {
+export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions, spot?: Spot, nearby: Nearby[] = [], live?: Live, crags?: Crag[]): HTMLElement {
   const { agency, status, fieldOffice, forest, campground, nearestBlm, nearestOpen } = report;
   const { swatch, title, where, rule, unconfirmed } = answerFor(report);
   const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
@@ -139,7 +146,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       ...(spot.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })] : []),
       ...(spot.note ? [el('p', { textContent: spot.note })] : []),
       el('p', {}, link(spot.url, 'Open the saved place in Google Maps')))] : []),
-    ...(crag ? [cragSection(crag)] : []),
+    ...(crags?.length ? [cragSection(crags)] : []),
     ...tabs([
       ['overview', 'Overview', [
         // What decides the answer. On a phone it stays when the sheet is folded down.
@@ -164,14 +171,34 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
   );
 }
 
-/** The crag that was clicked: what it is, where to read about its routes, and what this map does not know about it. */
-function cragSection(crag: Crag): HTMLElement {
-  const { name, where, summary } = cragLines(crag);
-  return el('section', { className: 'spot crag' }, el('h3', {}, icon('crag'), name),
-    ...(where ? [el('p', { className: 'small', textContent: where })] : []),
-    el('p', { textContent: summary }),
-    el('p', {}, link(cragUrl(crag[10]), 'About this crag on OpenBeta')),
-    el('p', { className: 'small', textContent: 'Being on this map does not mean climbing is allowed. Closures and access rules are not shown.' }));
+const SHOWN_CRAGS = 6; // of several on one point, before "Show all"
+const CLIMBING = 'Being on this map does not mean climbing is allowed. Closures and access rules are not shown.';
+
+/** The crag that was clicked: what it is, where to read about its routes, and what this map does not know about it. Several on one point: each of them, the largest first. */
+function cragSection(here: Crag[]): HTMLElement {
+  const { name, summary } = placeLines(here);
+  const title = el('h3', {}, icon('crag'), name), small = el('p', { className: 'small', textContent: CLIMBING });
+  if (here.length === 1) {
+    const [crag] = here;
+    return el('section', { className: 'spot crag' }, title,
+      ...(crag[3] ? [el('p', { className: 'small', textContent: crag[3] })] : []),
+      el('p', { textContent: summary }),
+      el('p', {}, link(cragUrl(crag[10]), 'About this crag on OpenBeta')), small);
+  }
+  const items = here.map((crag) => {
+    const lines = cragLines(crag);
+    // The place is named for the area most of them are in; one from another area says so.
+    return el('li', {}, link(cragUrl(crag[10]), lines.name), ' ', el('span', { className: 'small', textContent: [lines.where !== name && lines.where, lines.summary].filter(Boolean).join(' · ') }));
+  });
+  const extra = items.slice(SHOWN_CRAGS), more = el('button', { type: 'button' });
+  const show = (all: boolean) => {
+    for (const li of extra) li.hidden = !all;
+    more.textContent = all ? 'Show fewer' : `Show all ${items.length} crags`;
+    more.setAttribute('aria-expanded', String(all));
+  };
+  more.onclick = () => show(more.getAttribute('aria-expanded') === 'false');
+  show(false);
+  return el('section', { className: 'spot crag' }, title, el('p', { textContent: summary }), el('ul', {}, ...items), ...(extra.length ? [more] : []), small);
 }
 
 /** Says for a moment, in place of the button's name, what a press did. */

@@ -4,15 +4,15 @@ import type { Crag } from '../geo/crags.ts';
 import type { Nearby, PointReport, Spot } from '../types.ts';
 import { el } from './el.ts';
 import { icon } from './icons.ts';
-import { answerFor, cragLines, formatMiles } from './infoPanel.ts';
+import { answerFor, formatMiles, placeLines } from './infoPanel.ts';
 import { formatHeight } from './liveInfo.ts';
 
 const REST = 400, PRESS = 500, SLACK = 4, FINGER = 10; // ms, ms, px, px
 const SEVERITY = ['open', 'walk-in', 'check', 'no'];
 
 /** What the card says. Everything comes from the report, so hovering never goes online. */
-export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = [], crag?: Crag): HTMLElement {
-  const climbing = crag && cragLines(crag);
+export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = [], crags?: Crag[]): HTMLElement {
+  const climbing = crags?.length ? placeLines(crags) : null;
   const { swatch, title, where } = answerFor(report);
   const { nearestOpen, forest, restrictions } = report;
   // Rules for a whole forest, ranger district or field office apply everywhere around, so they are no news here.

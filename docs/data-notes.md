@@ -207,7 +207,7 @@ Distance to open land, straight line, from the land index (18 seconds for all): 
 
 Names carry Mountain Project's ordering marks ("6. Middle Cathedral Rock", "B. El Capitan", "(t) Eagle Pinnacle", "* Tuolumne Bouldering") and 1,260 are inverted ("Cookie Cliff, The"). `cragName()` cleans both, for display only. Grades come as labels with counts; the range shown is the lowest to the highest Yosemite grade and V grade, and "Unknown", "4th", "Easy 5th", aid and ice grades are left out. 74 crags have no grade it knows, and 97 no kind of route.
 
-211 places hold more than one crag on exactly the same point (up to 27): an area's own coordinates given to every wall in it. The map shows one of them. Not fixed.
+211 places hold more than one crag on exactly the same point (768 crags; 94 pairs, up to 27 at Williamson Rock): an area's own coordinates given to every wall in it. Each is drawn as one mark with the number of crags on it, named for the area most of them are in (in 187 of the 211 they all share one), and a click lists them. That leaves 6,651 marks for 7,208 crags. The marks are joined in the app (`cragMarks()`), so the file still has every crag. The numbered mark follows Mountain Project's map, which draws one numbered ring per area; unlike there, crags are only joined when they are on the same point, not by zoom.
 
 The server sorts by name only, and names repeat, so a page boundary could in theory drop one crag and repeat another. A repeat makes the download ask for everything once more and keep what either round saw.
 

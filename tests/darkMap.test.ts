@@ -101,14 +101,17 @@ test('Camp and climb shows crags from the farthest zoom, without those far from 
   await showLand();
   const usual = Object.fromEntries((CRAG_LAYERS as unknown as { id: string; minzoom: number; filter: unknown }[]).map((l) => [l.id, l]));
   expect([usual['crags-small'].minzoom, usual['crags-big'].minzoom]).toEqual([10, 7]);
-  expect(usual['crags-big'].filter).toEqual(['>', ['get', 'routes'], 15]);
+  expect(usual['crags-big'].filter).toEqual(['all', ['!', ['>', ['get', 'n'], 1]], ['>', ['get', 'routes'], 15]]);
+  // Several crags on one point: one mark with their number, under the same rules of zoom.
+  expect([usual['crag-stacks-small'].minzoom, usual['crag-stacks-big'].minzoom]).toEqual([10, 7]);
+  expect(usual['crag-stacks-big'].filter).toEqual(['all', ['>', ['get', 'n'], 1], ['>', ['get', 'routes'], 15]]);
   setCampAndClimb(true);
-  for (const id of ['crags-small', 'crags-big']) {
+  for (const id of ['crags-small', 'crags-big', 'crag-stacks-small', 'crag-stacks-big']) {
     expect(zooms.get(id)).toBe(0);
     expect(filters.get(id)).toEqual(['all', usual[id].filter, ['!=', ['get', 'camp'], 'far']]);
   }
   setCampAndClimb(false);
-  for (const id of ['crags-small', 'crags-big']) expect([zooms.get(id), filters.get(id)]).toEqual([usual[id].minzoom, usual[id].filter]);
+  for (const id of Object.keys(usual)) expect([zooms.get(id), filters.get(id)]).toEqual([usual[id].minzoom, usual[id].filter]);
 });
 
 test('other public land leaves private land clear, and asks for none of the land the map colours itself, nor tribal land', async () => {

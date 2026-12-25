@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { cragName, fetchAreas, fit, gradeRange, toCrags, type Area, type Post } from '../pipeline/crags.ts';
-import { campOf, cragAt, cragUrl, type Crag } from '../src/geo/crags.ts';
+import { campOf, cragMarks, cragsAt, cragUrl, type Crag } from '../src/geo/crags.ts';
 
 const area = (over: Partial<Area> & { lat?: number | null; lng?: number | null } = {}): Area => ({
   uuid: 'id-1', area_name: 'Test Wall', totalClimbs: 20, pathTokens: ['USA', 'California', 'Test Valley', 'Test Wall'],
@@ -75,11 +75,23 @@ test('everything is kept up to the limit; past it, only crags with more than 15 
   expect(fit(crags, 3)).toEqual({ all: false, crags: [crag(40), crag(16)] });
 });
 
-test('a crag is found again by its place, to five decimals', () => {
-  const crags: Crag[] = [crag(3), [-118.12346, 36.12346, 'Here', '', 5, 0, 5, 0, 0, '', 'here']];
-  expect(cragAt(crags, [-118.123461, 36.123459])).toBe(1);
-  expect(cragAt(crags, [-118.1235, 36.1235])).toBe(-1);
+test('the crags at a place are found again by it, to five decimals: all of them', () => {
+  const crags: Crag[] = [crag(3), [-118.12346, 36.12346, 'Here', '', 5, 0, 5, 0, 0, '', 'here'], [-118.12346, 36.12346, 'Also here', '', 2, 0, 2, 0, 0, '', 'also']];
+  expect(cragsAt(crags, [-118.123461, 36.123459]).map((c) => c[10])).toEqual(['here', 'also']);
+  expect(cragsAt(crags, [-118.1235, 36.1235])).toEqual([]);
   expect(cragUrl('abc-123')).toBe('https://openbeta.io/area/abc-123');
+});
+
+test('crags on exactly the same point become one mark, with their number, their routes together and the name of the area most of them are in', () => {
+  const at = (name: string, where: string, routes: number, lng = -118.5, miles: number | null = 1): Crag => [lng, 36.5, name, where, routes, miles, routes, 0, 0, '', name];
+  const crags = [at('Big Wall', 'Williamson Rock', 10), at('Alone', 'Elsewhere', 9, -118.6, 20), at('Stream Wall', 'Williamson Rock', 4), at('Pyramid', 'The Pyramid', 3), at('Nearby', 'Williamson Rock', 2, -118.50002)];
+  expect(cragMarks(crags)).toEqual([
+    { at: [-118.5, 36.5], i: 0, n: 3, routes: 17, name: 'Williamson Rock', camp: 'camp' },
+    { at: [-118.6, 36.5], i: 1, n: 1, routes: 9, name: 'Alone', camp: 'far' },
+    { at: [-118.50002, 36.5], i: 4, n: 1, routes: 2, name: 'Nearby', camp: 'camp' }, // two metres off is another place
+  ]);
+  // No area on record: the largest crag names the place.
+  expect(cragMarks([at('First', '', 5), at('Second', '', 1)])[0].name).toBe('First');
 });
 
 const pages = (all: Area[]): Post => async (_, { offset }) => ({ data: { areas: all.slice(offset, offset + 2) } });

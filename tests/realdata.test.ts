@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { cragMarks, type Crag } from '../src/geo/crags.ts';
 import { LandIndex } from '../src/geo/landIndex.ts';
 import { unpack } from '../src/geo/packed.ts';
 
@@ -84,4 +85,13 @@ test.skipIf(!crags).each<[string, string, 'at' | 'drive']>([
   expect(crag, 'not in the file').toBeTruthy();
   if (how === 'at') expect(crag[5]).toBeLessThanOrEqual(2);
   else { expect(crag[5]).toBeGreaterThan(2); expect(crag[5]).toBeLessThanOrEqual(15); }
+});
+
+test.skipIf(!crags)('crags on one point are one mark: Suicide Rock\'s walls, with all their routes', () => {
+  const marks = cragMarks(crags as Crag[]);
+  expect(marks.length).toBeLessThan(crags!.length);
+  expect(marks.reduce((sum, mark) => sum + mark.n, 0)).toBe(crags!.length); // none lost, none twice
+  const suicide = marks.find((mark) => mark.name === 'Suicide Rock' && mark.n > 1)!;
+  expect(suicide.n).toBeGreaterThan(5);
+  expect(suicide.routes).toBeGreaterThan(50);
 });

@@ -12,6 +12,7 @@ For planning climbing trips: see where the crags are, and at a glance which ones
 - **Camp and climb** is a button along the top. Pressed, crags show at every zoom, those with open land near them stand out, and the rest are hidden.
 - A crag's mark says how near open land is, in a straight line: solid within 2 miles (or on it), outlined within 15, small and grey beyond. Solid is white with a small tent in it: an ink mark with a white edge looked hollow on the dark map.
 - Clicking a crag gives the usual answer for that spot, and above it the crag: its name and area, routes by type, grade range, a link to its OpenBeta page. The existing "Nearest open land" line and button do the rest.
+- Crags on exactly the same point are one mark with their number on it; clicking it lists every crag there (added the same day, after the first build showed 211 such places).
 - Small print: a crag on the map does not mean climbing is allowed there; closures are not shown.
 - "Climbing crags" can be switched off under Layers. The saved copy has a date there like the others, and OpenBeta is in the credits.
 
