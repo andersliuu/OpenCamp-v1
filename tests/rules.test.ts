@@ -64,6 +64,12 @@ test('The Tumco townsite is day use only, not open to camping', () => {
   expect(drawnAt([-114.8, 32.9])).toEqual([]);
 });
 
+test('BLM land on the Middle Fork Cosumnes River allows no camping', () => {
+  // 60 FR 46856: "No person shall camp overnight", in two named sections, until rescinded or modified; no later rule found by 2026-12-25.
+  expect(drawnAt([-120.697693, 38.618498])).toMatchObject([{ status: 'no', sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-1995-09-08/pdf/95-22323.pdf' }]);
+  expect(drawnAt([-120.75, 38.62])).toEqual([]);
+});
+
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
 });
