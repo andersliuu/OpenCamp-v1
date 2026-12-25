@@ -38,6 +38,7 @@ The BLM entries were filled from BLM pages on 2026-12-10, the National Forest on
 
 - Kanaka Valley, 695 acres next to the Pine Hill Preserve (79 FR 65985, November 6, 2014): no camping. Drawn as the sections the notice names; all other BLM land in them is in the Pine Hill ACEC or along the South Fork American River.
 - East Mesa No Camping Zone, about 5,900 acres of BLM land near Interstate 8 (69 FR 19221, April 12, 2004): no camping. Drawn as the sections the notice names, cut at the Coachella Canal as USGS draws it.
+- Tumco Historic Townsite (60 FR 27775, May 25, 1995, until revoked; BLM's 2020 Imperial Sand Dunes brochure still says it is closed to camping): day use only. Drawn as the two whole pieces the notice names; a strip west of them that follows a fence line is not drawn.
 
 **10 largest SRMAs.**
 

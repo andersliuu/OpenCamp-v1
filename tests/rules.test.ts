@@ -58,6 +58,12 @@ test('The East Mesa No Camping Zone allows no camping', () => {
   expect(drawnAt([-115.1, 32.85])).toEqual([]);
 });
 
+test('The Tumco townsite is day use only, not open to camping', () => {
+  // 60 FR 27775: "closed to camping and vehicular traffic", until revoked. BLM's Imperial Sand Dunes brochure of December 2020 still says so.
+  expect(drawnAt([-114.82253, 32.888])).toMatchObject([{ status: 'no', sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-1995-05-25/pdf/95-12862.pdf' }]);
+  expect(drawnAt([-114.8, 32.9])).toEqual([]);
+});
+
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
 });
