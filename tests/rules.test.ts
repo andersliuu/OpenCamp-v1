@@ -75,6 +75,11 @@ test('Along the South Fork American River you need a designated site and a permi
   expect(ruleFor('rma', { RMA_Name: 'South Fork American River', RMA_DSG: 'SRMA' })).toMatchObject({ status: 'check', note: expect.stringMatching(/designated site.*permit/i), sourceUrl: 'https://www.blm.gov/visit/south-fork-american-river' });
 });
 
+test('Camping at Swasey Drive needs a permit', () => {
+  // 71 FR 20725: "Camping is allowed by BLM special recreation permit issued only by the Redding Field Office Manager". Amber like the other areas that need a permit.
+  expect(ruleFor('acec', { ACEC_NAME: 'Swasey Drive' })).toMatchObject({ status: 'check', note: expect.stringMatching(/permit/i), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2006-04-21/pdf/E6-5991.pdf' });
+});
+
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
 });

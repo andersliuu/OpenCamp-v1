@@ -315,6 +315,16 @@
   {
     "match": {
       "source": "acec",
+      "name": "Swasey Drive"
+    },
+    "status": "check",
+    "note": "Camping needs a special recreation permit from BLM's Redding Field Office (Federal Register, April 21, 2006).",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2006-04-21/pdf/E6-5991.pdf",
+    "checkedOn": "2026-12-25"
+  },
+  {
+    "match": {
+      "source": "acec",
       "name": "Ma-le'l Dunes"
     },
     "status": "no",
