@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-11T02:50:09.841Z",
+  "builtAt": "2026-12-25T17:49:10.825Z",
   "sources": [
     {
       "key": "state",
@@ -9,7 +9,7 @@
     {
       "key": "blm",
       "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_BLM_Only/MapServer/2",
-      "featureCount": 26
+      "featureCount": 24
     },
     {
       "key": "offices",
@@ -52,11 +52,6 @@
       "featureCount": 622
     },
     {
-      "key": "closure",
-      "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0",
-      "featureCount": 1
-    },
-    {
       "key": "military",
       "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/21",
       "featureCount": 35
@@ -92,19 +87,14 @@
       "featureCount": 2334
     },
     {
-      "key": "inyo",
-      "url": "https://services.arcgis.com/rQj5FcfuWPllzwY8/arcgis/rest/services/Camp_Like_A_Pro_Mono_County_WFL1/FeatureServer/0",
-      "featureCount": 22
+      "key": "mvum",
+      "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer/1",
+      "featureCount": 27429
     },
     {
       "key": "mvumtrails",
       "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer/2",
       "featureCount": 5166
-    },
-    {
-      "key": "mvum",
-      "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer/1",
-      "featureCount": 27429
     },
     {
       "key": "routes",
@@ -115,12 +105,24 @@
       "key": "routeslimited",
       "url": "https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer/1",
       "featureCount": 13656
+    },
+    {
+      "key": "inyo",
+      "url": "https://services.arcgis.com/rQj5FcfuWPllzwY8/arcgis/rest/services/Camp_Like_A_Pro_Mono_County_WFL1/FeatureServer/0",
+      "featureCount": 22
+    },
+    {
+      "key": "closure",
+      "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/USFWS_Critical_Habitat/FeatureServer/0",
+      "featureCount": 1
     }
   ],
   "dates": {
-    "roads": "2026-12-12T21:21:21Z",
-    "topo": "2026-12-22T06:54:14.848Z",
-    "land": "2026-12-11T02:50:09.841Z",
-    "crags": "2026-12-25T06:28:41.166Z"
+    "roads": "2026-12-24T21:21:14Z",
+    "topo": "2026-12-25T18:08:19.685Z",
+    "land": "2026-12-25T17:49:10.825Z",
+    "crags": "2026-12-25T17:57:04.844Z",
+    "places": "2026-12-25T17:57:06.556Z",
+    "services": "2026-12-24T21:21:14Z"
   }
 }
