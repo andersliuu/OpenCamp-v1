@@ -4,7 +4,7 @@
 //   node scripts/snapshot.ts restore <date|latest> [folder]   put a snapshot back into this folder (default: here)
 // Needs the gh command, signed in.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SOURCES } from '../pipeline/sources.ts';
 
@@ -20,6 +20,14 @@ export const OPTIONAL = ['public/data/crags.json', 'data/raw/crags.json'];
 export function inArchive(files: string[], listing: string): string[] {
   const held = new Set(listing.split('\n').map((line) => line.trim().replace(/^\.\//, '')));
   return files.filter((file) => held.has(file));
+}
+/** The date kept in manifest.json for each file a snapshot may lack. */
+const DATED: Record<string, string> = { 'public/data/crags.json': 'crags' };
+type Manifest = { dates?: Record<string, string> } & Record<string, unknown>;
+/** A file the snapshot lacks stays as it was before the restore, so its date must stay too: the snapshot's own manifest does not know the file. */
+export function withKeptDates(restored: Manifest, before: Manifest | null, held: string[]): Manifest {
+  const kept = Object.entries(DATED).filter(([file, key]) => !held.includes(file) && before?.dates?.[key]).map(([, key]) => [key, before!.dates![key]]);
+  return kept.length ? { ...restored, dates: { ...restored.dates, ...Object.fromEntries(kept) } } : restored;
 }
 const gh = (...args: string[]) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
@@ -49,8 +57,11 @@ if (import.meta.main) {
     mkdirSync(join(folder, 'data/build'), { recursive: true });
     gh('release', 'download', tag, '--pattern', `${tag}.tar.gz`, '--dir', join(folder, 'data/build'), '--clobber');
     // Only the files a snapshot is made of are taken out, whatever the archive holds. What an older snapshot lacks stays as the commit has it.
-    const archive = join(folder, 'data/build', `${tag}.tar.gz`);
-    execFileSync('tar', ['-xzf', archive, '-C', folder, ...inArchive([...FILES, ...OPTIONAL], execFileSync('tar', ['-tzf', archive], { encoding: 'utf8', maxBuffer: 1 << 26 }))]);
+    const archive = join(folder, 'data/build', `${tag}.tar.gz`), manifest = join(folder, 'public/data/manifest.json');
+    const before = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : null;
+    const held = inArchive([...FILES, ...OPTIONAL], execFileSync('tar', ['-tzf', archive], { encoding: 'utf8', maxBuffer: 1 << 26 }));
+    execFileSync('tar', ['-xzf', archive, '-C', folder, ...held]);
+    writeFileSync(manifest, JSON.stringify(withKeptDates(JSON.parse(readFileSync(manifest, 'utf8')), before, held), null, 2));
     console.log(`Restored ${tag} into ${folder}`);
   } else throw new Error('Usage: node scripts/snapshot.ts list | save | restore <date|latest> [folder]');
 }

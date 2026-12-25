@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { tilesOver } from '../pipeline/basemap.ts';
 import { toNormals } from '../pipeline/normals.ts';
 import { runSteps } from '../scripts/refresh.ts';
-import { FILES, inArchive, OPTIONAL, snapshots, toDrop } from '../scripts/snapshot.ts';
+import { FILES, inArchive, OPTIONAL, snapshots, toDrop, withKeptDates } from '../scripts/snapshot.ts';
 import { deadPages, ending } from '../scripts/watch-rules.ts';
 import { typical } from '../src/normals.ts';
 
@@ -38,6 +38,14 @@ test('a snapshot from before the crags existed still restores, and one is still 
   expect(OPTIONAL).toEqual(['public/data/crags.json', 'data/raw/crags.json']);
   expect(FILES.filter((f) => /crags/.test(f))).toEqual([]); // never required
   expect(OPTIONAL.filter((f) => /spot|place/i.test(f))).toEqual([]);
+});
+
+test('the crags an older snapshot lacks keep their date as well; a snapshot that has them brings its own', () => {
+  const restored = { builtAt: '2026-12-11', dates: { land: '2026-12-11', topo: '2026-12-22' } }, before = { builtAt: 'x', dates: { land: '2026-12-01', crags: '2026-12-25' } };
+  expect(withKeptDates(restored, before, ['public/data/index.json'])).toEqual({ builtAt: '2026-12-11', dates: { land: '2026-12-11', topo: '2026-12-22', crags: '2026-12-25' } });
+  expect(withKeptDates({ ...restored, dates: { ...restored.dates, crags: '2027-01-03' } }, before, ['public/data/crags.json']).dates!.crags).toBe('2027-01-03');
+  expect(withKeptDates(restored, null, [])).toBe(restored);
+  expect(withKeptDates(restored, { dates: {} }, [])).toBe(restored);
 });
 
 test('rules to recheck: ended, or ending within 45 days, soonest first', () => {
