@@ -4,9 +4,10 @@ import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, 
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FilterSpecification, LngLatBoundsLike, PointLike } from 'maplibre-gl';
+import { campOf, type CragsFile } from './geo/crags.ts';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NOT_OPEN, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, NOT_OPEN, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
 import { onTheme, shownTheme } from './theme.ts';
 import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
@@ -44,7 +45,7 @@ export function createMap(box: HTMLElement): MapLibreMap {
     bounds: CALIFORNIA,
     // iPhones have three pixels to the point. Two look the same here, and take a third less time to paint while the map moves.
     pixelRatio: Math.min(devicePixelRatio, 2),
-    attributionControl: { customAttribution: 'Map: USGS The National Map. Land: BLM, USFS. Weather: NOAA HRRR, NWS. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' },
+    attributionControl: { customAttribution: 'Map: USGS The National Map. Land: BLM, USFS. Weather: NOAA HRRR, NWS. Climbing: <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a>. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' },
     style: {
       version: 8,
       sources: {
@@ -96,13 +97,16 @@ export async function showLand(): Promise<void> {
   for (const layer of ABOVE_ROADS) map.addLayer(layer, 'nearest');
   // Town names go in last, on top: where names collide, the topmost layer wins, and a town matters more than the gas station in it.
   for (const layer of SAVED_LAYERS) if (layer.id !== 'saved-places') map.addLayer(layer, 'blm-roads-case');
+  // Under the signs: where they would overlap, water and gas matter more than a crag.
+  map.addSource('crags', { type: 'geojson', data: EMPTY });
+  for (const layer of CRAG_LAYERS) map.addLayer(layer);
   map.addSource('services', { type: 'geojson', data: EMPTY });
   for (const layer of SIGN_LAYERS) map.addLayer(layer);
   map.addSource('spots', { type: 'geojson', cluster: true, clusterMaxZoom: 7, clusterRadius: 36, data: EMPTY });
   for (const layer of SPOT_LAYERS) map.addLayer(layer);
   map.addLayer(SAVED_LAYERS.find((layer) => layer.id === 'saved-places')!);
-  map.on('mouseenter', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = 'pointer'));
-  map.on('mouseleave', ['spots', 'spot-clusters'], () => (map.getCanvas().style.cursor = ''));
+  map.on('mouseenter', ['spots', 'spot-clusters', ...CRAGS], () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', ['spots', 'spot-clusters', ...CRAGS], () => (map.getCanvas().style.cursor = ''));
   showBase();
   onTheme(showBase);
 }
@@ -119,6 +123,24 @@ async function addImages(): Promise<void> {
 export function showServices(services: ServicesFile): void {
   map.getSource<GeoJSONSource>('services')!.setData(featureCollection(Object.entries(services).flatMap(([kind, places]) =>
     places.map(([lng, lat, name]) => point([lng, lat], { sign: kind === 'water-point' ? 'water' : kind, name: name ?? '' })))));
+}
+
+const CRAGS = CRAG_LAYERS.map(({ id }) => id);
+/** Draws the climbing crags. i is the crag's place in the file. */
+export function showCrags({ crags }: CragsFile): void {
+  map.getSource<GeoJSONSource>('crags')!.setData(featureCollection(crags.map(([lng, lat, name, , routes, miles], i) => point([lng, lat], { i, name, routes, camp: campOf(miles) }))));
+}
+
+export const setCragsVisible = (visible: boolean) => { for (const id of CRAGS) setVisible(id, visible); };
+
+/** Camp and climb: the crags with open land within reach, at every zoom and larger; the others are left out. */
+export function setCampAndClimb(on: boolean): void {
+  for (const { id, minzoom, filter } of CRAG_LAYERS as { id: string; minzoom: number; filter: unknown }[]) {
+    if (!map.getLayer(id)) continue;
+    map.setLayerZoomRange(id, on ? 0 : minzoom, 24);
+    map.setLayoutProperty(id, 'icon-size', on ? 1.25 : 1);
+    map.setFilter(id, (on ? ['all', filter, NEAR_CAMPING] : filter) as FilterSpecification);
+  }
 }
 
 /** Makes one kind of thing stand out: at every zoom, and larger. Where they crowd, the map leaves some out until there is room. */
@@ -243,8 +265,8 @@ export function setPin(lngLat: LngLat | null, swatch = 'land none', flag = ''): 
   pin.setLngLat(lngLat).addTo(map);
 }
 
-/** spot is the index of the saved spot that was clicked, if any. Clicking a cluster zooms in on it instead. */
-export function onMapClick(callback: (lngLat: LngLat, spot?: number) => void): void {
+/** spot is the index of the saved spot that was clicked, if any, and crag that of the crag; a spot on a crag wins. Clicking a cluster zooms in on it instead. */
+export function onMapClick(callback: (lngLat: LngLat, spot?: number, crag?: number) => void): void {
   map.on('click', async ({ lngLat, point: { x, y } }) => {
     const around: [PointLike, PointLike] = [[x - 6, y - 6], [x + 6, y + 6]]; // easier to hit with a finger
     const [hit] = map.queryRenderedFeatures(around, { layers: ['spots', 'spot-clusters'] });
@@ -254,7 +276,7 @@ export function onMapClick(callback: (lngLat: LngLat, spot?: number) => void): v
       return;
     }
     const { lng, lat } = lngLat.wrap();
-    callback([lng, lat], hit?.properties.i);
+    callback([lng, lat], hit?.properties.i, hit ? undefined : cragHit(x, y));
   });
 }
 
@@ -262,6 +284,8 @@ export function onMapClick(callback: (lngLat: LngLat, spot?: number) => void): v
 export const surface = () => map.getCanvasContainer();
 export const lngLatAt = (x: number, y: number): LngLat => map.unproject([x, y]).wrap().toArray();
 export const spotAt = (x: number, y: number): number | undefined => map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['spots'] })[0]?.properties.i;
+/** The crag under a pixel, as its place in the file. */
+export const cragHit = (x: number, y: number): number | undefined => (map.getLayer(CRAGS[0]) ? map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: CRAGS })[0]?.properties.i : undefined);
 export const onMove = (callback: () => void) => map.on('movestart', callback);
 
 /** The room the interface leaves free, as padding: beside the panel on a wide screen, and on a phone between the search box and the sheet or the map key. */

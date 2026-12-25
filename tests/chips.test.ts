@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest';
 
-const map = { setBaseMap: vi.fn(), setRoutesVisible: vi.fn(), setVisible: vi.fn(), setFeatured: vi.fn(), setOpenOnly: vi.fn(), setSignVisible: vi.fn(), setSpotsVisible: vi.fn() };
+const map = { setBaseMap: vi.fn(), setRoutesVisible: vi.fn(), setVisible: vi.fn(), setFeatured: vi.fn(), setOpenOnly: vi.fn(), setSignVisible: vi.fn(), setSpotsVisible: vi.fn(), setCragsVisible: vi.fn(), setCampAndClimb: vi.fn() };
 vi.mock('../src/map.ts', () => map);
 let chip: (id: string) => HTMLButtonElement, box: (label: string) => HTMLInputElement;
 const pressed = (id: string) => chip(id).getAttribute('aria-pressed');
@@ -18,8 +18,37 @@ beforeEach(async () => {
 });
 
 test('all start unpressed except My spots, which waits until there are any', () => {
-  expect(['open', 'water', 'gas', 'campgrounds', 'spots'].map(pressed)).toEqual(['false', 'false', 'false', 'false', 'true']);
+  expect(['open', 'water', 'gas', 'campgrounds', 'climb', 'spots'].map(pressed)).toEqual(['false', 'false', 'false', 'false', 'false', 'true']);
   expect(chip('spots').hidden).toBe(true);
+});
+
+test('Camp and climb and the crags in Layers wait for the crags to load, and then never disagree', async () => {
+  const row = document.querySelector<HTMLElement>('#crags-toggle')!;
+  expect([chip('climb').hidden, row.hidden, chip('climb').textContent]).toEqual([true, true, 'Camp and climb']);
+  const { showClimbing } = await import('../src/ui/layersMenu.ts');
+  showClimbing(true);
+  expect([chip('climb').hidden, row.hidden, row.textContent]).toEqual([false, false, 'Climbing crags (zoom in)']);
+
+  chip('climb').click();
+  expect(map.setCampAndClimb).toHaveBeenLastCalledWith(true);
+  expect(map.setCragsVisible).not.toHaveBeenCalled(); // they were showing already
+  row.querySelector('input')!.click(); // switched off: they cannot stand out
+  expect(map.setCragsVisible).toHaveBeenLastCalledWith(false);
+  expect(pressed('climb')).toBe('false');
+  expect(map.setCampAndClimb).toHaveBeenLastCalledWith(false);
+  chip('climb').click(); // brings them back
+  expect(map.setCragsVisible).toHaveBeenLastCalledWith(true);
+  expect(row.querySelector('input')!.checked).toBe(true);
+  expect(pressed('climb')).toBe('true');
+  chip('climb').click(); // unpressed: they stay as Layers has them
+  expect(row.querySelector('input')!.checked).toBe(true);
+  expect(map.setCragsVisible).toHaveBeenCalledTimes(2);
+});
+
+test('when there were too many crags to map, Layers says which ones are shown', async () => {
+  const { showClimbing } = await import('../src/ui/layersMenu.ts');
+  showClimbing(false);
+  expect(document.querySelector('#crags-toggle')!.textContent).toBe('Climbing crags (zoom in)Only those with more than 15 routes: there are too many to show all.');
 });
 
 test('a chip and its box in Layers never disagree', () => {

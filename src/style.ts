@@ -1,4 +1,5 @@
 import type { LayerSpecification } from 'maplibre-gl';
+import { BIG, type Camp } from './geo/crags.ts';
 import type { Agency, PinKind, Status } from './types.ts';
 
 export const AGENCY: Record<Agency, string> = { BLM: 'BLM', USFS: 'National Forest' };
@@ -78,12 +79,23 @@ export const signLabel = (sign: Sign) => SIGN[sign].label;
 const signSvg = (sign: Sign, scale: number) => svg(20, 20, `<rect x="1" y="1" width="18" height="18" rx="4" fill="${SIGN[sign].colour}" stroke="${sign === 'spring' ? '#1667b7' : '#fff'}" stroke-width="1.5"/>${SIGN[sign].mark}`, scale);
 export const signUrl = (sign: Sign) => signSvg(sign, 1);
 
+/** Climbing crags: a small rock, in the ink of the signs so that it reads on both maps. Solid where open land is close enough to camp at the crag, an outline where it is a drive away, small and grey where it is neither. */
+const ROCK = 'M4.4 14.6 3.4 9.4 7 4.4 13.2 3.4 16.8 8 15.6 14.6 10 16.8Z';
+export const CRAG: Record<Camp, { label: string; svg: string }> = {
+  camp: { label: 'Open land within 2 mi', svg: `<path d="${ROCK}" fill="${INK}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>` },
+  near: { label: 'Within 15 mi', svg: `<path d="${ROCK}" fill="#fff" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/><path d="${ROCK}" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>` },
+  far: { label: 'Farther', svg: `<path d="${ROCK}" transform="translate(3.5 3.5) scale(.65)" fill="#7b827e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>` },
+};
+const cragSvg = (camp: Camp, scale: number) => svg(20, 20, CRAG[camp].svg, scale);
+export const cragMarkUrl = (camp: Camp) => cragSvg(camp, 1);
+
 /** Drawn at twice the size, for Retina screens. BLM's own campgrounds are small plain triangles. */
 export const MAP_IMAGES: [id: string, url: string][] = [
   ...Object.entries(TILES).map(([status, [size, tile]]): [string, string] => [status, svg(size, size, tile, 2)]),
   ...Object.entries(DARK_TILES).map(([status, [size, tile]]): [string, string] => [`${status}-dark`, svg(size, size, tile, 2)]),
   ...(Object.keys(PINS) as PinKind[]).map((kind): [string, string] => [`pin-${kind}`, pinSvg(kind, 2)]),
   ...SIGNS.map((sign): [string, string] => [`sign-${sign}`, signSvg(sign, 2)]),
+  ...(Object.keys(CRAG) as Camp[]).map((camp): [string, string] => [`crag-${camp}`, cragSvg(camp, 2)]),
   ['recsite-camp', svg(16, 15, '<path d="M8 2 14.5 13.5H1.5Z" fill="#4a443c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>', 2)],
 ];
 
@@ -171,6 +183,19 @@ export const SIGN_LAYERS = [...SIGNS].reverse().map((sign) => ({
   paint: halo,
 })) as unknown as LayerSpecification[];
 
+/** Zoomed out, only the crags with more than BIG routes; the rest wait for zoom 12. Where marks would overlap, the crag with more routes wins. */
+const cragLayer = (id: string, minzoom: number, filter: unknown) => ({
+  id, source: 'crags', type: 'symbol', minzoom, filter,
+  layout: { ...FONT, 'icon-image': ['concat', 'crag-', ['get', 'camp']], 'symbol-sort-key': ['-', ['get', 'routes']], 'text-field': ['step', ['zoom'], '', 13, ['get', 'name']], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.9], 'text-optional': true, 'text-max-width': 8 },
+  paint: halo,
+});
+export const CRAG_LAYERS = [
+  cragLayer('crags-small', 12, ['<=', ['get', 'routes'], BIG]),
+  cragLayer('crags-big', 8, ['>', ['get', 'routes'], BIG]),
+] as unknown as LayerSpecification[];
+/** With Camp and climb pressed: only the crags with open land within reach. */
+export const NEAR_CAMPING = ['!=', ['get', 'camp'], 'far'];
+
 const isCluster = ['has', 'point_count'];
 export const SPOT_LAYERS = [
   { id: 'spots', source: 'spots', type: 'symbol', filter: ['!', isCluster], layout: { 'icon-image': ['concat', 'pin-', ['get', 'pin']], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
@@ -211,7 +236,7 @@ export const DARK: Record<string, Record<string, unknown>> = {
   'blm-roads-case': { 'line-color': DARK_LINE }, 'blm-roads': { 'line-color': '#f0cfa8' }, 'unmapped-names': { 'text-color': '#f2b56a', 'text-halo-color': DARK_LINE },
   'highways-case': DARK_CASE, 'saved-roads-case': DARK_CASE, highways: DARK_ROADS, 'saved-roads': DARK_ROADS,
   'saved-road-numbers': darkHalo, 'saved-places': darkHalo,
-  ...Object.fromEntries(SIGN_LAYERS.map(({ id }) => [id, darkHalo])),
+  ...Object.fromEntries([...SIGN_LAYERS, ...CRAG_LAYERS].map(({ id }) => [id, darkHalo])),
 };
 /** Always on the dark map, the highways only; with the USGS roads down, the smaller main roads too. */
 export const HIGHWAYS_ONLY = isHighway;

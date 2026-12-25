@@ -1,10 +1,19 @@
 import { setBaseMap, setRoutesVisible, setVisible, type BaseMap } from '../map.ts';
-import { SIGNS, signLabel, signUrl } from '../style.ts';
+import { BIG } from '../geo/crags.ts';
+import { cragMarkUrl, SIGNS, signLabel, signUrl } from '../style.ts';
 import { onTheme, savedTheme, setTheme, type Theme } from '../theme.ts';
 import { el } from './el.ts';
 import { icon } from './icons.ts';
-import { chipPressed, onShown, pressChip, showSign, signShown } from './shown.ts';
+import { chipPressed, cragsShown, onShown, pressChip, showCragLayer, showSign, signShown } from './shown.ts';
 import { savedDates } from './sources.ts';
+
+/** The crags have loaded: their switch and the Camp and climb chip appear. all: false when there were too many to map, and only the larger ones are. */
+export function showClimbing(all: boolean): void {
+  const row = document.getElementById('crags-toggle'), chip = document.getElementById('chip-climb');
+  if (!row || !chip) return;
+  row.hidden = chip.hidden = false;
+  if (!all) row.append(el('span', { className: 'small', textContent: `Only those with more than ${BIG} routes: there are too many to show all.` }));
+}
 
 /** dates: when each saved copy was taken, as ISO dates. onOpen: brings what changes while the app is open up to date. */
 export function createLayersMenu(dates: Record<string, string>, setPreviews: (on: boolean) => void, onOpen: () => void = () => {}): HTMLElement[] {
@@ -16,6 +25,8 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
     return el('label', {}, input, label);
   };
   const spots = Object.assign(toggle('My spots', true, (on) => pressChip('spots', on)), { id: 'spots-toggle', hidden: true }); // shown once there are any
+  const crags = Object.assign(toggle('Climbing crags (zoom in)', true, showCragLayer), { id: 'crags-toggle', hidden: true }); // shown once they have loaded
+  crags.append(el('img', { src: cragMarkUrl('camp'), alt: '' }));
   const other = toggle('Other public land', false, (on) => setVisible('other', on));
   other.append(el('span', { className: 'land other', title: 'State, local and other federal land, such as wildlife refuges' }));
   const baseMaps: [BaseMap, string][] = [['topo', 'Topo'], ['imagery', 'Imagery'], ['none', 'None']];
@@ -26,6 +37,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
     el('fieldset', {}, el('legend', { textContent: 'Show' }),
       spots,
       toggle('BLM routes (zoom in)', true, setRoutesVisible),
+      crags,
       other,
       toggle('Hover previews', previews, (on) => {
         setPreviews(on);
@@ -46,6 +58,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
   // The chips over the map switch some of the same things.
   onShown(() => {
     spots.querySelector('input')!.checked = chipPressed('spots');
+    crags.querySelector('input')!.checked = cragsShown();
     menu.querySelectorAll<HTMLInputElement>('#signs input').forEach((input, i) => { input.checked = signShown(SIGNS[i]); });
   });
   const button = el('button', { type: 'button', id: 'layers-button', className: 'tile', popoverTargetElement: menu }, icon('layers'), el('span', { textContent: 'Layers' }));

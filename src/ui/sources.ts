@@ -17,7 +17,7 @@ export function sourceNotes(failed: ReadonlySet<OnlineLayer>, dates: Record<stri
 }
 
 const DAY = 86_400_000;
-const SAVED: [key: string, label: string][] = [['land', 'Land, forests and BLM routes'], ['places', 'Place names'], ['services', 'Water and services'], ['roads', 'Main roads'], ['topo', 'Topo map copy']];
+const SAVED: [key: string, label: string][] = [['land', 'Land, forests and BLM routes'], ['places', 'Place names'], ['services', 'Water and services'], ['crags', 'Climbing crags'], ['roads', 'Main roads'], ['topo', 'Topo map copy']];
 
 /** When each saved copy was taken, and a plain warning once the land is over 60 days old: the monthly refresh has then stopped. */
 export function savedDates(dates: Record<string, string>, now = Date.now()): HTMLElement {

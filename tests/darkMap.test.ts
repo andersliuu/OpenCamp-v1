@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest';
-import { ABOVE_ROADS, DARK, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SAVED_LAYERS, SIGN_LAYERS } from '../src/style.ts';
+import { ABOVE_ROADS, CRAG_LAYERS, DARK, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SAVED_LAYERS, SIGN_LAYERS } from '../src/style.ts';
 
 type Layer = { id: string; paint?: Record<string, unknown>; layout?: Record<string, unknown> };
-const OURS = [...LAND_LAYERS, ...ABOVE_ROADS, ...SAVED_LAYERS, ...SIGN_LAYERS] as Layer[];
+const OURS = [...LAND_LAYERS, ...ABOVE_ROADS, ...SAVED_LAYERS, ...CRAG_LAYERS, ...SIGN_LAYERS] as Layer[];
 const BASE = ['background', 'topo', 'topo-saved', 'roads', 'roads-far', 'nearest'];
 
 test('every dark colour belongs to a layer that exists, and every dark pattern to an image', () => {
@@ -31,6 +31,7 @@ test('highways, BLM routes, forest roads and dotted roads stand out 3 to 1 from 
 // A map that only remembers what it was told.
 const layers = new Map<string, Layer>();
 const filters = new Map<string, unknown>();
+const zooms = new Map<string, number>();
 const sources = new Map<string, unknown>();
 vi.mock('maplibre-gl', () => {
   class Fake {
@@ -42,6 +43,7 @@ vi.mock('maplibre-gl', () => {
     setPaintProperty(id: string, key: string, value: unknown) { layers.get(id)!.paint![key] = value; }
     setLayoutProperty(id: string, key: string, value: unknown) { layers.get(id)!.layout![key] = value; }
     setFilter(id: string, filter: unknown) { filters.set(id, filter); }
+    setLayerZoomRange(id: string, min: number) { zooms.set(id, min); }
     async once() { return {}; }
     on(type: string, tell: (e: unknown) => void) { (this.handlers[type] ??= []).push(tell); }
     addSource() {} addControl() {} addImage() {} getCanvas() { return document.createElement('canvas'); }
@@ -90,6 +92,23 @@ test('the map follows the theme switch and comes back as it was; photographs sta
   expect([...layers.values()].map((l) => l.paint)).toEqual(was.map((l) => l.paint));
   expect(shown('saved-roads')).toBe(false);
   expect(map).toBeTruthy();
+});
+
+test('Camp and climb shows crags from the farthest zoom, without those far from open land, and gives the usual view back', async () => {
+  const { createMap, showLand, setCampAndClimb } = await import('../src/map.ts');
+  createMap(document.createElement('div'));
+  setCampAndClimb(true); // before the layers are in: nothing to do, and no error
+  await showLand();
+  const usual = Object.fromEntries((CRAG_LAYERS as unknown as { id: string; minzoom: number; filter: unknown }[]).map((l) => [l.id, l]));
+  expect([usual['crags-small'].minzoom, usual['crags-big'].minzoom]).toEqual([12, 8]);
+  expect(usual['crags-big'].filter).toEqual(['>', ['get', 'routes'], 15]);
+  setCampAndClimb(true);
+  for (const id of ['crags-small', 'crags-big']) {
+    expect(zooms.get(id)).toBe(0);
+    expect(filters.get(id)).toEqual(['all', usual[id].filter, ['!=', ['get', 'camp'], 'far']]);
+  }
+  setCampAndClimb(false);
+  for (const id of ['crags-small', 'crags-big']) expect([zooms.get(id), filters.get(id)]).toEqual([usual[id].minzoom, usual[id].filter]);
 });
 
 test('other public land leaves private land clear, and asks for none of the land the map colours itself, nor tribal land', async () => {

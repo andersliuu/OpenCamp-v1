@@ -107,7 +107,9 @@ body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px
 #layers legend { padding: 0 0 4px; }
 #layers label { display: flex; align-items: center; gap: 12px; min-height: 32px; cursor: pointer; }
 #layers .small + .small, #layers .small p, #dates ul { margin-top: 4px; }
-#signs img, #layers .land { width: 20px; height: 20px; margin-left: auto; }
+#signs img, #crags-toggle img, #layers .land { width: 20px; height: 20px; margin-left: auto; }
+#crags-toggle { flex-wrap: wrap; }
+#crags-toggle .small { flex-basis: 100%; margin: -4px 0 4px 32px; }
 
 /* The land as on the map: its colour, plus a pattern set by setCssPatterns(). */
 .land { flex: none; background-color: var(--blm); border: 1px solid var(--blm-edge); border-radius: 4px; }

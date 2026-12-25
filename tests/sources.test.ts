@@ -26,6 +26,7 @@ test('the Layers menu lists each copy\'s date, and says so plainly once the land
   const fresh = savedDates(DATES, NOW);
   expect([...fresh.querySelectorAll('li:not([hidden])')].map((li) => li.textContent)).toEqual(['Land, forests and BLM routes: December 11, 2026', 'Main roads: December 12, 2026', 'Topo map copy: December 1, 2026']);
   expect(fresh.querySelector('.ended')).toBeNull();
+  expect([...savedDates({ ...DATES, crags: '2026-12-24T08:00:00Z' }, NOW).querySelectorAll('li:not([hidden])')].map((li) => li.textContent)).toContain('Climbing crags: December 24, 2026');
   expect(savedDates(DATES, NOW + 60 * 86_400_000).querySelector('.ended')!.textContent).toMatch(/^The land data is 70 days old\. It should refresh every month, so that has stopped\./);
 });
 

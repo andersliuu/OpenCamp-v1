@@ -1,9 +1,10 @@
-import { setFeatured, setOpenOnly, setSignVisible, setSpotsVisible } from '../map.ts';
+import { setCampAndClimb, setCragsVisible, setFeatured, setOpenOnly, setSignVisible, setSpotsVisible } from '../map.ts';
 import type { Sign } from '../style.ts';
 
 // What is switched on, for the chips over the map and the Layers menu, which show some of the same things and must agree.
-export type Chip = 'open' | 'water' | 'gas' | 'campgrounds' | 'spots';
+export type Chip = 'open' | 'water' | 'gas' | 'campgrounds' | 'climb' | 'spots';
 const signs = new Map<Sign, boolean>(), pressed = new Map<Chip, boolean>([['spots', true]]);
+let crags = true;
 const listeners = new Set<() => void>();
 const changed = () => { for (const tell of listeners) tell(); };
 
@@ -20,12 +21,24 @@ export function showSign(sign: Sign, on: boolean): void {
   changed();
 }
 
-/** From a chip. Water, gas and campgrounds: at every zoom, and larger; that brings back a kind switched off in Layers. Open land: the rest steps back. */
+export const cragsShown = () => crags;
+/** From the Layers menu. Crags that are switched off cannot also stand out. */
+export function showCragLayer(on: boolean): void {
+  crags = on;
+  setCragsVisible(on);
+  if (!on && chipPressed('climb')) return pressChip('climb', false);
+  changed();
+}
+
+/** From a chip. Water, gas and campgrounds: at every zoom, and larger; that brings back a kind switched off in Layers. Open land: the rest steps back. Camp and climb: the crags near open land, and only those. */
 export function pressChip(chip: Chip, on: boolean): void {
   pressed.set(chip, on);
   if (chip === 'open') setOpenOnly(on);
   else if (chip === 'spots') setSpotsVisible(on);
-  else {
+  else if (chip === 'climb') {
+    setCampAndClimb(on);
+    if (on && !crags) return showCragLayer(true);
+  } else {
     setFeatured(chip, on);
     if (on && chip !== 'campgrounds' && !signShown(chip)) return showSign(chip, true);
   }
