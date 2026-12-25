@@ -1,0 +1,500 @@
+[
+ {
+  "url": "https://www.blm.gov/office/bishop-field-office",
+  "usedBy": [
+   "Bishop Field Office"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/office/mother-lode-field-office",
+  "usedBy": [
+   "Mother Lode Field Office"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/panoche-hills",
+  "usedBy": [
+   "Central Coast Field Office",
+   "acec Panoche/Coalinga"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/blm.gov/files/docs/2021-03/BLMRouteofTravelforWesternImperialCounty-CA-112020_FINAL_508.pdf",
+  "usedBy": [
+   "El Centro Field Office",
+   "acec Yuha Basin",
+   "acec West Mesa"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/alabama-hills-national-scenic-area",
+  "usedBy": [
+   "nlcs Alabama Hills National Scenic Area",
+   "rma Alabama Hills"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/default/files/documents/files/media-center-public-room-california-carrizo-plain-national-monument-recreation-map-and-guide.pdf",
+  "usedBy": [
+   "nlcs Carrizo Plain National Monument"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/headwaters-forest-reserve",
+  "usedBy": [
+   "nlcs Headwaters Forest Reserve"
+  ]
+ },
+ {
+  "url": "https://www.federalregister.gov/documents/2019/07/10/2019-14717/notice-of-final-supplementary-rules-for-fort-ord-national-monument-california",
+  "usedBy": [
+   "nlcs Fort Ord National Monument"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/california-coastal",
+  "usedBy": [
+   "nlcs California Coastal National Monument"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/piedras-blancas-light-station",
+  "usedBy": [
+   "nlcs Piedras Blancas Outstanding Natural Area"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/king-range-national-conservation-area",
+  "usedBy": [
+   "wilderness King Range Wilderness",
+   "nlcs King Range National Conservation Area"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/mojave-trails-national-monument",
+  "usedBy": [
+   "nlcs Mojave Trails National Monument",
+   "acec Afton Canyon"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/santa-rosa-and-san-jacinto-mountains-national-monument",
+  "usedBy": [
+   "nlcs Santa Rosa-San Jacinto Mountains National Monument"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/default/files/docs/2021-07/BSMNM_Brochure_508_small_JP.pdf",
+  "usedBy": [
+   "nlcs Berryessa Snow Mountain National Monument"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/blm.gov/files/docs/2021-03/EasternImperialCountyNECO-REV2020-121820_508.pdf",
+  "usedBy": [
+   "acec Picacho"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/default/files/documents/files/media-public-room-california-chuckwalla-acec-ohv-routes.pdf",
+  "usedBy": [
+   "acec Chuckwalla"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/blm.gov/files/documents/files/media-public-room-california-chuckwalla-meccacopia-main-ohv-routes.pdf",
+  "usedBy": [
+   "rma Meccacopia"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/jawbone-canyon-ohv-area",
+  "usedBy": [
+   "rma Jawbone"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/default/files/docs/2026-03/RandMountainsManagementArea_Brochure_Final_23March2026_saa_508.pdf",
+  "usedBy": [
+   "acec Western Rand Mountains"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/clear-creek",
+  "usedBy": [
+   "acec Clear Creek Serpentine",
+   "Clear Creek Management Area"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/red-hills",
+  "usedBy": [
+   "acec Red Hills"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/ma-lel-dunes-cma",
+  "usedBy": [
+   "acec Ma-le'l Dunes"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/samoa-dunes",
+  "usedBy": [
+   "rma Samoa Dunes"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/south-yuba-recreation-area",
+  "usedBy": [
+   "rma South Yuba River"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/san-joaquin-river-gorge-special-recreation-management-area",
+  "usedBy": [
+   "rma San Joaquin River Gorge"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/south-cow-mountain-ohv-management-area",
+  "usedBy": [
+   "rma Cow Mountain"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/hot-springs-long-term-visitor-area",
+  "usedBy": [
+   "rma Hot Spring LTVA"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/pilot-knob-long-term-visitor-area",
+  "usedBy": [
+   "rma Pilot Knob LTVA"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/midland-long-term-visitor-area",
+  "usedBy": [
+   "rma Midland LTVA",
+   "No camping within 1 mile of Hot Spring LTVA",
+   "No camping within 1 mile of Pilot Knob LTVA",
+   "No camping within 1 mile of Tamarisk LTVA",
+   "No camping within 2 miles of Midland LTVA"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/imperial-sand-dunes",
+  "usedBy": [
+   "recs Imperial Sand Dunes"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/dumont-dunes-ohv-area",
+  "usedBy": [
+   "recs Dumont Dunes"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/chuckwalla",
+  "usedBy": [
+   "nlcs Chuckwalla National Monument"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/sand-to-snow-national-monument",
+  "usedBy": [
+   "nlcs Sand to Snow National Monument"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/stoddard-valley-ohv-area",
+  "usedBy": [
+   "rma Stoddard/Johnson"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/angeles/alerts/planning-camp-stay-limits-dispersed-camping-restrictions-until-dec-15-2028",
+  "usedBy": [
+   "Angeles National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/cleveland/alerts/dispersed-camping-and-stay-limits-prohibition",
+  "usedBy": [
+   "Cleveland National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/eldorado/alerts/camping-occupancy-restrictions",
+  "usedBy": [
+   "Eldorado National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/camping-occupancy-and-use-restrictions-forest-wide",
+  "usedBy": [
+   "Humboldt-Toiyabe National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/inyo/alerts/stay-limits-parking-and-developed-recreation-site-use",
+  "usedBy": [
+   "Inyo National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/klamath/alerts/camping-stay-limitations-klamath-national-forest",
+  "usedBy": [
+   "Klamath National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/laketahoebasin/alerts/camping-overnight-stay-restriction",
+  "usedBy": [
+   "Lake Tahoe Basin Management Unit"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/lassen/alerts/lassen-national-forest-camping-restrictions",
+  "usedBy": [
+   "Lassen National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/lospadres/alerts/occupancy-and-use-forest-order-0",
+  "usedBy": [
+   "Los Padres National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/mendocino/alerts/dispersed-camping-stay-limits",
+  "usedBy": [
+   "Mendocino National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/modoc/alerts/camping-restrictions-0",
+  "usedBy": [
+   "Modoc National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/plumas/alerts/plumas-national-forest-camping-stay-and-occupancy-limits",
+  "usedBy": [
+   "Plumas National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/johnwayne/alerts/occupancy-use-camping-stay-limits",
+  "usedBy": [
+   "San Bernardino National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/sequoia/alerts/sequoia-national-forest-camping-and-parking-restrictions",
+  "usedBy": [
+   "Sequoia National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/shasta-trinity/alerts/forest-wide-camping-stay-limits-order",
+  "usedBy": [
+   "Shasta-Trinity National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/sierra/alerts/occupancy-limitations",
+  "usedBy": [
+   "Sierra National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/sixrivers/alerts/camping-stay-limitations",
+  "usedBy": [
+   "Six Rivers National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/stanislaus/alerts/forest-order-limiting-occupancy-and-use-remains-effect",
+  "usedBy": [
+   "Stanislaus National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/tahoe/alerts/14-day-camping-occupancy-restrictions-0",
+  "usedBy": [
+   "Tahoe National Forest"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/media/253158",
+  "usedBy": [
+   "Hume Lake Ranger District"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/media/253179",
+  "usedBy": [
+   "Western Divide Ranger District"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/sequoia/alerts/chico-flat-dispersed-camping-area-prohibition-26-27",
+  "usedBy": [
+   "Kern River Ranger District"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/tahoe/alerts/camping-and-campfire-restrictions-truckee-and-sierraville-districts",
+  "usedBy": [
+   "Truckee Ranger District",
+   "Sierraville Ranger District"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/lassen/alerts/lake-almanor-area-camping-restriction",
+  "usedBy": [
+   "Almanor Ranger District"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/stanislaus/alerts/cherry-lake-camping-restrictions",
+  "usedBy": [
+   "Groveland Ranger District"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/occupancy-and-use-restrictions-carson-ranger-district",
+  "usedBy": [
+   "Carson Ranger District"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r06/rogue-siskiyou",
+  "usedBy": [
+   "Rogue River-Siskiyou National Forests"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r06/fremont-winema",
+  "usedBy": [
+   "Fremont-Winema National Forest"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/imperial-dam-long-term-visitor-area",
+  "usedBy": [
+   "Imperial Dam Long-Term Visitor Area"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/wileys-well-campground",
+  "usedBy": [
+   "Mule Mountain LTVA: Wiley's Well Campground"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/visit/coon-hollow-campground",
+  "usedBy": [
+   "Mule Mountain LTVA: Coon Hollow Campground"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/blm.gov/files/docs/2021-03/EastSanDiegoCountyRouteREV2020-120120_FINAL_508.pdf",
+  "usedBy": [
+   "Eastern San Diego County"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/shasta-trinity/alerts/mccloud-river-loop-dispersed-camping-restriction",
+  "usedBy": [
+   "McCloud River Loop"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/shasta-trinity/alerts/mount-shasta-plantation-area-camping-and-fire-restrictions-0",
+  "usedBy": [
+   "Mount Shasta Plantation"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/lospadres/alerts/san-carpoforo-beach-prohibition-overnight-camping-and-campfires",
+  "usedBy": [
+   "San Carpoforo Beach"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r04/humboldt-toiyabe/alerts/camping-closure-twin-lakes-bridgeport-ranger-district",
+  "usedBy": [
+   "Twin Lakes, Bridgeport"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/sequoia/alerts/kings-river-scenic-byway-dispersed-camping-prohibition",
+  "usedBy": [
+   "Kings River Scenic Byway"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/lospadres/alerts/roadside-camping-prohibited-nacimiento-fergusson-road",
+  "usedBy": [
+   "Nacimiento-Fergusson Road"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/tahoe/alerts/highway-20-area-camping-restrictions",
+  "usedBy": [
+   "Highway 20"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/sequoia/alerts/lower-kern-river-camping-restriction",
+  "usedBy": [
+   "Lower Kern River"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/recreation/recreation-activities/california",
+  "usedBy": [
+   "code"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/recreation/camping",
+  "usedBy": [
+   "code"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/recreation/dispersed-camping",
+  "usedBy": [
+   "code"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/programs/national-conservation-lands/california/",
+  "usedBy": [
+   "code"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/sites/blm.gov/files/BLM%20Camping%20Guidelines.pdf",
+  "usedBy": [
+   "code"
+  ]
+ },
+ {
+  "url": "https://www.fs.usda.gov/r05/data-tools/interactive-maps/mvum-finder",
+  "usedBy": [
+   "code"
+  ]
+ },
+ {
+  "url": "https://www.blm.gov/california/wmrnp",
+  "usedBy": [
+   "code"
+  ]
+ }
+]

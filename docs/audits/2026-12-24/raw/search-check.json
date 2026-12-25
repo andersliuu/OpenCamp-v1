@@ -1,0 +1,781 @@
+{
+ "out": [
+  {
+   "q": "Bishop",
+   "n": 8,
+   "top": [
+    [
+     "Bishop",
+     "Town, Inyo County",
+     -118.39511,
+     37.36354
+    ],
+    [
+     "West Bishop",
+     "Town, Inyo County",
+     -118.45511,
+     37.36104
+    ],
+    [
+     "Bishop Trail Park",
+     "Town, Inyo County",
+     -118.39233,
+     37.36243
+    ]
+   ]
+  },
+  {
+   "q": "Lone Pine",
+   "n": 8,
+   "top": [
+    [
+     "Lone Pine",
+     "Town, Inyo County",
+     -118.06287,
+     36.60604
+    ],
+    [
+     "Lone Pine Spring",
+     "Spring, Tehama County",
+     -122.83196,
+     40.17987
+    ],
+    [
+     "Lone Pine Thicket",
+     "Woods, Napa County",
+     -122.34248,
+     38.7749
+    ]
+   ]
+  },
+  {
+   "q": "Barstow",
+   "n": 7,
+   "top": [
+    [
+     "Barstow",
+     "Town, Fresno County",
+     -119.96988,
+     36.81522
+    ],
+    [
+     "Barstow",
+     "Town, San Bernardino County",
+     -117.02282,
+     34.89859
+    ],
+    [
+     "North Barstow",
+     "Town, San Bernardino County",
+     -117.01976,
+     34.91665
+    ]
+   ]
+  },
+  {
+   "q": "Ridgecrest",
+   "n": 3,
+   "top": [
+    [
+     "Ridgecrest",
+     "Town, Kern County",
+     -117.6709,
+     35.62246
+    ],
+    [
+     "Ridgecrest Estates",
+     "Town, San Diego County",
+     -117.20698,
+     33.40142
+    ],
+    [
+     "Ridgecrest Heights",
+     "Town, Kern County",
+     -117.69922,
+     35.60072
+    ]
+   ]
+  },
+  {
+   "q": "Mammoth Lakes",
+   "n": 4,
+   "top": [
+    [
+     "Mammoth Lakes",
+     "Town, Mono County",
+     -118.97208,
+     37.64855
+    ],
+    [
+     "Mammoth Lakes",
+     "Lake, Mono County",
+     -119.01124,
+     37.60466
+    ],
+    [
+     "Mammoth Lakes Welcome Center",
+     "Recreation site",
+     -118.96032,
+     37.64726
+    ]
+   ]
+  },
+  {
+   "q": "Truckee",
+   "n": 8,
+   "top": [
+    [
+     "Truckee",
+     "Town, Nevada County",
+     -120.18325,
+     39.32796
+    ],
+    [
+     "Truckee Creek",
+     "Creek or river, Tehama County",
+     -122.14832,
+     40.02155
+    ],
+    [
+     "Truckee Marsh",
+     "Swamp, El Dorado County",
+     -119.99305,
+     38.93616
+    ]
+   ]
+  },
+  {
+   "q": "Borrego Springs",
+   "n": 2,
+   "top": [
+    [
+     "Borrego Springs",
+     "Town, San Diego County",
+     -116.37501,
+     33.25587
+    ],
+    [
+     "Borrego Spring",
+     "Spring, San Diego County",
+     -116.26993,
+     33.22635
+    ]
+   ]
+  },
+  {
+   "q": "Alturas",
+   "n": 2,
+   "top": [
+    [
+     "Alturas",
+     "Town, Modoc County",
+     -120.54246,
+     41.48711
+    ],
+    [
+     "Las Alturas",
+     "Range, Kings County",
+     -119.99757,
+     35.9341
+    ]
+   ]
+  },
+  {
+   "q": "Susanville",
+   "n": 3,
+   "top": [
+    [
+     "Susanville",
+     "Town, Lassen County",
+     -120.65301,
+     40.41628
+    ],
+    [
+     "Susanville Peak",
+     "Peak, Lassen County",
+     -120.65476,
+     40.47141
+    ],
+    [
+     "Susanville Canyon",
+     "Valley, Shasta County",
+     -122.09759,
+     40.7929
+    ]
+   ]
+  },
+  {
+   "q": "Needles",
+   "n": 8,
+   "top": [
+    [
+     "Needles",
+     "Town, San Bernardino County",
+     -114.61413,
+     34.84806
+    ],
+    [
+     "Needles",
+     "Island, San Francisco County",
+     -122.47831,
+     37.82909
+    ],
+    [
+     "Needles Eye",
+     "Flat, Riverside County",
+     -116.57307,
+     33.71836
+    ]
+   ]
+  },
+  {
+   "q": "Big Bear Lake",
+   "n": 6,
+   "top": [
+    [
+     "Big Bear Lake",
+     "Town, San Bernardino County",
+     -116.91142,
+     34.2439
+    ],
+    [
+     "Big Bear Lake",
+     "Lake, Trinity County",
+     -122.7147,
+     41.19369
+    ],
+    [
+     "Big Bear Lake",
+     "Lake, Shasta County",
+     -121.40072,
+     40.5254
+    ]
+   ]
+  },
+  {
+   "q": "Shelter Cove",
+   "n": 6,
+   "top": [
+    [
+     "Shelter Cove",
+     "Town, San Mateo County",
+     -122.51275,
+     37.59633
+    ],
+    [
+     "Shelter Cove",
+     "Town, Humboldt County",
+     -124.07309,
+     40.03042
+    ],
+    [
+     "Shelter Cove",
+     "Bay, Humboldt County",
+     -124.06364,
+     40.02431
+    ]
+   ]
+  },
+  {
+   "q": "Mono Lake",
+   "n": 3,
+   "top": [
+    [
+     "Mono Lake",
+     "Town, Mono County",
+     -119.15364,
+     38.00912
+    ],
+    [
+     "Mono Lake",
+     "Lake, Mono County",
+     -119.01543,
+     38.00751
+    ],
+    [
+     "Mono Lake Scenic Area Visitor Center",
+     "Recreation site",
+     -119.12105,
+     37.96669
+    ]
+   ]
+  },
+  {
+   "q": "Lake Isabella",
+   "n": 2,
+   "top": [
+    [
+     "Lake Isabella",
+     "Town, Kern County",
+     -118.47314,
+     35.61801
+    ],
+    [
+     "Isabella Lake",
+     "Reservoir, Kern County",
+     -118.42782,
+     35.66992
+    ]
+   ]
+  },
+  {
+   "q": "Shasta Lake",
+   "n": 2,
+   "top": [
+    [
+     "Shasta Lake",
+     "Town, Shasta County",
+     -122.37084,
+     40.68043
+    ],
+    [
+     "Shasta Lake",
+     "Reservoir, Shasta County",
+     -122.35525,
+     40.75165
+    ]
+   ]
+  },
+  {
+   "q": "Eagle Lake",
+   "n": 8,
+   "top": [
+    [
+     "Eagle Lake",
+     "Lake, Lassen County",
+     -120.74531,
+     40.63579
+    ],
+    [
+     "Eagle Lake",
+     "Lake, El Dorado County",
+     -120.12221,
+     38.94211
+    ],
+    [
+     "Eagle Lake",
+     "Lake, Tulare County",
+     -118.60638,
+     36.41507
+    ]
+   ]
+  },
+  {
+   "q": "Convict Lake",
+   "n": 5,
+   "top": [
+    [
+     "Convict Lake",
+     "Lake, Mono County",
+     -118.85829,
+     37.5893
+    ],
+    [
+     "Convict Lake Trail",
+     "Recreation site",
+     -118.85276,
+     37.59512
+    ],
+    [
+     "Convict Lake Trailhead",
+     "Recreation site",
+     -118.85381,
+     37.6001
+    ]
+   ]
+  },
+  {
+   "q": "Salton Sea",
+   "n": 3,
+   "top": [
+    [
+     "Salton Sea",
+     "Lake, Imperial County",
+     -115.81677,
+     33.31357
+    ],
+    [
+     "Salton Sea Beach",
+     "Town, Imperial County",
+     -116.01195,
+     33.37503
+    ],
+    [
+     "Salton Sea Hazardous",
+     "Protected area",
+     -115.87415,
+     33.22099
+    ]
+   ]
+  },
+  {
+   "q": "Mount Whitney",
+   "n": 2,
+   "top": [
+    [
+     "Mount Whitney",
+     "Peak, San Diego County",
+     -117.15519,
+     33.10885
+    ],
+    [
+     "Mount Whitney",
+     "Peak, Tulare County",
+     -118.29242,
+     36.57857
+    ]
+   ]
+  },
+  {
+   "q": "Mount Shasta",
+   "n": 2,
+   "top": [
+    [
+     "Mount Shasta",
+     "Town, Siskiyou County",
+     -122.31057,
+     41.30987
+    ],
+    [
+     "Mount Shasta",
+     "Peak, Siskiyou County",
+     -122.19485,
+     41.40917
+    ]
+   ]
+  },
+  {
+   "q": "Telescope Peak",
+   "n": 2,
+   "top": [
+    [
+     "Telescope Peak",
+     "Peak, Inyo County",
+     -117.08925,
+     36.16984
+    ],
+    [
+     "Telescope Peak",
+     "Peak, Humboldt County",
+     -123.71434,
+     41.00289
+    ]
+   ]
+  },
+  {
+   "q": "Alabama Hills",
+   "n": 7,
+   "top": [
+    [
+     "Alabama Hills",
+     "Town, Inyo County",
+     -118.08981,
+     36.56771
+    ],
+    [
+     "Alabama Hills",
+     "Range, Inyo County",
+     -118.11857,
+     36.63584
+    ],
+    [
+     "Alabama Hills",
+     "Recreation area",
+     -118.14284,
+     36.61582
+    ]
+   ]
+  },
+  {
+   "q": "Trona Pinnacles",
+   "n": 1,
+   "top": [
+    [
+     "Trona Pinnacles",
+     "Protected area",
+     -117.36583,
+     35.61697
+    ]
+   ]
+  },
+  {
+   "q": "Whitney Portal",
+   "n": 5,
+   "top": [
+    [
+     "Whitney Portal",
+     "Town, Inyo County",
+     -118.22592,
+     36.5891
+    ],
+    [
+     "Whitney Portal",
+     "Pass, Inyo County",
+     -118.22592,
+     36.58882
+    ],
+    [
+     "Whitney Portal Trailhead",
+     "Recreation site",
+     -118.24011,
+     36.58691
+    ]
+   ]
+  },
+  {
+   "q": "Afton Canyon",
+   "n": 7,
+   "top": [
+    [
+     "Afton Canyon",
+     "Valley, San Bernardino County",
+     -116.30872,
+     35.04416
+    ],
+    [
+     "Afton Canyon",
+     "Protected area",
+     -116.36415,
+     35.02789
+    ],
+    [
+     "Afton Canyon",
+     "Recreation area",
+     -116.33299,
+     35.04617
+    ]
+   ]
+  },
+  {
+   "q": "Tuttle Creek Campground",
+   "n": 3,
+   "top": [
+    [
+     "Battle Creek Campground",
+     "Campground",
+     -121.6285,
+     40.35008
+    ],
+    [
+     "Butte Creek Campground",
+     "Campground",
+     -121.29662,
+     40.61107
+    ],
+    [
+     "Little Grizzly Creek Campground",
+     "Campground",
+     -121.20711,
+     39.86721
+    ]
+   ]
+  },
+  {
+   "q": "Amboy Crater",
+   "n": 5,
+   "top": [
+    [
+     "Amboy Crater",
+     "Crater, San Bernardino County",
+     -115.79111,
+     34.54388
+    ],
+    [
+     "Amboy Crater",
+     "Protected area",
+     -115.79112,
+     34.5434
+    ],
+    [
+     "Amboy Crater",
+     "Picnic Area",
+     -115.78115,
+     34.55707
+    ]
+   ]
+  },
+  {
+   "q": "Saline Valley",
+   "n": 2,
+   "top": [
+    [
+     "Saline Valley",
+     "Basin, Inyo County",
+     -117.81591,
+     36.70299
+    ],
+    [
+     "Saline Valley",
+     "Protected area",
+     -117.84116,
+     36.69892
+    ]
+   ]
+  },
+  {
+   "q": "mt whitney",
+   "n": 1,
+   "top": [
+    [
+     "Mt. Whitney Trailhead Ravine Campground",
+     "Campground",
+     -118.23911,
+     36.58681
+    ]
+   ]
+  },
+  {
+   "q": "alabma hills",
+   "n": 7,
+   "top": [
+    [
+     "Alabama Hills",
+     "Town, Inyo County",
+     -118.08981,
+     36.56771
+    ],
+    [
+     "Alabama Hills",
+     "Range, Inyo County",
+     -118.11857,
+     36.63584
+    ],
+    [
+     "Alabama Hills",
+     "Recreation area",
+     -118.14284,
+     36.61582
+    ]
+   ]
+  },
+  {
+   "q": "Springfield",
+   "n": 3,
+   "top": [
+    [
+     "Springfield",
+     "Town, Tuolumne County",
+     -120.41242,
+     38.02076
+    ],
+    [
+     "Springfield Meadows",
+     "Town, El Dorado County",
+     -121.07328,
+     38.64713
+    ],
+    [
+     "Springfield Spring",
+     "Spring, Kern County",
+     -118.2123,
+     35.20746
+    ]
+   ]
+  },
+  {
+   "q": "Paris",
+   "n": 8,
+   "top": [
+    [
+     "Paris",
+     "Town, Los Angeles County",
+     -118.18091,
+     34.47194
+    ],
+    [
+     "Paris Valley",
+     "Basin, Monterey County",
+     -120.93796,
+     36.0358
+    ],
+    [
+     "Paris Lake",
+     "Lake, Fresno County",
+     -118.74063,
+     37.28187
+    ]
+   ]
+  }
+ ],
+ "coords": [
+  {
+   "c": "36.6066, -118.1090",
+   "r": {
+    "lngLat": [
+     -118.109,
+     36.6066
+    ]
+   }
+  },
+  {
+   "c": "-118.1090, 36.6066",
+   "r": {
+    "lngLat": [
+     -118.109,
+     36.6066
+    ]
+   }
+  },
+  {
+   "c": "36°36'23.8\"N 118°06'32.4\"W",
+   "r": {
+    "lngLat": [
+     -118.109,
+     36.606611111111114
+    ]
+   }
+  },
+  {
+   "c": "N36 36.397 W118 06.540",
+   "r": {
+    "lngLat": [
+     -118.109,
+     36.60661666666667
+    ]
+   }
+  },
+  {
+   "c": "36.6066 118.1090",
+   "r": {
+    "error": "Those coordinates are outside California. Western longitudes need a minus sign, as in 36.6066, -118.1090."
+   }
+  },
+  {
+   "c": "40.7128, -74.0060",
+   "r": {
+    "error": "Those coordinates are outside California. Western longitudes need a minus sign, as in 36.6066, -118.1090."
+   }
+  },
+  {
+   "c": "36.6066,-118.1090",
+   "r": {
+    "lngLat": [
+     -118.109,
+     36.6066
+    ]
+   }
+  },
+  {
+   "c": "36,6066 -118,1090",
+   "r": null
+  },
+  {
+   "c": "36.6066N 118.1090W",
+   "r": {
+    "lngLat": [
+     -118.109,
+     36.6066
+    ]
+   }
+  },
+  {
+   "c": "+36.6066 -118.1090",
+   "r": {
+    "lngLat": [
+     -118.109,
+     36.6066
+    ]
+   }
+  }
+ ]
+}

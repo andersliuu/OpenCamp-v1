@@ -1,0 +1,73 @@
+{
+ "buildA": "assets/index-CbsgFgQ0.js",
+ "buildB": "assets/index-dvNmnOGH.js",
+ "afterFirstVisitA": {
+  "script": "index-CbsgFgQ0.js",
+  "controller": true,
+  "active": "activated",
+  "waiting": false,
+  "installing": false,
+  "caches": {
+   "opencamp-c84580e1a0f9": 30,
+   "forecast": 1
+  },
+  "notices": [
+   "Tap the map to see if you can camp there",
+   "USGS map isn't answering. Showing the copy from Dec 22."
+  ]
+ },
+ "secondVisitRightAfterLoad": {
+  "script": "index-CbsgFgQ0.js",
+  "controller": true,
+  "active": "activated",
+  "waiting": false,
+  "installing": false,
+  "caches": {
+   "opencamp-c84580e1a0f9": 30,
+   "forecast": 1
+  },
+  "notices": [
+   "Tap the map to see if you can camp there",
+   "Loading land colours…",
+   "USGS map isn't answering. Showing the copy from Dec 22."
+  ]
+ },
+ "newVersionNoticeShown": true,
+ "whileWaiting": {
+  "script": "index-CbsgFgQ0.js",
+  "controller": true,
+  "active": "activated",
+  "waiting": true,
+  "installing": false,
+  "caches": {
+   "opencamp-c84580e1a0f9": 30,
+   "forecast": 1,
+   "opencamp-4f74da941c73": 30
+  },
+  "notices": [
+   "Tap the map to see if you can camp there",
+   "New version readyReload",
+   "USGS map isn't answering. Showing the copy from Dec 22."
+  ]
+ },
+ "afterReloadButton": {
+  "script": "index-dvNmnOGH.js",
+  "controller": true,
+  "active": "activated",
+  "waiting": false,
+  "installing": false,
+  "caches": {
+   "forecast": 1,
+   "opencamp-4f74da941c73": 30
+  },
+  "notices": [
+   "Tap the map to see if you can camp there",
+   "USGS map isn't answering. Showing the copy from Dec 22."
+  ]
+ },
+ "verdict": {
+  "servesOldBuildUntilReload": true,
+  "switchesToNewBuild": true,
+  "oldCacheRemoved": true
+ }
+}

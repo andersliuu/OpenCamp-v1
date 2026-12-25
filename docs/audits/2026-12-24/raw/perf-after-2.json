@@ -1,0 +1,155 @@
+{
+ "base": "http://127.0.0.1:4101/",
+ "at": "2026-12-25T07:27:21.801Z",
+ "firstLoad": {
+  "cpuThrottle": 4,
+  "msUntilLandColoursDrawn": 4393,
+  "nav": {
+   "domContentLoaded": 380,
+   "load": 736,
+   "first-paint": 104,
+   "first-contentful-paint": 704
+  },
+  "ownRequests": 37,
+  "ownKB": 4039,
+  "byKind": {
+   "html/other": {
+    "requests": 1,
+    "kB": 2
+   },
+   "js": {
+    "requests": 2,
+    "kB": 361
+   },
+   "css": {
+    "requests": 1,
+    "kB": 17
+   },
+   "data json": {
+    "requests": 4,
+    "kB": 3362
+   },
+   "fonts": {
+    "requests": 2,
+    "kB": 27
+   },
+   "pmtiles (range requests)": {
+    "requests": 25,
+    "kB": 261
+   },
+   "images": {
+    "requests": 2,
+    "kB": 8
+   }
+  },
+  "thirdParty": {
+   "requests": 29,
+   "failed": 28,
+   "hosts": [
+    "basemap.nationalmap.gov",
+    "raw.githubusercontent.com"
+   ]
+  },
+  "consoleErrors": [
+   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "Yr: AJAXError: Failed to fetch (0): https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/6/24/10",
+   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "Yr: AJAXError: Failed to fetch (0): https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/6/25/10"
+  ],
+  "http4xx": []
+ },
+ "offline": {
+  "workerActive": true,
+  "msToSaveAfterLandDrawn": 1013,
+  "cache": {
+   "caches": [
+    {
+     "name": "opencamp-4f74da941c73",
+     "entries": 30,
+     "MB": 61.1
+    },
+    {
+     "name": "forecast",
+     "entries": 1,
+     "MB": 2.8
+    }
+   ],
+   "storageUsageMB": 63.8,
+   "persisted": false
+  },
+  "filesInWorkerList": 30,
+  "missingFromCache": [],
+  "reload": {
+   "startedOffline": true,
+   "why": "",
+   "answer": [
+    "Check first",
+    "BLM land, Alabama Hills National Scenic Area",
+    [
+     "USGS map isn't answering. Showing the copy from Dec 22."
+    ]
+   ],
+   "servedByWorker": 133,
+   "ownRequests": 148,
+   "ownFailedByReason": [
+    [
+     "net::ERR_ABORTED data/topo.pmtiles",
+     10
+    ],
+    [
+     "net::ERR_ABORTED data/land.pmtiles",
+     10
+    ],
+    [
+     "net::ERR_ABORTED data/highways.pmtiles",
+     6
+    ],
+    [
+     "net::ERR_ABORTED data/forest-roads.pmtiles",
+     4
+    ],
+    [
+     "net::ERR_ABORTED data/blm-routes.pmtiles",
+     3
+    ],
+    [
+     "net::ERR_ABORTED data/roads.pmtiles",
+     4
+    ]
+   ],
+   "consoleErrors": [
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ]
+  }
+ },
+ "panZoom": {
+  "cpuThrottle": 4,
+  "gestures": 33,
+  "seconds": 64,
+  "frames": 984,
+  "fpsAverage": 15,
+  "frameGapMs": {
+   "median": 83.3,
+   "p90": 116.7,
+   "p95": 133.3,
+   "p99": 150,
+   "max": 183.2
+  },
+  "framesOver50ms": 588,
+  "framesOver100ms": 181,
+  "longTasks": {
+   "count": 589,
+   "totalMs": 56280,
+   "maxMs": 158
+  },
+  "jsHeapMB": {
+   "afterLoad": 86.9,
+   "afterPanZoom": 89.2
+  }
+ }
+}
