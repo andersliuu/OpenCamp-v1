@@ -224,8 +224,11 @@ function samplePoints(n: number): LngLat[] {
   return Array.from({ length: n }, () => [w + rand() * (e - w), s + rand() * (nth - s)]);
 }
 
+/** Emptied at the start of every run. */
+export const WORK = 'data/build';
+
 function main() {
-  const RAW = 'data/raw', WORK = 'data/build', OUT = 'public/data';
+  const RAW = 'data/raw', OUT = 'public/data';
   rmSync(WORK, { recursive: true, force: true });
   mkdirSync(WORK, { recursive: true });
   mkdirSync(OUT, { recursive: true });

@@ -10,7 +10,8 @@ import { unpack } from '../src/geo/packed.ts';
 
 // crags.json only once there is one: it came later than the rest.
 const OUTPUTS = ['index.json', 'manifest.json', 'land.pmtiles', 'forest-roads.pmtiles', 'blm-routes.pmtiles', 'gazetteer.json', 'services.json', 'roads.pmtiles', 'topo.pmtiles', 'crags.json'].filter((file) => existsSync(`public/data/${file}`));
-const KEPT = 'data/build/last-good';
+/** Outside data/build, which pipeline/process.ts empties: the comparison at the end needs this copy. */
+export const KEPT = 'data/last-good';
 
 /** Runs each step; one that throws is noted and the rest carry on. Returns a line per step. */
 export function runSteps(steps: [name: string, run: () => void][]): { lines: string[]; failed: string[] } {
