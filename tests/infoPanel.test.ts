@@ -233,9 +233,9 @@ test('miles: one decimal under ten, none above, and never zero', () => {
 test('land whose rules nobody has checked is never "Open to camping": not in the headline, on the pin, or by way of the statewide rule', () => {
   const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
   const unchecked = { restrictions: [vague] }, undrawn = { agency: 'USFS' as const, forest: { ...forest, unmapped: true } };
-  expect(answer(unchecked)).toMatchObject({ title: 'Rules not checked', rule: '', swatch: 'land blm open', where: 'BLM land, Soda Mountains' });
+  expect(answer(unchecked)).toMatchObject({ title: 'Rules not checked', rule: '', swatch: 'land blm unsure', where: 'BLM land, Soda Mountains' });
   expect(flagFor({ ...base, ...unchecked })).toBe('Not checked');
-  expect(answer(undrawn).title).toBe('Closures not mapped');
+  expect(answer(undrawn)).toMatchObject({ title: 'Closures not mapped', swatch: 'land usfs unsure' });
   expect(flagFor({ ...base, ...undrawn })).toBe('Closures not mapped');
   // Both at once: that nobody knows the rules weighs more, and both doubts are told.
   expect(answer({ ...undrawn, ...unchecked })).toMatchObject({ title: 'Rules not checked', cautions: [expect.stringContaining('Some closures here'), expect.stringContaining('Ask the ranger station')] });
@@ -245,6 +245,11 @@ test('land whose rules nobody has checked is never "Open to camping": not in the
   expect(flagFor({ ...base, ...strict })).toBe('Check first');
   // And where nothing is in doubt, nothing changes.
   expect([answer({}).title, flagFor(base), answer({ agency: 'USFS', forest }).title]).toEqual(['Open to camping', 'Open', 'Open to camping']);
+});
+
+test('on unchecked land the panel leads on to land that is surely open', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Rules not confirmed, call the field office.' };
+  expect(head({ restrictions: [vague], nearestOpen: near(3.24, 'NE') })).toContain('Nearest open land: 3.2 mi NE (BLM)');
 });
 
 test('on unchecked land the doubt comes before any rule that does hold there', () => {

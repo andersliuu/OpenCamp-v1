@@ -48,6 +48,28 @@ describe('on BLM land', () => {
   });
 });
 
+describe('open land that is in doubt', () => {
+  const load = () => JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
+  const p: [number, number] = [-116.986, 36.01]; // in Test SRMA, which only carries a note
+  const elsewhere = { type: 'Feature', properties: { agency: 'BLM' }, geometry: { type: 'Polygon', coordinates: [[[-116.88, 36], [-116.87, 36], [-116.87, 36.02], [-116.88, 36.02], [-116.88, 36]]] } };
+
+  test('it keeps its status, but is no open land to camp on: the nearest is somewhere else', () => {
+    const data = load();
+    for (const f of data.restrictions.features) if (f.properties.name === 'Test SRMA') f.properties.note = 'Rules not confirmed, call the field office.';
+    data.open.features = [elsewhere]; // as the build leaves it: land in doubt is not in there
+    const unsure = new LandIndex(data), r = unsure.report(p);
+    expect(r.status).toBe('open');
+    expect(r.nearestOpen).toMatchObject({ bearing: 'E' });
+    expect(unsure.milesToOpen(p)).toBeCloseTo(r.nearestOpen!.miles, 6);
+    expect(r.nearestOpen!.miles).toBeGreaterThan(5);
+  });
+
+  test('a rule that is known puts nothing in doubt', () => {
+    expect(index.report(p).nearestOpen).toBeNull();
+    expect(index.milesToOpen(p)).toBe(0);
+  });
+});
+
 describe('off BLM land', () => {
   test('100 m outside the edge: distance and direction back to it', () => {
     const r = index.report([-117.0011, 36.004]);

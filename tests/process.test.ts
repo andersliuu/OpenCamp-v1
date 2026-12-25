@@ -1,6 +1,6 @@
 import { bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, checkStatuses, closureAreas, countMismatches, developedSites, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, smallParcels, zones, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, checkStatuses, closureAreas, countMismatches, developedSites, doubtfulAreas, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, smallParcels, splitOpen, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -144,6 +144,27 @@ test('openLand is BLM land minus everything that is not green', () => {
   const sq = (x0: number, x1: number) => [[x0, 0], [x1, 0], [x1, 1], [x0, 1], [x0, 0]];
   const open = openLand([poly('', sq(0, 2)), poly('', sq(5, 6))], [poly('check', sq(1, 2)), poly('open', sq(0, 1)), poly('no', sq(5, 6))]);
   expect(countMismatches(open, open, [poly('', sq(0, 1))], [[0.5, 0.5], [1.5, 0.5], [5.5, 0.5]])).toBe(0);
+});
+
+test('splitOpen: what lies in an area in doubt, and the rest; a private lot inside stays a hole in both', () => {
+  const ring = (x0: number, x1: number, y0 = 0, y1 = 1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+  const poly = (...coordinates: number[][][]) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates } }) as any;
+  const land = [poly(ring(0, 4), ring(0.4, 0.6, 0.4, 0.6), ring(2.4, 2.6, 0.4, 0.6)), poly(ring(8, 9))];
+  const [sure, unsure] = splitOpen(land, [poly(ring(2, 3)), poly(ring(2.5, 4))]);
+  const points: [number, number][] = [[0.5, 0.5], [1, 0.5], [2.1, 0.5], [2.5, 0.5], [2.8, 0.5], [3.5, 0.5], [8.5, 0.5], [6, 0.5]];
+  const inside = (part: any[]) => points.filter((p) => countMismatches(part, part, [], [p]));
+  expect(inside(sure)).toEqual([[1, 0.5], [8.5, 0.5]]);
+  expect(inside(unsure)).toEqual([[2.1, 0.5], [2.8, 0.5], [3.5, 0.5]]);
+});
+
+test('in doubt: areas and districts whose rules are not confirmed, and districts with closures that are not drawn; not what is closed anyway', () => {
+  const area = (name: string, status: string, note: string) => ({ type: 'Feature', properties: { name, status, note }, geometry: null }) as any;
+  const vague = 'Special rules may apply here. Rules not confirmed, call the field office.';
+  const district = (name: string, rest: object) => ({ type: 'Feature', properties: { name, ...rest }, geometry: null }) as any;
+  expect(doubtfulAreas(
+    [area('unread', 'open', vague), area('read', 'open', 'Stay up to 14 days.'), area('closed', 'no', vague)],
+    [district('undrawn', { unmapped: true }), district('unread', { rules: [{ status: 'open', note: vague }] }), district('fine', { rules: [{ status: 'open', note: 'Stay up to 14 days.' }] }), district('bare', {})],
+  ).map((f) => f.properties.name)).toEqual(['unread', 'undrawn', 'unread']);
 });
 
 test('zones merges overlapping areas of one status, so they draw in one shade', () => {

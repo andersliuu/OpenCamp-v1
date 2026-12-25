@@ -1,4 +1,5 @@
 import { parseCoords } from './geo/coords.ts';
+import { doubtAt } from './geo/doubt.ts';
 import type { LandIndex } from './geo/landIndex.ts';
 import type { PlacedSpot, Spot } from './types.ts';
 
@@ -28,8 +29,8 @@ export function withTitle<S extends Pick<Spot, 'name' | 'note'>>(spot: S): S {
 /** Picks each spot's pin and title, and leaves out spots outside California. */
 export function placeSpots(spots: Spot[], land: Pick<LandIndex, 'report'>): PlacedSpot[] {
   return spots.flatMap((spot) => {
-    const { agency, fieldOffice, status } = land.report(spot.lngLat);
+    const report = land.report(spot.lngLat), { agency, fieldOffice, status } = report;
     // The offices cover all of California.
-    return agency || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? status ?? 'other' }] : [];
+    return agency || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? (doubtAt(report) ? 'unsure' : status) ?? 'other' }] : [];
   });
 }

@@ -79,7 +79,8 @@ Green is open, yellow means check first, red means no camping. Patterns say the 
 
 | On the map | Status | Meaning |
 |---|---|---|
-| Plain green | Open BLM land | The usual BLM rules apply. A dotted edge means local rules may apply too; click to see them. Where nobody has confirmed them, the answer is "Rules not checked". |
+| Plain green | Open BLM land | The usual BLM rules apply. A dotted edge means local rules may apply too; click to see them. |
+| Faint green with short level dashes | Not checked | Nobody has confirmed the camping rules here, or a forest district has closures that cannot be drawn. The answer is "Rules not checked" or "Closures not mapped". |
 | Plain yellow-green | Open National Forest land | The usual Forest Service rules apply. Stay limits differ by forest; click to see them. |
 | Violet dots on either | Walk-in | Wilderness or study area. No motor vehicles. |
 | Yellow with diagonal lines | Check first | Permits, set campsites, off-road areas, or the West Mojave route closure. |
@@ -107,7 +108,7 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 - **National Forest closures are only partly drawn.** Some are known only from a PDF map or a description. Those ranger districts have an amber dashed outline, and the panel says what is missing; `rules/README.md` lists them.
 - The Forest Service's road data has almost no roads for Modoc and Six Rivers. Use those forests' own Motor Vehicle Use Maps.
 - Forest Service campgrounds and trailheads are points, so each is drawn as a circle: 200 m, or as wide as the forest's own no-camping distance.
-- Many areas answer "Rules not checked": no BLM page with their camping rules was found. They are still green on the map, and "Nearest open land" can lead to them.
+- Many areas answer "Rules not checked": no BLM page with their camping rules was found. "Nearest open land" and the climbing crags leave them out.
 - Most campgrounds are single points, so the land around them is not red. The panel names any campground within about 200 m.
 - Long-Term Visitor Area, Clear Creek, Eastern San Diego County and West Mojave closure boundaries are partly approximate.
 - A saved spot found by name can be up to 2 km off. Check it before relying on its colour.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 (2026-12-25)
+
+**Land nobody can vouch for looks like it**
+- Land that answers "Rules not checked" or "Closures not mapped" has a look of its own on the map: a faint green with short level dashes. It used to be as green as open land. The map key has it as **Not checked**, and the Open land button makes it step back.
+- **Nearest open land** leaves it out, and from such a place now leads to land that is surely open.
+- Climbing crags are measured to that land too. About 970 of the 3,960 marked as within 2 miles of open land are farther from it than that.
+- A saved spot there has a question mark, not a tick.
+
 ## 1.7.1 (2026-12-25)
 
 **No more "Open to camping" where nobody knows**

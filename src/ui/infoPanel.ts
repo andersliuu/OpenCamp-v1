@@ -1,5 +1,6 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
 import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
+import { doubtAt, notConfirmed } from '../geo/doubt.ts';
 import { AGENCY, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, ended, link, row } from './el.ts';
@@ -12,7 +13,6 @@ const KIND: Record<Restriction['kind'], string> = {
 const NEARBY: Record<Nearby['label'], string> = { water: 'Water', 'dump station': 'Dump station', gas: 'Gas', spring: 'Spring' };
 const SEVERITY = Object.keys(STATUS);
 /** What applies on open land that has no rule of its own: the statewide rules, as in the Camping rules window. */
-const UNCONFIRMED = /not confirmed/i;
 const USUAL = { BLM: 'Stay up to 14 days in any 28, unless posted otherwise.', USFS: 'Camp at least 150 feet from water, and not near campgrounds, picnic areas or trailheads.' };
 
 export function formatMiles(miles: number): string {
@@ -44,12 +44,9 @@ const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVER
  */
 export interface Answer { swatch: string; title: string; where: string; rule: string; unconfirmed?: boolean; cautions?: string[] } // cautions: what the map does not know here, each a full sentence
 
-/** Open as far as this map knows, which is not enough to say so: the rules here are not confirmed, or some closures are not drawn. */
-function unsure({ status, restrictions, forest }: PointReport): { title: string; flag: string } | null {
-  if (status !== 'open') return null;
-  if (restrictions.some((r) => UNCONFIRMED.test(r.note ?? ''))) return { title: 'Rules not checked', flag: 'Not checked' };
-  return forest?.unmapped ? { title: 'Closures not mapped', flag: 'Closures not mapped' } : null;
-}
+const UNSURE = { rules: { title: 'Rules not checked', flag: 'Not checked' }, closures: { title: 'Closures not mapped', flag: 'Closures not mapped' } };
+/** What to say in place of "open" where that is in doubt, or null. */
+const unsure = (report: PointReport) => { const doubt = doubtAt(report); return doubt && UNSURE[doubt]; };
 
 export function answerFor(report: PointReport): Answer {
   const { agency, status, military, park, fieldOffice, forest, restrictions } = report;
@@ -58,13 +55,13 @@ export function answerFor(report: PointReport): Answer {
     // Rules for a whole forest, district or office say nothing about where this is.
     const area = ranked.find((r) => r.kind !== 'override')?.name;
     const owner = forest ? FORESTS[forest.forest].name : 'BLM land';
-    const unconfirmed = ranked.some((r) => UNCONFIRMED.test(r.note ?? ''));
+    const unconfirmed = ranked.some(notConfirmed);
     return {
-      swatch: `land ${agency.toLowerCase()} ${status}`, title: unsure(report)?.title ?? STATUS[status].answer,
+      swatch: `land ${agency.toLowerCase()} ${unsure(report) ? 'unsure' : status}`, title: unsure(report)?.title ?? STATUS[status].answer,
       where: [owner, area ?? (forest ? forest.district : fieldOffice?.name)].filter(Boolean).join(', '),
       // "Rules not confirmed" is no rule. The line is a real one, and the doubt gets a line of its own.
       // Where they are not confirmed, the statewide rule is not offered in their place: it would read as permission.
-      rule: ranked.find((r) => r.note && !UNCONFIRMED.test(r.note))?.note ?? (status !== 'open' ? STATUS[status].meaning : unconfirmed ? '' : USUAL[agency]),
+      rule: ranked.find((r) => r.note && !notConfirmed(r))?.note ?? (status !== 'open' ? STATUS[status].meaning : unconfirmed ? '' : USUAL[agency]),
       unconfirmed,
       cautions: [
         ...(forest?.unmapped ? [UNMAPPED] : []),

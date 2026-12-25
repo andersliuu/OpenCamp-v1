@@ -1,7 +1,8 @@
-import { area, bbox, bboxClip, booleanPointInPolygon, circle, difference, featureCollection, flatten, point, pointOnFeature, polygon, union } from '@turf/turf';
+import { area, bbox, bboxClip, booleanPointInPolygon, circle, difference, featureCollection, flatten, intersect, point, pointOnFeature, polygon, union } from '@turf/turf';
 import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { doubtAt } from '../src/geo/doubt.ts';
 import { pack } from '../src/geo/packed.ts';
 import { contains, isSliver, toPieces } from '../src/geo/pieces.ts';
 import { FORESTS } from '../src/forests.ts';
@@ -182,15 +183,38 @@ export function militaryAreas(raw: PolyFeature[]): Feature<Polygon, { name: stri
     .map((piece) => polygon(piece.polygon.coordinates, { name: INSTALLATIONS.find(([, lng, lat]) => contains(piece, [lng, lat]))?.[0] ?? null }));
 }
 
+const pieces = (features: PolyFeature[]) => toPieces(features).filter((piece) => !isSliver(piece.polygon)).map((piece) => polygon(piece.polygon.coordinates));
+
+/** Cuts each polygon of land with the areas that reach it; land that none of them reaches stays, or not, as clear says. */
+function cutLand(land: PolyFeature[], areas: PolyFeature[], cut: (land: PolyFeature, over: PolyFeature[]) => PolyFeature | null, clear: boolean): PolyFeature[] {
+  const boxed = areas.map((f) => ({ f, box: bbox(f) }));
+  return pieces(land.flatMap((f) => {
+    const [w, s, e, n] = bbox(f);
+    const over = boxed.filter(({ box: b }) => b[0] <= e && b[2] >= w && b[1] <= n && b[3] >= s).map(({ f }) => f);
+    return over.length ? cut(f, over) ?? [] : clear ? f : [];
+  }));
+}
+const without = (land: PolyFeature, over: PolyFeature[]) => difference(featureCollection([land, ...over]));
+
 /** Open land: the part of each polygon that no walk-in, amber or red area covers. */
-export function openLand(blm: PolyFeature[], restrictions: RestrictionFeature[]): PolyFeature[] {
-  const restricted = restrictions.filter((r) => r.properties.status !== 'open').map((f) => ({ f, box: bbox(f) }));
-  const open = blm.flatMap((land) => {
-    const [w, s, e, n] = bbox(land);
-    const over = restricted.filter(({ box: b }) => b[0] <= e && b[2] >= w && b[1] <= n && b[3] >= s).map(({ f }) => f);
-    return over.length ? difference(featureCollection([land, ...over])) ?? [] : land;
-  });
-  return toPieces(open).filter((piece) => !isSliver(piece.polygon)).map((piece) => polygon(piece.polygon.coordinates));
+export const openLand = (blm: PolyFeature[], restrictions: RestrictionFeature[]): PolyFeature[] =>
+  cutLand(blm, restrictions.filter((r) => r.properties.status !== 'open'), without, true);
+
+/**
+ * Open land in two: what is surely open, and what lies in an area in doubt.
+ * Not with mapshaper: its -erase fills the holes that private lots leave in the desert's checkerboard, and so opens them.
+ */
+export const splitOpen = (open: PolyFeature[], doubtful: PolyFeature[]): [sure: PolyFeature[], unsure: PolyFeature[]] => [
+  cutLand(open, doubtful, without, true),
+  cutLand(open, doubtful, (land, over) => intersect(featureCollection([land, over.length > 1 ? union(featureCollection(over as Feature<Polygon>[]))! : over[0]])), false),
+];
+
+/** Areas whose open land is in doubt: rules that are not confirmed, and forest districts with closures the map cannot draw. The same test as at a point: doubt.ts. */
+export function doubtfulAreas(restrictions: RestrictionFeature[], districts: DistrictFeature[] = []): PolyFeature[] {
+  return [
+    ...restrictions.filter(({ properties: p }) => doubtAt({ status: p.status, restrictions: [p], forest: null })),
+    ...districts.filter(({ properties: p }) => doubtAt({ status: 'open', restrictions: (p.rules ?? []).filter((r) => r.status === 'open'), forest: p })),
+  ];
 }
 
 /** Walk-in, amber and red land as one shape each, for drawing: overlapping areas would otherwise show as darker patches. */
@@ -352,8 +376,10 @@ function main() {
   }
   const simplified = feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[];
   const fsSimplified = feats(`${WORK}/fs-restrictions-s.geojson`) as RestrictionFeature[];
-  const open = openLand(feats(`${WORK}/blm-s.geojson`), simplified);
-  const fsOpen = openLand(feats(`${WORK}/usfs-s.geojson`), fsSimplified);
+  const allDistricts = feats(`${WORK}/districts-s.geojson`) as DistrictFeature[];
+  const doubt = doubtfulAreas(simplified), fsDoubt = doubtfulAreas(fsSimplified, allDistricts);
+  const [open, unsure] = splitOpen(openLand(feats(`${WORK}/blm-s.geojson`), simplified), doubt);
+  const [fsOpen, fsUnsure] = splitOpen(openLand(feats(`${WORK}/usfs-s.geojson`), fsSimplified), fsDoubt);
   const drawn = zones(simplified, 'BLM');
   const fsDrawn = zones(fsSimplified, 'USFS');
   const by = (agency: Agency, features: PolyFeature[]) => features.map((f) => ({ ...f, properties: { ...f.properties, agency } }));
@@ -369,7 +395,6 @@ function main() {
 
   console.log('Map tiles');
   // Everything the map draws, so that it can appear before index.json has loaded.
-  const allDistricts = feats(`${WORK}/districts-s.geojson`) as DistrictFeature[];
   // One label per area, on its largest piece, or islands and tiles would each repeat the name. None for mere border slivers.
   const label = (f: PolyFeature, kind: string, text: string) => {
     const main = flatten(f).features.reduce((a, b) => (area(b) > area(a) ? b : a));
@@ -378,7 +403,7 @@ function main() {
   const bare = (features: PolyFeature[]) => features.map(({ geometry }) => ({ type: 'Feature' as const, geometry, properties: {} }));
   const unmapped = allDistricts.filter((f) => f.properties.unmapped);
   const layers: Record<string, Feature[]> = {
-    open: [...by('BLM', bare(open)), ...by('USFS', bare(fsOpen))],
+    open: [...by('BLM', bare(open)), ...by('USFS', bare(fsOpen)), ...[...by('BLM', bare(unsure)), ...by('USFS', bare(fsUnsure))].map((f) => ({ ...f, properties: { ...f.properties, unsure: true } }))],
     zones: [...drawn, ...fsDrawn],
     land: [...by('BLM', bare(feats(`${WORK}/blm-s.geojson`))), ...by('USFS', bare(feats(`${WORK}/usfs-s.geojson`)))],
     // Office-wide notes are restrictions too, but outlining a whole office would mean nothing.
@@ -416,7 +441,9 @@ function main() {
     check(source, restrictions.filter((r) => r.properties.source === source), blm, clipped.filter((r) => r.properties.source === source));
   }
   const restricted = clipped.filter((r) => r.properties.status !== 'open');
-  check('open land plus restricted land', blm, blm, [...open, ...restricted]);
+  check('open land plus land in doubt plus restricted land', blm, blm, [...open, ...unsure, ...restricted]);
+  check('open land inside areas in doubt', open, doubt, []);
+  check('land in doubt outside those areas', unsure, doubt, unsure);
   check('zones', restricted, blm, drawn);
   check('open land inside restricted land', open, restricted, []);
   const usfs = feats(`${WORK}/usfs-s.geojson`);
@@ -427,7 +454,9 @@ function main() {
     check(`forest ${source}`, fsRestrictions.filter((r) => r.properties.source === source), usfs, fsSimplified.filter((r) => r.properties.source === source));
   }
   const fsRestricted = fsSimplified.filter((r) => r.properties.status !== 'open');
-  check('open forest plus restricted forest', usfs, usfs, [...fsOpen, ...fsRestricted]);
+  check('open forest plus forest in doubt plus restricted forest', usfs, usfs, [...fsOpen, ...fsUnsure, ...fsRestricted]);
+  check('open forest inside areas in doubt', fsOpen, fsDoubt, []);
+  check('forest in doubt outside those areas', fsUnsure, fsDoubt, fsUnsure);
   check('forest zones', fsRestricted, usfs, fsDrawn);
   check('open forest inside restricted forest', fsOpen, fsRestricted, []);
   check('offices', offices, feats(state), feats(`${WORK}/offices-s.geojson`));

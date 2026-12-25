@@ -114,6 +114,9 @@ body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px
 /* The land as on the map: its colour, plus a pattern set by setCssPatterns(). */
 .land { flex: none; background-color: var(--blm); border: 1px solid var(--blm-edge); border-radius: 4px; }
 .land.usfs { background-color: var(--usfs); border-color: var(--usfs-edge); }
+/* The green of its owner, faint, as on the map. */
+.land.unsure { background-color: color-mix(in srgb, var(--blm) 40%, var(--none)); background-image: var(--unsure-pattern); }
+.land.usfs.unsure { background-color: color-mix(in srgb, var(--usfs) 40%, var(--none)); }
 .land.check { background-color: var(--check); background-image: var(--check-pattern); border-color: var(--check-edge); }
 .land.walk-in { background-image: var(--walk-in-pattern); border-color: var(--walk-edge); }
 .land.no { background-color: var(--no); background-image: var(--no-pattern); border-color: var(--no-edge); }
@@ -385,11 +388,11 @@ dialog > .primary { margin-top: 16px; }
   #map .maplibregl-ctrl-attrib.maplibregl-compact { min-width: 44px; min-height: 44px; margin-left: 8px; padding: 0; font: var(--small); color: var(--quiet); border-radius: 22px; }
   #map .maplibregl-ctrl-attrib.maplibregl-compact-show { max-width: calc(100vw - 132px); padding: 12px 52px 12px 16px; border-radius: 10px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; border: 0; }
-  /* Seven swatches in one row, their names in one line each. */
+  /* Eight swatches in one row, their names in one line each: a long name takes more of it than a short one. */
   #legend { position: fixed; inset: auto 12px var(--foot); z-index: 2; }
   #legend summary { gap: 4px; min-height: 48px; padding: 0 8px; }
   #legend .keys { flex: 1; gap: 0; justify-content: space-between; }
-  #legend .keys > span { flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
+  #legend .keys > span { flex: 0 1 auto; flex-direction: column; gap: 4px; min-width: 0; }
   #legend .long { display: none; }
   #legend .short { display: block; }
   #notices, body:has(#panel:not([hidden])) #notices { left: 12px; bottom: calc(var(--foot) + 56px); max-width: calc(100% - 72px); }
@@ -422,3 +425,6 @@ dialog > .primary { margin-top: 16px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* The narrowest phones: the names of the map key still side by side. */
+@media (max-width: 359px) { #legend .keys { font-size: 11px; letter-spacing: -.02em; } }

@@ -12,6 +12,9 @@ export const STATUS: Record<Status, { label: string; short: string; answer: stri
   no: { label: 'No camping', short: 'No', answer: 'No camping', meaning: 'A developed site or a closed area.' },
 };
 
+/** Land that no rule closes, but where the rules are not confirmed or some closures are not drawn. Not a status: see geo/doubt.ts. */
+export const UNSURE = { label: 'Not checked', short: 'Unsure', meaning: 'Rules not confirmed, or closures missing from this map. Look them up before you camp.' };
+
 export const UNMAPPED = 'Some closures here are not on this map. Check before you go.';
 
 export const MILITARY = { label: 'Military', short: 'Military', answer: 'Closed: military land', meaning: 'Closed to the public.' };
@@ -31,7 +34,9 @@ const RED = '#cf1f2e';
 const svg = (w: number, h: number, body: string, scale = 1) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
 
-const TILES: Record<Exclude<Status, 'open'> | 'military', [size: number, body: string]> = {
+const TILES: Record<Exclude<Status, 'open'> | 'military' | 'unsure', [size: number, body: string]> = {
+  // Broken lines, level: the only pattern that does not lean, over a green that is hardly there.
+  unsure: [16, '<path d="M1.5 4h6M9.5 12h6" stroke="#26352b" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>'],
   check: [12, `<path d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="${OCHRE}" stroke-width="1.3" opacity=".7"/>`],
   'walk-in': [8, `<g fill="${VIOLET}"><circle cx="2" cy="2" r="1.15"/><circle cx="6" cy="6" r="1.15"/></g>`],
   no: [10, `<path d="M-2 2 2-2M0 10 10 0M8 12 12 8M-2 8 2 12M0 0 10 10M8-2 12 2" stroke="${RED}" stroke-width="1.5"/>`],
@@ -41,6 +46,7 @@ const TILES: Record<Exclude<Status, 'open'> | 'military', [size: number, body: s
 
 /** The same patterns for the dark map: lighter lines, as they lie on dark ground. */
 const DARK_TILES: typeof TILES = {
+  unsure: [16, '<path d="M1.5 4h6M9.5 12h6" stroke="#dfe6e1" stroke-width="1.3" stroke-linecap="round" opacity=".5"/>'],
   check: [12, '<path d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="#e0a63c" stroke-width="1.3" opacity=".75"/>'],
   'walk-in': [8, '<g fill="#beb6ff"><circle cx="2" cy="2" r="1"/><circle cx="6" cy="6" r="1"/></g>'],
   no: [10, '<path d="M-2 2 2-2M0 10 10 0M8 12 12 8M-2 8 2 12M0 0 10 10M8-2 12 2" stroke="#e58a93" stroke-width="1.2"/>'],
@@ -54,6 +60,7 @@ const mark = (d: string) => heart(`<path d="${d}" fill="none" stroke="#fff" stro
 /** Every saved spot is a pink heart. The mark inside says what applies there; none means neither BLM nor National Forest land. */
 export const PINS: Record<PinKind, { label: string; svg: string }> = {
   open: { label: STATUS.open.label, svg: mark('M9 17l3.6 3.6 6.6-7.4') },
+  unsure: { label: UNSURE.label, svg: mark('M10.6 13.6a3.4 3.4 0 1 1 4.9 3c-1 .5-1.5 1.1-1.5 2.2M14 23.4v.01') },
   'walk-in': { label: STATUS['walk-in'].label, svg: mark('M8.5 17h.01M14 17h.01M19.5 17h.01') },
   check: { label: STATUS.check.label, svg: mark('M14 12.5v6.5M14 23.6v.01') },
   no: { label: STATUS.no.label, svg: mark('M10.2 13.4l7.6 7.6M17.8 13.4l-7.6 7.6') },
@@ -129,7 +136,9 @@ export const LAND_LAYERS = [
   { id: 'outside', source: 'land', 'source-layer': 'outside', type: 'fill', paint: { 'fill-color': '#fff', 'fill-opacity': 0.4 } },
   { id: 'parks', source: 'land', 'source-layer': 'parks', type: 'fill', paint: { 'fill-color': '#e0559f', 'fill-opacity': 0.3 } },
   { id: 'parks-edge', source: 'land', 'source-layer': 'parks', type: 'line', paint: { 'line-color': '#b0307a', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.5] } },
-  { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['!', ['has', 'unsure']], paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'unsure-fill', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-color': byAgency, 'fill-opacity': 0.16 } },
+  { id: 'unsure', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-pattern': 'unsure', 'fill-opacity': 0.8 } },
   { id: 'zones', source: 'land', 'source-layer': 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency], 'fill-opacity': LAND_OPACITY.topo } },
   pattern('walk-in', 0.75),
   pattern('check', 1),
@@ -151,7 +160,7 @@ export const LAND_LAYERS = [
 ] as unknown as LayerSpecification[];
 
 /** What steps back when only open land is asked for: all that the answer calls something other than open, walk-in land too. */
-export const NOT_OPEN = ['parks', 'parks-edge', 'zones', 'walk-in', 'check', 'no', 'walk-in-edge', 'check-edge', 'no-edge', 'military-fill', 'military', 'military-edge'];
+export const NOT_OPEN = ['parks', 'parks-edge', 'unsure-fill', 'unsure', 'zones', 'walk-in', 'check', 'no', 'walk-in-edge', 'check-edge', 'no-edge', 'military-fill', 'military', 'military-edge'];
 
 // Dark brown dashes on a white casing, as BLM's own server drew them: unlike the red no-camping pattern and the topo map's red roads, and visible on imagery.
 const ROUTES = [
@@ -243,7 +252,7 @@ export const DARK: Record<string, Record<string, unknown>> = {
   nearest: { 'line-color': LIGHT_LINE },
   outside: { 'fill-color': DARK_LINE, 'fill-opacity': 0.5 },
   parks: { 'fill-color': '#a8437e', 'fill-opacity': 0.24 }, 'parks-edge': { 'line-color': '#d983b2' },
-  open: { 'fill-color': darkAgency }, zones: { 'fill-color': ['match', ['get', 'status'], 'check', '#97700f', 'no', '#a82f3c', darkAgency] },
+  open: { 'fill-color': darkAgency }, 'unsure-fill': { 'fill-color': darkAgency }, unsure: { 'fill-pattern': 'unsure-dark' }, zones: { 'fill-color': ['match', ['get', 'status'], 'check', '#97700f', 'no', '#a82f3c', darkAgency] },
   'walk-in': { 'fill-pattern': 'walk-in-dark' }, check: { 'fill-pattern': 'check-dark' }, no: { 'fill-pattern': 'no-dark' }, military: { 'fill-pattern': 'military-dark' },
   'military-fill': { 'fill-color': '#4b5158' }, 'military-edge': { 'line-color': '#a7adb4' },
   'land-outline': { 'line-color': ['match', ['get', 'agency'], 'USFS', '#aebb52', '#6cc79c'] },

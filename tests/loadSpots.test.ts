@@ -25,12 +25,13 @@ test('a broken file: no spots, and the reason in the console', async () => {
   expect(log).toHaveBeenCalledOnce();
 });
 
-test('hides spots outside California; the pin shows the land status, or campground if it is one', () => {
+test('hides spots outside California; the pin shows the land status, a question mark where that is in doubt, or campground if it is one', () => {
   const office = { name: 'O', url: 'https://x' };
   const off: Partial<PointReport> = { agency: null, status: null, fieldOffice: office };
-  const reports = [{ agency: 'BLM', status: 'open', fieldOffice: office }, off, off, { ...off, fieldOffice: null }];
-  const placed = placeSpots([spot, spot, { ...spot, category: 'campground' }, spot], { report: () => reports.shift() as PointReport });
-  expect(placed.map((s) => s.pin)).toEqual(['open', 'other', 'campground']);
+  const vague = { kind: 'acec', name: 'A', status: 'open', note: 'Rules not confirmed, call the field office.' };
+  const reports = [{ agency: 'BLM', status: 'open', restrictions: [], fieldOffice: office }, { agency: 'BLM', status: 'open', restrictions: [vague], fieldOffice: office }, off, off, { ...off, fieldOffice: null }];
+  const placed = placeSpots([spot, spot, spot, { ...spot, category: 'campground' }, spot], { report: () => reports.shift() as PointReport });
+  expect(placed.map((s) => s.pin)).toEqual(['open', 'unsure', 'other', 'campground']);
 });
 
 test.each([
