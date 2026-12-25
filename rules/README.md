@@ -34,6 +34,10 @@ The BLM entries were filled from BLM pages on 2026-12-10, the National Forest on
 
 **Other ACECs with a rule of their own.** Big Morongo Canyon is red: BLM's page for the preserve gives its stay limit as "Day Use" (read 2026-12-24). The Sand to Snow monument around it stays green. Cosumnes River is red: BLM's page says "No camping at the Preserve. Day-Use area only." (read 2026-12-25). Dos Palmas is red: BLM's page gives its stay limit as "Day Use" (read 2026-12-25). Pine Hill is red: BLM's supplementary rules for the Mother Lode Field Office (75 FR 26981, May 13, 2010, in effect until final rules are published) say "Camping is not allowed" in the ACEC (read 2026-12-25). BLM's page for the preserve says the same only of Kanaka Valley next to it. Ione Manzanita is red: the same notice closes the ACEC to all public entry without written permission, to stop a plant disease. Mill Creek is red: BLM's King Range rules (71 FR 29974, May 24, 2006, in effect until final rules are published) make the ACEC day use only. The same rules also close part of the Mattole ACEC around its campground, which is not drawn.
 
+**Drawn from rules in the Federal Register.** BLM publishes no polygon for these, so they are in `areas.geojson` (read 2026-12-25).
+
+- Kanaka Valley, 695 acres next to the Pine Hill Preserve (79 FR 65985, November 6, 2014): no camping. Drawn as the sections the notice names; all other BLM land in them is in the Pine Hill ACEC or along the South Fork American River.
+
 **10 largest SRMAs.**
 
 | SRMA | Result |

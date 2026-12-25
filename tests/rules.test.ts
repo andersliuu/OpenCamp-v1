@@ -1,3 +1,5 @@
+import { booleanPointInPolygon } from '@turf/turf';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { applyOverrides, restrictionFor, type Override, type RestrictionFeature } from '../pipeline/process.ts';
@@ -11,6 +13,9 @@ function ruleFor(source: string, props: Record<string, unknown>) {
   const mine = overrides.filter(({ match }) => match.source === source && match.name === area.properties.name);
   return applyOverrides([area], [], mine)[0].properties;
 }
+
+const drawn: Feature<Polygon | MultiPolygon, { name: string; status: string; note: string; sourceUrl: string }>[] = JSON.parse(readFileSync('rules/areas.geojson', 'utf8')).features;
+const drawnAt = (p: [number, number]) => drawn.filter((f) => booleanPointInPolygon(p, f)).map((f) => f.properties);
 
 test('Big Morongo Canyon is day use only, not open to camping', () => {
   // BLM's page for the preserve gives its stay limit as "Day Use" (read 2026-12-24). Without a rule it took the green of an unchecked ACEC.
@@ -39,6 +44,12 @@ test('Ione Manzanita is closed to the public, not open to camping', () => {
 test('Mill Creek in the King Range is day use only, not open to camping', () => {
   // 71 FR 29974, "Mill Creek ACEC Only": "The area is open to day-use only ... Camping is not permitted." In effect until final rules are published; none found by 2026-12-25.
   expect(ruleFor('acec', { ACEC_NAME: 'Mill Creek' })).toMatchObject({ status: 'no', note: expect.stringMatching(/day use only/i), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2006-05-24/pdf/E6-7404.pdf' });
+});
+
+test('Kanaka Valley allows no camping', () => {
+  // 79 FR 65985: 695 acres of BLM land "known as Kanaka Valley", rule 3: "Camping is prohibited."
+  expect(drawnAt([-121.032257, 38.740742])).toMatchObject([{ status: 'no', sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2014-11-06/pdf/2014-26410.pdf' }]);
+  expect(drawnAt([-121.05, 38.74])).toEqual([]);
 });
 
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
