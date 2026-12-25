@@ -1,4 +1,5 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
+import { cragUrl, type Crag } from '../geo/crags.ts';
 import { AGENCY, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, ended, link, row } from './el.ts';
@@ -17,6 +18,15 @@ const USUAL = { BLM: 'Stay up to 14 days in any 28, unless posted otherwise.', U
 export function formatMiles(miles: number): string {
   if (miles < 0.05) return 'less than 0.1';
   return miles < 9.95 ? miles.toFixed(1) : miles.toFixed(0);
+}
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+/** What is on a crag, in words: "42 routes: 30 sport, 12 trad" with its grades, if OpenBeta has them. */
+export function cragLines([, , name, where, routes, , sport, trad, boulders, grades]: Crag): { name: string; where: string; routes: string; summary: string } {
+  const kinds = [sport && `${sport} sport`, trad && `${trad} trad`, boulders && count(boulders, 'boulder problem')].filter(Boolean) as string[];
+  // One kind only: its count is the crag's, whatever the kinds add up to (a route can be led and top-roped).
+  const said = kinds.length > 1 ? `${count(routes, 'route')}: ${kinds.join(', ')}` : boulders ? count(routes, 'boulder problem') : count(routes, sport ? 'sport route' : trad ? 'trad route' : 'route');
+  return { name, where, routes: said, summary: [said, grades].filter(Boolean).join(' · ') };
 }
 
 const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status));
@@ -66,7 +76,7 @@ export interface Live { glance: HTMLElement; full: HTMLElement }
  * The answer with what to do about it, my spot, then four tabs. The overview has everything worth knowing at once: the rules, the weather,
  * what is nearby, who to call, and the small print. Each of the others shows one part in full.
  */
-export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions, spot?: Spot, nearby: Nearby[] = [], live?: Live): HTMLElement {
+export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions, spot?: Spot, nearby: Nearby[] = [], live?: Live, crag?: Crag): HTMLElement {
   const { agency, status, fieldOffice, forest, campground, nearestBlm, nearestOpen } = report;
   const { swatch, title, where, rule, unconfirmed } = answerFor(report);
   const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
@@ -129,6 +139,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       ...(spot.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })] : []),
       ...(spot.note ? [el('p', { textContent: spot.note })] : []),
       el('p', {}, link(spot.url, 'Open the saved place in Google Maps')))] : []),
+    ...(crag ? [cragSection(crag)] : []),
     ...tabs([
       ['overview', 'Overview', [
         // What decides the answer. On a phone it stays when the sheet is folded down.
@@ -151,6 +162,16 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       ['nearby', 'Nearby', nearbyRows.length ? [block('Nearby', ...nearbyRows)] : [el('p', { textContent: on.noServices ? 'The list of water and services did not load.' : 'Nothing on record.' })]],
     ]),
   );
+}
+
+/** The crag that was clicked: what it is, where to read about its routes, and what this map does not know about it. */
+function cragSection(crag: Crag): HTMLElement {
+  const { name, where, summary } = cragLines(crag);
+  return el('section', { className: 'spot crag' }, el('h3', {}, icon('crag'), name),
+    ...(where ? [el('p', { className: 'small', textContent: where })] : []),
+    el('p', { textContent: summary }),
+    el('p', {}, link(cragUrl(crag[10]), 'About this crag on OpenBeta')),
+    el('p', { className: 'small', textContent: 'Being on this map does not mean climbing is allowed. Closures and access rules are not shown.' }));
 }
 
 /** Says for a moment, in place of the button's name, what a press did. */

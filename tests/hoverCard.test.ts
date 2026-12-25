@@ -5,6 +5,12 @@ import { cardContent, createHoverCard } from '../src/ui/hoverCard.ts';
 
 const base: PointReport = { agency: 'BLM', status: 'open', military: null, park: null, forest: null, fieldOffice: { name: 'Office', url: 'https://x' }, restrictions: [], campground: null, nearestBlm: null, nearestOpen: null };
 const text = (report: Partial<PointReport>, spot?: Spot) => cardContent({ ...base, ...report }, spot).textContent!;
+
+test('over a crag, the card leads with its name and what is on it', () => {
+  const card = cardContent(base, undefined, [], [-118, 36, 'Shark\'s Fin', 'Alabama Hills', 42, 0, 30, 12, 0, '5.6 to 5.11c', 'id']);
+  expect([...card.querySelectorAll('.spot > *')].map((line) => line.textContent)).toEqual(['Shark\'s Fin', '42 routes: 30 sport, 12 trad · 5.6 to 5.11c']);
+  expect(card.querySelector('.answer strong')!.textContent).toBe('Open to camping');
+});
 const open = { point: [-118, 36] as [number, number], miles: 4.2, bearing: 'NE', crossesMilitary: false, agency: 'USFS' as const };
 
 beforeEach(() => {

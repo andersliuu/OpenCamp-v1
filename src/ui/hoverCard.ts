@@ -1,16 +1,18 @@
 import { AGENCY, UNMAPPED } from '../style.ts';
 import { FORESTS } from '../forests.ts';
+import type { Crag } from '../geo/crags.ts';
 import type { Nearby, PointReport, Spot } from '../types.ts';
 import { el } from './el.ts';
 import { icon } from './icons.ts';
-import { answerFor, formatMiles } from './infoPanel.ts';
+import { answerFor, cragLines, formatMiles } from './infoPanel.ts';
 import { formatHeight } from './liveInfo.ts';
 
 const REST = 400, PRESS = 500, SLACK = 4, FINGER = 10; // ms, ms, px, px
 const SEVERITY = ['open', 'walk-in', 'check', 'no'];
 
 /** What the card says. Everything comes from the report, so hovering never goes online. */
-export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = []): HTMLElement {
+export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] = [], crag?: Crag): HTMLElement {
+  const climbing = crag && cragLines(crag);
   const { swatch, title, where } = answerFor(report);
   const { nearestOpen, forest, restrictions } = report;
   // Rules for a whole forest, ranger district or field office apply everywhere around, so they are no news here.
@@ -24,6 +26,7 @@ export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] =
   ];
   return el('div', {},
     ...(spot ? [el('div', { className: 'spot' }, el('b', { textContent: spot.name }), el('span', { textContent: spot.lists.join(', ') }))] : []),
+    ...(climbing ? [el('div', { className: 'spot' }, el('b', { textContent: climbing.name }), el('span', { textContent: climbing.summary }))] : []),
     el('div', { className: 'answer' }, el('span', { className: `${swatch} swatch` }), el('div', {}, el('strong', { textContent: title }), el('span', { textContent: notable && !where.includes(notable.name) ? notable.name : where }))),
     ...(forest?.unmapped ? [el('p', { className: 'caution', textContent: UNMAPPED })] : []),
     ...(facts.length ? [el('ul', {}, ...facts)] : []),

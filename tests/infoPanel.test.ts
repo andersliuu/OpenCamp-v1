@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { expect, test, vi } from 'vitest';
 import type { Agency, PointReport, Restriction } from '../src/types.ts';
-import { answerFor, formatMiles, joined, renderInfo } from '../src/ui/infoPanel.ts';
+import type { Crag } from '../src/geo/crags.ts';
+import { answerFor, cragLines, formatMiles, joined, renderInfo } from '../src/ui/infoPanel.ts';
 
 const office = { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' };
 const base: PointReport = { agency: 'BLM', status: 'open', military: null, park: null, forest: null, fieldOffice: office, restrictions: [], campground: null, nearestBlm: null, nearestOpen: null };
@@ -241,4 +242,33 @@ test('the rule printed under the answer is not printed again in the list below',
   expect(panel.textContent!.split('Designated sites only.')).toHaveLength(2);
   expect(panel.textContent).toContain('Another rule.');
   expect(panel.querySelector('section li')!.textContent).toBe('Test ACEC Check first Area of Critical Environmental Concern BLM page for Test ACEC');
+});
+
+test.each<[number[], string]>([
+  [[42, 30, 12, 0], '42 routes: 30 sport, 12 trad'],
+  [[1, 0, 0, 1], '1 boulder problem'],
+  [[51, 0, 0, 51], '51 boulder problems'],
+  [[20, 20, 0, 0], '20 sport routes'],
+  [[1, 0, 1, 0], '1 trad route'],
+  [[52, 0, 5, 47], '52 routes: 5 trad, 47 boulder problems'],
+  [[20, 12, 8, 1], '20 routes: 12 sport, 8 trad, 1 boulder problem'],
+  [[7, 0, 0, 0], '7 routes'], // OpenBeta has no kinds for them
+  [[1, 0, 0, 0], '1 route'],
+])('a crag with %j (routes, sport, trad, boulder problems) reads "%s"', ([routes, sport, trad, boulders], text) =>
+  expect(cragLines([-118, 36, 'A', 'B', routes, 1, sport, trad, boulders, '', 'id']).routes).toBe(text));
+
+test('a crag leads the panel: its name and area, routes, grades, OpenBeta, and that being on the map is no permission to climb', () => {
+  const crag: Crag = [-118.109, 36.6066, 'Shark\'s Fin', 'Alabama Hills', 42, 0, 30, 12, 0, '5.6 to 5.11c', 'abc-123'];
+  const panel = renderInfo(base, [-118.109, 36.6066], { onShowNearest() {} }, undefined, [], undefined, crag);
+  const section = panel.querySelector('section.crag')!;
+  expect(section.querySelector('h3')!.textContent).toBe('Shark\'s Fin');
+  expect([...section.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['Alabama Hills', '42 routes: 30 sport, 12 trad · 5.6 to 5.11c', 'About this crag on OpenBeta', 'Being on this map does not mean climbing is allowed. Closures and access rules are not shown.']);
+  expect(section.querySelector('a')!.href).toBe('https://openbeta.io/area/abc-123');
+  expect(panel.querySelector('.answer h2')!.textContent).toBe('Open to camping'); // the answer is still about camping
+  expect(render({}).querySelector('section.crag')).toBeNull();
+});
+
+test('a crag with no area or grades on record leaves those out', () => {
+  const section = renderInfo(base, [-118, 36], { onShowNearest() {} }, undefined, [], undefined, [-118, 36, 'Lone Rock', '', 3, null, 0, 0, 3, '', 'x']).querySelector('section.crag')!;
+  expect([...section.querySelectorAll('p')].map((p) => p.textContent).slice(0, 2)).toEqual(['3 boulder problems', 'About this crag on OpenBeta']);
 });

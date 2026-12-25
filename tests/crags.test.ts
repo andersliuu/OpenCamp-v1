@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fetchAreas, fit, gradeRange, toCrags, type Area, type Post } from '../pipeline/crags.ts';
+import { cragName, fetchAreas, fit, gradeRange, toCrags, type Area, type Post } from '../pipeline/crags.ts';
 import { campOf, cragAt, cragUrl, type Crag } from '../src/geo/crags.ts';
 
 const area = (over: Partial<Area> & { lat?: number | null; lng?: number | null } = {}): Area => ({
@@ -18,7 +18,9 @@ test.each([
   [['5.9'], '5.9'],
   [['5.10', '5.10a', '5.10d'], '5.10 to 5.10d'],
   [['5.9+', '5.9-', '5.9'], '5.9- to 5.9+'],
-  [['A2', 'WI4', '5.?', ''], ''], // none it knows: no line, no crash
+  [['V1-2', 'V1', 'V2', 'V0-1'], 'V0-1 to V2'], // a grade between two is between them
+  [['Vb', 'V3'], 'Vb to V3'],
+  [['A2', 'WI4', '5.?', '', 'Unknown', '4th', 'Easy 5th'], ''], // none it knows: no line, no crash
 ])('grades %j read "%s"', (labels, range) => expect(gradeRange(labels)).toBe(range));
 
 test('a crag keeps its name, the area it is in, its counts, grades and distance to open land', () => {
@@ -52,6 +54,19 @@ test('the crags with the most routes come first, and one right under California 
   expect(crags.map((crag) => [crag[10], crag[3]])).toEqual([['big', ''], ['small', 'Test Valley']]);
 });
 
+test.each([
+  ['6. Middle Cathedral Rock', 'Middle Cathedral Rock'], ['B. El Capitan', 'El Capitan'], ['Aj. Reed\'s Pinnacle', 'Reed\'s Pinnacle'], ['j. Hawk Dome', 'Hawk Dome'],
+  ['(t) Eagle Pinnacle', 'Eagle Pinnacle'], ['* Castle Rock Area Bouldering', 'Castle Rock Area Bouldering'], ['**West Boulders', 'West Boulders'], ['. Outside the Park', 'Outside the Park'],
+  ['K.  Public Sanitation Wall', 'Public Sanitation Wall'], ['Cookie Cliff, The', 'The Cookie Cliff'], ['Pit (West Side), The', 'The Pit (West Side)'], ['R. The Widow\'s Tears Area', 'The Widow\'s Tears Area'],
+  // Not an order in a guidebook: a title, or somebody's initials.
+  ['Mt. Gorgeous', 'Mt. Gorgeous'], ['St. Helena Wall', 'St. Helena Wall'], ['Dr. Seuss Boulder', 'Dr. Seuss Boulder'], ['P.T. Barnum Wall', 'P.T. Barnum Wall'], ['E.Z. Wall', 'E.Z. Wall'],
+  ['L. Ron Hubbard\'s Boulder', 'L. Ron Hubbard\'s Boulder'], ['8-Dostie', '8-Dostie'], ['5.10 Wall', '5.10 Wall'], ['Main Wall', 'Main Wall'], ['*', '*'],
+])('"%s" is shown as "%s"', (stored, shown) => expect(cragName(stored)).toBe(shown));
+
+test('names and areas are cleaned on the way in', () => {
+  expect(toCrags([area({ area_name: '2. Southwest Face', pathTokens: ['USA', 'California', 'Yosemite', 'B. El Capitan', '2. Southwest Face'] })], () => 7)[0].slice(2, 4)).toEqual(['Southwest Face', 'El Capitan']);
+});
+
 const crag = (routes: number, id = `c${routes}`): Crag => [-118, 36, 'A', 'B', routes, 1, routes, 0, 0, '', id];
 
 test('everything is kept up to the limit; past it, only crags with more than 15 routes', () => {
@@ -83,6 +98,15 @@ test('a last page that is exactly full is followed by an empty one', async () =>
 
 test('an area that shows up on two pages is kept once', async () => {
   expect((await fetchAreas(pages([five[0], five[1], five[1], five[2]]), 2)).map((a) => a.uuid)).toEqual(['id-1', 'id-2', 'id-3']);
+});
+
+test('a repeat means the list shifted between pages, so another may be missing: it is all asked again, and both rounds count', async () => {
+  // The first round misses id-3 and sees id-2 twice; the second is in order.
+  let round = 0;
+  const shifted = [five[0], five[1], five[1], five[3], five[4]];
+  const post: Post = (query, variables) => { if (variables.offset === 0) round++; return pages(round === 1 ? shifted : five)(query, variables); };
+  expect((await fetchAreas(post, 2)).map((a) => a.uuid).sort()).toEqual(['id-1', 'id-2', 'id-3', 'id-4', 'id-5']);
+  expect(round).toBe(2);
 });
 
 test('an error halfway stops the download: a third of California is never passed on', async () => {

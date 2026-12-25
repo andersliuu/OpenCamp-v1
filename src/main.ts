@@ -6,11 +6,12 @@ import './colours.css';
 import './type.css';
 import './style.css';
 import { parseCoords } from './geo/coords.ts';
+import { cragAt, type Crag, type CragsFile } from './geo/crags.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { unpack } from './geo/packed.ts';
 import { nearbyServices, type ServicesFile } from './geo/services.ts';
 import type { NormalsFile } from './normals.ts';
-import { createMap, fitTo, lngLatAt, onLandDrawn, onMapClick, onMove, onTrouble, setNearestLine, setPin, showHome, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
+import { cragHit, createMap, fitTo, lngLatAt, onLandDrawn, onMapClick, onMove, onTrouble, setNearestLine, setPin, showCrags, showHome, showLand, showPoint, showServices, showSpots, spotAt, surface } from './map.ts';
 import { keepForecast } from './forecast.ts';
 import { saveForOffline } from './offline.ts';
 import { loadData } from './retry.ts';
@@ -23,7 +24,7 @@ import { el } from './ui/el.ts';
 import { createGlance } from './ui/glance.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
 import { answerFor, flagFor, renderInfo } from './ui/infoPanel.ts';
-import { createLayersMenu } from './ui/layersMenu.ts';
+import { createLayersMenu, showClimbing } from './ui/layersMenu.ts';
 import { createLegend } from './ui/legend.ts';
 import { createLiveInfo, formatHeight } from './ui/liveInfo.ts';
 import { createLogo } from './ui/logo.ts';
@@ -52,10 +53,11 @@ onLandDrawn(() => loading.remove());
 const notices = el('div', { id: 'notices' }, loading, update);
 document.body.append(notices);
 
-function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[], ServicesFile | null, NormalsFile]>) {
+function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[], ServicesFile | null, NormalsFile, CragsFile | null]>) {
   let land: LandIndex | undefined; // undefined until the details have loaded; the map is already usable
   let spots: PlacedSpot[] = [], imported: Spot[] = [];
   let services: ServicesFile | null = null;
+  let crags: Crag[] = [];
   let normals: NormalsFile = [];
   let online = new AbortController(); // for the questions about the place being shown
   let latest = 0;
@@ -73,8 +75,12 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     for (const id of ['spots-button', 'spots']) document.getElementById(id)?.remove();
     if (spots.length) rules[0].before(...createSpotList(spots, (spot) => select(spot.lngLat, true, spot)));
     for (const id of ['spots-toggle', 'chip-spots']) document.getElementById(id)!.hidden = !spots.length;
-    if (had === spots.length > 0) return;
-    const next = createLegend(!had);
+    if (had !== spots.length > 0) redrawKey();
+  }
+
+  /** The map key only explains what is on the map: my spots once there are any, and the crags once they have loaded. */
+  function redrawKey() {
+    const next = createLegend(spots.length > 0, crags.length > 0);
     next.open = legend.open;
     legend.replaceWith(next);
     legend = next;
@@ -82,7 +88,8 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
 
   const near = (p: LngLat) => (services ? nearbyServices(services, p) : []);
 
-  async function select(lngLat: LngLat, fly: boolean, spot?: Spot) {
+  /** crag: the one that was clicked. Without it, the one that stands exactly there, as in a shared link. */
+  async function select(lngLat: LngLat, fly: boolean, spot?: Spot, crag?: Crag) {
     const turn = ++latest;
     online.abort();
     online = new AbortController();
@@ -96,6 +103,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
       if (turn === latest && !land) panel.show(el('p', { className: 'loading', textContent: 'The details could not be loaded. Check your connection and reload.' }), 'The details could not be loaded');
       if (turn !== latest || !land) return; // another place was chosen, or the panel closed, meanwhile
     }
+    crag ??= crags[cragAt(crags, lngLat)];
     const report = land.report(lngLat);
     const { nearestBlm, nearestOpen } = report;
     const target = (nearestBlm && !(nearestOpen && nearestOpen.miles < nearestBlm.miles) ? nearestBlm : nearestOpen)?.point ?? null;
@@ -109,7 +117,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     });
     // One from Google Maps is in the list already, and only leaves it there; outside California there is no list to be in.
     const save = (spot && !spot.own) || !(report.agency || report.fieldOffice) ? undefined : { saved: isSaved(lngLat), toggle: () => { const saved = toggleSaved(lngLat, said.where); showAllSpots(); if (saved) pressChip('spots', true); return saved; } };
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services }, spot, near(lngLat), { glance: glance.node, full }), `${said.title}. ${said.where}. ${said.rule}`);
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services }, spot, near(lngLat), { glance: glance.node, full }, crag), `${crag ? `${crag[2]}. ` : ''}${said.title}. ${said.where}. ${said.rule}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -130,8 +138,9 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   const hover = createHoverCard(surface(), mapEl, (x, y) => {
     if (!land) return null;
     const spot = spots[spotAt(x, y) ?? -1];
-    const p = spot?.lngLat ?? lngLatAt(x, y);
-    return cardContent(land.report(p), spot, near(p));
+    const crag = spot ? undefined : crags[cragHit(x, y) ?? -1];
+    const p = spot?.lngLat ?? (crag ? ([crag[0], crag[1]] as LngLat) : lngLatAt(x, y));
+    return cardContent(land.report(p), spot, near(p), crag);
   }, panel.covered);
   onMove(hover.hide);
 
@@ -151,7 +160,8 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   document.getElementById('side')!.prepend(el('div', { id: 'tools', role: 'search' }, createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
   document.getElementById('bar')!.append(createChips(), el('div', { className: 'group' }, ...rules, createThemeSwitch()));
   document.getElementById('dock')!.append(...createLayersMenu(dates, hover.setEnabled, forecastDate), legend);
-  onMapClick((lngLat, i) => { const spot = spots[i ?? -1]; select(spot?.lngLat ?? lngLat, false, spot); });
+  // A click on a spot or a crag puts the pin on it, not beside it.
+  onMapClick((lngLat, i, c) => { const spot = spots[i ?? -1], crag = crags[c ?? -1]; select(spot?.lngLat ?? (crag ? [crag[0], crag[1]] : lngLat), false, spot, crag); });
   addEventListener('hashchange', selectFromHash);
   if (!location.hash) showHome(0, false); // now that the tools and the key are there to fit around
   // Esc closes the top thing that is open. Windows and menus close themselves and give the focus back; then the map key, then the panel.
@@ -161,11 +171,18 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     else if (!document.getElementById('panel')!.hidden) { panel.hide(); mapEl.querySelector<HTMLElement>('canvas')!.focus(); }
   });
 
-  const ready = details.then(([index, saved, found, typical]) => {
+  const ready = details.then(([index, saved, found, typical, climbing]) => {
     land = new LandIndex(index);
     services = found;
     normals = typical;
     if (services) showServices(services);
+    // Without the file, the app is as it was before it had crags.
+    if (climbing) {
+      crags = climbing.crags;
+      showCrags(climbing);
+      showClimbing(climbing.all);
+      redrawKey();
+    }
     imported = saved;
     showAllSpots();
   });
@@ -184,7 +201,8 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
 
 try {
   const details = Promise.all([loadData<object>('index.json', 'low').then(unpack), loadSpots(), loadData<ServicesFile>('services.json', 'low').catch((error) => { console.error('Water and services:', error); return null; }),
-    loadData<NormalsFile>('normals.json', 'low').catch((error) => { console.error('Typical weather:', error); return []; })]);
+    loadData<NormalsFile>('normals.json', 'low').catch((error) => { console.error('Typical weather:', error); return []; }),
+    loadData<CragsFile>('crags.json', 'low').catch((error) => { console.error('Climbing crags:', error); return null; })]);
   details.catch(() => {}); // reported below, once the map is up
   const [manifest] = await Promise.all([loadData<{ builtAt: string; dates?: Record<string, string> }>('manifest.json'), showLand()]);
   await start({ land: manifest.builtAt, ...manifest.dates }, details);

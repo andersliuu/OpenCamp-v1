@@ -29,17 +29,28 @@ const QUERY = `query Crags($offset: Int!) {
 }`;
 export type Post = (query: string, variables: { offset: number }) => Promise<{ data?: { areas?: Area[] | null } | null; errors?: unknown }>;
 
-/** Every page, until one comes back short. Any error stops it: part of California must never pass for all of it. An area the server gives twice is kept once. */
+/**
+ * Every page, until one comes back short. Any error stops it: part of California must never pass for all of it.
+ * The server sorts by name, and many crags share one ("Main Wall"). If the list shifts between two pages, one area comes twice and another
+ * not at all, so a repeat means it is all asked once more, and what either round saw is kept.
+ */
 export async function fetchAreas(post: Post, pageSize = PAGE): Promise<Area[]> {
   const found = new Map<string, Area>();
-  for (let offset = 0; ; offset += pageSize) {
-    const { data, errors } = await post(QUERY, { offset });
-    if (errors) throw new Error(`OpenBeta answered with an error at ${offset}: ${JSON.stringify(errors).slice(0, 300)}`);
-    if (!data?.areas) throw new Error(`OpenBeta sent no areas at ${offset}`);
-    for (const area of data.areas) found.set(area.uuid, area);
-    if (data.areas.length < pageSize) return [...found.values()];
-    if (offset > 400 * pageSize) throw new Error('OpenBeta keeps sending full pages: stopped at 200,000 areas');
+  for (let round = 0; round < 2; round++) {
+    let seen = 0;
+    const before = found.size;
+    for (let offset = 0, full = true; full; offset += pageSize) {
+      const { data, errors } = await post(QUERY, { offset });
+      if (errors) throw new Error(`OpenBeta answered with an error at ${offset}: ${JSON.stringify(errors).slice(0, 300)}`);
+      if (!data?.areas) throw new Error(`OpenBeta sent no areas at ${offset}`);
+      for (const area of data.areas) found.set(area.uuid, area);
+      seen += data.areas.length;
+      full = data.areas.length >= pageSize;
+      if (offset > 400 * pageSize) throw new Error('OpenBeta keeps sending full pages: stopped at 200,000 areas');
+    }
+    if (seen === found.size - before) break; // none came twice
   }
+  return [...found.values()];
 }
 
 /** A page, tried three times: the server is run by volunteers and now and then answers 502. */
@@ -66,8 +77,9 @@ function rank(label: string): { scale: 'yds' | 'v'; at: number } | null {
     const sign = !yds[3] ? 0 : lettered ? (yds[3] === '+' ? 0.3 : -0.3) : yds[3] === '+' ? 2.6 : 0.4;
     return { scale: 'yds', at: +yds[1] * 10 + letter + sign };
   }
-  const v = /^V(\d{1,2})([+-])?/.exec(label);
-  if (v) return { scale: 'v', at: +v[1] + (v[2] === '+' ? 0.3 : v[2] === '-' ? -0.3 : 0) };
+  const v = /^V(\d{1,2})(?:-(\d{1,2})|([+-]))?/.exec(label);
+  // V1-2 lies between V1 and V2.
+  if (v) return { scale: 'v', at: +v[1] + (v[2] ? 0.5 : v[3] === '+' ? 0.3 : v[3] === '-' ? -0.3 : 0) };
   return /^V-?(easy|b)/i.test(label) ? { scale: 'v', at: -1 } : null;
 }
 
@@ -86,6 +98,16 @@ export function gradeRange(labels: string[]): string {
 
 const round = (n: number, places: number) => +n.toFixed(places);
 
+/**
+ * A crag's name without the marks that only keep a guidebook's pages in order ("6. Middle Cathedral Rock", "B. El Capitan", "(t) Eagle Pinnacle",
+ * "* Tuolumne Bouldering"), and with "Cookie Cliff, The" the right way round. Titles (Mt., St., Dr.) and people's initials stay.
+ */
+export function cragName(stored: string): string {
+  const name = stored.replace(/\s+/g, ' ').trim();
+  const bare = /^(Mt|St|Ft|Dr|Mr|Ms|Jr|No)\. |^L\. Ron /.test(name) ? name : name.replace(/^(?:(?:\d{1,3}\.|[A-Za-z]{1,2}\.|\([a-z]{1,2}\)|\.) |\*+ ?)(?=\S)/, '');
+  return bare.replace(/^(.+), (The|A|An)$/, '$2 $1') || name;
+}
+
 /** California's crags with routes on them, the largest first. milesToOpen is only asked for those: it is the slow part. */
 export function toCrags(areas: Area[], milesToOpen: (p: LngLat) => number | null): Crag[] {
   const [w, s, e, n] = CA_BBOX;
@@ -97,7 +119,7 @@ export function toCrags(areas: Area[], milesToOpen: (p: LngLat) => number | null
     .map(({ uuid, area_name, totalClimbs, pathTokens, metadata, aggregate }): Crag => {
       const p: LngLat = [round(metadata.lng!, 5), round(metadata.lat!, 5)];
       const miles = milesToOpen(p), kinds = aggregate?.byDiscipline;
-      return [...p, area_name.trim(), pathTokens.length > 3 ? pathTokens.at(-2)!.trim() : '', totalClimbs, miles === null ? null : round(miles, 1),
+      return [...p, cragName(area_name), pathTokens.length > 3 ? cragName(pathTokens.at(-2)!) : '', totalClimbs, miles === null ? null : round(miles, 1),
         kinds?.sport?.total ?? 0, kinds?.trad?.total ?? 0, kinds?.bouldering?.total ?? kinds?.boulder?.total ?? 0, gradeRange((aggregate?.byGrade ?? []).map(({ label }) => label ?? '')), uuid];
     });
 }
