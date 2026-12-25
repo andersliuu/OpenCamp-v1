@@ -42,3 +42,10 @@ test.each([
 ])('title of %s', (_, name, note, title, rest) => {
   expect(withTitle({ name, note })).toEqual({ name: title, note: rest });
 });
+
+test('the published app never asks for the file: it is not there, and each visit logged a 404', async () => {
+  const fetched = vi.fn(async () => new Response('', { status: 404 }));
+  vi.stubGlobal('fetch', fetched);
+  expect(await loadSpots(true)).toEqual([]);
+  expect(fetched).not.toHaveBeenCalled();
+});

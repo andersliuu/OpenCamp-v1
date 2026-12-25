@@ -2,8 +2,12 @@ import { parseCoords } from './geo/coords.ts';
 import type { LandIndex } from './geo/landIndex.ts';
 import type { PlacedSpot, Spot } from './types.ts';
 
-/** My spots are optional: without the file, or with a broken one, the map works as usual. */
-export async function loadSpots(): Promise<Spot[]> {
+/**
+ * My spots are optional: without the file, or with a broken one, the map works as usual.
+ * published: a build never holds the file (vite.config.ts takes it out), so asking for it there only logs a 404 on every visit.
+ */
+export async function loadSpots(published: boolean = import.meta.env.PROD): Promise<Spot[]> {
+  if (published) return [];
   try {
     const res = await fetch('data/my-spots.json');
     // For a missing file Vite answers 200 with the app's own page.
