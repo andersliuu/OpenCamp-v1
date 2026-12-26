@@ -47,7 +47,7 @@ export function chooseCarrier(name: string): void {
   changed();
 }
 
-/** From a chip. Cell signal: instead of everything else on the map. Water, gas and campgrounds: at every zoom, and larger; that brings back a kind switched off in Layers. Open land: the rest steps back. Camp and climb: the crags near open land, and only those. */
+/** From a chip. Cell signal: instead of everything else on the map. Water, gas and campgrounds: at every zoom, and larger; that brings back a kind switched off in Layers. Only open land: the rest is hidden. Camp and climb: the crags near open land, and only those. */
 export function pressChip(chip: Chip, on: boolean): void {
   pressed.set(chip, on);
   if (chip === 'cell') { if (cell) showCell(cell, on ? carrier : null); }

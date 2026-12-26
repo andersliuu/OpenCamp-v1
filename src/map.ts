@@ -186,7 +186,7 @@ function drawCell(): void {
 }
 
 let openOnly = false;
-/** Everything that is not open to camping steps back. */
+/** Hides everything that is not open to camping. */
 export function setOpenOnly(on: boolean): void {
   openOnly = on;
   showBase();
@@ -240,7 +240,7 @@ function paint(dark: boolean): void {
   painted = dark;
 }
 
-/** Land shows more over photographs than over the topo map; and with the Open land chip pressed, what is not open is a quarter as strong. */
+/** Land shows more over photographs than over the topo map; and with the Only open land chip pressed, what is not open is not drawn. */
 function fade(dark: boolean): void {
   if (!map.getLayer('open')) return;
   map.setPaintProperty('open', 'fill-opacity', LAND_OPACITY[base]);
@@ -248,7 +248,7 @@ function fade(dark: boolean): void {
     if (!NOT_OPEN.includes(id)) continue;
     const key = type === 'line' ? 'line-opacity' : 'fill-opacity';
     const usual = id === 'zones' ? LAND_OPACITY[base] : ((dark && DARK[id]?.[key]) || (paint as Record<string, unknown>)?.[key] || 1) as number;
-    map.setPaintProperty(id, key, openOnly ? usual / 4 : usual);
+    map.setPaintProperty(id, key, openOnly ? 0 : usual);
   }
 }
 

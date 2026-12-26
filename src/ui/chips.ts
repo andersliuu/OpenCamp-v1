@@ -2,7 +2,7 @@ import { el } from './el.ts';
 import { icon } from './icons.ts';
 import { chipPressed, onShown, pressChip, type Chip } from './shown.ts';
 
-const CHIPS: [chip: Chip, name: string][] = [['open', 'Open land'], ['water', 'Water'], ['gas', 'Gas'], ['spots', 'My spots'], ['campgrounds', 'Campgrounds'], ['climb', 'Camp and climb'], ['cell', 'Cell signal']];
+const CHIPS: [chip: Chip, name: string][] = [['open', 'Only open land'], ['water', 'Water'], ['gas', 'Gas'], ['spots', 'My spots'], ['campgrounds', 'Campgrounds'], ['climb', 'Camp and climb'], ['cell', 'Cell signal']];
 
 /** While the cell signal has the map to itself, the others show as off. Pressing one gives the map back to the land, with that one on. */
 function press(chip: Chip): void {

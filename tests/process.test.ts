@@ -1,6 +1,6 @@
 import { bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
-import { applyOverrides, checkStatuses, closureAreas, countMismatches, developedSites, doubtfulAreas, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, smallParcels, splitOpen, zones, type RestrictionFeature } from '../pipeline/process.ts';
+import { applyOverrides, campAreas, checkStatuses, closureAreas, countMismatches, developedSites, doubtfulAreas, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, smallParcels, splitOpen, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
 describe('restrictionFor', () => {
   test.each([
@@ -165,6 +165,14 @@ test('in doubt: areas and districts whose rules are not confirmed, and districts
     [area('unread', 'open', vague), area('read', 'open', 'Stay up to 14 days.'), area('closed', 'no', vague)],
     [district('undrawn', { unmapped: true }), district('unread', { rules: [{ status: 'open', note: vague }] }), district('fine', { rules: [{ status: 'open', note: 'Stay up to 14 days.' }] }), district('bare', {})],
   ).map((f) => f.properties.name)).toEqual(['unread', 'undrawn', 'unread']);
+});
+
+test('campgrounds are drawn as circles and outlines, on the land itself and never on closed land', () => {
+  const box = (properties: object, w: number, e: number) => ({ type: 'Feature', properties, geometry: { type: 'Polygon', coordinates: [[[w, 0], [e, 0], [e, 0.01], [w, 0.01], [w, 0]]] } }) as any;
+  const at = (x: number) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [x, 0.005] } }) as any;
+  const land = [box({}, 0, 0.1)], own = box({ kind: 'recsite', status: 'no', note: 'Developed campground, not dispersed camping.' }, 0.05, 0.06), closed = box({ kind: 'acec', status: 'no', note: 'Day use only.' }, 0.02, 0.03);
+  expect(campAreas(land, [at(0.01), at(0.025), at(0.5)], [own, closed], 'BLM').map((f) => Math.round(bboxOf(f)[0] * 100)).sort()).toEqual([1, 5]);
+  expect(campAreas(land, [], [own], 'USFS')).toEqual([]);
 });
 
 test('zones merges overlapping areas of one status, so they draw in one shade', () => {

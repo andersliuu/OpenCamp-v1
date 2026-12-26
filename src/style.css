@@ -131,6 +131,7 @@ body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px
 /* The green of its owner, faint, as on the map. */
 .land.unsure { background-color: color-mix(in srgb, var(--blm) 40%, var(--none)); background-image: var(--unsure-pattern); }
 .land.usfs.unsure { background-color: color-mix(in srgb, var(--usfs) 40%, var(--none)); }
+.land.camp { background-color: var(--camp); border-color: var(--camp-edge); }
 .land.check { background-color: var(--check); background-image: var(--check-pattern); border-color: var(--check-edge); }
 .land.walk-in { background-image: var(--walk-in-pattern); border-color: var(--walk-edge); }
 .land.no { background-color: var(--no); background-image: var(--no-pattern); border-color: var(--no-edge); }

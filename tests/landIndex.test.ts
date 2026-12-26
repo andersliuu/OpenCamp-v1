@@ -8,7 +8,7 @@ const index = new LandIndex(JSON.parse(readFileSync(new URL('./fixtures/mini-ind
 describe('on BLM land', () => {
   test('100 m inside, clear of restrictions: open, nothing nearer to point at', () => {
     expect(index.report([-116.9831, 36.004])).toEqual({
-      agency: 'BLM', status: 'open', restrictions: [], military: null, park: null, forest: null, campground: null, nearestBlm: null, nearestOpen: null,
+      camp: null, agency: 'BLM', status: 'open', restrictions: [], military: null, park: null, forest: null, campground: null, nearestBlm: null, nearestOpen: null,
       fieldOffice: { name: 'Test Field Office', url: 'https://www.blm.gov/office/test' },
     });
   });
@@ -130,6 +130,34 @@ describe('campgrounds that exist only as points', () => {
 
   test('other recreation sites are not campgrounds', () => {
     expect(index.report([-116.877, 36.002]).campground).toBeNull();
+  });
+});
+
+describe('an established campground is the answer on its own ground', () => {
+  const load = (change: (data: any) => void) => {
+    const data = JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
+    for (const f of data.recsites.features) if (f.properties.name === 'Point Camp') f.properties.type = 'Campground';
+    data.restrictions.features = [];
+    change(data);
+    return new LandIndex(data);
+  };
+  const everywhere = (properties: object) => ({ type: 'Feature', properties: { agency: 'BLM', ...properties }, geometry: { type: 'Polygon', coordinates: [[[-117, 35.9], [-116.98, 35.9], [-116.98, 36.1], [-117, 36.1], [-117, 35.9]]] } });
+  const [on, off]: [number, number][] = [[-116.9865, 36.003], [-116.9885, 36.003]];
+
+  test('within 200 m of its point, though the rules there keep dispersed camping away; not beyond', () => {
+    const index = load((d) => d.restrictions.features.push(everywhere({ kind: 'recsite', name: 'Day Use', status: 'no', note: 'Developed recreation site, not dispersed camping.' })));
+    expect(index.report(on)).toMatchObject({ camp: 'Point Camp', status: 'no' });
+    expect(index.report(off)).toMatchObject({ camp: null, status: 'no' });
+  });
+
+  test("anywhere on BLM's own outline of one", () => {
+    expect(load((d) => d.restrictions.features.push(everywhere({ kind: 'recsite', name: 'Outlined', status: 'no', note: 'Developed campground, not dispersed camping.' }))).report(off).camp).toBe('Outlined');
+  });
+
+  test('not on day-use or closed land, in wilderness, or for a lone campsite', () => {
+    expect(load((d) => d.restrictions.features.push(everywhere({ kind: 'acec', name: 'A', status: 'no', note: 'Day use only. No camping.' }))).report(on).camp).toBeNull();
+    expect(load((d) => d.restrictions.features.push(everywhere({ kind: 'wilderness', name: 'W', status: 'walk-in' }))).report(on).camp).toBeNull();
+    expect(load((d) => { for (const f of d.recsites.features) f.properties.type = 'Campsite - Primitive'; }).report(on)).toMatchObject({ camp: null, campground: 'Point Camp' });
   });
 });
 

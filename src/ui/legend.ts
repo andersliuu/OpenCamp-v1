@@ -1,5 +1,5 @@
 import type { Camp } from '../geo/crags.ts';
-import { CRAG, cragMarkUrl, cragStackUrl, MILITARY, PARK, PINS, pinUrl, STATUS, UNSURE } from '../style.ts';
+import { CAMP, CRAG, cragMarkUrl, cragStackUrl, MILITARY, PARK, PINS, pinUrl, STATUS, UNSURE } from '../style.ts';
 import type { PinKind } from '../types.ts';
 import { el } from './el.ts';
 
@@ -20,6 +20,7 @@ export function createLegend(hasSpots: boolean, hasCrags = false): HTMLDetailsEl
       el('span', { className: 'title', textContent: 'Map key' })),
     el('ul', {},
       ...statuses.map(([key, { label, meaning }]) => row(`land ${key}`, label, meaning)),
+      row('land camp', CAMP.label, CAMP.meaning),
       row('land dotted', 'Dotted edge', `Local rules may apply. ${press} to see them.`),
       row('route unmapped', 'Amber dashes', `Some closures here are not on this map. ${press} for the source.`),
       row('route highway', 'Highway', 'And other main roads.'),

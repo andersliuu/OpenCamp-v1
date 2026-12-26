@@ -352,3 +352,23 @@ test('the first lines say how strong each carrier\'s signal is here, the Nearby 
 test('beyond the state line the panel says nothing about the signal, rather than "none"', () => {
   expect(renderInfo({ ...base, agency: null, status: null, fieldOffice: null }, [-119.81, 39.53], { onShowNearest() {}, cell: reports(null) }).querySelector('.signal, .carrier')).toBeNull();
 });
+
+test('in an established campground the answer is green and names it, with a way to look for reservations', () => {
+  const own: Restriction = { kind: 'recsite', name: 'Lake Camp', status: 'no', note: 'Developed campground, not dispersed camping. The area shown is approximate.' };
+  const inyo: Restriction = { kind: 'override', name: 'Inyo recreation restriction area', status: 'no', note: 'No dispersed camping here.' };
+  const report = { agency: 'USFS' as const, status: 'no' as const, forest, camp: 'Lake Camp', campground: 'Lake Camp', restrictions: [own, inyo] };
+  expect(answer(report)).toMatchObject({ swatch: 'land camp', title: 'Established campground', where: 'Lake Camp, Inyo National Forest' });
+  expect(flagFor({ ...base, ...report })).toBe('Campground');
+  const panel = render(report);
+  expect(panel.textContent).not.toMatch(/No camping|not dispersed camping/);
+  expect(panel.querySelector('.here')!.textContent).toContain('No dispersed camping'); // the rule about the land around it
+  expect(panel.querySelector<HTMLAnchorElement>('.lead a')!.href).toBe('https://www.recreation.gov/search?q=Lake%20Camp');
+  expect(panel.querySelector('.actions a')!.className).toContain('primary');
+  expect(spoken(answer(report))).toMatch(/^Established campground\. Lake Camp/);
+});
+
+test("around a campground, the forest's own distance is what is said", () => {
+  const ring: Restriction = { kind: 'recsite', name: 'Lake Camp', status: 'no', note: 'Developed campground, not dispersed camping. This forest allows no camping within a quarter mile of one.' };
+  expect(answer({ agency: 'USFS', status: 'no', forest, restrictions: [ring] })).toMatchObject({ title: 'No camping', rule: 'Too close to this campground: the forest allows no camping within a quarter mile of one.' });
+  expect(render({ agency: 'USFS', status: 'no', forest, camp: 'Lake Camp', restrictions: [ring] }).querySelector('.here')!.textContent).toContain('Outside the campground, this forest allows no camping within a quarter mile of it.');
+});

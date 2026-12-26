@@ -27,7 +27,7 @@ export function cardContent(report: PointReport, spot?: Spot, nearby: Nearby[] =
   return el('div', {},
     ...(spot ? [el('div', { className: 'spot' }, el('b', { textContent: spot.name }), el('span', { textContent: spot.lists.join(', ') }))] : []),
     ...(climbing ? [el('div', { className: 'spot' }, el('b', { textContent: climbing.name }), el('span', { textContent: climbing.summary }))] : []),
-    el('div', { className: 'answer' }, el('span', { className: `${swatch} swatch` }), el('div', {}, el('strong', { textContent: title }), el('span', { textContent: notable && !where.includes(notable.name) ? notable.name : where }))),
+    el('div', { className: 'answer' }, el('span', { className: `${swatch} swatch` }), el('div', {}, el('strong', { textContent: title }), el('span', { textContent: notable && !report.camp && !where.includes(notable.name) ? notable.name : where }))),
     ...cautions.map((text) => el('p', { className: 'caution', textContent: text })),
     ...(facts.length ? [el('ul', {}, ...facts)] : []),
     el('p', { className: 'hint', textContent: matchMedia('(hover: hover)').matches ? 'Click for details' : 'Tap for details' }),

@@ -1,6 +1,7 @@
 import { bearing, distance } from '@turf/turf';
 import type { FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import type { Agency, LngLat, Nearest, PointReport, Restriction, Status } from '../types.ts';
+import { blocksCamp, CAMP_RADIUS, isCampRule } from './camp.ts';
 import { doubtAt } from './doubt.ts';
 import { contains, crosses, isSliver, toPieces, type Piece } from './pieces.ts';
 
@@ -64,9 +65,21 @@ export class LandIndex {
     return this.#at(p).isOpen ? 0 : nearest(this.#open, p)?.miles ?? null;
   }
 
+  /** The established campground p is in: on BLM's outline of one, or close enough to the point of one. Not a lone campsite, and not in wilderness, where the answer is the wilderness's. */
+  #campAt(p: LngLat, { military, agency, restrictions, status }: Pick<PointReport, 'military' | 'agency' | 'restrictions' | 'status'>): string | null {
+    if (military || status === 'walk-in') return null;
+    const outlined = agency === 'BLM' ? restrictions.find(isCampRule) : undefined;
+    if (outlined) return outlined.name;
+    if (agency && restrictions.some((r) => blocksCamp(r, agency))) return null;
+    const [near] = this.#campgrounds.filter((c) => c.properties.type === 'Campground').map((c) => ({ name: c.properties.name, away: distance(p, c, { units: 'meters' }) }))
+      .filter(({ away }) => away <= (agency ? CAMP_RADIUS : CAMP_RADIUS / 2)).sort((a, b) => a.away - b.away);
+    return near?.name ?? null;
+  }
+
   report(p: LngLat): PointReport {
-    const { military, agency, district, restrictions, status, isOpen } = this.#at(p);
+    const at = this.#at(p), { military, agency, district, restrictions, status, isOpen } = at;
     return {
+      camp: this.#campAt(p, at),
       agency,
       status,
       military,

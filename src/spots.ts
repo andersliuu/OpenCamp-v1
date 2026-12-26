@@ -31,6 +31,6 @@ export function placeSpots(spots: Spot[], land: Pick<LandIndex, 'report'>): Plac
   return spots.flatMap((spot) => {
     const report = land.report(spot.lngLat), { agency, fieldOffice, status } = report;
     // The offices cover all of California.
-    return agency || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? (doubtAt(report) ? 'unsure' : status) ?? 'other' }] : [];
+    return agency || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? (report.camp ? 'campground' : null) ?? (doubtAt(report) ? 'unsure' : status) ?? 'other' }] : [];
   });
 }

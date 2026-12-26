@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0 (2026-12-25)
+
+**Campgrounds are places to camp**
+- Clicking a campground answers **Established campground**, in green, with its name. It used to say "No camping", because the ban on dispersed camping there was taken for the whole answer.
+- Campgrounds are green on the map too. Trailheads, picnic areas and the distance some forests keep around a campground stay red.
+- The panel links to a search for the campground on Recreation.gov. The data does not say which ones take reservations.
+- **Open land** is now **Only open land**, and hides the rest instead of fading it. Campgrounds stay.
+
 ## 1.9.0 (2026-12-25)
 
 **Cell signal**

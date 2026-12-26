@@ -58,6 +58,11 @@ test.skipIf(!index).each<[string, [number, number], string, RegExp]>([
   expect(index!.report(point)).toMatchObject({ agency: 'USFS', status, forest: { forest: expect.stringMatching(forest) } });
 });
 
+test.skipIf(!index)('Forest Service campgrounds answer as campgrounds; the trailheads and picnic areas away from them do not', () => {
+  expect(index!.report([-118.5475, 36.1208]).camp).toMatch(/^Quaking Aspen/);
+  expect(index!.report([-119.0, 37.6]).camp ?? null).toBeNull(); // Mammoth Lakes basin, between them
+});
+
 // Places from my own saved spots, checked against the Forest Service's live ownership map. Kept out of git with the rest of my-places/.
 const CHECKS = 'my-places/forest-checks.json';
 const checks: [[number, number], string][] = existsSync(CHECKS) ? JSON.parse(readFileSync(CHECKS, 'utf8')) : [];

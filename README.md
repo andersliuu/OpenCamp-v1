@@ -9,7 +9,7 @@ A personal map that answers one question on a California dirt road: can I camp h
 
 It opens dark, with a dark map on which highways are drawn in clear red. The sun at the top right switches to light and the light map; "Same as this device" is under Layers > Appearance. Satellite imagery looks the same in both.
 
-The buttons along the top show drinking water, gas or campgrounds from any distance, or fade everything that isn't open land. Save keeps a point in this browser only; it is not sent anywhere, and clearing the browser's data removes it.
+The buttons along the top show drinking water, gas or campgrounds from any distance, or hide everything that isn't open land. Save keeps a point in this browser only; it is not sent anywhere, and clearing the browser's data removes it.
 
 ## Quickstart (Mac)
 
@@ -84,12 +84,13 @@ Green is open, yellow means check first, red means no camping. Patterns say the 
 | Plain yellow-green | Open National Forest land | The usual Forest Service rules apply. Stay limits differ by forest; click to see them. |
 | Violet dots on either | Walk-in | Wilderness or study area. No motor vehicles. |
 | Yellow with diagonal lines | Check first | Permits, set campsites, off-road areas, or the West Mojave route closure. |
-| Red crosshatch | No camping | A campground or a closed area. |
+| Red crosshatch | No camping | A day-use site, a closed area, or land too close to a campground. |
+| Strong green with a dark edge | Campground | An established campground: camp in its sites. It may charge a fee or take reservations. |
 | Grey with bold diagonal lines | Military | Closed to the public. |
 | Plain pink | Park | Run by the National Park Service, with its own camping rules. Includes preserves, seashores and recreation areas. Click to see which one it is. |
 | Nothing | Not BLM, National Forest or any of the above | |
 
-Solid dark brown lines are roads on the National Forests' Motor Vehicle Use Maps; paler ones are open only part of the year. An orange dotted edge means you may drive or park up to 30 feet off the road. Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small triangles are BLM and Forest Service campgrounds. The red highways on the dark map come from OpenStreetMap; on the light map they are USGS's.
+Solid dark brown lines are roads on the National Forests' Motor Vehicle Use Maps; paler ones are open only part of the year. An orange dotted edge means you may drive or park up to 30 feet off the road. Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small green triangles are BLM and Forest Service campgrounds. The red highways on the dark map come from OpenStreetMap; on the light map they are USGS's.
 
 An amber dashed outline is a ranger district with closures this map does not show.
 
@@ -99,7 +100,7 @@ From zoom 10, small square signs show drinking water (blue) and, in dark ink, RV
 
 Small rocks are climbing crags, from [OpenBeta](https://openbeta.io): walls, formations and boulders with routes on them. Zoomed out you see the ones with more than 15 routes, and from zoom 10 all 7,200 or so. The mark says how far open land is, in a straight line: white with a tent in it means within 2 miles, so you can camp at the crag or next to it; an outline means within 15 miles; small and grey means farther. **Camp and climb**, along the top, shows them from any distance and leaves out the grey ones. Click a crag for its routes and grades and a link to its page on OpenBeta. A larger rock with a number on it is that many crags on one point: click it for the list of them. They can be switched off under Layers.
 
-Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an exclamation mark (check first), a cross (no camping) or a tent (developed campground, whoever runs it; click it for the land status underneath). A plain heart is on neither BLM nor National Forest land. Zoomed out, nearby pins join into a numbered circle.
+Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an exclamation mark (check first), a cross (no camping) or a tent (established campground, whoever runs it; click it for the land status underneath). A plain heart is on neither BLM nor National Forest land. Zoomed out, nearby pins join into a numbered circle.
 
 ## Known limits
 
@@ -107,9 +108,9 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 - **Temporary closures, fire restrictions and road conditions are not shown.** Green can still be closed.
 - **National Forest closures are only partly drawn.** Some are known only from a PDF map or a description. Those ranger districts have an amber dashed outline, and the panel says what is missing; `rules/README.md` lists them.
 - The Forest Service's road data has almost no roads for Modoc and Six Rivers. Use those forests' own Motor Vehicle Use Maps.
-- Forest Service campgrounds and trailheads are points, so each is drawn as a circle: 200 m, or as wide as the forest's own no-camping distance.
+- Forest Service campgrounds and trailheads are points, so each is drawn as a circle of 200 m: green for a campground, red for a trailhead or picnic area. Where the forest bans camping for some distance around, the rest of that distance is red.
 - Many areas answer "Rules not checked": no BLM page with their camping rules was found. "Nearest open land" and the climbing crags leave them out.
-- Most campgrounds are single points, so the land around them is not red. The panel names any campground within about 200 m.
+- The data does not say which campgrounds take reservations or are open now. The panel's link searches Recreation.gov for the campground's name; some are first come, first served, and are not there.
 - Long-Term Visitor Area, Clear Creek, Eastern San Diego County and West Mojave closure boundaries are partly approximate.
 - A saved spot found by name can be up to 2 km off. Check it before relying on its colour.
 - Military land comes from BLM's ownership data, which still includes some closed bases and scattered parcels around Fort Irwin. Army Corps of Engineers lakes are left out because they are open to the public.

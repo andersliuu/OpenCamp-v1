@@ -2,7 +2,9 @@ import { area, bbox, bboxClip, booleanPointInPolygon, circle, difference, featur
 import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { blocksCamp, CAMP_RADIUS, isCampRule } from '../src/geo/camp.ts';
 import { doubtAt } from '../src/geo/doubt.ts';
+import { LandIndex, type IndexFile } from '../src/geo/landIndex.ts';
 import { pack } from '../src/geo/packed.ts';
 import { contains, isSliver, toPieces } from '../src/geo/pieces.ts';
 import { FORESTS } from '../src/forests.ts';
@@ -225,6 +227,14 @@ export function zones(restrictions: RestrictionFeature[], agency: Agency): PolyF
   });
 }
 
+/** The ground of established campgrounds on an agency's land, for drawing: a circle for each point, and BLM's own outlines. The same reach as LandIndex.report gives. */
+export function campAreas(land: PolyFeature[], points: Feature<Point>[], restrictions: RestrictionFeature[], agency: Agency): PolyFeature[] {
+  const shapes = [...points.map((f) => circle(f, CAMP_RADIUS / 1000, { steps: 24 })), ...(agency === 'BLM' ? restrictions.filter((r) => isCampRule(r.properties)) : [])] as PolyFeature[];
+  if (!shapes.length) return [];
+  const on = cutLand(land, shapes, (f, over) => intersect(featureCollection([f, over.length > 1 ? union(featureCollection(over as Feature<Polygon>[]))! : over[0]])), false);
+  return cutLand(on, restrictions.filter(({ properties: p }) => blocksCamp(p, agency)), without, true);
+}
+
 /** Rules whose order has run out: they may have been renewed, changed or dropped. */
 export function expiredRules(rules: { name: string; expires?: string }[], today: string): string[] {
   return rules.filter((r) => r.expires && r.expires < today).map((r) => `${r.name} (${r.expires})`);
@@ -388,12 +398,19 @@ function main() {
   // Readable names for what people see. Everything above matched its rules by the stored name, and the checks below still use that.
   const readable = <F extends Feature<any, any>>(features: F[]) => features.map((f) => ({ ...f, properties: { ...f.properties, name: f.properties.name && displayName(f.properties.name) } }));
   const recsites = readable(feats(`${WORK}/recsites-s.geojson`));
-  writeFileSync(`${WORK}/index.json`, JSON.stringify(pack({
+  const indexFile = {
     land: both(feats(`${WORK}/blm-s.geojson`), feats(`${WORK}/usfs-s.geojson`)), restrictions: both(readable(simplified), readable(fsSimplified)), open: both(open, fsOpen), recsites: featureCollection(recsites),
     ...Object.fromEntries(['offices', 'districts', 'military', 'parks'].map((layer) => [layer, collection(layer)])),
-  })));
+  };
+  writeFileSync(`${WORK}/index.json`, JSON.stringify(pack(indexFile)));
 
   console.log('Map tiles');
+  // Green on the map, whatever is drawn around them. The rules in index.json stay as they are: this is only about drawing.
+  const index = new LandIndex(indexFile as unknown as IndexFile);
+  const camping = (feats(`${WORK}/recsites-s.geojson`) as unknown as Feature<Point, any>[]).filter((f) => f.properties.type === 'Campground' && index.report(f.geometry.coordinates as LngLat).camp);
+  const camps = campAreas(feats(`${WORK}/blm-s.geojson`), camping, simplified, 'BLM');
+  const fsCamps = campAreas(feats(`${WORK}/usfs-s.geojson`), camping, fsSimplified, 'USFS');
+  const around = (areas: PolyFeature[], camped: PolyFeature[]) => areas.flatMap((f) => cutLand([f], camped, without, true).map((g) => ({ ...g, properties: f.properties })));
   // Everything the map draws, so that it can appear before index.json has loaded.
   // One label per area, on its largest piece, or islands and tiles would each repeat the name. None for mere border slivers.
   const label = (f: PolyFeature, kind: string, text: string) => {
@@ -403,8 +420,9 @@ function main() {
   const bare = (features: PolyFeature[]) => features.map(({ geometry }) => ({ type: 'Feature' as const, geometry, properties: {} }));
   const unmapped = allDistricts.filter((f) => f.properties.unmapped);
   const layers: Record<string, Feature[]> = {
-    open: [...by('BLM', bare(open)), ...by('USFS', bare(fsOpen)), ...[...by('BLM', bare(unsure)), ...by('USFS', bare(fsUnsure))].map((f) => ({ ...f, properties: { ...f.properties, unsure: true } }))],
-    zones: [...drawn, ...fsDrawn],
+    open: [...by('BLM', bare(around(open, camps))), ...by('USFS', bare(around(fsOpen, fsCamps))), ...[...by('BLM', bare(around(unsure, camps))), ...by('USFS', bare(around(fsUnsure, fsCamps)))].map((f) => ({ ...f, properties: { ...f.properties, unsure: true } }))],
+    zones: [...around(drawn, camps), ...around(fsDrawn, fsCamps)],
+    camps: bare([...camps, ...fsCamps]),
     land: [...by('BLM', bare(feats(`${WORK}/blm-s.geojson`))), ...by('USFS', bare(feats(`${WORK}/usfs-s.geojson`)))],
     // Office-wide notes are restrictions too, but outlining a whole office would mean nothing.
     special: bare([...simplified, ...fsSimplified].filter(({ properties: p }) => p.status === 'open' && p.kind !== 'override')),

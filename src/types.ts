@@ -4,6 +4,7 @@ export type Agency = 'BLM' | 'USFS';
 export interface Restriction { kind: 'wilderness'|'wsa'|'acec'|'srma'|'nlcs'|'recsite'|'closure'|'override'; name: string; status: Status; note?: string; sourceUrl?: string; expires?: string } // expires: the last day of the order behind it, YYYY-MM-DD
 export interface PointReport {
   campground: string | null;        // recreation site campground within 200 m of the point
+  camp?: string | null;             // the established campground the point is in: the answer there, whatever keeps dispersed camping away from it
   agency: Agency | null;            // whose land the point is on; null for neither BLM nor National Forest
   status: Status | null;            // null when agency is
   military: { name: string | null } | null; // closed to the public; null when not on military land
