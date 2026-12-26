@@ -1,5 +1,4 @@
-import { setBaseMap, setRoutesVisible, setVisible, showCell, type BaseMap } from '../map.ts';
-import type { CellCoverage } from '../geo/cell.ts';
+import { setBaseMap, setRoutesVisible, setVisible, type BaseMap } from '../map.ts';
 import { BIG } from '../geo/crags.ts';
 import { cragMarkUrl, SIGNS, signLabel, signUrl } from '../style.ts';
 import { onTheme, savedTheme, setTheme, type Theme } from '../theme.ts';
@@ -14,18 +13,6 @@ export function showClimbing(all: boolean): void {
   if (!row || !chip) return;
   row.hidden = chip.hidden = false;
   if (!all) row.append(el('span', { className: 'small', textContent: `Only those with more than ${BIG} routes: there are too many to show all.` }));
-}
-
-/** Cell coverage has loaded: a choice of one carrier at a time, off to begin with. */
-export function showCellChoice(cell: CellCoverage): void {
-  const box = document.getElementById('cell');
-  if (!box) return;
-  const choice = (label: string, carrier: string | null) => el('label', {}, el('input', { type: 'radio', name: 'cell', checked: !carrier, onchange: () => void showCell(cell, carrier) }), label);
-  const month = new Date(`${cell.header.asOf}T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  box.append(choice('Off', null), ...cell.header.carriers.map((carrier) => choice(carrier, carrier)),
-    el('p', { className: 'small key' }, el('span', { className: 'cell car' }), 'In a car too', el('span', { className: 'cell' }), 'Outdoors only'),
-    el('p', { className: 'small', textContent: `What the carriers report to the FCC, ${month}. Real signal is often worse.` }));
-  box.hidden = false;
 }
 
 /** dates: when each saved copy was taken, as ISO dates. onOpen: brings what changes while the app is open up to date. */
@@ -47,7 +34,8 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
   const menu = el('div', { id: 'layers', popover: 'auto' },
     el('fieldset', {}, el('legend', { textContent: 'Base map' }), ...baseMaps.map(([value, label]) =>
       el('label', {}, el('input', { type: 'radio', name: 'base', checked: value === 'topo', onchange: () => setBaseMap(value) }), label))),
-    el('fieldset', {}, el('legend', { textContent: 'Show' }),
+    el('p', { className: 'small', id: 'replaced', hidden: true, textContent: 'Cell signal has the map to itself. Switch it off to change what else is shown.' }),
+    el('fieldset', { id: 'show' }, el('legend', { textContent: 'Show' }),
       spots,
       toggle('BLM routes (zoom in)', true, setRoutesVisible),
       crags,
@@ -56,7 +44,6 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
         setPreviews(on);
         try { localStorage.setItem('hover-previews', on ? 'on' : 'off'); } catch { /* not remembered */ }
       })),
-    el('fieldset', { id: 'cell', hidden: true }, el('legend', { textContent: 'Cell coverage' })), // filled by showCellChoice()
     el('fieldset', { id: 'signs' }, el('legend', { textContent: 'Water and services (zoom in)' }), ...SIGNS.map((sign) => {
       const row = toggle(signLabel(sign), true, (on) => showSign(sign, on));
       row.append(el('img', { src: signUrl(sign), alt: '' }));
@@ -71,6 +58,9 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
   onTheme(() => { for (const input of menu.querySelectorAll<HTMLInputElement>('[name=theme]')) input.checked = input.value === savedTheme(); });
   // The chips over the map switch some of the same things.
   onShown(() => {
+    const alone = chipPressed('cell');
+    menu.querySelector<HTMLElement>('#replaced')!.hidden = !alone;
+    for (const part of menu.querySelectorAll<HTMLFieldSetElement>('#show, #signs')) part.disabled = alone;
     spots.querySelector('input')!.checked = chipPressed('spots');
     crags.querySelector('input')!.checked = cragsShown();
     menu.querySelectorAll<HTMLInputElement>('#signs input').forEach((input, i) => { input.checked = signShown(SIGNS[i]); });

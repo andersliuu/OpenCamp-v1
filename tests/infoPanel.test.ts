@@ -375,9 +375,10 @@ test('what a screen reader hears carries the same doubts as the panel shows, the
   expect(spoken(answer({ agency: null, status: null, fieldOffice: null }))).toBe('Outside Nevada. This map only covers Nevada.');
 });
 
-test('the overview lists what each carrier reports here, and nothing without the file', () => {
-  const cell = { at: () => [{ carrier: 'Verizon', reach: 2 }, { carrier: 'T-Mobile', reach: 0 }] } as any;
-  const panel = renderInfo(base, [-118, 36], { onShowNearest() {}, cell });
-  expect([...panel.querySelectorAll('.carrier')].map((p) => [...p.children].map((span) => span.textContent))).toEqual([['Verizon', 'Outdoors and in a car'], ['T-Mobile', 'None reported']]);
-  expect(render({}).querySelector('.carrier')).toBeNull();
+test('the first lines say what each carrier reports here, the Nearby tab has it in full, and without the file neither does', () => {
+  const at = (...reach: number[]) => renderInfo(base, [-118, 36], { onShowNearest() {}, cell: { at: () => reach.map((r, i) => ({ carrier: ['Verizon', 'AT&T', 'T-Mobile'][i], reach: r })) } as any });
+  expect(at(2, 1, 0).querySelector('.lead .signal')!.textContent).toBe('Cell signal reported: Verizon yes, AT&T outdoors only, T-Mobile none');
+  expect(at(0, 0, 0).querySelector('.lead .signal')!.textContent).toBe('Cell signal reported: none from any carrier');
+  expect([...at(2, 1, 0).querySelectorAll('#view-nearby .carrier')].map((p) => p.lastChild!.textContent)).toEqual(['Outdoors and in a car', 'Outdoors only', 'None reported']);
+  expect(render({}).querySelector('.signal, .carrier')).toBeNull();
 });

@@ -20,12 +20,13 @@ import { isSaved, savedSpots, toggleSaved } from './saved.ts';
 import { loadSpots, placeSpots } from './spots.ts';
 import { setCssPatterns } from './style.ts';
 import type { LngLat, PlacedSpot, Spot } from './types.ts';
+import { createCellKey } from './ui/cellKey.ts';
 import { createChips } from './ui/chips.ts';
 import { el } from './ui/el.ts';
 import { createGlance } from './ui/glance.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
 import { answerFor, flagFor, placeLines, renderInfo, spoken } from './ui/infoPanel.ts';
-import { createLayersMenu, showCellChoice, showClimbing } from './ui/layersMenu.ts';
+import { createLayersMenu, showClimbing } from './ui/layersMenu.ts';
 import { createLegend } from './ui/legend.ts';
 import { createLiveInfo, formatHeight } from './ui/liveInfo.ts';
 import { createLogo } from './ui/logo.ts';
@@ -173,7 +174,11 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     else if (!document.getElementById('panel')!.hidden) { panel.hide(); mapEl.querySelector<HTMLElement>('canvas')!.focus(); }
   });
 
-  const ready = details.then(([index, saved, found, typical, climbing]) => {
+  // Asked for with the details, so that a place opened from a link has its cell signal too. A small file, and null if it does not load.
+  const coverage = loadCell();
+  const ready = details.then(async ([index, saved, found, typical, climbing]) => {
+    cell = await coverage;
+    if (cell) legend.before(createCellKey(cell));
     land = new LandIndex(index);
     services = found;
     normals = typical;
@@ -188,8 +193,6 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     imported = saved;
     showAllSpots();
   });
-  // After the details, so that the answer never waits for it.
-  void ready.then(() => loadCell()).then((loaded) => { cell = loaded; if (cell) showCellChoice(cell); }).catch(() => {}); // a failed start is reported where start() is called
   const missing = el('div', { className: 'notice', hidden: true });
   missing.setAttribute('role', 'status');
   notices.append(missing);

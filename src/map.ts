@@ -153,17 +153,22 @@ export function setFeatured(kind: 'water' | 'gas' | 'campgrounds', on: boolean):
   if (kind === 'campgrounds') map.setLayoutProperty(id, 'icon-allow-overlap', !on);
 }
 
-// Cyan: no kind of land has it. Fainter outdoors, stronger where a car has signal too.
-const CELL_COLOURS: [number[], number[]] = [[60, 205, 225, 55], [60, 205, 225, 110]];
-let cellTurn = 0;
-/** Draws one carrier's reported coverage over the land and under the roads, or takes it away. */
+// Cyan: fainter where there is signal outdoors only, stronger where a car has it too.
+const CELL_COLOURS: [number[], number[]] = [[60, 205, 225, 70], [60, 205, 225, 145]];
+/** What steps aside for the cell coverage. The base map, roads, town names, the pin and the line to the nearest open land stay. */
+const REPLACED = new Set(['other', ...[...LAND_LAYERS, ...ABOVE_ROADS, ...CRAG_LAYERS, ...SIGN_LAYERS, ...SPOT_LAYERS].map(({ id }) => id)].filter((id) => id !== 'outside'));
+const wanted = new Map<string, boolean>([['other', false]]); // what was last asked of each layer, to go back to; shown unless it says otherwise
+let cellOnly = false, cellTurn = 0;
+/** One carrier's reported coverage instead of everything else on the map; null brings the rest back as it was. */
 export async function showCell(cell: CellCoverage, carrier: string | null): Promise<void> {
   const turn = ++cellTurn;
+  cellOnly = !!carrier;
+  for (const id of REPLACED) setVisible(id, wanted.get(id) ?? true);
   if (!carrier) return setVisible('cell', false);
   const { w, h } = cell.header, canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
   canvas.getContext('2d')!.putImageData(new ImageData(cell.paint(carrier, CELL_COLOURS), w, h), 0, 0);
   const picture = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
-  if (!picture || turn !== cellTurn) return; // another carrier was chosen meanwhile
+  if (!picture || turn !== cellTurn) return; // switched off, or to another carrier, meanwhile
   const url = URL.createObjectURL(picture), source = map.getSource<ImageSource>('cell');
   if (source) source.updateImage({ url });
   else {
@@ -243,8 +248,9 @@ function fade(dark: boolean): void {
 export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads']) setVisible(id, visible); };
 
 export function setVisible(layer: string, visible: boolean): void {
+  if (REPLACED.has(layer)) wanted.set(layer, visible);
   // A server can fail before the land layers are in; showLand() calls showBase() again once they are.
-  if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
+  if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visible && !(cellOnly && REPLACED.has(layer)) ? 'visible' : 'none');
 }
 
 /**
@@ -314,7 +320,7 @@ export const onMove = (callback: () => void) => map.on('movestart', callback);
 function free(covered: number) {
   const box = map.getContainer().getBoundingClientRect(), wide = box.width >= 700;
   // On a phone the side and the bar have no box of their own, only what is in them.
-  const [side, panel, bar, dock] = [wide ? '#side' : '#tools', '#panel', wide ? '#bar' : '.chips button', '#legend'].map((what) => document.querySelector(what)?.getBoundingClientRect());
+  const [side, panel, bar, dock] = [wide ? '#side' : '#tools', '#panel', wide ? '#bar' : '.chips button', '#cell-key:not([hidden]), #legend'].map((what) => document.querySelector(what)?.getBoundingClientRect());
   const open = wide && !!panel?.height;
   const top = Math.max(!open && side ? side.bottom : 0, bar?.bottom ?? 0) - box.top;
   return { top: Math.max(top, 0) + 12, left: open ? panel.right - box.left + 16 : 16, right: wide ? 72 : 16, bottom: Math.max(covered, dock ? box.bottom - dock.top : 0) + 12 };

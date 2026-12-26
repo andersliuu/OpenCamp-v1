@@ -133,8 +133,16 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
   /** Each carrier's reach, with where it comes from. Nothing without the file. */
   const cell = () => {
     const found = on.cell?.at([lng, lat]);
-    return found ? [block('Cell coverage', ...found.map(({ carrier, reach }) => el('p', { className: 'carrier' }, el('span', { textContent: carrier }), el('span', { textContent: REACH[reach] }))),
+    return found ? [block('Cell signal', ...found.map(({ carrier, reach }) => el('p', { className: 'carrier' }, el('span', { textContent: carrier }), el('span', { textContent: REACH[reach] }))),
       el('p', { className: 'small', textContent: 'Reported by the carriers to the FCC, to about 500 m. Real signal is often worse, above all in canyons.' }))] : [];
+  };
+
+  /** The same in a line, among the first things said. */
+  const cellLine = () => {
+    const found = on.cell?.at([lng, lat]);
+    if (!found) return [];
+    const said = found.some(({ reach }) => reach) ? found.map(({ carrier, reach }) => `${carrier} ${['none', 'outdoors only', 'yes'][reach]}`).join(', ') : 'none from any carrier';
+    return [el('p', { className: 'rule signal' }, icon('signal'), el('span', { textContent: `Cell signal reported: ${said}` }))];
   };
 
   const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
@@ -185,10 +193,10 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
         // What decides the answer. On a phone it stays when the sheet is folded down.
         el('div', { className: 'lead' },
           ...(doubted ? [...doubts(), ...ruleLine] : [...ruleLine, ...doubts()]),
-          ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest land that may be open: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : [])),
+          ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest land that may be open: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : []),
+          ...cellLine()),
         ...(agency ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
         ...(live ? [live.glance] : []),
-        ...cell(),
         ...(nearbyRows.length ? [block('Nearby', ...around(false))] : []),
         el('footer', {}, el('p', {}, on.landDate ? `Land data from ${longDate(on.landDate)}. ` : '', 'A planning aid: boundaries are approximate, and most local closures and all fire restrictions are not shown. The local office has the final word',
           ...(office ? [': ', link(office.url, office.name), forest?.district ? `, ${forest.district}.` : '.'] : ['.']))),
@@ -199,7 +207,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
         ...(on.onAllRules ? [block('Everywhere in Nevada', el('p', { textContent: 'Fires and stoves, stay limits, and how far to camp from water and roads.' }), el('button', { type: 'button', textContent: 'Open the camping rules', onclick: on.onAllRules }))] : []),
       ]],
       ['weather', 'Weather', live ? [live.full] : []],
-      ['nearby', 'Nearby', nearbyRows.length ? [block('Nearby', ...nearbyRows)] : [el('p', { textContent: on.noServices ? 'The list of water and services did not load.' : 'Nothing on record.' })]],
+      ['nearby', 'Nearby', [...cell(), ...(nearbyRows.length ? [block('Nearby', ...nearbyRows)] : [el('p', { textContent: on.noServices ? 'The list of water and services did not load.' : 'Nothing on record.' })])]],
     ]),
   );
 }

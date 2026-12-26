@@ -69,7 +69,7 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 
 ## Cell coverage
 
-Layers > Cell coverage shows where Verizon, AT&T or T-Mobile report 4G or 5G data service, one carrier at a time, and the panel lists all three for the place you clicked. It is what the carriers tell the FCC, from computer models, to about 500 m. Real signal is often worse.
+**Cell signal**, along the top, shows where a carrier reports 4G or 5G data service. It takes the place of the land colours, signs, crags and spots, so that the map stays readable; press it again, or any other button beside it, to get them back. Verizon, AT&T or T-Mobile is chosen at the bottom. With it on or off, the panel says what all three report at the place you clicked. It is what the carriers tell the FCC, from computer models, to about 500 m. Real signal is often worse.
 
 The FCC publishes new files twice a year, and its site has no open address to fetch them from, so this is done by hand. No account is needed:
 
