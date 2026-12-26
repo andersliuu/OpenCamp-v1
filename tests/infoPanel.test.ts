@@ -372,3 +372,11 @@ test("around a campground, the forest's own distance is what is said", () => {
   expect(answer({ agency: 'USFS', status: 'no', forest, restrictions: [ring] })).toMatchObject({ title: 'No camping', rule: 'Too close to this campground: the forest allows no camping within a quarter mile of one.' });
   expect(render({ agency: 'USFS', status: 'no', forest, camp: 'Lake Camp', restrictions: [ring] }).querySelector('.here')!.textContent).toContain('Outside the campground, this forest allows no camping within a quarter mile of it.');
 });
+
+test('while the map shows the cell signal, the panel has it right under the answer, and says where there is none to show', () => {
+  const cell = { at: () => [{ carrier: 'Verizon', signal: { dbm: -80, car: true } }, { carrier: 'AT&T', signal: null }] } as any;
+  const now = (report: Partial<PointReport>, on: object) => renderInfo({ ...base, ...report }, [-118.1, 36.6], { onShowNearest() {}, ...on }).querySelector('.answer + .cell-now')?.textContent;
+  expect(now({}, { cell })).toBe('Cell signal hereVerizonStrong, in a car too (-80 dBm)AT&TNone reported');
+  expect(now({ agency: null, status: null, fieldOffice: null }, { cell })).toContain('only has cell signal for California');
+  expect(now({}, {})).toBeUndefined();
+});

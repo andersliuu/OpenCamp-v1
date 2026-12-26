@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.2 (2026-12-25)
+
+- With **Cell signal** on, the panel says how strong each carrier is right under the answer. It was one line further down. Outside California it says that the map has no cell signal there, instead of nothing.
+
 ## 1.10.1 (2026-12-25)
 
 - **Camping rules** is part of the row along the top and slides with the rest. On a phone it moved there from the right edge.

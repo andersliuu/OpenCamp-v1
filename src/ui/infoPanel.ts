@@ -150,11 +150,15 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
   // The files end at the state line: beyond it, "none" would only mean that nobody looked.
   const signal = agency || fieldOffice ? on.cell?.at([lng, lat]) : null;
   const inFull = ({ dbm, car }: Signal, word: string) => `${word[0].toUpperCase()}${word.slice(1)}, ${car ? 'in a car too' : 'outdoors only'} (${dbm} dBm)`;
+  const carriers = () => signal!.map(({ carrier, signal: s }) => el('p', { className: 'carrier' }, el('span', { textContent: carrier }), el('span', { textContent: s ? inFull(s, strength(s)) : 'None reported' })));
   /** Each carrier's signal, with where it comes from. Nothing without the file. */
   const cell = () => {
-    return signal ? [block('Cell signal', ...signal.map(({ carrier, signal: s }) => el('p', { className: 'carrier' }, el('span', { textContent: carrier }), el('span', { textContent: s ? inFull(s, strength(s)) : 'None reported' }))),
+    return signal ? [block('Cell signal', ...carriers(),
       el('p', { className: 'small', textContent: 'Reported by the carriers to the FCC, to about 250 m. Real signal is often worse, above all in canyons.' }))] : [];
   };
+
+  /** The same right under the answer, on every tab: only seen while the map shows the cell signal (body.cell-only), when it is what the click asked about. */
+  const cellNow = () => (on.cell ? [Object.assign(block('Cell signal here', ...(signal ? carriers() : [el('p', { textContent: 'This map only has cell signal for California.' })])), { className: 'cell-now' })] : []);
 
   /** The same in a line, among the first things said. */
   const cellLine = () => {
@@ -198,6 +202,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       el('span', { className: `${swatch} swatch` }),
       el('p', { className: 'where', textContent: where }),
       el('div', { className: 'actions' }, directions, ...(on.save ? [save] : []), copy, share)),
+    ...cellNow(),
     ...(spot && !spot.own ? [el('section', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }),
       ...(spot.category ? [el('p', { textContent: `Established campground: ${campground ?? spot.name}` })] : []),
       ...(spot.note ? [el('p', { textContent: spot.note })] : []),
