@@ -374,3 +374,10 @@ test('what a screen reader hears carries the same doubts as the panel shows, the
   expect(spoken(answer({ agency: 'USFS', forest: { ...forest, unmapped: true } }))).toMatch(/^Closures not mapped\. .*Some closed areas here are not on this map\. Check the forest's orders before camping\. Camp at least 150 feet/);
   expect(spoken(answer({ agency: null, status: null, fieldOffice: null }))).toBe('Outside Nevada. This map only covers Nevada.');
 });
+
+test('the overview lists what each carrier reports here, and nothing without the file', () => {
+  const cell = { at: () => [{ carrier: 'Verizon', reach: 2 }, { carrier: 'T-Mobile', reach: 0 }] } as any;
+  const panel = renderInfo(base, [-118, 36], { onShowNearest() {}, cell });
+  expect([...panel.querySelectorAll('.carrier')].map((p) => [...p.children].map((span) => span.textContent))).toEqual([['Verizon', 'Outdoors and in a car'], ['T-Mobile', 'None reported']]);
+  expect(render({}).querySelector('.carrier')).toBeNull();
+});

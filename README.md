@@ -67,6 +67,18 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 - `pipeline/roads.ts` also makes `highways.pmtiles`. `scripts/setup.ts` is new.
 - Publishing, the GitHub workflows and the old reports were left out.
 
+## Cell coverage
+
+Layers > Cell coverage shows where Verizon, AT&T or T-Mobile report 4G or 5G data service, one carrier at a time, and the panel lists all three for the place you clicked. It is what the carriers tell the FCC, from computer models, to about 500 m. Real signal is often worse.
+
+The FCC publishes new files twice a year, and its site has no open address to fetch them from, so this is done by hand. No account is needed:
+
+1. Open https://broadbandmap.fcc.gov/data-download/data-by-provider
+2. Type `Verizon` and choose "Verizon Communications Inc.".
+3. Under Mobile Broadband, choose Nevada. Next to 4G LTE, open the download menu and choose "Hexagon Coverage - GeoPackage". 5G-NR (7/1 Mbps) can be added the same way; where the two differ, the better one counts.
+4. Do the same for AT&T and T-Mobile.
+5. Run `npm run data:cell` and reload the page. It finds the files in Downloads, zipped or not. They can be deleted afterwards.
+
 ## Data sources
 
 | What | Source | Licence |
@@ -83,6 +95,7 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 | Weather, next 48 hours, gusts and smoke, and without a connection | [NOAA High-Resolution Rapid Refresh (HRRR)](https://registry.opendata.aws/noaa-hrrr-pds/), downloaded with [Herbie](https://github.com/blaylockbk/Herbie) (Brian Blaylock, MIT, [doi 10.5281/zenodo.4567540](https://doi.org/10.5281/zenodo.4567540)) | Public domain (US government) |
 | Weather, tonight and tomorrow | [National Weather Service](https://www.weather.gov/documentation/services-web-api) | Public domain (US government) |
 | Typical temperatures | [NOAA NCEI, U.S. Climate Normals 1991–2020](https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals), monthly | Public domain (US government) |
+| Cell coverage | [FCC National Broadband Map](https://broadbandmap.fcc.gov), from the carriers' own reports | Public domain (US government) |
 | Camping rules | BLM and Forest Service pages, linked from each rule | |
 | Geist and Geist Mono typefaces | The Geist Project Authors, by way of [Fontsource](https://fontsource.org/fonts/geist) | SIL OFL 1.1 |
 

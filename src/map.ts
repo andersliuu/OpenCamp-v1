@@ -1,9 +1,10 @@
 import { featureCollection, point } from '@turf/turf';
 import type { Point } from 'geojson';
-import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource, type ImageSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FilterSpecification, LngLatBoundsLike, PointLike } from 'maplibre-gl';
+import type { CellCoverage } from './geo/cell.ts';
 import { cragMarks, type CragsFile } from './geo/crags.ts';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
@@ -45,7 +46,7 @@ export function createMap(box: HTMLElement): MapLibreMap {
     bounds: NEVADA,
     // iPhones have three pixels to the point. Two look the same here, and take a third less time to paint while the map moves.
     pixelRatio: Math.min(devicePixelRatio, 2),
-    attributionControl: { customAttribution: 'Map: USGS The National Map. Land: BLM, USFS. Weather: NOAA HRRR, NWS. Climbing: <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a>. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' },
+    attributionControl: { customAttribution: 'Map: USGS The National Map. Land: BLM, USFS. Weather: NOAA HRRR, NWS. Cell coverage: FCC. Climbing: <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a>. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' },
     style: {
       version: 8,
       sources: {
@@ -150,6 +151,27 @@ export function setFeatured(kind: 'water' | 'gas' | 'campgrounds', on: boolean):
   map.setLayerZoomRange(id, on ? 0 : layer.minzoom!, 24);
   map.setLayoutProperty(id, 'icon-size', on ? 1.25 : 1);
   if (kind === 'campgrounds') map.setLayoutProperty(id, 'icon-allow-overlap', !on);
+}
+
+// Cyan: no kind of land has it. Fainter outdoors, stronger where a car has signal too.
+const CELL_COLOURS: [number[], number[]] = [[60, 205, 225, 55], [60, 205, 225, 110]];
+let cellTurn = 0;
+/** Draws one carrier's reported coverage over the land and under the roads, or takes it away. */
+export async function showCell(cell: CellCoverage, carrier: string | null): Promise<void> {
+  const turn = ++cellTurn;
+  if (!carrier) return setVisible('cell', false);
+  const { w, h } = cell.header, canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  canvas.getContext('2d')!.putImageData(new ImageData(cell.paint(carrier, CELL_COLOURS), w, h), 0, 0);
+  const picture = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+  if (!picture || turn !== cellTurn) return; // another carrier was chosen meanwhile
+  const url = URL.createObjectURL(picture), source = map.getSource<ImageSource>('cell');
+  if (source) source.updateImage({ url });
+  else {
+    map.addSource('cell', { type: 'image', url, coordinates: cell.corners() });
+    map.addLayer({ id: 'cell', type: 'raster', source: 'cell', paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, 'roads-far');
+  }
+  setVisible('cell', true);
+  setTimeout(() => URL.revokeObjectURL(url), 30_000); // once it has been read
 }
 
 let openOnly = false;

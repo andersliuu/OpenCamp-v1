@@ -1,4 +1,5 @@
-import { setBaseMap, setRoutesVisible, setVisible, type BaseMap } from '../map.ts';
+import { setBaseMap, setRoutesVisible, setVisible, showCell, type BaseMap } from '../map.ts';
+import type { CellCoverage } from '../geo/cell.ts';
 import { BIG } from '../geo/crags.ts';
 import { cragMarkUrl, SIGNS, signLabel, signUrl } from '../style.ts';
 import { onTheme, savedTheme, setTheme, type Theme } from '../theme.ts';
@@ -13,6 +14,18 @@ export function showClimbing(all: boolean): void {
   if (!row || !chip) return;
   row.hidden = chip.hidden = false;
   if (!all) row.append(el('span', { className: 'small', textContent: `Only those with more than ${BIG} routes: there are too many to show all.` }));
+}
+
+/** Cell coverage has loaded: a choice of one carrier at a time, off to begin with. */
+export function showCellChoice(cell: CellCoverage): void {
+  const box = document.getElementById('cell');
+  if (!box) return;
+  const choice = (label: string, carrier: string | null) => el('label', {}, el('input', { type: 'radio', name: 'cell', checked: !carrier, onchange: () => void showCell(cell, carrier) }), label);
+  const month = new Date(`${cell.header.asOf}T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  box.append(choice('Off', null), ...cell.header.carriers.map((carrier) => choice(carrier, carrier)),
+    el('p', { className: 'small key' }, el('span', { className: 'cell car' }), 'In a car too', el('span', { className: 'cell' }), 'Outdoors only'),
+    el('p', { className: 'small', textContent: `What the carriers report to the FCC, ${month}. Real signal is often worse.` }));
+  box.hidden = false;
 }
 
 /** dates: when each saved copy was taken, as ISO dates. onOpen: brings what changes while the app is open up to date. */
@@ -43,6 +56,7 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
         setPreviews(on);
         try { localStorage.setItem('hover-previews', on ? 'on' : 'off'); } catch { /* not remembered */ }
       })),
+    el('fieldset', { id: 'cell', hidden: true }, el('legend', { textContent: 'Cell coverage' })), // filled by showCellChoice()
     el('fieldset', { id: 'signs' }, el('legend', { textContent: 'Water and services (zoom in)' }), ...SIGNS.map((sign) => {
       const row = toggle(signLabel(sign), true, (on) => showSign(sign, on));
       row.append(el('img', { src: signUrl(sign), alt: '' }));

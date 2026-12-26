@@ -1,4 +1,5 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
+import { REACH, type CellCoverage } from '../geo/cell.ts';
 import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
 import { AGENCY, MILITARY, PARK, STATUS, UNCHECKED, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
@@ -99,7 +100,7 @@ const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { 
 const OPEN_RULES = 2; // shown before "Show all"
 
 /** What renderInfo() leaves to others: showing the nearest open land, opening the statewide rules, and saving the point. noServices: the list of water and services did not load; toggle says whether it is saved now, or null if it could not be; landDate: when the land data was downloaded. */
-export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean; landDate?: string }
+export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean; landDate?: string; cell?: CellCoverage | null }
 /** The two parts that go online: the short weather for the overview, and all of it for its own tab. */
 export interface Live { glance: HTMLElement; full: HTMLElement }
 
@@ -127,6 +128,13 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
       ...(nearestOpen ? [el('button', { type: 'button', textContent: 'Show nearest land that may be open', onclick: on.onShowNearest }), el('p', { className: 'small', textContent: 'The dashed line on the map runs straight to it.' })] : []),
     ];
+  };
+
+  /** Each carrier's reach, with where it comes from. Nothing without the file. */
+  const cell = () => {
+    const found = on.cell?.at([lng, lat]);
+    return found ? [block('Cell coverage', ...found.map(({ carrier, reach }) => el('p', { className: 'carrier' }, el('span', { textContent: carrier }), el('span', { textContent: REACH[reach] }))),
+      el('p', { className: 'small', textContent: 'Reported by the carriers to the FCC, to about 500 m. Real signal is often worse, above all in canyons.' }))] : [];
   };
 
   const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
@@ -180,6 +188,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
           ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest land that may be open: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : [])),
         ...(agency ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
         ...(live ? [live.glance] : []),
+        ...cell(),
         ...(nearbyRows.length ? [block('Nearby', ...around(false))] : []),
         el('footer', {}, el('p', {}, on.landDate ? `Land data from ${longDate(on.landDate)}. ` : '', 'A planning aid: boundaries are approximate, and most local closures and all fire restrictions are not shown. The local office has the final word',
           ...(office ? [': ', link(office.url, office.name), forest?.district ? `, ${forest.district}.` : '.'] : ['.']))),

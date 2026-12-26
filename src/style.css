@@ -108,6 +108,12 @@ body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px
 #layers label { display: flex; align-items: center; gap: 12px; min-height: 32px; cursor: pointer; }
 #layers .small + .small, #layers .small p, #dates ul { margin-top: 4px; }
 #signs img, #crags-toggle img, #layers .land { width: 20px; height: 20px; margin-left: auto; }
+#cell .key { display: flex; align-items: center; gap: 8px; }
+#cell .key .cell + .cell, #cell .key .cell:not(:first-child) { margin-left: 8px; }
+.cell { flex: none; width: 16px; height: 16px; background: #3ccde150; border: 1px solid #3ccde1; border-radius: 4px; }
+.carrier { display: flex; justify-content: space-between; gap: 16px; }
+.carrier span:last-child { color: var(--quiet); }
+.cell.car { background: #3ccde1c0; }
 #crags-toggle { flex-wrap: wrap; }
 #crags-toggle .small { flex-basis: 100%; margin: -4px 0 4px 32px; }
 

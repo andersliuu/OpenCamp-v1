@@ -6,6 +6,7 @@ import './colours.css';
 import './type.css';
 import './style.css';
 import { parseCoords } from './geo/coords.ts';
+import { loadCell, type CellCoverage } from './geo/cell.ts';
 import { cragsAt, type Crag, type CragsFile } from './geo/crags.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { unpack } from './geo/packed.ts';
@@ -24,7 +25,7 @@ import { el } from './ui/el.ts';
 import { createGlance } from './ui/glance.ts';
 import { cardContent, createHoverCard } from './ui/hoverCard.ts';
 import { answerFor, flagFor, placeLines, renderInfo, spoken } from './ui/infoPanel.ts';
-import { createLayersMenu, showClimbing } from './ui/layersMenu.ts';
+import { createLayersMenu, showCellChoice, showClimbing } from './ui/layersMenu.ts';
 import { createLegend } from './ui/legend.ts';
 import { createLiveInfo, formatHeight } from './ui/liveInfo.ts';
 import { createLogo } from './ui/logo.ts';
@@ -59,6 +60,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   let services: ServicesFile | null = null;
   let crags: Crag[] = [];
   let normals: NormalsFile = [];
+  let cell: CellCoverage | null = null;
   let online = new AbortController(); // for the questions about the place being shown
   let latest = 0;
   const panel = createPanel(document.getElementById('panel')!, clear);
@@ -117,7 +119,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     });
     // One from Google Maps is in the list already, and only leaves it there; outside Nevada there is no list to be in.
     const save = (spot && !spot.own) || !(report.agency || report.fieldOffice) ? undefined : { saved: isSaved(lngLat), toggle: () => { const saved = toggleSaved(lngLat, said.where); showAllSpots(); if (saved) pressChip('spots', true); return saved; } };
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services, landDate: dates.land }, spot, near(lngLat), { glance: glance.node, full }, here), `${here.length ? `${placeLines(here).name}. ` : ''}${spoken(said)}`);
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services, landDate: dates.land, cell }, spot, near(lngLat), { glance: glance.node, full }, here), `${here.length ? `${placeLines(here).name}. ` : ''}${spoken(said)}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -186,6 +188,8 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     imported = saved;
     showAllSpots();
   });
+  // After the details, so that the answer never waits for it.
+  void ready.then(() => loadCell()).then((loaded) => { cell = loaded; if (cell) showCellChoice(cell); }).catch(() => {}); // a failed start is reported where start() is called
   const missing = el('div', { className: 'notice', hidden: true });
   missing.setAttribute('role', 'status');
   notices.append(missing);
