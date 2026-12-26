@@ -9,7 +9,7 @@ A personal map that answers one question on a California dirt road: can I camp h
 
 It opens dark, with a dark map on which highways are drawn in clear red. The sun at the top right switches to light and the light map; "Same as this device" is under Layers > Appearance. Satellite imagery looks the same in both.
 
-The buttons along the top show drinking water, gas or campgrounds from any distance, or hide everything that isn't open land. Save keeps a point in this browser only; it is not sent anywhere, and clearing the browser's data removes it.
+The buttons along the top show drinking water, gas or campgrounds from any distance. Save keeps a point in this browser only; it is not sent anywhere, and clearing the browser's data removes it.
 
 ## Quickstart (Mac)
 

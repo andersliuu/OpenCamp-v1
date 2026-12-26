@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest';
 
-const map = { setBaseMap: vi.fn(), setRoutesVisible: vi.fn(), setVisible: vi.fn(), setFeatured: vi.fn(), setOpenOnly: vi.fn(), setSignVisible: vi.fn(), setSpotsVisible: vi.fn(), setCragsVisible: vi.fn(), setCampAndClimb: vi.fn(), showCell: vi.fn() };
+const map = { setBaseMap: vi.fn(), setRoutesVisible: vi.fn(), setVisible: vi.fn(), setFeatured: vi.fn(), setSignVisible: vi.fn(), setSpotsVisible: vi.fn(), setCragsVisible: vi.fn(), setCampAndClimb: vi.fn(), showCell: vi.fn() };
 vi.mock('../src/map.ts', () => map);
 let chip: (id: string) => HTMLButtonElement, box: (label: string) => HTMLInputElement;
 const pressed = (id: string) => chip(id).getAttribute('aria-pressed');
@@ -23,7 +23,7 @@ test('the camping rules are the last in the row, and not a switch', () => {
 });
 
 test('all start unpressed except My spots, which waits until there are any', () => {
-  expect(['open', 'water', 'gas', 'campgrounds', 'climb', 'spots'].map(pressed)).toEqual(['false', 'false', 'false', 'false', 'false', 'true']);
+  expect(['water', 'gas', 'campgrounds', 'climb', 'spots'].map(pressed)).toEqual(['false', 'false', 'false', 'false', 'true']);
   expect(chip('spots').hidden).toBe(true);
 });
 
@@ -76,13 +76,11 @@ test('a chip and its box in Layers never disagree', () => {
   expect(pressed('spots')).toBe('true');
 });
 
-test('unpressing a chip leaves its kind as Layers has it; open land and campgrounds have no box', () => {
+test('unpressing a chip leaves its kind as Layers has it; campgrounds have no box', () => {
   chip('gas').click();
   chip('gas').click();
   expect(box('Gas').checked).toBe(true);
   expect(map.setSignVisible).not.toHaveBeenCalled();
-  chip('open').click();
-  expect(map.setOpenOnly).toHaveBeenLastCalledWith(true);
   chip('campgrounds').click();
   expect(map.setFeatured).toHaveBeenLastCalledWith('campgrounds', true);
 });

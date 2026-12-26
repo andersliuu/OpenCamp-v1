@@ -8,7 +8,7 @@ import { placeAt, scale, type CellCoverage, type RampName } from './geo/cell.ts'
 import { cragMarks, type CragsFile } from './geo/crags.ts';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, NOT_OPEN, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
 import { onTheme, shownTheme } from './theme.ts';
 import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
@@ -185,13 +185,6 @@ function drawCell(): void {
   setVisible('cell', true);
 }
 
-let openOnly = false;
-/** Hides everything that is not open to camping. */
-export function setOpenOnly(on: boolean): void {
-  openOnly = on;
-  showBase();
-}
-
 export const setSignVisible = (sign: Sign, visible: boolean) => setVisible(`sign-${sign}`, visible);
 
 export function showSpots(spots: PlacedSpot[]): void {
@@ -223,7 +216,7 @@ function showBase(): void {
   for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : noRoads || (dark && id !== 'saved-road-numbers'));
   for (const id of ['saved-roads-case', 'saved-roads']) if (map.getLayer(id)) map.setFilter(id, noRoads ? null : (HIGHWAYS_ONLY as FilterSpecification));
   paint(dark);
-  fade(dark);
+  fade();
   if (shownCell) drawCell();
 }
 
@@ -240,16 +233,9 @@ function paint(dark: boolean): void {
   painted = dark;
 }
 
-/** Land shows more over photographs than over the topo map; and with the Only open land chip pressed, what is not open is not drawn. */
-function fade(dark: boolean): void {
-  if (!map.getLayer('open')) return;
-  map.setPaintProperty('open', 'fill-opacity', LAND_OPACITY[base]);
-  for (const { id, type, paint } of LAND_LAYERS) {
-    if (!NOT_OPEN.includes(id)) continue;
-    const key = type === 'line' ? 'line-opacity' : 'fill-opacity';
-    const usual = id === 'zones' ? LAND_OPACITY[base] : ((dark && DARK[id]?.[key]) || (paint as Record<string, unknown>)?.[key] || 1) as number;
-    map.setPaintProperty(id, key, openOnly ? 0 : usual);
-  }
+/** Land shows more over photographs than over the topo map. */
+function fade(): void {
+  for (const id of ['open', 'zones']) if (map.getLayer(id)) map.setPaintProperty(id, 'fill-opacity', LAND_OPACITY[base]);
 }
 
 export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads']) setVisible(id, visible); };
