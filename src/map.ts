@@ -1,9 +1,10 @@
 import { featureCollection, point } from '@turf/turf';
 import type { Point } from 'geojson';
-import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource, type RasterTileSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FilterSpecification, LngLatBoundsLike, PointLike } from 'maplibre-gl';
+import { placeAt, scale, type CellCoverage, type RampName } from './geo/cell.ts';
 import { cragMarks, type CragsFile } from './geo/crags.ts';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
@@ -45,7 +46,7 @@ export function createMap(box: HTMLElement): MapLibreMap {
     bounds: CALIFORNIA,
     // iPhones have three pixels to the point. Two look the same here, and take a third less time to paint while the map moves.
     pixelRatio: Math.min(devicePixelRatio, 2),
-    attributionControl: { customAttribution: 'Map: USGS The National Map. Land: BLM, USFS. Weather: NOAA HRRR, NWS. Climbing: <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a>. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' },
+    attributionControl: { customAttribution: 'Map: USGS The National Map. Land: BLM, USFS. Weather: NOAA HRRR, NWS. Cell coverage: FCC. Climbing: <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a>. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Elevation: USGS, NOAA</a>. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>' },
     style: {
       version: 8,
       sources: {
@@ -152,6 +153,38 @@ export function setFeatured(kind: 'water' | 'gas' | 'campgrounds', on: boolean):
   if (kind === 'campgrounds') map.setLayoutProperty(id, 'icon-allow-overlap', !on);
 }
 
+/** What steps aside for the cell coverage. The base map, roads, town names, the pin and the line to the nearest open land stay. */
+const REPLACED = new Set(['other', ...[...LAND_LAYERS, ...ABOVE_ROADS, ...CRAG_LAYERS, ...SIGN_LAYERS, ...SPOT_LAYERS].map(({ id }) => id)].filter((id) => id !== 'outside'));
+const wanted = new Map<string, boolean>([['other', false]]); // what was last asked of each layer, to go back to; shown unless it says otherwise
+let shownCell: { cell: CellCoverage; carrier: string } | null = null, cellTiles = '';
+/** The heat map's tiles are made here as the map asks for them, out of the one file. */
+addProtocol('cell', async ({ url }) => {
+  const [, ramp, z, x, y] = new URL(url).pathname.split('/');
+  const pixels = shownCell ? shownCell.cell.tile(shownCell.carrier, ramp as RampName, +z, +x, +y) : new Uint8ClampedArray(256 * 256 * 4);
+  return { data: await createImageBitmap(new ImageData(pixels, 256, 256)) };
+});
+/** One carrier's reported signal instead of everything else on the map; null brings the rest back as it was. */
+export function showCell(cell: CellCoverage, carrier: string | null): void {
+  shownCell = carrier ? { cell, carrier } : null;
+  for (const id of REPLACED) setVisible(id, wanted.get(id) ?? true);
+  drawCell();
+}
+
+/** Also called when the ground under it changes: it has colours for dark ground and photographs, and others for the light map. */
+function drawCell(): void {
+  if (!shownCell) return setVisible('cell', false);
+  const { cell, carrier } = shownCell, ramp: RampName = document.documentElement.dataset.map === 'light' && base !== 'imagery' ? 'light' : 'dark';
+  document.documentElement.style.setProperty('--signal', scale(ramp)); // the key shows the same colours
+  const tiles = `cell://${cell.header.carriers.indexOf(carrier)}/${ramp}/{z}/{x}/{y}`, source = map.getSource<RasterTileSource>('cell');
+  if (!source) {
+    const { x, y, w, h } = cell.header, [west, north] = placeAt(x, y), [east, south] = placeAt(x + w, y + h);
+    map.addSource('cell', { type: 'raster', tileSize: 256, tiles: [tiles], maxzoom: 12, bounds: [west, south, east, north] });
+    map.addLayer({ id: 'cell', type: 'raster', source: 'cell', paint: { 'raster-fade-duration': 0 } }, 'roads-far');
+  } else if (tiles !== cellTiles) source.setTiles([tiles]);
+  cellTiles = tiles;
+  setVisible('cell', true);
+}
+
 let openOnly = false;
 /** Everything that is not open to camping steps back. */
 export function setOpenOnly(on: boolean): void {
@@ -191,6 +224,7 @@ function showBase(): void {
   for (const id of ['saved-roads-case', 'saved-roads']) if (map.getLayer(id)) map.setFilter(id, noRoads ? null : (HIGHWAYS_ONLY as FilterSpecification));
   paint(dark);
   fade(dark);
+  if (shownCell) drawCell();
 }
 
 const lightPaint: Record<string, Record<string, unknown>> = {}; // what DARK has replaced
@@ -221,8 +255,9 @@ function fade(dark: boolean): void {
 export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads']) setVisible(id, visible); };
 
 export function setVisible(layer: string, visible: boolean): void {
+  if (REPLACED.has(layer)) wanted.set(layer, visible);
   // A server can fail before the land layers are in; showLand() calls showBase() again once they are.
-  if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
+  if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visible && !(shownCell && REPLACED.has(layer)) ? 'visible' : 'none');
 }
 
 /**
@@ -292,7 +327,7 @@ export const onMove = (callback: () => void) => map.on('movestart', callback);
 function free(covered: number) {
   const box = map.getContainer().getBoundingClientRect(), wide = box.width >= 700;
   // On a phone the side and the bar have no box of their own, only what is in them.
-  const [side, panel, bar, dock] = [wide ? '#side' : '#tools', '#panel', wide ? '#bar' : '.chips button', '#legend'].map((what) => document.querySelector(what)?.getBoundingClientRect());
+  const [side, panel, bar, dock] = [wide ? '#side' : '#tools', '#panel', wide ? '#bar' : '.chips button', '#cell-key:not([hidden]), #legend'].map((what) => document.querySelector(what)?.getBoundingClientRect());
   const open = wide && !!panel?.height;
   const top = Math.max(!open && side ? side.bottom : 0, bar?.bottom ?? 0) - box.top;
   return { top: Math.max(top, 0) + 12, left: open ? panel.right - box.left + 16 : 16, right: wide ? 72 : 16, bottom: Math.max(covered, dock ? box.bottom - dock.top : 0) + 12 };

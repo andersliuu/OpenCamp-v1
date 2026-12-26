@@ -6,6 +6,7 @@ import './colours.css';
 import './type.css';
 import './style.css';
 import { parseCoords } from './geo/coords.ts';
+import { loadCell, type CellCoverage } from './geo/cell.ts';
 import { cragsAt, type Crag, type CragsFile } from './geo/crags.ts';
 import { LandIndex, type IndexFile } from './geo/landIndex.ts';
 import { unpack } from './geo/packed.ts';
@@ -19,6 +20,7 @@ import { isSaved, savedSpots, toggleSaved } from './saved.ts';
 import { loadSpots, placeSpots } from './spots.ts';
 import { setCssPatterns } from './style.ts';
 import type { LngLat, PlacedSpot, Spot } from './types.ts';
+import { createCellKey } from './ui/cellKey.ts';
 import { createChips } from './ui/chips.ts';
 import { el } from './ui/el.ts';
 import { createGlance } from './ui/glance.ts';
@@ -59,6 +61,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   let services: ServicesFile | null = null;
   let crags: Crag[] = [];
   let normals: NormalsFile = [];
+  let cell: CellCoverage | null = null;
   let online = new AbortController(); // for the questions about the place being shown
   let latest = 0;
   const panel = createPanel(document.getElementById('panel')!, clear);
@@ -117,7 +120,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     });
     // One from Google Maps is in the list already, and only leaves it there; outside California there is no list to be in.
     const save = (spot && !spot.own) || !(report.agency || report.fieldOffice) ? undefined : { saved: isSaved(lngLat), toggle: () => { const saved = toggleSaved(lngLat, said.where); showAllSpots(); if (saved) pressChip('spots', true); return saved; } };
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services }, spot, near(lngLat), { glance: glance.node, full }, here), `${here.length ? `${placeLines(here).name}. ` : ''}${spoken(said)}`);
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services, cell }, spot, near(lngLat), { glance: glance.node, full }, here), `${here.length ? `${placeLines(here).name}. ` : ''}${spoken(said)}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }
@@ -171,7 +174,11 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     else if (!document.getElementById('panel')!.hidden) { panel.hide(); mapEl.querySelector<HTMLElement>('canvas')!.focus(); }
   });
 
-  const ready = details.then(([index, saved, found, typical, climbing]) => {
+  // Asked for with the details, so that a place opened from a link has its cell signal too. A small file, and null if it does not load.
+  const coverage = loadCell();
+  const ready = details.then(async ([index, saved, found, typical, climbing]) => {
+    cell = await coverage;
+    if (cell) legend.before(createCellKey(cell));
     land = new LandIndex(index);
     services = found;
     normals = typical;

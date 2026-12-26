@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest';
 
-const map = { setBaseMap: vi.fn(), setRoutesVisible: vi.fn(), setVisible: vi.fn(), setFeatured: vi.fn(), setOpenOnly: vi.fn(), setSignVisible: vi.fn(), setSpotsVisible: vi.fn(), setCragsVisible: vi.fn(), setCampAndClimb: vi.fn() };
+const map = { setBaseMap: vi.fn(), setRoutesVisible: vi.fn(), setVisible: vi.fn(), setFeatured: vi.fn(), setOpenOnly: vi.fn(), setSignVisible: vi.fn(), setSpotsVisible: vi.fn(), setCragsVisible: vi.fn(), setCampAndClimb: vi.fn(), showCell: vi.fn() };
 vi.mock('../src/map.ts', () => map);
 let chip: (id: string) => HTMLButtonElement, box: (label: string) => HTMLInputElement;
 const pressed = (id: string) => chip(id).getAttribute('aria-pressed');
@@ -91,4 +91,32 @@ test('the theme switch in the bar and the choice in Layers agree, both ways', as
   expect([button.title, chosen(), document.documentElement.dataset.theme]).toEqual(['Switch to dark', 'Light', 'light']);
   box('Same as this device').click(); // matchMedia says dark here
   expect([button.title, chosen()]).toEqual(['Switch to light', 'Same as this device']);
+});
+
+test('Cell signal has the map to itself, and gives it back as it was', async () => {
+  localStorage.clear();
+  const { createCellKey } = await import('../src/ui/cellKey.ts');
+  expect(chip('cell').hidden).toBe(true);
+  const cell = { header: { carriers: ['Verizon', 'AT&T'], asOf: '2026-06-30' } } as any, key = createCellKey(cell);
+  document.body.append(key);
+  const signs = document.querySelector<HTMLFieldSetElement>('#signs')!;
+  expect([chip('cell').hidden, key.hidden, pressed('cell')]).toEqual([false, true, 'false']);
+  chip('water').click();
+
+  chip('cell').click();
+  expect(map.showCell).toHaveBeenLastCalledWith(cell, 'Verizon');
+  expect([key.hidden, pressed('cell'), pressed('water'), signs.disabled, document.body.className]).toEqual([false, 'true', 'false', true, 'cell-only']);
+  box('AT&T').click();
+  expect(map.showCell).toHaveBeenLastCalledWith(cell, 'AT&T');
+  expect(localStorage.getItem('carrier')).toBe('AT&T');
+
+  chip('cell').click();
+  expect(map.showCell).toHaveBeenLastCalledWith(cell, null);
+  expect([key.hidden, pressed('water'), signs.disabled, document.body.className]).toEqual([true, 'true', false, '']); // water was on before
+
+  chip('cell').click(); // the carrier is remembered
+  expect(map.showCell).toHaveBeenLastCalledWith(cell, 'AT&T');
+  chip('water').click(); // on already underneath: it stays on, and the land comes back
+  expect(map.showCell).toHaveBeenLastCalledWith(cell, null);
+  expect([pressed('cell'), pressed('water')]).toEqual(['false', 'true']);
 });

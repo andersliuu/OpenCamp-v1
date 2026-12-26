@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0 (2026-12-25)
+
+**Cell signal**
+- **Cell signal**, along the top, is a heat map of the 4G signal Verizon, AT&T or T-Mobile report, from strong to weak. It takes the place of everything else on the map until it is switched off, and the map then comes back as it was.
+- The panel says how strong all three are at the place you clicked, whether the heat map is on or not. The Nearby tab has the numbers, and whether a car has signal too.
+- It is what the carriers tell the FCC, from computer models, as of June 30, 2026. Real signal is often worse, above all in canyons.
+
 ## 1.8.0 (2026-12-25)
 
 **Land nobody can vouch for looks like it**

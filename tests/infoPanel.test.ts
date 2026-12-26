@@ -337,3 +337,18 @@ test('what a screen reader hears carries the same doubts as the panel shows, not
   expect(spoken(answer({ agency: 'USFS', forest: { ...forest, unmapped: true } }))).toMatch(/^Closures not mapped\. .*Some closures here are not on this map\. Check before you go\.$/);
   expect(spoken(answer({ agency: null, status: null, fieldOffice: null }))).toBe('Outside California. This map only covers California.');
 });
+
+const reports = (...signals: ({ dbm: number; car: boolean } | null)[]) => ({ at: () => signals.map((signal, i) => ({ carrier: ['Verizon', 'AT&T', 'T-Mobile'][i], signal })) }) as any;
+
+test('the first lines say how strong each carrier\'s signal is here, the Nearby tab has it in full, and without the file neither does', () => {
+  const at = (...signals: Parameters<typeof reports>) => renderInfo(base, [-118, 36], { onShowNearest() {}, cell: reports(...signals) });
+  const mixed = at({ dbm: -80, car: true }, { dbm: -110, car: false }, null);
+  expect(mixed.querySelector('.lead .signal')!.textContent).toBe('Cell signal reported: Verizon strong, AT&T weak, T-Mobile none');
+  expect([...mixed.querySelectorAll('#view-nearby .carrier')].map((p) => p.lastChild!.textContent)).toEqual(['Strong, in a car too (-80 dBm)', 'Weak, outdoors only (-110 dBm)', 'None reported']);
+  expect(at(null, null, null).querySelector('.lead .signal')!.textContent).toBe('Cell signal reported: none from any carrier');
+  expect(render({}).querySelector('.signal, .carrier')).toBeNull();
+});
+
+test('beyond the state line the panel says nothing about the signal, rather than "none"', () => {
+  expect(renderInfo({ ...base, agency: null, status: null, fieldOffice: null }, [-119.81, 39.53], { onShowNearest() {}, cell: reports(null) }).querySelector('.signal, .carrier')).toBeNull();
+});

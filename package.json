@@ -19,6 +19,7 @@
     "data:basemap": "node pipeline/basemap.ts",
     "data:normals": "node pipeline/normals.ts",
     "data:crags": "node pipeline/crags.ts",
+    "data:cell": "node pipeline/cell.ts",
     "data:refresh": "node scripts/refresh.ts",
     "data:all": "npm run data:download && npm run data:process && npm run data:gnis",
     "publish:site": "sh scripts/publish.sh"
@@ -34,11 +35,12 @@
   "devDependencies": {
     "@types/geojson": "7946.0.16",
     "@types/node": "22.20.8",
+    "h3-js": "4.5.0",
     "jsdom": "31.1.0",
     "mapshaper": "0.8.21",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2"
   },
-  "version": "1.8.0"
+  "version": "1.9.0"
 }

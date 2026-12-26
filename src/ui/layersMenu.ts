@@ -34,7 +34,8 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
   const menu = el('div', { id: 'layers', popover: 'auto' },
     el('fieldset', {}, el('legend', { textContent: 'Base map' }), ...baseMaps.map(([value, label]) =>
       el('label', {}, el('input', { type: 'radio', name: 'base', checked: value === 'topo', onchange: () => setBaseMap(value) }), label))),
-    el('fieldset', {}, el('legend', { textContent: 'Show' }),
+    el('p', { className: 'small', id: 'replaced', hidden: true, textContent: 'Cell signal has the map to itself. Switch it off to change what else is shown.' }),
+    el('fieldset', { id: 'show' }, el('legend', { textContent: 'Show' }),
       spots,
       toggle('BLM routes (zoom in)', true, setRoutesVisible),
       crags,
@@ -57,6 +58,9 @@ export function createLayersMenu(dates: Record<string, string>, setPreviews: (on
   onTheme(() => { for (const input of menu.querySelectorAll<HTMLInputElement>('[name=theme]')) input.checked = input.value === savedTheme(); });
   // The chips over the map switch some of the same things.
   onShown(() => {
+    const alone = chipPressed('cell');
+    menu.querySelector<HTMLElement>('#replaced')!.hidden = !alone;
+    for (const part of menu.querySelectorAll<HTMLFieldSetElement>('#show, #signs')) part.disabled = alone;
     spots.querySelector('input')!.checked = chipPressed('spots');
     crags.querySelector('input')!.checked = cragsShown();
     menu.querySelectorAll<HTMLInputElement>('#signs input').forEach((input, i) => { input.checked = signShown(SIGNS[i]); });

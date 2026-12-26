@@ -108,6 +108,20 @@ body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px
 #layers label { display: flex; align-items: center; gap: 12px; min-height: 32px; cursor: pointer; }
 #layers .small + .small, #layers .small p, #dates ul { margin-top: 4px; }
 #signs img, #crags-toggle img, #layers .land { width: 20px; height: 20px; margin-left: auto; }
+#cell-key { padding: 8px 12px; font-size: 13px; background-color: var(--float); border-radius: 10px; box-shadow: var(--shadow); }
+#cell-key[hidden], .cell-only #legend { display: none; }
+.carriers { display: flex; gap: 4px; }
+.carriers label { position: relative; flex: 1; cursor: pointer; }
+.carriers input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.carriers span { display: flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; white-space: nowrap; color: var(--quiet); border-radius: 8px; }
+.carriers input:checked + span { color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.carriers input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.signal-scale { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin: 10px 0 4px; }
+.signal-scale .ramp { grid-column: 1 / -1; height: 12px; background: var(--signal), var(--none); border-radius: 4px; }
+#cell-key .small { max-width: 340px; }
+#layers fieldset:disabled { opacity: .45; }
+.carrier { display: flex; justify-content: space-between; gap: 16px; }
+.carrier span:last-child { color: var(--quiet); }
 #crags-toggle { flex-wrap: wrap; }
 #crags-toggle .small { flex-basis: 100%; margin: -4px 0 4px 32px; }
 
@@ -155,6 +169,7 @@ details[open] > summary::after, #legend summary::after { margin-bottom: -4px; tr
 /* Messages, over the key */
 #notices { position: fixed; left: 12px; bottom: calc(20px + var(--strip) + 72px); z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: calc(100% - 80px); pointer-events: none; }
 body:has(#panel:not([hidden])) #notices { left: 424px; max-width: calc(100% - 492px); }
+body.cell-only:not(#x) #notices { bottom: calc(20px + var(--strip) + 144px); } /* the carriers' key is taller */
 .notice { display: flex; align-items: center; gap: 12px; padding: 8px 12px; pointer-events: auto; border-radius: 10px; }
 .notice:not(p) { display: block; }
 /* A source is down, or an update waits. */
@@ -390,12 +405,15 @@ dialog > .primary { margin-top: 16px; }
   #map .maplibregl-ctrl-attrib-button { width: 44px; height: 44px; background-position: center; background-repeat: no-repeat; border: 0; }
   /* Eight swatches in one row, their names in one line each: a long name takes more of it than a short one. */
   #legend { position: fixed; inset: auto 12px var(--foot); z-index: 2; }
+  #cell-key { position: fixed; inset: auto 12px var(--foot); z-index: 2; }
+  .carriers span { min-height: 44px; }
   #legend summary { gap: 4px; min-height: 48px; padding: 0 8px; }
   #legend .keys { flex: 1; gap: 0; justify-content: space-between; }
   #legend .keys > span { flex: 0 1 auto; flex-direction: column; gap: 4px; min-width: 0; }
   #legend .long { display: none; }
   #legend .short { display: block; }
   #notices, body:has(#panel:not([hidden])) #notices { left: 12px; bottom: calc(var(--foot) + 56px); max-width: calc(100% - 72px); }
+  body.cell-only:not(#x) #notices, body.cell-only #map .maplibregl-ctrl-bottom-right { bottom: calc(var(--foot) + 164px); }
   /* The sheet */
   /* Solid: the sheet lies over the notices, the map key and the map's buttons, whose text would show through its own. */
   #panel { position: fixed; inset: auto 0 0; z-index: 4; height: var(--sheet, 50dvh); padding-bottom: env(safe-area-inset-bottom); background: var(--solid); border-radius: 20px 20px 0 0; box-shadow: var(--shadow); }

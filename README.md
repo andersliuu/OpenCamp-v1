@@ -171,6 +171,18 @@ This tests and builds your last commit and puts it on the `gh-pages` branch. You
 
 If the live site sends empty or damaged files although nothing changed, deploy it afresh with `npm run publish:site -- --force`. To check the live site at any time: `node scripts/check-live.ts`.
 
+## Cell coverage
+
+**Cell signal**, along the top, is a heat map of the 4G or 5G signal a carrier reports, from strong to weak. It takes the place of the land colours, signs, crags and spots, so that the map stays readable; press it again, or any other button beside it, to get them back. Verizon, AT&T or T-Mobile is chosen at the bottom. With it on or off, the panel says what all three report at the place you clicked. It is what the carriers tell the FCC, from computer models, to about 250 m. Real signal is often worse.
+
+The FCC publishes new files twice a year, and its site has no open address to fetch them from, so this is done by hand. No account is needed:
+
+1. Open https://broadbandmap.fcc.gov/data-download/data-by-provider
+2. Type `Verizon` and choose "Verizon Communications Inc.".
+3. Under Mobile Broadband, choose California. Next to 4G LTE, open the download menu and choose "Hexagon Coverage - GeoPackage". 5G-NR (7/1 Mbps) can be added the same way; where the two differ, the better one counts.
+4. Do the same for AT&T and T-Mobile.
+5. Run `npm run data:cell` and reload the page. It finds the files in Downloads, zipped or not. They can be deleted afterwards.
+
 ## Data sources
 
 | What | Source | Licence |
@@ -189,6 +201,7 @@ If the live site sends empty or damaged files although nothing changed, deploy i
 | Weather, next 48 hours, gusts and smoke, and without a connection | [NOAA High-Resolution Rapid Refresh (HRRR)](https://registry.opendata.aws/noaa-hrrr-pds/), downloaded with [Herbie](https://github.com/blaylockbk/Herbie) (Brian Blaylock, MIT, [doi 10.5281/zenodo.4567540](https://doi.org/10.5281/zenodo.4567540)) | Public domain (US government) |
 | Weather, tonight and tomorrow | [National Weather Service](https://www.weather.gov/documentation/services-web-api) | Public domain (US government) |
 | Typical temperatures | [NOAA NCEI, U.S. Climate Normals 1991–2020](https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals), monthly | Public domain (US government) |
+| Cell coverage | [FCC National Broadband Map](https://broadbandmap.fcc.gov), from the carriers' own reports | Public domain (US government) |
 | Camping rules | BLM and Forest Service pages, linked from each rule | |
 | Geist and Geist Mono typefaces | The Geist Project Authors, by way of [Fontsource](https://fontsource.org/fonts/geist) | SIL OFL 1.1 |
 

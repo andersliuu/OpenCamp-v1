@@ -1,4 +1,5 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
+import { strength, type CellCoverage, type Signal } from '../geo/cell.ts';
 import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
 import { doubtAt, notConfirmed } from '../geo/doubt.ts';
 import { AGENCY, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
@@ -93,7 +94,7 @@ const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { 
 const OPEN_RULES = 2; // shown before "Show all"
 
 /** What renderInfo() leaves to others: showing the nearest open land, opening the statewide rules, and saving the point. noServices: the list of water and services did not load; toggle says whether it is saved now, or null if it could not be. */
-export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean }
+export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean; cell?: CellCoverage | null }
 /** The two parts that go online: the short weather for the overview, and all of it for its own tab. */
 export interface Live { glance: HTMLElement; full: HTMLElement }
 
@@ -120,6 +121,22 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
       ...(nearestOpen ? [el('button', { type: 'button', textContent: 'Show nearest open land', onclick: on.onShowNearest }), el('p', { className: 'small', textContent: 'The dashed line on the map runs straight to it.' })] : []),
     ];
+  };
+
+  // The files end at the state line: beyond it, "none" would only mean that nobody looked.
+  const signal = agency || fieldOffice ? on.cell?.at([lng, lat]) : null;
+  const inFull = ({ dbm, car }: Signal, word: string) => `${word[0].toUpperCase()}${word.slice(1)}, ${car ? 'in a car too' : 'outdoors only'} (${dbm} dBm)`;
+  /** Each carrier's signal, with where it comes from. Nothing without the file. */
+  const cell = () => {
+    return signal ? [block('Cell signal', ...signal.map(({ carrier, signal: s }) => el('p', { className: 'carrier' }, el('span', { textContent: carrier }), el('span', { textContent: s ? inFull(s, strength(s)) : 'None reported' }))),
+      el('p', { className: 'small', textContent: 'Reported by the carriers to the FCC, to about 250 m. Real signal is often worse, above all in canyons.' }))] : [];
+  };
+
+  /** The same in a line, among the first things said. */
+  const cellLine = () => {
+    if (!signal) return [];
+    const said = signal.some(({ signal: s }) => s) ? signal.map(({ carrier, signal: s }) => `${carrier} ${s ? strength(s) : 'none'}`).join(', ') : 'none from any carrier';
+    return [el('p', { className: 'rule signal' }, icon('signal'), el('span', { textContent: `Cell signal reported: ${said}` }))];
   };
 
   const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
@@ -170,7 +187,8 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
           ...(unsure(report) ? doubts() : []),
           ...(rule ? [el('p', { className: 'rule' }, icon('rules'), el('span', { textContent: rule }))] : []),
           ...(unsure(report) ? [] : doubts()),
-          ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : [])),
+          ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : []),
+          ...cellLine()),
         ...(agency ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
         ...(live ? [live.glance] : []),
         ...(nearbyRows.length ? [block('Nearby', ...around(false))] : []),
@@ -183,7 +201,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
         ...(on.onAllRules ? [block('Everywhere in California', el('p', { textContent: 'Fires and stoves, stay limits, and how far to camp from water and roads.' }), el('button', { type: 'button', textContent: 'Open the camping rules', onclick: on.onAllRules }))] : []),
       ]],
       ['weather', 'Weather', live ? [live.full] : []],
-      ['nearby', 'Nearby', nearbyRows.length ? [block('Nearby', ...nearbyRows)] : [el('p', { textContent: on.noServices ? 'The list of water and services did not load.' : 'Nothing on record.' })]],
+      ['nearby', 'Nearby', [...cell(), ...(nearbyRows.length ? [block('Nearby', ...nearbyRows)] : [el('p', { textContent: on.noServices ? 'The list of water and services did not load.' : 'Nothing on record.' })])]],
     ]),
   );
 }
