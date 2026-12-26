@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 (2026-12-25)
+
+- **Camping rules** is part of the row along the top and slides with the rest. On a phone it moved there from the right edge.
+
 ## 1.10.0 (2026-12-25)
 
 **Campgrounds are places to camp**

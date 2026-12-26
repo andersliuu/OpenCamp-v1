@@ -12,9 +12,14 @@ beforeEach(async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }));
   const { createChips } = await import('../src/ui/chips.ts');
   const { createLayersMenu } = await import('../src/ui/layersMenu.ts');
-  document.body.replaceChildren(createChips(), ...createLayersMenu({ land: '2026-12-01' }, () => {}));
+  document.body.replaceChildren(createChips(Object.assign(document.createElement('button'), { id: 'rules-button' })), ...createLayersMenu({ land: '2026-12-01' }, () => {}));
   chip = (id) => document.querySelector(`#chip-${id}`)!;
   box = (label) => [...document.querySelectorAll('label')].find((l) => l.textContent === label)!.querySelector('input')!;
+});
+
+test('the camping rules are the last in the row, and not a switch', () => {
+  const last = document.querySelector('.chips')!.lastElementChild!;
+  expect([last.id, last.hasAttribute('aria-pressed')]).toEqual(['rules-button', false]);
 });
 
 test('all start unpressed except My spots, which waits until there are any', () => {

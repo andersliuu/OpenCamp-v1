@@ -76,7 +76,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     if (!had && !spots.length) return;
     showSpots(spots);
     for (const id of ['spots-button', 'spots']) document.getElementById(id)?.remove();
-    if (spots.length) rules[0].before(...createSpotList(spots, (spot) => select(spot.lngLat, true, spot)));
+    if (spots.length) rules[1].before(...createSpotList(spots, (spot) => select(spot.lngLat, true, spot)));
     for (const id of ['spots-toggle', 'chip-spots']) document.getElementById(id)!.hidden = !spots.length;
     if (had !== spots.length > 0) redrawKey();
   }
@@ -161,7 +161,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   forecasts.onNew(forecastDate, new AbortController().signal); // the menu can be open while it arrives
   let legend = createLegend(false);
   document.getElementById('side')!.prepend(el('div', { id: 'tools', role: 'search' }, createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
-  document.getElementById('bar')!.append(createChips(), el('div', { className: 'group' }, ...rules, createThemeSwitch()));
+  document.getElementById('bar')!.append(createChips(rules[0]), el('div', { className: 'group' }, rules[1], createThemeSwitch()));
   document.getElementById('dock')!.append(...createLayersMenu(dates, hover.setEnabled, forecastDate), legend);
   // A click on a spot or a crag puts the pin on it, not beside it.
   onMapClick((lngLat, i, c) => { const spot = spots[i ?? -1], crag = crags[c ?? -1]; select(spot?.lngLat ?? (crag ? [crag[0], crag[1]] : lngLat), false, spot); });
