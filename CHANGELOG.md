@@ -5,12 +5,12 @@
 **Places that answer more carefully**
 - **Truckee South** in Tahoe National Forest, south of Interstate 80 and east of Highway 89, is drawn and answers **No camping**. The note says where camping is still allowed: campgrounds, designated sites, and within 300 feet of the Pacific Crest and Tahoe Rim trails.
 - **Eastern San Diego County** answers **Closures not mapped** instead of "Open to camping". In McCain Valley camping is only allowed in designated campsites, and BLM publishes no boundary for it.
-- The **Merced River** canyon west of Yosemite answers **Closures not mapped**, and the note has BLM's rule for the south side of the river.
+- BLM's **Merced River** area, west of Yosemite, answers **Closures not mapped**, and the note has BLM's rule for the south side of the river.
 - The **King Range** outside its wilderness answers **Rules not checked** instead of "Open to camping". No BLM page or plan we found says that camping is allowed there.
 
 **The panel**
 - Every answer says what day its land data is from, at the bottom of the panel.
-- When a closure order has ended, the line under the answer says so and gives the date.
+- When the order behind the line under the answer has ended, that line says so, with the date, and that it may have been renewed. Today that is only Modoc National Forest's stay limit.
 - After a search, the keyboard goes on from the answer, and a screen reader reads it.
 
 ## 1.10.3 (2026-12-25)

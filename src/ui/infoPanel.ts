@@ -2,7 +2,7 @@ import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
 import { strength, type CellCoverage, type Signal } from '../geo/cell.ts';
 import { isCampRule } from '../geo/camp.ts';
 import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
-import { doubtAt, notConfirmed, undrawn } from '../geo/doubt.ts';
+import { doubtAt, notConfirmed, unconfirmedHere, undrawn } from '../geo/doubt.ts';
 import { AGENCY, CAMP, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, ended, endedOn, link, longDate, row } from './el.ts';
@@ -76,7 +76,7 @@ export function answerFor(report: PointReport): Answer {
     // Rules for a whole forest, district or office say nothing about where this is.
     const area = ranked.find((r) => r.kind !== 'override')?.name;
     const owner = forest ? FORESTS[forest.forest].name : 'BLM land';
-    const unconfirmed = ranked.some(notConfirmed);
+    const unconfirmed = unconfirmedHere(ranked);
     const lead = ranked.find((r) => r.note && !notConfirmed(r));
     return {
       swatch: `land ${agency.toLowerCase()} ${unsure(report) ? 'unsure' : status}`, title: unsure(report)?.title ?? STATUS[status].answer,

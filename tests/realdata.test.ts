@@ -105,7 +105,7 @@ test.skipIf(!crags)('crags on one point are one mark: Suicide Rock\'s walls, wit
 // Places where nobody could confirm that camping is allowed, or where an order forbids it.
 test.skipIf(!index).each<[string, [number, number], string]>([
   ['Truckee South', [-120.19006, 39.18919], 'No camping'],
-  ['the Merced River canyon', [-119.9945, 37.6005], 'Closures not mapped'],
+  ["BLM's Merced River area", [-119.9945, 37.6005], 'Closures not mapped'],
   ['Eastern San Diego County', [-116.265, 32.725], 'Closures not mapped'],
   ['the King Range outside the wilderness', [-124.02258, 40.0583], 'Rules not checked'],
   ['Desert Tortoise Research Natural Area', [-117.8557, 35.29339], 'Check first'],
@@ -115,6 +115,10 @@ test.skipIf(!index).each<[string, [number, number], string]>([
   ['Lake Almanor west shore', [-121.202, 40.233], 'Closures not mapped'],
   ['Hume Lake', [-118.908, 36.788], 'Closures not mapped'],
 ])('%s does not answer "Open to camping"', (_, point, title) => expect(answerFor(index!.report(point)).title).toBe(title));
+
+test.skipIf(!index)('the King Range Wilderness has its permit rule, and nothing that says its rules are not confirmed', () => {
+  expect(answerFor(index!.report([-123.998, 39.98]))).toMatchObject({ title: 'Check first', rule: expect.stringMatching(/an overnight permit is required/), cautions: [] });
+});
 
 test.skipIf(!index).each<[[number, number]]>([[[-120.0945, 39.2525]], [[-120.07254, 39.26129]]])(
   'the Lake Tahoe Basin keeps its border beside Truckee South: no camping at %j', (point) => expect(answerFor(index!.report(point)).title).toBe('No camping'));

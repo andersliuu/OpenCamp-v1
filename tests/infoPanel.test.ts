@@ -141,8 +141,8 @@ test('a rule whose order has ended stays, as strict as before, and says so', () 
 test('the line under the answer, printed or read aloud, says when the order behind it has ended', () => {
   const old: Restriction = { kind: 'override', name: 'Modoc National Forest', status: 'open', note: 'Stay limit: 14 days in a row.', expires: '2023-03-17' };
   const report = { agency: 'USFS' as const, forest, restrictions: [old] };
-  expect(head(report)).toBe('Stay limit: 14 days in a row. This order ended on March 17, 2023.');
-  expect(spoken(answer(report))).toMatch(/Stay limit: 14 days in a row\. This order ended on March 17, 2023\.$/);
+  expect(head(report)).toBe('Stay limit: 14 days in a row. This order ended on March 17, 2023 and may have been renewed.');
+  expect(spoken(answer(report))).toMatch(/Stay limit: 14 days in a row\. This order ended on March 17, 2023 and may have been renewed\.$/);
   expect(overview(report).textContent!.split('Stay limit: 14 days in a row.')).toHaveLength(2); // still printed once
   for (const expires of [undefined, '2999-01-01']) expect(head({ ...report, restrictions: [{ ...old, expires }] })).toBe('Stay limit: 14 days in a row.');
 });
@@ -254,6 +254,17 @@ test('land whose rules nobody has checked is never "Open to camping": not in the
   expect(flagFor({ ...base, ...strict })).toBe('Check first');
   // And where nothing is in doubt, nothing changes.
   expect([answer({}).title, flagFor(base), answer({ agency: 'USFS', forest }).title]).toEqual(['Open to camping', 'Open', 'Open to camping']);
+});
+
+test('a note that is only unsure about the rest of its area puts nothing in doubt in the part it names, and only there', () => {
+  const area: Restriction = { kind: 'nlcs', name: 'Test Range', status: 'open', note: 'A permit is required in the Test Wilderness part. Rules elsewhere not confirmed, call the field office.' };
+  const part: Restriction = { kind: 'wilderness', name: 'Test Wilderness', status: 'check', note: 'Walk-in only, with a permit.' };
+  const caution = [expect.stringMatching(/are not confirmed/)];
+  expect(answer({ status: 'check', restrictions: [area, part] })).toMatchObject({ title: 'Check first', rule: part.note, cautions: [] });
+  expect(answer({ restrictions: [area] })).toMatchObject({ title: 'Rules not checked', cautions: caution });
+  expect(answer({ status: 'check', restrictions: [area, acec] })).toMatchObject({ rule: acec.note, cautions: caution });
+  // Another area whose rules nobody knows still says so in the wilderness.
+  expect(answer({ status: 'check', restrictions: [area, part, { ...acec, status: 'open', note: 'Rules not confirmed.' }] }).cautions).toEqual(caution);
 });
 
 test('a BLM area with a closure the map does not draw is not "Open to camping", and its rule comes before a stay limit', () => {
