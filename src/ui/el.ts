@@ -22,9 +22,13 @@ export function link(href: string, text: string): HTMLAnchorElement {
 export const longDate = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00` : iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD, local
 
+/** "This order ended on March 17, 2023 and may have been renewed." once its last day has passed, otherwise nothing. Never only that it ended: under a closure that would read as if it were lifted. */
+export const endedOn = (expires: string | undefined): string => (expires && expires < today() ? `This order ended on ${longDate(expires)} and may have been renewed.` : '');
+
 /** For a rule whose order has run out: it stays, as strict as before, and says so. Null while the order is in force or has no end. */
 export function ended(expires: string | undefined, who: string): HTMLElement | null {
-  return expires && expires < today() ? el('div', { className: 'ended', textContent: `This order ended on ${longDate(expires)} and may have been renewed. Check with the ${who}.` }) : null;
+  const over = endedOn(expires);
+  return over ? el('div', { className: 'ended', textContent: `${over} Check with the ${who}.` }) : null;
 }
 
 /** A fact on one line: an icon if it has one, what it is, a dotted leader, and a number on the right, with its compass direction if it has one. */

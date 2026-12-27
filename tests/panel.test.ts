@@ -82,3 +82,20 @@ test('on a phone, the map key and the map buttons that lie wholly under the shee
   expect([key, zoom, locate].map((node) => node.hasAttribute('inert'))).toEqual([false, false, false]);
   map.remove(); key.remove();
 });
+
+// WCAG 2.4.3: after a search the keyboard is at the answer, not back at the top of the page.
+test('the answer can take the focus after a search, but never takes it from something in use', () => {
+  const answer = document.createElement('div');
+  answer.innerHTML = '<h2>Rules not checked</h2><a href="#x">Directions</a>';
+  const input = document.createElement('input');
+  document.body.append(panel, input);
+  sheet.show(answer, 'Rules not checked');
+  expect(document.activeElement).toBe(document.body); // a click on the map leaves the focus alone
+  sheet.focusAnswer();
+  expect(document.activeElement!.textContent).toBe('Rules not checked');
+  expect(answer.querySelector('h2')!.tabIndex).toBe(-1); // not a stop of its own for the Tab key
+  input.focus(); // typing the next search while the first one loads
+  sheet.focusAnswer();
+  expect(document.activeElement).toBe(input);
+  panel.remove(); input.remove();
+});

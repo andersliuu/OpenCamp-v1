@@ -26,6 +26,8 @@ button:active, .button:active { background-color: var(--press); }
 .primary svg { color: inherit; }
 input[type=radio], input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--main); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The answer takes the focus after a search, so that Tab goes on from it. It is not a control, so it gets no ring. */
+#panel h2:focus { outline: 0; }
 /* #map, to win over MapLibre's own stylesheet. */
 #map .maplibregl-canvas:focus-visible { outline-offset: -4px; }
 #map .maplibregl-ctrl button:focus-visible, #map .maplibregl-ctrl-attrib-button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; box-shadow: none; }

@@ -116,7 +116,7 @@
       "source": "nlcs",
       "name": "King Range National Conservation Area"
     },
-    "note": "An overnight permit is required all year in the King Range Wilderness part. Special rules may apply elsewhere.",
+    "note": "An overnight permit is required all year in the King Range Wilderness part. Rules elsewhere not confirmed, call the field office.",
     "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/california/king-range-national-conservation-area",
     "checkedOn": "2026-12-10"
   },
@@ -341,6 +341,16 @@
     "note": "Open during daylight hours only.",
     "sourceUrl": "https://www.blm.gov/visit/samoa-dunes",
     "checkedOn": "2026-12-10"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Merced River"
+    },
+    "note": "No camping on the south side of the Merced River within a quarter mile of the water, unless BLM gives written permission. BLM's 2023 plan also says that dispersed camping is not allowed anywhere in the river canyon. Neither area is drawn on this map.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2010-05-13/pdf/2010-11464.pdf",
+    "checkedOn": "2026-12-26",
+    "unmapped": true
   },
   {
     "match": {
@@ -663,7 +673,7 @@
     "match": {
       "district": "Truckee Ranger District"
     },
-    "note": "This district has large restricted areas where you may camp only in campgrounds and designated dispersed sites. They are not drawn on this map: check the order before you go.",
+    "note": "This district has large restricted areas where you may camp only in campgrounds and designated dispersed sites. Only Truckee South is drawn on this map: check the order before you go.",
     "sourceUrl": "https://www.fs.usda.gov/r05/tahoe/alerts/camping-and-campfire-restrictions-truckee-and-sierraville-districts",
     "checkedOn": "2026-12-12",
     "expires": "2028-06-30",

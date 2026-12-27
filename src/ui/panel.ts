@@ -81,6 +81,13 @@ export function createPanel(panel: HTMLElement, onClose: () => void) {
       shut();
     },
     hide,
+    /** For after a search, when the field has let go of the focus: the keyboard goes on from the answer. Whatever has the focus by then keeps it. */
+    focusAnswer() {
+      const heading = content.querySelector('h2');
+      if (!heading || document.activeElement !== document.body) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    },
     /** How many pixels of the map's bottom edge it hides. */
     covered: () => (isPhone() && !panel.hidden ? panel.offsetHeight : 0),
   };

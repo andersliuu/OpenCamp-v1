@@ -38,3 +38,23 @@ test('a place opened from a link has its cell signal, though both load at once',
   await vi.waitFor(() => expect(document.querySelector('#panel .lead .signal')?.textContent).toBe('Cell signal reported: none from any carrier'));
   expect(document.querySelector<HTMLElement>('#chip-cell')!.hidden).toBe(false);
 });
+
+/** Types coordinates in the search field and presses Enter. */
+async function searchFor(coords: string) {
+  const input = document.querySelector<HTMLInputElement>('#search input')!;
+  input.focus();
+  input.value = coords;
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  await vi.waitFor(() => expect(document.querySelector('#panel .number')!.textContent).toBe(coords));
+}
+
+test('the answer says what day the land data on this page is from', async () => {
+  await searchFor('36.00500, -116.98500');
+  expect(document.querySelector('#view-overview footer')!.textContent).toMatch(/^Land data from December 11, 2026\. /);
+});
+
+test('after a search the keyboard is on the answer', async () => {
+  await searchFor('36.00600, -116.98500');
+  await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('#panel h2')));
+  expect(document.activeElement!.textContent).toBe('Open to camping');
+});

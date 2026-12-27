@@ -45,8 +45,8 @@ export class LandIndex {
     if (agency) {
       for (const piece of this.#restrictions) {
         if (piece.properties.agency !== agency || !contains(piece, p)) continue;
-        const { kind, name, status, note, sourceUrl, expires } = piece.properties;
-        found.set(kind + name, { kind, name, status, ...(note && { note }), ...(sourceUrl && { sourceUrl }), ...(expires && { expires }) });
+        const { kind, name, status, note, sourceUrl, expires, unmapped } = piece.properties;
+        found.set(kind + name, { kind, name, status, ...(note && { note }), ...(sourceUrl && { sourceUrl }), ...(expires && { expires }), ...(unmapped && { unmapped }) });
       }
     }
     const restrictions = [...found.values(), ...(district?.rules ?? [])];

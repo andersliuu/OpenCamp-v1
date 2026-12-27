@@ -381,6 +381,7 @@ Rules with an end date, soonest first, as read from each order on 2026-12-21. On
 | 2028-06-26 | Lassen National Forest |
 | 2028-06-30 | Sierraville Ranger District |
 | 2028-06-30 | Truckee Ranger District |
+| 2028-06-30 | Truckee South |
 | 2028-07-16 | Cleveland National Forest |
 | 2028-08-20 | Klamath National Forest |
 | 2028-08-31 | San Bernardino National Forest |
