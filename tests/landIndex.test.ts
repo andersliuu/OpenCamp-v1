@@ -119,6 +119,17 @@ describe('military land, a strip between the two BLM squares', () => {
   });
 });
 
+test('an area with a closure that is not drawn says so in the report, and is not open land to be led to', () => {
+  const data = JSON.parse(readFileSync(new URL('./fixtures/mini-index.json', import.meta.url), 'utf8'));
+  const [x, y] = [-116.985, 36.005], at = (unmapped?: true) => {
+    const river = { type: 'Feature', properties: { agency: 'BLM', kind: 'srma', name: 'Test River', status: 'open', ...(unmapped && { unmapped }) }, geometry: { type: 'Polygon', coordinates: [[[x - 0.001, y - 0.001], [x + 0.001, y - 0.001], [x + 0.001, y + 0.001], [x - 0.001, y + 0.001], [x - 0.001, y - 0.001]]] } };
+    return new LandIndex({ ...data, restrictions: { ...data.restrictions, features: [...data.restrictions.features, river] } });
+  };
+  expect(at(true).report([x, y]).restrictions).toContainEqual({ kind: 'srma', name: 'Test River', status: 'open', unmapped: true });
+  expect(at().milesToOpen([x, y])).toBe(0);
+  expect(at(true).milesToOpen([x, y])).not.toBe(0);
+});
+
 describe('campgrounds that exist only as points', () => {
   test('one within 200 m is named', () => {
     expect(index.report([-116.9865, 36.003]).campground).toBe('Point Camp');

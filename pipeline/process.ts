@@ -27,7 +27,7 @@ export interface Override {
   sourceUrl: string;
   checkedOn: string;
   expires?: string; // the last day of the order, if it has one
-  unmapped?: true; // a closure the map cannot draw; the district gets an outline
+  unmapped?: true; // a closure the map cannot draw: open land there does not answer "Open to camping", and a district gets an outline
 }
 
 const STATUSES: Status[] = ['open', 'walk-in', 'check', 'no'];
@@ -132,13 +132,13 @@ export function checkStatuses(features: RestrictionFeature[]): void {
 
 export function applyOverrides(features: RestrictionFeature[], offices: OfficeFeature[], overrides: Override[]): RestrictionFeature[] {
   const out = features.map((f) => ({ ...f, properties: { ...f.properties } }));
-  for (const { match, status, note, sourceUrl, expires } of overrides) {
+  for (const { match, status, note, sourceUrl, expires, unmapped } of overrides) {
     const areas = match.fieldOffice ? [] : out.filter((f) => f.properties.source === match.source && f.properties.name === match.name);
-    for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status }, expires && { expires });
+    for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status }, expires && { expires }, unmapped && { unmapped });
 
     const matchedOffices = match.fieldOffice ? offices.filter((o) => o.properties.name === match.fieldOffice) : [];
     for (const o of matchedOffices) {
-      out.push({ ...o, properties: { source: 'override', kind: 'override', name: o.properties.name, status: status ?? 'open', note, sourceUrl, ...(expires && { expires }) } });
+      out.push({ ...o, properties: { source: 'override', kind: 'override', name: o.properties.name, status: status ?? 'open', note, sourceUrl, ...(expires && { expires }), ...(unmapped && { unmapped }) } });
     }
     // A renamed area would otherwise lose its rule without anyone noticing.
     if (!areas.length && !matchedOffices.length) throw new Error(`Override matches nothing: ${JSON.stringify(match)}`);

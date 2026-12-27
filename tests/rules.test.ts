@@ -75,6 +75,12 @@ test('Along the South Fork American River you need a designated site and a permi
   expect(ruleFor('rma', { RMA_Name: 'South Fork American River', RMA_DSG: 'SRMA' })).toMatchObject({ status: 'check', note: expect.stringMatching(/designated site.*permit/i), sourceUrl: 'https://www.blm.gov/visit/south-fork-american-river' });
 });
 
+test('Merced River: the note has the rule for the south side, and closures that are not drawn keep the area from answering "Open to camping"', () => {
+  // 75 FR 26981: "Camping is not allowed on the south side of the Merced River (within one quarter mile of each side of the river), unless written permission from the BLM has been obtained." In effect until final rules are published; none found by 2026-12-26.
+  // BLM's business plan for the river, February 2023, page 27: "Dispersed camping is not allowed anywhere throughout the Merced River Canyon from Yosemite, the USFS, and BLM."
+  expect(ruleFor('rma', { RMA_Name: 'Merced River', RMA_DSG: 'SRMA' })).toMatchObject({ status: 'open', unmapped: true, note: expect.stringMatching(/^No camping on the south side of the Merced River within a quarter mile.*written permission.*not allowed anywhere in the river canyon.*drawn/), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2010-05-13/pdf/2010-11464.pdf' });
+});
+
 test('Camping at Swasey Drive needs a permit', () => {
   // 71 FR 20725: "Camping is allowed by BLM special recreation permit issued only by the Redding Field Office Manager". Amber like the other areas that need a permit.
   expect(ruleFor('acec', { ACEC_NAME: 'Swasey Drive' })).toMatchObject({ status: 'check', note: expect.stringMatching(/permit/i), sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2006-04-21/pdf/E6-5991.pdf' });

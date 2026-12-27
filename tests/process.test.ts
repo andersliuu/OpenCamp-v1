@@ -60,6 +60,12 @@ describe('applyOverrides', () => {
     expect(out[0]).toMatchObject({ geometry: square, properties: { kind: 'override', name: 'Bishop Field Office', status: 'open', note: 'Designated sites only' } });
   });
 
+  test('a closure that cannot be drawn stays marked, on an area and on an office', () => {
+    const rules = [{ ...base, match: { source: 'acec', name: 'Afton Canyon' }, unmapped: true as const }, { ...base, match: { fieldOffice: 'Bishop Field Office' }, unmapped: true as const }];
+    expect(applyOverrides([acec()], offices, rules).map((f) => f.properties.unmapped)).toEqual([true, true]);
+    expect(applyOverrides([acec()], offices, [{ ...base, match: { source: 'acec', name: 'Afton Canyon' } }])[0].properties).not.toHaveProperty('unmapped');
+  });
+
   test.each([[{ source: 'acec', name: 'Renamed' }], [{ source: 'rma', name: 'Afton Canyon' }], [{ fieldOffice: 'Nowhere' }]])('an override matching nothing (%o) is an error', (match) => {
     expect(() => applyOverrides([acec()], offices, [{ ...base, match }])).toThrow(/override/i);
   });
@@ -157,14 +163,15 @@ test('splitOpen: what lies in an area in doubt, and the rest; a private lot insi
   expect(inside(unsure)).toEqual([[2.1, 0.5], [2.8, 0.5], [3.5, 0.5]]);
 });
 
-test('in doubt: areas and districts whose rules are not confirmed, and districts with closures that are not drawn; not what is closed anyway', () => {
+test('in doubt: areas and districts whose rules are not confirmed, or with closures that are not drawn; not what is closed anyway', () => {
   const area = (name: string, status: string, note: string) => ({ type: 'Feature', properties: { name, status, note }, geometry: null }) as any;
   const vague = 'Special rules may apply here. Rules not confirmed, call the field office.';
   const district = (name: string, rest: object) => ({ type: 'Feature', properties: { name, ...rest }, geometry: null }) as any;
+  const river = { type: 'Feature', properties: { name: 'river', status: 'open', note: 'No camping on the south bank.', unmapped: true }, geometry: null } as any;
   expect(doubtfulAreas(
-    [area('unread', 'open', vague), area('read', 'open', 'Stay up to 14 days.'), area('closed', 'no', vague)],
+    [area('unread', 'open', vague), area('read', 'open', 'Stay up to 14 days.'), area('closed', 'no', vague), river],
     [district('undrawn', { unmapped: true }), district('unread', { rules: [{ status: 'open', note: vague }] }), district('fine', { rules: [{ status: 'open', note: 'Stay up to 14 days.' }] }), district('bare', {})],
-  ).map((f) => f.properties.name)).toEqual(['unread', 'undrawn', 'unread']);
+  ).map((f) => f.properties.name)).toEqual(['unread', 'river', 'undrawn', 'unread']);
 });
 
 test('campgrounds are drawn as circles and outlines, on the land itself and never on closed land', () => {

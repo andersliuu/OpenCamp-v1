@@ -247,6 +247,17 @@ test('land whose rules nobody has checked is never "Open to camping": not in the
   expect([answer({}).title, flagFor(base), answer({ agency: 'USFS', forest }).title]).toEqual(['Open to camping', 'Open', 'Open to camping']);
 });
 
+test('a BLM area with a closure the map does not draw is not "Open to camping", and its rule comes before a stay limit', () => {
+  const stay: Restriction = { kind: 'override', name: 'Test Field Office', status: 'open', note: 'Limited to 14 days per year in this field office.' };
+  const river: Restriction = { kind: 'srma', name: 'Test River', status: 'open', note: 'No camping on the south bank. That strip is not drawn on this map.', unmapped: true };
+  const report = { restrictions: [stay, river] }, caution = 'Some closures here are not on this map. Check before you go.';
+  expect(answer(report)).toMatchObject({ title: 'Closures not mapped', swatch: 'land blm unsure', rule: river.note, cautions: [caution] });
+  expect(flagFor({ ...base, ...report })).toBe('Closures not mapped');
+  // Stricter land in it keeps its own answer, and a campground in it answers as one; both with the caution.
+  expect(answer({ status: 'check', restrictions: [river, acec] })).toMatchObject({ title: 'Check first', rule: acec.note, cautions: [caution] });
+  expect(answer({ ...report, camp: 'Test Camp' }).cautions).toEqual([caution]);
+});
+
 test('on unchecked land the panel leads on to land that is surely open', () => {
   const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Rules not confirmed, call the field office.' };
   expect(head({ restrictions: [vague], nearestOpen: near(3.24, 'NE') })).toContain('Nearest open land: 3.2 mi NE (BLM)');

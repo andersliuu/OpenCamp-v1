@@ -345,6 +345,16 @@
   {
     "match": {
       "source": "rma",
+      "name": "Merced River"
+    },
+    "note": "No camping on the south side of the Merced River within a quarter mile of the water, unless BLM gives written permission. BLM's 2023 plan also says that dispersed camping is not allowed anywhere in the river canyon. Neither area is drawn on this map.",
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2010-05-13/pdf/2010-11464.pdf",
+    "checkedOn": "2026-12-26",
+    "unmapped": true
+  },
+  {
+    "match": {
+      "source": "rma",
       "name": "South Yuba River"
     },
     "status": "check",

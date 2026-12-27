@@ -2,7 +2,7 @@ import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
 import { strength, type CellCoverage, type Signal } from '../geo/cell.ts';
 import { isCampRule } from '../geo/camp.ts';
 import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
-import { doubtAt, notConfirmed } from '../geo/doubt.ts';
+import { doubtAt, notConfirmed, undrawn } from '../geo/doubt.ts';
 import { AGENCY, CAMP, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, ended, link, row } from './el.ts';
@@ -38,7 +38,8 @@ export function placeLines(here: Crag[]): { name: string; summary: string } {
   return { name, summary: `${n} crags on this point · ${count(routes, 'route')}` };
 }
 
-const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status));
+/** Of two as strict, the one that tells of a closure the map does not draw: a stay limit must not hide it. */
+const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status) || Number(!!b.unmapped) - Number(!!a.unmapped));
 
 /**
  * The answer, for the top of the panel and the hover card: the swatch of what is under the pin, the answer in a few words,
@@ -67,7 +68,7 @@ export function answerFor(report: PointReport): Answer {
   if (camp) {
     return {
       swatch: 'land camp', title: CAMP.answer, where: [camp, forest ? FORESTS[forest.forest].name : agency && 'BLM land'].filter(Boolean).join(', '),
-      rule: CAMP.rule, cautions: forest?.unmapped ? [UNMAPPED] : [],
+      rule: CAMP.rule, cautions: undrawn(report) ? [UNMAPPED] : [],
     };
   }
   if (agency && status) {
@@ -84,7 +85,7 @@ export function answerFor(report: PointReport): Answer {
       rule: ranked.find((r) => r.note && !notConfirmed(r))?.note ?? (status !== 'open' ? STATUS[status].meaning : unconfirmed ? '' : USUAL[agency]),
       unconfirmed,
       cautions: [
-        ...(forest?.unmapped ? [UNMAPPED] : []),
+        ...(undrawn(report) ? [UNMAPPED] : []),
         ...(unconfirmed ? [`The camping rules for this area are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you camp.`] : []),
       ],
     };
