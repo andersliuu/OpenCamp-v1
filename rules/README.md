@@ -19,7 +19,7 @@ The BLM entries were filled from BLM pages on 2026-12-10, the National Forest on
 | Chuckwalla, Sand to Snow | green: the page mentions camping and gives no limits |
 | Alabama Hills | amber: designated sites, free permit |
 | Carrizo Plain | amber: campgrounds and designated dispersed areas only |
-| King Range | Wilderness amber (overnight permit); the rest green |
+| King Range | Wilderness amber (overnight permit); the rest answers "Rules not checked": neither BLM's pages nor its rules for the area (71 FR 29974, May 24, 2006) say whether dispersed camping is allowed there |
 | Fort Ord, Headwaters, California Coastal, Piedras Blancas | red: closed at night, no camping, or tours only |
 
 **10 largest ACECs**, by BLM acres.
@@ -58,7 +58,7 @@ The BLM entries were filled from BLM pages on 2026-12-10, the National Forest on
 
 ## Could not confirm: ask the office
 
-Every ACEC, SRMA and monument without its own entry here, including the smaller ones nobody has checked, shows "Special rules may apply here. Rules not confirmed, call the field office." with a link to the office.
+Every ACEC, SRMA and monument without its own entry here, including the smaller ones nobody has checked, shows "Special rules may apply here. Rules not confirmed, call the field office." with a link to the office. The words "not confirmed" in a note make open land answer "Rules not checked" instead of "Open to camping", so keep them until somebody has read the rule. `tests/rules.test.ts` lists every note on open land with what it answers; a new one goes on that list.
 
 - **Desert ACECs and SRMAs** (Barstow, Needles, Palm Springs-South Coast, Ridgecrest). Their rules are in the DRECP plan's Appendices B and C on eplanning.blm.gov, which was not serving files. Ask about vehicle camping distance from routes.
 - **Cascade-Siskiyou** and **Avi Kwa Ame** (small California pieces): no BLM page responded.

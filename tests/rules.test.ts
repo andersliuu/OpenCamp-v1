@@ -3,6 +3,7 @@ import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { applyOverrides, restrictionFor, type Override, type RestrictionFeature } from '../pipeline/process.ts';
+import { answerFor } from '../src/ui/infoPanel.ts';
 
 // The rules as they are in rules/overrides.json, applied to an area named as BLM's own layer names it.
 const overrides: Override[] = JSON.parse(readFileSync('rules/overrides.json', 'utf8'));
@@ -103,4 +104,37 @@ test('Camping at Swasey Drive needs a permit', () => {
 
 test('an ACEC nobody has checked stays open, and says its rules are not confirmed', () => {
   expect(ruleFor('acec', { ACEC_NAME: 'No Such ACEC' })).toMatchObject({ status: 'open', note: expect.stringMatching(/not confirmed/i) });
+});
+
+/**
+ * The app finds a doubt by its words, so a doubt in other words would answer "Open to camping", as the King Range did. Every note on open land
+ * is therefore listed here by hand, after reading it. A new one fails until it is: does it give the rule for this place, or only say that nobody knows?
+ */
+const GIVES_THE_RULE = [
+  'Bishop Field Office', 'Mother Lode Field Office', 'Central Coast Field Office', 'El Centro Field Office',
+  'Mojave Trails National Monument', 'Santa Rosa-San Jacinto Mountains National Monument', 'Berryessa Snow Mountain National Monument',
+  'Chuckwalla National Monument', // "Other areas listed here may add some": each of those has a note, and a doubt, of its own
+  'Sand to Snow National Monument', 'West Mesa', 'Picacho', 'Chuckwalla', 'Meccacopia', 'Jawbone',
+  'Cow Mountain', 'Panoche/Coalinga', // the rule of one part, and nothing about the rest
+  'Angeles National Forest', 'Cleveland National Forest', 'Eldorado National Forest', 'Humboldt-Toiyabe National Forest', 'Inyo National Forest', 'Klamath National Forest',
+  'Lassen National Forest', 'Los Padres National Forest', 'Mendocino National Forest', 'Modoc National Forest', 'Plumas National Forest', 'Sequoia National Forest',
+  'Sierra National Forest', 'Six Rivers National Forest', 'Stanislaus National Forest', 'Tahoe National Forest',
+];
+const NOBODY_KNOWS = ['King Range National Conservation Area', 'Stoddard/Johnson', 'Rogue River-Siskiyou National Forests', 'Fremont-Winema National Forest'];
+const CLOSURE_NOT_DRAWN = [
+  'Merced River', 'Eastern San Diego County', 'San Bernardino National Forest', 'Shasta-Trinity National Forest', 'Hume Lake Ranger District', 'Western Divide Ranger District', 'Kern River Ranger District',
+  'Truckee Ranger District', 'Sierraville Ranger District', 'Almanor Ranger District', 'Groveland Ranger District', 'Carson Ranger District',
+];
+
+test('every note on open land has been read, and answers what it knows', () => {
+  const title = (note: string, unmapped?: true) => answerFor({ agency: 'BLM', status: 'open', military: null, park: null, forest: null, fieldOffice: null, campground: null, nearestBlm: null, nearestOpen: null,
+    restrictions: [{ kind: 'override', name: 'A', status: 'open', note, ...(unmapped && { unmapped }) }] }).title;
+  const open = [
+    ...overrides.filter((o) => (o.status ?? 'open') === 'open').map(({ match, note, unmapped }) => ({ name: (match.name ?? match.fieldOffice ?? match.forest ?? match.district)!, note, unmapped })),
+    ...drawn.filter((f) => f.properties.status === 'open').map((f) => f.properties as { name: string; note: string; unmapped?: true }),
+  ];
+  const answering = (wanted: string) => open.filter(({ note, unmapped }) => title(note, unmapped) === wanted).map(({ name }) => name).sort();
+  expect(answering('Rules not checked')).toEqual([...NOBODY_KNOWS].sort());
+  expect(answering('Closures not mapped')).toEqual([...CLOSURE_NOT_DRAWN].sort());
+  expect(answering('Open to camping')).toEqual([...GIVES_THE_RULE].sort());
 });
