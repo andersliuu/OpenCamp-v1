@@ -120,7 +120,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
     });
     // One from Google Maps is in the list already, and only leaves it there; outside California there is no list to be in.
     const save = (spot && !spot.own) || !(report.agency || report.fieldOffice) ? undefined : { saved: isSaved(lngLat), toggle: () => { const saved = toggleSaved(lngLat, said.where); showAllSpots(); if (saved) pressChip('spots', true); return saved; } };
-    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services, cell }, spot, near(lngLat), { glance: glance.node, full }, here), `${here.length ? `${placeLines(here).name}. ` : ''}${spoken(said)}`);
+    panel.show(renderInfo(report, lngLat, { onShowNearest: () => fitTo([lngLat, target!], panel.covered()), onAllRules: () => rules[0].click(), save, noServices: !services, cell, landDate: dates.land }, spot, near(lngLat), { glance: glance.node, full }, here), `${here.length ? `${placeLines(here).name}. ` : ''}${spoken(said)}`);
     showPoint(lngLat, fly, panel.covered());
     history.replaceState(null, '', `#${lngLat[1].toFixed(5)},${lngLat[0].toFixed(5)}`);
   }

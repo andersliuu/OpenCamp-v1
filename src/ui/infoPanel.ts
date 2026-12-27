@@ -5,7 +5,7 @@ import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
 import { doubtAt, notConfirmed, undrawn } from '../geo/doubt.ts';
 import { AGENCY, CAMP, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
-import { el, ended, link, row } from './el.ts';
+import { el, ended, link, longDate, row } from './el.ts';
 import { icon, type Icon } from './icons.ts';
 
 const KIND: Record<Restriction['kind'], string> = {
@@ -118,8 +118,8 @@ const reservations = (camp: string) => `https://www.recreation.gov/search?q=${en
 
 const OPEN_RULES = 2; // shown before "Show all"
 
-/** What renderInfo() leaves to others: showing the nearest open land, opening the statewide rules, and saving the point. noServices: the list of water and services did not load; toggle says whether it is saved now, or null if it could not be. */
-export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean; cell?: CellCoverage | null }
+/** What renderInfo() leaves to others: showing the nearest open land, opening the statewide rules, and saving the point. noServices: the list of water and services did not load; toggle says whether it is saved now, or null if it could not be; landDate: when the land data was downloaded. */
+export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean; cell?: CellCoverage | null; landDate?: string }
 /** The two parts that go online: the short weather for the overview, and all of it for its own tab. */
 export interface Live { glance: HTMLElement; full: HTMLElement }
 
@@ -223,7 +223,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
         ...(agency ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
         ...(live ? [live.glance] : []),
         ...(nearbyRows.length ? [block('Nearby', ...around(false))] : []),
-        el('footer', {}, el('p', {}, 'A planning aid: boundaries are approximate, and most local closures and all fire restrictions are not shown. The local office has the final word',
+        el('footer', {}, el('p', {}, on.landDate ? `Land data from ${longDate(on.landDate)}. ` : '', 'A planning aid: boundaries are approximate, and most local closures and all fire restrictions are not shown. The local office has the final word',
           ...(office ? [': ', link(office.url, office.name), forest?.district ? `, ${forest.district}.` : '.'] : ['.']))),
       ]],
       ['rules', 'Rules', [

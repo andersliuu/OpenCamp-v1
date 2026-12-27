@@ -391,3 +391,11 @@ test('while the map shows the cell signal, the panel has it right under the answ
   expect(now({ agency: null, status: null, fieldOffice: null }, { cell })).toContain('only has cell signal for California');
   expect(now({}, {})).toBeUndefined();
 });
+
+test('the answer says how old its land data is, wherever it has an answer', () => {
+  const footer = (report: Partial<PointReport>, landDate?: string) => renderInfo({ ...base, ...report }, [-118, 36], { onShowNearest: () => {}, landDate }).querySelector('#view-overview footer')!.textContent!;
+  for (const report of [{}, { agency: 'USFS' as const, status: 'no' as const, forest }, { camp: 'Test Campground' }, { agency: null, status: null }]) {
+    expect(footer(report, '2026-12-11T12:00:00.000Z')).toMatch(/^Land data from December 11, 2026\. A planning aid/);
+  }
+  expect(footer({}, undefined)).toMatch(/^A planning aid/); // no date on record: nothing made up
+});
