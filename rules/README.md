@@ -3,7 +3,7 @@
 The BLM entries were filled from BLM pages on 2026-12-10, the National Forest ones from Forest Service orders and pages on 2026-12-12. Re-check them when refreshing the data, starting with the West Mojave court order (https://www.blm.gov/california/wmrnp).
 
 - `overrides.json` changes an area that is already in the data: `[{ match: { source, name } | { fieldOffice } | { forest } | { district }, status?, note, sourceUrl, checkedOn, expires?, unmapped? }]`. `expires` is the last day of the order. `unmapped` marks an area or a district with a closure the map cannot draw: where it is open it answers "Closures not mapped", and a district gets an amber outline. `source` is a key from `pipeline/sources.ts`. Without `status`, only the note changes.
-- `areas.geojson` holds areas no polygon is published for, with `name`, `status`, `note`, `sourceUrl` and `checkedOn`; National Forest ones also have `agency: "USFS"`.
+- `areas.geojson` holds areas no polygon is published for, with `name`, `status`, `note`, `sourceUrl` and `checkedOn`, and `expires` or `unmapped` where they apply; National Forest ones also have `agency: "USFS"`.
 
 `npm run data:process` stops if an entry matches nothing or has a status other than `open`, `walk-in`, `check` or `no`.
 
@@ -62,7 +62,7 @@ Every ACEC, SRMA and monument without its own entry here, including the smaller 
 
 - **Desert ACECs and SRMAs** (Barstow, Needles, Palm Springs-South Coast, Ridgecrest). Their rules are in the DRECP plan's Appendices B and C on eplanning.blm.gov, which was not serving files. Ask about vehicle camping distance from routes.
 - **Cascade-Siskiyou** and **Avi Kwa Ame** (small California pieces): no BLM page responded.
-- **McCain Valley** (El Centro): designated campsites only, but no boundary was found. The note on Eastern San Diego County says so.
+- **McCain Valley** (El Centro): designated campsites only, but no boundary was found. BLM's Cottonwood Campground page says "Except for backpacking, all camping in McCain Valley must be in a designated campsite" (https://www.blm.gov/visit/cottonwood-campground, read 2026-12-26). The note on Eastern San Diego County says so, and the area is marked `unmapped`.
 - **El Centro ACECs** other than West Mesa, Yuha Basin, Picacho and Chuckwalla: BLM's brochures give 50 ft in western and 100 ft in eastern Imperial County without listing them. The office note gives both.
 - **San Joaquin River Gorge** (Bakersfield): the page does not say whether dispersed camping is allowed.
 - **Dunes Vista LTVA**: in BLM's site points, but not on its list of LTVAs.

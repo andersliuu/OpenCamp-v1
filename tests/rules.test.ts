@@ -70,6 +70,11 @@ test('BLM land on the Middle Fork Cosumnes River allows no camping', () => {
   expect(drawnAt([-120.75, 38.62])).toEqual([]);
 });
 
+test('Eastern San Diego County: McCain Valley, where only designated campsites are allowed, is not drawn, so the area does not answer "Open to camping"', () => {
+  // BLM's Cottonwood Campground page: "Except for backpacking, all camping in McCain Valley must be in a designated campsite." (read 2026-12-26). No boundary was found for the valley.
+  expect(drawnAt([-116.265, 32.725])).toEqual([expect.objectContaining({ name: 'Eastern San Diego County', status: 'open', unmapped: true, note: expect.stringMatching(/In McCain Valley, camp only in designated campsites\./) })]);
+});
+
 test('Along the South Fork American River you need a designated site and a permit', () => {
   // BLM's page: "Dispersed camping of any type is not permitted along the South Fork of the American River" (read 2026-12-25); 75 FR 26981 says the same. Amber like Alabama Hills, the other area with designated sites and a permit.
   expect(ruleFor('rma', { RMA_Name: 'South Fork American River', RMA_DSG: 'SRMA' })).toMatchObject({ status: 'check', note: expect.stringMatching(/designated site.*permit/i), sourceUrl: 'https://www.blm.gov/visit/south-fork-american-river' });
