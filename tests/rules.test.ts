@@ -70,6 +70,16 @@ test('BLM land on the Middle Fork Cosumnes River allows no camping', () => {
   expect(drawnAt([-120.75, 38.62])).toEqual([]);
 });
 
+test('Truckee South, Tahoe National Forest, allows no camping, and its note has the trail exception', () => {
+  // Order 17-25-05 (July 1, 2025 to June 30, 2028), Appendix A: Tahoe National Forest land south of Highway 80 and east of Highway 89. Camping only in campgrounds and designated sites, or within 300 feet of the two trails.
+  expect(drawnAt([-120.19006, 39.18919])).toMatchObject([{ name: 'Truckee South', agency: 'USFS', status: 'no', expires: '2028-06-30', note: expect.stringMatching(/^No camping.*campgrounds and designated sites.*within 300 feet of the Pacific Crest and Tahoe Rim trails/) }]);
+  expect(drawnAt([-120.162, 39.3795])).toEqual([]); // Prosser, north of Interstate 80
+  expect(drawnAt([-120.23, 39.25])).toEqual([]); // west of Highway 89
+  expect(drawnAt([-120.18832, 39.1892])).toEqual([]); // the Lake Tahoe Basin has an order of its own
+  // The rest of the district's closed areas are still not drawn, so it keeps its warning.
+  expect(overrides.find(({ match }) => match.district === 'Truckee Ranger District')).toMatchObject({ unmapped: true, note: expect.stringMatching(/only Truckee South is drawn/i) });
+});
+
 test('Eastern San Diego County: McCain Valley, where only designated campsites are allowed, is not drawn, so the area does not answer "Open to camping"', () => {
   // BLM's Cottonwood Campground page: "Except for backpacking, all camping in McCain Valley must be in a designated campsite." (read 2026-12-26). No boundary was found for the valley.
   expect(drawnAt([-116.265, 32.725])).toEqual([expect.objectContaining({ name: 'Eastern San Diego County', status: 'open', unmapped: true, note: expect.stringMatching(/In McCain Valley, camp only in designated campsites\./) })]);

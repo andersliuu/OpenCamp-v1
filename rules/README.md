@@ -76,14 +76,14 @@ Approximate shapes: Imperial Dam (half a mile around BLM's site points; about 3,
 
 Stay limits come from each forest's current order and are in `overrides.json`. **Angeles' order ends December 15, 2026.**
 
-**Drawn closures** (approximate, in `areas.geojson`): McCloud River Loop and Mount Shasta Plantation (survey sections named in the orders), San Carpoforo Beach, Twin Lakes near Bridgeport, Highway 180 east of Tenmile Road, Nacimiento-Fergusson Road, Highway 20, Lower Kern River (distance from the road or river). The Lake Tahoe Basin is red outside wilderness, because its order forbids dispersed camping.
+**Drawn closures** (approximate, in `areas.geojson`): McCloud River Loop and Mount Shasta Plantation (survey sections named in the orders), San Carpoforo Beach, Twin Lakes near Bridgeport, Highway 180 east of Tenmile Road, Nacimiento-Fergusson Road, Highway 20, Lower Kern River (distance from the road or river). Truckee South (Order 17-25-05, Appendix A, read 2026-12-24): Tahoe National Forest land south of Interstate 80 and east of Highway 89, about 8,700 acres, drawn from the Census road lines and the ranger district's boundary. Its exception, within 300 feet of the Pacific Crest and Tahoe Rim trails, is in the note and not drawn. The Lake Tahoe Basin is red outside wilderness, because its order forbids dispersed camping.
 
 **Closed, but not drawn** because only a PDF map or a description exists. The panel names them for the whole ranger district:
 
 - Hume Lake and Stony Creek recreation areas (Hume Lake district)
 - Tule Canyon and Wishon Road (Western Divide)
 - Chico Flat, within 350 ft of the river (Kern River)
-- The restricted areas of the Truckee and Sierraville districts, which are large
+- The restricted areas of the Truckee and Sierraville districts, which are large, except Truckee South
 - Lake Almanor (Almanor)
 - Cherry Lake shore and island (Groveland)
 - Dog Valley staging areas (Carson)
