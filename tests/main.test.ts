@@ -52,3 +52,9 @@ test('the answer says what day the land data on this page is from', async () => 
   await searchFor('36.00500, -116.98500');
   expect(document.querySelector('#view-overview footer')!.textContent).toMatch(/^Land data from December 11, 2026\. /);
 });
+
+test('after a search the keyboard is on the answer', async () => {
+  await searchFor('36.00600, -116.98500');
+  await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('#panel h2')));
+  expect(document.activeElement!.textContent).toBe('Open to camping');
+});

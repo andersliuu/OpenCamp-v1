@@ -160,7 +160,7 @@ function start(dates: Record<string, string>, details: Promise<[IndexFile, Spot[
   };
   forecasts.onNew(forecastDate, new AbortController().signal); // the menu can be open while it arrives
   let legend = createLegend(false);
-  document.getElementById('side')!.prepend(el('div', { id: 'tools', role: 'search' }, createSearchBox(({ lngLat }) => select(lngLat, true), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
+  document.getElementById('side')!.prepend(el('div', { id: 'tools', role: 'search' }, createSearchBox(({ lngLat }) => select(lngLat, true).then(panel.focusAnswer), (p) => (land ? answerFor(land.report(p)).swatch : null), createLogo(() => showHome(panel.covered())))));
   document.getElementById('bar')!.append(createChips(rules[0]), el('div', { className: 'group' }, rules[1], createThemeSwitch()));
   document.getElementById('dock')!.append(...createLayersMenu(dates, hover.setEnabled, forecastDate), legend);
   // A click on a spot or a crag puts the pin on it, not beside it.
