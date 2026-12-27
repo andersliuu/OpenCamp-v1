@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { cragMarks, type Crag } from '../src/geo/crags.ts';
 import { LandIndex } from '../src/geo/landIndex.ts';
 import { unpack } from '../src/geo/packed.ts';
+import { answerFor } from '../src/ui/infoPanel.ts';
 
 // Every point was checked against BLM's live service on 2026-12-10.
 const FILE = 'public/data/index.json';
@@ -100,3 +101,20 @@ test.skipIf(!crags)('crags on one point are one mark: Suicide Rock\'s walls, wit
   expect(suicide.n).toBeGreaterThan(5);
   expect(suicide.routes).toBeGreaterThan(50);
 });
+
+// Places where nobody could confirm that camping is allowed, or where an order forbids it.
+test.skipIf(!index).each<[string, [number, number], string]>([
+  ['Truckee South', [-120.19006, 39.18919], 'No camping'],
+  ['the Merced River canyon', [-119.9945, 37.6005], 'Closures not mapped'],
+  ['Eastern San Diego County', [-116.265, 32.725], 'Closures not mapped'],
+  ['the King Range outside the wilderness', [-124.02258, 40.0583], 'Rules not checked'],
+  ['Desert Tortoise Research Natural Area', [-117.8557, 35.29339], 'Check first'],
+  ['Fish Slough', [-118.45168, 37.53351], 'Rules not checked'],
+  ['Bodie Bowl', [-119.03219, 38.21724], 'Rules not checked'],
+  ['Prosser Creek Reservoir', [-120.162, 39.3795], 'Closures not mapped'],
+  ['Lake Almanor west shore', [-121.202, 40.233], 'Closures not mapped'],
+  ['Hume Lake', [-118.908, 36.788], 'Closures not mapped'],
+])('%s does not answer "Open to camping"', (_, point, title) => expect(answerFor(index!.report(point)).title).toBe(title));
+
+test.skipIf(!index).each<[[number, number]]>([[[-120.0945, 39.2525]], [[-120.07254, 39.26129]]])(
+  'the Lake Tahoe Basin keeps its border beside Truckee South: no camping at %j', (point) => expect(answerFor(index!.report(point)).title).toBe('No camping'));
