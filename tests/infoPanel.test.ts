@@ -138,6 +138,15 @@ test('a rule whose order has ended stays, as strict as before, and says so', () 
   expect(panel.textContent).toContain('Stay limit: 14 days in a row.');
 });
 
+test('the line under the answer, printed or read aloud, says when the order behind it has ended', () => {
+  const old: Restriction = { kind: 'override', name: 'Modoc National Forest', status: 'open', note: 'Stay limit: 14 days in a row.', expires: '2023-03-17' };
+  const report = { agency: 'USFS' as const, forest, restrictions: [old] };
+  expect(head(report)).toBe('Stay limit: 14 days in a row. This order ended on March 17, 2023.');
+  expect(spoken(answer(report))).toMatch(/Stay limit: 14 days in a row\. This order ended on March 17, 2023\.$/);
+  expect(overview(report).textContent!.split('Stay limit: 14 days in a row.')).toHaveLength(2); // still printed once
+  for (const expires of [undefined, '2999-01-01']) expect(head({ ...report, restrictions: [{ ...old, expires }] })).toBe('Stay limit: 14 days in a row.');
+});
+
 test('more than two rules are folded away, the strictest staying in view', () => {
   const rule = (name: string, status: 'open' | 'check' | 'no'): Restriction => ({ kind: 'acec', name, status, note: name });
   const panel = overview({ status: 'no', restrictions: [rule('A', 'open'), rule('B', 'check'), rule('C', 'no')] });

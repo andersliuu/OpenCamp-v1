@@ -5,7 +5,7 @@ import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
 import { doubtAt, notConfirmed, undrawn } from '../geo/doubt.ts';
 import { AGENCY, CAMP, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
-import { el, ended, link, longDate, row } from './el.ts';
+import { el, ended, endedOn, link, longDate, row } from './el.ts';
 import { icon, type Icon } from './icons.ts';
 
 const KIND: Record<Restriction['kind'], string> = {
@@ -45,7 +45,7 @@ const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVER
  * The answer, for the top of the panel and the hover card: the swatch of what is under the pin, the answer in a few words,
  * whose land it is, and the strictest rule that applies there.
  */
-export interface Answer { swatch: string; title: string; where: string; rule: string; unconfirmed?: boolean; cautions?: string[] } // cautions: what the map does not know here, each a full sentence
+export interface Answer { swatch: string; title: string; where: string; rule: string; over?: string; unconfirmed?: boolean; cautions?: string[] } // over: that the order behind the rule has ended; cautions: what the map does not know here, each a full sentence
 
 const UNSURE = { rules: { title: 'Rules not checked', flag: 'Not checked' }, closures: { title: 'Closures not mapped', flag: 'Closures not mapped' } };
 /** What to say in place of "open" where that is in doubt, or null. */
@@ -77,12 +77,14 @@ export function answerFor(report: PointReport): Answer {
     const area = ranked.find((r) => r.kind !== 'override')?.name;
     const owner = forest ? FORESTS[forest.forest].name : 'BLM land';
     const unconfirmed = ranked.some(notConfirmed);
+    const lead = ranked.find((r) => r.note && !notConfirmed(r));
     return {
       swatch: `land ${agency.toLowerCase()} ${unsure(report) ? 'unsure' : status}`, title: unsure(report)?.title ?? STATUS[status].answer,
       where: [owner, area ?? (forest ? forest.district : fieldOffice?.name)].filter(Boolean).join(', '),
       // "Rules not confirmed" is no rule. The line is a real one, and the doubt gets a line of its own.
       // Where they are not confirmed, the statewide rule is not offered in their place: it would read as permission.
-      rule: ranked.find((r) => r.note && !notConfirmed(r))?.note ?? (status !== 'open' ? STATUS[status].meaning : unconfirmed ? '' : USUAL[agency]),
+      rule: lead?.note ?? (status !== 'open' ? STATUS[status].meaning : unconfirmed ? '' : USUAL[agency]),
+      over: endedOn(lead?.expires),
       unconfirmed,
       cautions: [
         ...(undrawn(report) ? [UNMAPPED] : []),
@@ -100,7 +102,7 @@ export function answerFor(report: PointReport): Answer {
 }
 
 /** The answer as one line for a screen reader: with its doubts, so that nobody hears "Open to camping" without the warning that is printed under it. */
-export const spoken = ({ title, where, rule, cautions = [] }: Answer): string => [`${title}.`, `${where}.`, rule, ...cautions].filter(Boolean).join(' ');
+export const spoken = ({ title, where, rule, over, cautions = [] }: Answer): string => [`${title}.`, `${where}.`, rule, over, ...cautions].filter(Boolean).join(' ');
 
 /** The same in a word or two, for the flag on the pin. */
 export function flagFor(report: PointReport): string {
@@ -129,7 +131,7 @@ export interface Live { glance: HTMLElement; full: HTMLElement }
  */
 export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions, spot?: Spot, nearby: Nearby[] = [], live?: Live, crags?: Crag[]): HTMLElement {
   const { agency, status, fieldOffice, forest, campground, camp, nearestBlm, nearestOpen } = report;
-  const { swatch, title, where, rule, cautions = [] } = answerFor(report);
+  const { swatch, title, where, rule, over, cautions = [] } = answerFor(report);
   const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
   const block = (heading: string, ...children: (Node | string)[]) => el('section', {}, el('h3', { textContent: heading }), ...children);
 
@@ -215,7 +217,7 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
         el('div', { className: 'lead' },
           // Where the doubt is the answer, it comes first.
           ...(unsure(report) ? doubts() : []),
-          ...(rule ? [el('p', { className: 'rule' }, icon('rules'), el('span', { textContent: rule }))] : []),
+          ...(rule ? [el('p', { className: 'rule' }, icon('rules'), el('span', { textContent: [rule, over].filter(Boolean).join(' ') }))] : []),
           ...(camp ? [el('p', { className: 'rule' }, icon('campground'), link(reservations(camp), 'Look for reservations on Recreation.gov'))] : []),
           ...(unsure(report) ? [] : doubts()),
           ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : []),
