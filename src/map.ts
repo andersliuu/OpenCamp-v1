@@ -146,7 +146,7 @@ export function setCampAndClimb(on: boolean): void {
 
 /** Makes one kind of thing stand out: at every zoom, and larger. Where they crowd, the map leaves some out until there is room. */
 export function setFeatured(kind: 'water' | 'gas' | 'campgrounds', on: boolean): void {
-  const id = kind === 'campgrounds' ? 'campgrounds' : `sign-${kind}`, layer = [...LAND_LAYERS, ...SIGN_LAYERS].find((l) => l.id === id)!;
+  const id = kind === 'campgrounds' ? 'campgrounds' : `sign-${kind}`, layer = [...ABOVE_ROADS, ...SIGN_LAYERS].find((l) => l.id === id)!;
   if (!map.getLayer(id)) return;
   map.setLayerZoomRange(id, on ? 0 : layer.minzoom!, 24);
   map.setLayoutProperty(id, 'icon-size', on ? 1.25 : 1);

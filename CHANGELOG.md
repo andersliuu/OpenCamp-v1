@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.5 (2026-12-28)
+
+- Campgrounds, trailheads and their names are drawn over the roads. Roads used to cross out the green triangles.
+
 ## 1.10.4 (2026-12-26)
 
 **Places that answer more carefully**
