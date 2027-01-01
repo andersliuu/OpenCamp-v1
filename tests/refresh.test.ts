@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { tilesOver } from '../pipeline/basemap.ts';
 import { toNormals } from '../pipeline/normals.ts';
-import { runSteps } from '../scripts/refresh.ts';
+import { WORK } from '../pipeline/process.ts';
+import { KEPT, runSteps } from '../scripts/refresh.ts';
 import { FILES, inArchive, OPTIONAL, snapshots, toDrop, withKeptDates } from '../scripts/snapshot.ts';
 import { deadPages, ending } from '../scripts/watch-rules.ts';
 import { typical } from '../src/normals.ts';
@@ -75,4 +76,8 @@ test('climate normals: only stations in the area with all twelve months, in whol
   expect(stations).toEqual([[-118.358, 37.371, 4102, 'Bishop Airport', [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41], [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]]]);
   expect(typical(stations, [-118.4, 37.4], new Date(2026, 11, 21))).toMatchObject({ low: 41, high: 72, month: 'December', station: 'Bishop Airport', feet: 4102 });
   expect(typical([], [-118.4, 37.4])).toBeNull();
+});
+
+test('the copy the refresh compares with is not in the folder the land step empties', () => {
+  expect(`${KEPT}/`.startsWith(`${WORK}/`)).toBe(false);
 });

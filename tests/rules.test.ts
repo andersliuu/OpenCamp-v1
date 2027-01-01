@@ -53,8 +53,8 @@ test('an ACEC nobody has checked stays open, and says its rules are not confirme
  * is therefore listed here by hand, after reading it. A new one fails until it is: does it give the rule for this place, or only say that nobody knows?
  */
 const GIVES_THE_RULE = ['Basin and Range', 'Black Rock Desert / High Rock Canyon', 'Black Rock OHV Open Area', 'Water Canyon - Zone 1 Rmz', 'Humboldt-Toiyabe National Forest', 'Inyo National Forest'];
-const NOBODY_KNOWS = ['Gold Butte'];
-const CLOSURE_NOT_DRAWN = ['Sierra Front Field Office', 'Walker Lake SRMA', 'Carson Ranger District'];
+const NOBODY_KNOWS = ['Gold Butte', 'Walker Lake SRMA'];
+const CLOSURE_NOT_DRAWN = ['Sierra Front Field Office', 'Carson Ranger District'];
 
 test('every note on open land has been read, and answers what it knows', () => {
   const title = (note: string, unmapped?: true) => answerFor({ agency: 'BLM', status: 'open', military: null, park: null, forest: null, fieldOffice: null, campground: null, nearestBlm: null, nearestOpen: null,

@@ -1,7 +1,7 @@
 import type { LngLat, Spot } from './types.ts';
 
-// The spots saved with the panel's Save button. They live in this browser only and go nowhere else.
-const STORE = 'saved-spots';
+// The spots saved with the panel's Save button. They live in this browser only and go nowhere else. Named apart from the California edition's, which is on the same site.
+const STORE = 'nevada-saved-spots';
 const keyOf = ([lng, lat]: LngLat) => `${lat.toFixed(5)}, ${lng.toFixed(5)}`; // about 1 m
 
 export function savedSpots(): Spot[] {

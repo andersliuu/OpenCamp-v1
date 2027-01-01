@@ -1,5 +1,6 @@
 // Keeps the whole app for use offline. vite.config.ts fills in the two constants, so every build gets a cache of its own.
-const CACHE = 'opencamp-__VERSION__';
+// The name starts with "nevada-" because the California edition, on the same site, deletes every other cache that starts with "opencamp-".
+const CACHE = 'nevada-__VERSION__';
 const FILES = __FILES__; // path: SHA-256 of its contents
 
 self.addEventListener('install', (e) => e.waitUntil(save().then(() => {
@@ -19,7 +20,7 @@ const hashOf = async (body) => [...new Uint8Array(await crypto.subtle.digest('SH
  */
 async function save() {
   const cache = await caches.open(CACHE);
-  const older = await Promise.all((await caches.keys()).filter((k) => k.startsWith('opencamp-') && k !== CACHE).map((k) => caches.open(k)));
+  const older = await Promise.all((await caches.keys()).filter((k) => k.startsWith('nevada-') && k !== CACHE).map((k) => caches.open(k)));
   const missing = [];
   await Promise.all(Object.entries(FILES).map(async ([path, wanted]) => {
     if (await cache.match(path)) return;
@@ -46,7 +47,7 @@ async function save() {
 }
 
 self.addEventListener('activate', (e) => e.waitUntil(
-  caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('opencamp-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+  caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('nevada-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 
 self.addEventListener('fetch', (e) => {
   const { request } = e;

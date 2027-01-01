@@ -9,12 +9,16 @@ export const STATUS: Record<Status, { label: string; short: string; answer: stri
   open: { label: 'Open', short: 'Open', answer: 'Open to camping', meaning: 'The usual rules apply.' },
   'walk-in': { label: 'Walk-in', short: 'Walk-in', answer: 'Walk-in only', meaning: 'Wilderness or study area. No motor vehicles.' },
   check: { label: 'Check first', short: 'Check', answer: 'Check first', meaning: 'Permits, set campsites or a route closure.' },
-  no: { label: 'No camping', short: 'No', answer: 'No camping', meaning: 'A developed site or a closed area.' },
+  no: { label: 'No camping', short: 'No', answer: 'No camping', meaning: 'A day-use site, a closed area, or too close to a campground.' },
 };
 
-/** What open land answers instead when nobody can vouch for it: its rules are not confirmed, or some of its closures cannot be drawn. The colour stays that of open land. */
-export const UNCHECKED = { answer: 'Rules not checked', caution: 'Nobody has confirmed the camping rules here. Look them up before camping.' };
-export const UNMAPPED = { answer: 'Closures not mapped', caution: { USFS: "Some closed areas here are not on this map. Check the forest's orders before camping.", BLM: 'Some closed areas here are not on this map. Ask the field office before camping.' } };
+/** Not a status either: the ground of an established campground, whatever keeps dispersed camping away from it. See geo/camp.ts. */
+export const CAMP = { label: 'Campground', answer: 'Established campground', meaning: 'Camp in its sites. It may charge a fee or take reservations.', rule: 'Camp only in its own sites. It may charge a fee, take reservations or close for the season, so check before you go.' };
+
+/** Land that no rule closes, but where the rules are not confirmed or some closures are not drawn. Not a status: see geo/doubt.ts. */
+export const UNSURE = { label: 'Not checked', short: 'Unsure', meaning: 'Rules not confirmed, or closures missing from this map. Look them up before you camp.' };
+
+export const UNMAPPED = 'Some closures here are not on this map. Check before you go.';
 
 export const MILITARY = { label: 'Military', short: 'Military', answer: 'Closed: military land', meaning: 'Closed to the public.' };
 
@@ -33,7 +37,9 @@ const RED = '#cf1f2e';
 const svg = (w: number, h: number, body: string, scale = 1) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
 
-const TILES: Record<Exclude<Status, 'open'> | 'military', [size: number, body: string]> = {
+const TILES: Record<Exclude<Status, 'open'> | 'military' | 'unsure', [size: number, body: string]> = {
+  // Broken lines, level: the only pattern that does not lean, over a green that is hardly there.
+  unsure: [16, '<path d="M1.5 4h6M9.5 12h6" stroke="#26352b" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>'],
   check: [12, `<path d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="${OCHRE}" stroke-width="1.3" opacity=".7"/>`],
   'walk-in': [8, `<g fill="${VIOLET}"><circle cx="2" cy="2" r="1.15"/><circle cx="6" cy="6" r="1.15"/></g>`],
   no: [10, `<path d="M-2 2 2-2M0 10 10 0M8 12 12 8M-2 8 2 12M0 0 10 10M8-2 12 2" stroke="${RED}" stroke-width="1.5"/>`],
@@ -43,6 +49,7 @@ const TILES: Record<Exclude<Status, 'open'> | 'military', [size: number, body: s
 
 /** The same patterns for the dark map: lighter lines, as they lie on dark ground. */
 const DARK_TILES: typeof TILES = {
+  unsure: [16, '<path d="M1.5 4h6M9.5 12h6" stroke="#dfe6e1" stroke-width="1.3" stroke-linecap="round" opacity=".5"/>'],
   check: [12, '<path d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="#e0a63c" stroke-width="1.3" opacity=".75"/>'],
   'walk-in': [8, '<g fill="#beb6ff"><circle cx="2" cy="2" r="1"/><circle cx="6" cy="6" r="1"/></g>'],
   no: [10, '<path d="M-2 2 2-2M0 10 10 0M8 12 12 8M-2 8 2 12M0 0 10 10M8-2 12 2" stroke="#e58a93" stroke-width="1.2"/>'],
@@ -56,6 +63,7 @@ const mark = (d: string) => heart(`<path d="${d}" fill="none" stroke="#fff" stro
 /** Every saved spot is a pink heart. The mark inside says what applies there; none means neither BLM nor National Forest land. */
 export const PINS: Record<PinKind, { label: string; svg: string }> = {
   open: { label: STATUS.open.label, svg: mark('M9 17l3.6 3.6 6.6-7.4') },
+  unsure: { label: UNSURE.label, svg: mark('M10.6 13.6a3.4 3.4 0 1 1 4.9 3c-1 .5-1.5 1.1-1.5 2.2M14 23.4v.01') },
   'walk-in': { label: STATUS['walk-in'].label, svg: mark('M8.5 17h.01M14 17h.01M19.5 17h.01') },
   check: { label: STATUS.check.label, svg: mark('M14 12.5v6.5M14 23.6v.01') },
   no: { label: STATUS.no.label, svg: mark('M10.2 13.4l7.6 7.6M17.8 13.4l-7.6 7.6') },
@@ -107,7 +115,7 @@ export const MAP_IMAGES: [id: string, url: string][] = [
   ...(Object.keys(PINS) as PinKind[]).map((kind): [string, string] => [`pin-${kind}`, pinSvg(kind, 2)]),
   ...SIGNS.map((sign): [string, string] => [`sign-${sign}`, signSvg(sign, 2)]),
   ...(Object.keys(CRAG) as Camp[]).flatMap((camp): [string, string][] => [[`crag-${camp}`, cragSvg(camp, 2)], [`crag-${camp}-stack`, stackSvg(camp, 2)]]),
-  ['recsite-camp', svg(16, 15, '<path d="M8 2 14.5 13.5H1.5Z" fill="#4a443c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>', 2)],
+  ['recsite-camp', svg(16, 15, '<path d="M8 2 14.5 13.5H1.5Z" fill="#0b5a26" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>', 2)],
 ];
 
 /** The same colours and patterns for the legend and the panel: see .land in style.css. */
@@ -131,8 +139,13 @@ export const LAND_LAYERS = [
   { id: 'outside', source: 'land', 'source-layer': 'outside', type: 'fill', paint: { 'fill-color': '#fff', 'fill-opacity': 0.4 } },
   { id: 'parks', source: 'land', 'source-layer': 'parks', type: 'fill', paint: { 'fill-color': '#e0559f', 'fill-opacity': 0.3 } },
   { id: 'parks-edge', source: 'land', 'source-layer': 'parks', type: 'line', paint: { 'line-color': '#b0307a', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.5] } },
-  { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['!', ['has', 'unsure']], paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'unsure-fill', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-color': byAgency, 'fill-opacity': 0.16 } },
+  { id: 'unsure', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-pattern': 'unsure', 'fill-opacity': 0.8 } },
   { id: 'zones', source: 'land', 'source-layer': 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency], 'fill-opacity': LAND_OPACITY.topo } },
+  // One green for both agencies, stronger than open land's, so that a campground stands out from the forest around it.
+  { id: 'camps', source: 'land', 'source-layer': 'camps', type: 'fill', paint: { 'fill-color': GREEN, 'fill-opacity': 0.6 } },
+  { id: 'camps-edge', source: 'land', 'source-layer': 'camps', type: 'line', minzoom: 9, paint: { 'line-color': '#0b5a26', 'line-width': 1.5 } },
   pattern('walk-in', 0.75),
   pattern('check', 1),
   pattern('no', 0.9),
@@ -147,13 +160,7 @@ export const LAND_LAYERS = [
   { id: 'unmapped', source: 'land', 'source-layer': 'unmapped', type: 'line', minzoom: 6, paint: { 'line-color': '#d97706', 'line-width': 1.8, 'line-dasharray': [5, 3] } },
   { id: 'offices', source: 'land', 'source-layer': 'offices', type: 'line', paint: { 'line-color': '#6f6a62', 'line-width': 1, 'line-dasharray': [4, 2], 'line-opacity': 0.6 } },
   { id: 'office-names', source: 'land', 'source-layer': 'labels', filter: ['==', ['get', 'kind'], 'office'], type: 'symbol', minzoom: 7, maxzoom: 10, layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 12, 'text-max-width': 8 }, paint: { ...halo, 'text-color': '#6f6a62', 'text-opacity': 0.85 } },
-  { id: 'recsites', source: 'land', 'source-layer': 'sites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
-  { id: 'campgrounds', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 9, filter: isCampground, layout: { 'icon-image': 'recsite-camp', 'icon-allow-overlap': true } },
-  { id: 'recsite-names', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 12, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
 ] as unknown as LayerSpecification[];
-
-/** What steps back when only open land is asked for: all that the answer calls something other than open, walk-in land too. */
-export const NOT_OPEN = ['parks', 'parks-edge', 'zones', 'walk-in', 'check', 'no', 'walk-in-edge', 'check-edge', 'no-edge', 'military-fill', 'military', 'military-edge'];
 
 // Dark brown dashes on a white casing, as BLM's own server drew them: unlike the red no-camping pattern and the topo map's red roads, and visible on imagery.
 const ROUTES = [
@@ -161,13 +168,17 @@ const ROUTES = [
   { id: 'blm-roads', source: 'blm-routes', 'source-layer': 'routes', type: 'line', minzoom: 9, paint: { 'line-color': '#4a2410', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 12, 2.1], 'line-dasharray': [2.6, 1.6] } },
 ];
 
-/** Above the USGS roads, which often trace the same lines: the roads on the Motor Vehicle Use Maps, and the warning about missing closures. */
+/** Above the USGS roads, which often trace the same lines: the roads on the Motor Vehicle Use Maps, campgrounds and other sites, and the warning about missing closures. */
 export const ABOVE_ROADS = [
   // Dots along the road, as on the printed maps: here a vehicle may leave it by more than its own length.
   { id: 'forest-roads-far', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 10, filter: ['get', 'far'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#c2410c', 'line-width': 7, 'line-dasharray': [0.1, 2.2] } },
   { id: 'forest-roads-case', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 12, 3.6], 'line-opacity': 0.8 } },
   { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 12, 1.7] } },
   ...ROUTES,
+  // Over every road: a campground lies on one, and its line would cross out the sign.
+  { id: 'recsites', source: 'land', 'source-layer': 'sites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
+  { id: 'campgrounds', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 9, filter: isCampground, layout: { 'icon-image': 'recsite-camp', 'icon-allow-overlap': true } },
+  { id: 'recsite-names', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 12, layout: { ...FONT, 'text-field': ['get', 'name'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.7], 'text-optional': true }, paint: halo },
   { id: 'unmapped-names', source: 'land', 'source-layer': 'labels', type: 'symbol', minzoom: 8, filter: ['==', ['get', 'kind'], 'unmapped'], layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 13, 'text-max-width': 11 }, paint: { ...halo, 'text-color': '#8a3d06', 'text-halo-width': 2 } },
 ] as unknown as LayerSpecification[];
 
@@ -245,7 +256,8 @@ export const DARK: Record<string, Record<string, unknown>> = {
   nearest: { 'line-color': LIGHT_LINE },
   outside: { 'fill-color': DARK_LINE, 'fill-opacity': 0.5 },
   parks: { 'fill-color': '#a8437e', 'fill-opacity': 0.24 }, 'parks-edge': { 'line-color': '#d983b2' },
-  open: { 'fill-color': darkAgency }, zones: { 'fill-color': ['match', ['get', 'status'], 'check', '#97700f', 'no', '#a82f3c', darkAgency] },
+  open: { 'fill-color': darkAgency }, 'unsure-fill': { 'fill-color': darkAgency }, unsure: { 'fill-pattern': 'unsure-dark' }, zones: { 'fill-color': ['match', ['get', 'status'], 'check', '#97700f', 'no', '#a82f3c', darkAgency] },
+  camps: { 'fill-color': '#2f9e63' }, 'camps-edge': { 'line-color': '#8fe0b4' },
   'walk-in': { 'fill-pattern': 'walk-in-dark' }, check: { 'fill-pattern': 'check-dark' }, no: { 'fill-pattern': 'no-dark' }, military: { 'fill-pattern': 'military-dark' },
   'military-fill': { 'fill-color': '#4b5158' }, 'military-edge': { 'line-color': '#a7adb4' },
   'land-outline': { 'line-color': ['match', ['get', 'agency'], 'USFS', '#aebb52', '#6cc79c'] },

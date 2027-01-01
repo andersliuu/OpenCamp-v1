@@ -1,6 +1,8 @@
 # OpenCamp: Nevada Edition
 
-A local copy of OpenCamp with Nevada's data and rules. The app is the same; what differs is listed under "What was changed". It is not published anywhere, and it does not touch the California edition: it runs on its own port and keeps its own saved spots.
+A local copy of OpenCamp with Nevada's data and rules. The app is the same; what differs is listed under "What was changed". It lives on the `nevada` branch of the OpenCamp repository, apart from the California edition on `main`, and keeps its own saved spots.
+
+**Live map:** https://andersliuu.github.io/OpenCamp-v1/nevada/
 
 ## First run (Mac)
 
@@ -27,15 +29,17 @@ Green is open, yellow means check first, red means no camping. Patterns say the 
 | On the map | Status | Meaning |
 |---|---|---|
 | Plain green | Open BLM land | The usual BLM rules apply. A dotted edge means local rules may apply too; click to see them. |
+| Faint green with short level dashes | Not checked | Nobody has confirmed the camping rules here, or a forest district has closures that cannot be drawn. The answer is "Rules not checked" or "Closures not mapped". |
 | Plain yellow-green | Open National Forest land | The usual Forest Service rules apply. Stay limits differ by forest; click to see them. |
 | Violet dots on either | Walk-in | Wilderness or study area. No motor vehicles. |
 | Yellow with diagonal lines | Check first | Permits, set campsites, or off-road areas. |
-| Red crosshatch | No camping | A campground or a closed area. |
+| Red crosshatch | No camping | A day-use site, a closed area, or land too close to a campground. |
+| Strong green with a dark edge | Campground | An established campground: camp in its sites. It may charge a fee or take reservations. |
 | Grey with bold diagonal lines | Military | Closed to the public. |
 | Plain pink | Park | Run by the National Park Service, with its own camping rules. Includes preserves, seashores and recreation areas. Click to see which one it is. |
 | Nothing | Not BLM, National Forest or any of the above | |
 
-Solid dark brown lines are roads on the National Forests' Motor Vehicle Use Maps; paler ones are open only part of the year. An orange dotted edge means you may drive or park up to 30 feet off the road. Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small triangles are BLM and Forest Service campgrounds. The red highways on the dark map come from OpenStreetMap; on the light map they are USGS's.
+Solid dark brown lines are roads on the National Forests' Motor Vehicle Use Maps; paler ones are open only part of the year. An orange dotted edge means you may drive or park up to 30 feet off the road. Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small green triangles are BLM and Forest Service campgrounds. The red highways on the dark map come from OpenStreetMap; on the light map they are USGS's.
 
 An amber dashed outline is a ranger district with closures this map does not show.
 
@@ -45,7 +49,7 @@ From zoom 10, small square signs show drinking water (blue) and, in dark ink, RV
 
 Small rocks are climbing crags, from [OpenBeta](https://openbeta.io): walls, formations and boulders with routes on them. Zoomed out you see the ones with more than 15 routes, and from zoom 10 all of them. The mark says how far open land is, in a straight line: white with a tent in it means within 2 miles, so you can camp at the crag or next to it; an outline means within 15 miles; small and grey means farther. **Camp and climb**, along the top, shows them from any distance and leaves out the grey ones. Click a crag for its routes and grades and a link to its page on OpenBeta. A larger rock with a number on it is that many crags on one point: click it for the list of them. They can be switched off under Layers.
 
-Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an exclamation mark (check first), a cross (no camping) or a tent (developed campground, whoever runs it; click it for the land status underneath). A plain heart is on neither BLM nor National Forest land. Zoomed out, nearby pins join into a numbered circle.
+Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an exclamation mark (check first), a cross (no camping) or a tent (established campground, whoever runs it; click it for the land status underneath). A plain heart is on neither BLM nor National Forest land. Zoomed out, nearby pins join into a numbered circle.
 
 ## Known limits
 
@@ -65,11 +69,16 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 - `rules/`, `pipeline/offices.ts`, `src/ui/rulesPanel.ts`: Nevada's rules and offices.
 - `pipeline/process.ts`: day use areas are red; areas wholly in the next state no longer stop the build; the accuracy check allows for Nevada's smaller box.
 - `pipeline/roads.ts` also makes `highways.pmtiles`. `scripts/setup.ts` is new.
-- Publishing, the GitHub workflows and the old reports were left out.
+- `src/sw.js` and `src/saved.ts`: names of their own, because both editions are on the same site.
+- The monthly refresh, the forecast workflow and the old reports were left out.
+
+## Publish
+
+Every push to the `nevada` branch downloads the data afresh, runs the tests and publishes the map (`.github/workflows/nevada.yml`). Nothing is published if a step fails. To refresh the data without a change, open the last run under Actions on GitHub and choose Re-run all jobs. The live map has no 48-hour forecast and no cell signal: both need files made by hand.
 
 ## Cell coverage
 
-**Cell signal**, along the top, shows where a carrier reports 4G or 5G data service. It takes the place of the land colours, signs, crags and spots, so that the map stays readable; press it again, or any other button beside it, to get them back. Verizon, AT&T or T-Mobile is chosen at the bottom. With it on or off, the panel says what all three report at the place you clicked. It is what the carriers tell the FCC, from computer models, to about 500 m. Real signal is often worse.
+**Cell signal**, along the top, is a heat map of the 4G or 5G signal a carrier reports, from strong to weak. It takes the place of the land colours, signs, crags and spots, so that the map stays readable; press it again, or any other button beside it, to get them back. Verizon, AT&T or T-Mobile is chosen at the bottom. With it on or off, the panel says what all three report at the place you clicked. It is what the carriers tell the FCC, from computer models, to about 250 m. Real signal is often worse.
 
 The FCC publishes new files twice a year, and its site has no open address to fetch them from, so this is done by hand. No account is needed:
 

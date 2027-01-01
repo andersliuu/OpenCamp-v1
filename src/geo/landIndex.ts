@@ -1,12 +1,14 @@
 import { bearing, distance } from '@turf/turf';
 import type { FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import type { Agency, LngLat, Nearest, PointReport, Restriction, Status } from '../types.ts';
+import { blocksCamp, CAMP_RADIUS, isCampRule } from './camp.ts';
+import { doubtAt } from './doubt.ts';
 import { contains, crosses, isSliver, toPieces, type Piece } from './pieces.ts';
 
 type Areas<P> = FeatureCollection<Polygon | MultiPolygon, P>;
 export interface IndexFile {
   land: Areas<{ agency: Agency }>;
-  open: Areas<{ agency: Agency }>;
+  open: Areas<{ agency: Agency }>; // without the land that is in doubt: see doubt.ts
   restrictions: Areas<Restriction & { agency: Agency }>;
   offices: Areas<{ name: string; url: string }>;
   districts: Areas<{ forest: string; district: string; rules?: Restriction[]; unmapped?: true }>;
@@ -49,7 +51,8 @@ export class LandIndex {
     }
     const restrictions = [...found.values(), ...(district?.rules ?? [])];
     const status = agency ? SEVERITY[Math.max(0, ...restrictions.map((r) => SEVERITY.indexOf(r.status)))] : null;
-    return { military, agency, district, restrictions, status };
+    const isOpen = status === 'open' && !doubtAt({ status, restrictions, forest: district ?? null }); // and nothing puts it in doubt
+    return { military, agency, district, restrictions, status, isOpen };
   }
 
   /** Just the answer at p. Null where it is not BLM or National Forest land. For comparing two versions of the data. */
@@ -59,12 +62,24 @@ export class LandIndex {
 
   /** How far the nearest open land is, in a straight line: 0 on it, null if there is none. For the many points of a whole layer, so without the rest of a report. */
   milesToOpen(p: LngLat): number | null {
-    return this.#at(p).status === 'open' ? 0 : nearest(this.#open, p)?.miles ?? null;
+    return this.#at(p).isOpen ? 0 : nearest(this.#open, p)?.miles ?? null;
+  }
+
+  /** The established campground p is in: on BLM's outline of one, or close enough to the point of one. Not a lone campsite, and not in wilderness, where the answer is the wilderness's. */
+  #campAt(p: LngLat, { military, agency, restrictions, status }: Pick<PointReport, 'military' | 'agency' | 'restrictions' | 'status'>): string | null {
+    if (military || status === 'walk-in') return null;
+    const outlined = agency === 'BLM' ? restrictions.find(isCampRule) : undefined;
+    if (outlined) return outlined.name;
+    if (agency && restrictions.some((r) => blocksCamp(r, agency))) return null;
+    const [near] = this.#campgrounds.filter((c) => c.properties.type === 'Campground').map((c) => ({ name: c.properties.name, away: distance(p, c, { units: 'meters' }) }))
+      .filter(({ away }) => away <= (agency ? CAMP_RADIUS : CAMP_RADIUS / 2)).sort((a, b) => a.away - b.away);
+    return near?.name ?? null;
   }
 
   report(p: LngLat): PointReport {
-    const { military, agency, district, restrictions, status } = this.#at(p);
+    const at = this.#at(p), { military, agency, district, restrictions, status, isOpen } = at;
     return {
+      camp: this.#campAt(p, at),
       agency,
       status,
       military,
@@ -74,7 +89,7 @@ export class LandIndex {
       restrictions,
       campground: this.#campgrounds.find((c) => distance(p, c, { units: 'meters' }) <= 200)?.properties.name ?? null,
       nearestBlm: agency ? null : this.#nearest(this.#blmToVisit, p),
-      nearestOpen: status === 'open' ? null : this.#nearest(this.#open, p),
+      nearestOpen: isOpen ? null : this.#nearest(this.#open, p),
     };
   }
 

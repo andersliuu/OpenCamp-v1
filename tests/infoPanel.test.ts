@@ -40,20 +40,20 @@ test('the line under the answer is the strictest real rule here, never a general
 });
 
 test('a district with closures missing from the map warns right under the answer', () => {
-  expect(head({ agency: 'USFS', forest: { ...forest, unmapped: true } })).toMatch(/^Some closed areas here are not on this map\. Check the forest's orders before camping\./);
-  expect(head({ agency: 'USFS', forest })).not.toContain('Some closed areas');
+  expect(head({ agency: 'USFS', forest: { ...forest, unmapped: true } })).toContain('Some closures here are not on this map.');
+  expect(head({ agency: 'USFS', forest })).not.toContain('Some closures');
 });
 
 test('where camping is not open, the answer says how far the nearest open land is, and whose', () => {
-  expect(head({ status: 'no', nearestOpen: near(0.02, 'N') })).toContain('Nearest land that may be open: less than 0.1 mi N (BLM)');
-  expect(head({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(12.4, 'S', false, 'USFS') })).toContain('Nearest land that may be open: 12 mi S (National Forest)');
+  expect(head({ status: 'no', nearestOpen: near(0.02, 'N') })).toContain('Nearest open land: less than 0.1 mi N (BLM)');
+  expect(head({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(12.4, 'S', false, 'USFS') })).toContain('Nearest open land: 12 mi S (National Forest)');
   expect(head({})).not.toContain('Nearest');
 });
 
 test('nearby: open land, and BLM land too when it is closer than the open land', () => {
   const rows = (report: Partial<PointReport>) => [...overview(report).querySelectorAll('.row')].map((r) => r.textContent);
-  expect(rows({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(12.4, 'S') })).toEqual(['May be open BLM 12 mi S', 'BLM land not all open 3.2 mi NE']);
-  expect(rows({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(3.24, 'NE') })).toEqual(['May be open BLM 3.2 mi NE']);
+  expect(rows({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(12.4, 'S') })).toEqual(['Open land BLM 12 mi S', 'BLM land not all open 3.2 mi NE']);
+  expect(rows({ agency: null, status: null, nearestBlm: near(3.24, 'NE'), nearestOpen: near(3.24, 'NE') })).toEqual(['Open land BLM 3.2 mi NE']);
   expect(overview({}).textContent).not.toContain('Nearby');
 });
 
@@ -141,8 +141,8 @@ test('a rule whose order has ended stays, as strict as before, and says so', () 
 test('the line under the answer, printed or read aloud, says when the order behind it has ended', () => {
   const old: Restriction = { kind: 'override', name: 'Modoc National Forest', status: 'open', note: 'Stay limit: 14 days in a row.', expires: '2023-03-17' };
   const report = { agency: 'USFS' as const, forest, restrictions: [old] };
-  expect(head(report)).toBe('Stay limit: 14 days in a row. This order ended on March 17, 2023.');
-  expect(spoken(answer(report))).toMatch(/Stay limit: 14 days in a row\. This order ended on March 17, 2023\.$/);
+  expect(head(report)).toBe('Stay limit: 14 days in a row. This order ended on March 17, 2023 and may have been renewed.');
+  expect(spoken(answer(report))).toMatch(/Stay limit: 14 days in a row\. This order ended on March 17, 2023 and may have been renewed\.$/);
   expect(overview(report).textContent!.split('Stay limit: 14 days in a row.')).toHaveLength(2); // still printed once
   for (const expires of [undefined, '2999-01-01']) expect(head({ ...report, restrictions: [{ ...old, expires }] })).toBe('Stay limit: 14 days in a row.');
 });
@@ -165,10 +165,10 @@ test('National Forest land adds the off-road rule with a link that names its map
   expect(panel.querySelector('#view-overview footer')!.textContent).toMatch(/The local office has the final word: Inyo National Forest, Mt\. Whitney Ranger District\.$/);
 });
 
-test('"Show nearest land that may be open" appears only with somewhere to show, and explains the dashed line', () => {
+test('"Show nearest open land" appears only with somewhere to show, and explains the dashed line', () => {
   const onShowNearest = vi.fn();
   const panel = overview({ status: 'no', nearestOpen: near(2, 'E') }, onShowNearest);
-  const button = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Show nearest land that may be open')!;
+  const button = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Show nearest open land')!;
   button.click();
   expect(onShowNearest).toHaveBeenCalledOnce();
   expect(button.parentElement!.textContent).toContain('The dashed line on the map runs straight to it.');
@@ -239,11 +239,61 @@ test('miles: one decimal under ten, none above, and never zero', () => {
   expect([0.02, 0.6, 3.24, 9.96, 12.4].map(formatMiles)).toEqual(['less than 0.1', '0.6', '3.2', '10', '12']);
 });
 
-test('"rules not confirmed" is not passed off as the rule: the answer keeps a real one and adds the doubt on its own line', () => {
+test('land whose rules nobody has checked is never "Open to camping": not in the headline, on the pin, or by way of the statewide rule', () => {
   const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
-  expect(answer({ restrictions: [vague] })).toMatchObject({ rule: 'Stay up to 14 days in any 28, unless posted otherwise.', doubted: true });
-  expect([...render({ restrictions: [vague] }).querySelectorAll('.lead .caution')].map((p) => p.textContent)).toEqual(['Nobody has confirmed the camping rules here. Look them up before camping: Test Field Office.']);
-  expect(answer({ status: 'check', restrictions: [vague, acec] }).cautions).toEqual(['An area here has rules of its own that are not confirmed. Ask the field office before you rely on this.']);
+  const unchecked = { restrictions: [vague] }, undrawn = { agency: 'USFS' as const, forest: { ...forest, unmapped: true } };
+  expect(answer(unchecked)).toMatchObject({ title: 'Rules not checked', rule: '', swatch: 'land blm unsure', where: 'BLM land, Soda Mountains' });
+  expect(flagFor({ ...base, ...unchecked })).toBe('Not checked');
+  expect(answer(undrawn)).toMatchObject({ title: 'Closures not mapped', swatch: 'land usfs unsure' });
+  expect(flagFor({ ...base, ...undrawn })).toBe('Closures not mapped');
+  // Both at once: that nobody knows the rules weighs more, and both doubts are told.
+  expect(answer({ ...undrawn, ...unchecked })).toMatchObject({ title: 'Rules not checked', cautions: [expect.stringContaining('Some closures here'), expect.stringContaining('Ask the ranger station')] });
+  // A stricter answer is an answer: it stays, with the doubt under it.
+  const strict = { status: 'check' as const, restrictions: [vague, acec] };
+  expect(answer(strict)).toMatchObject({ title: 'Check first', rule: 'Designated sites only.', unconfirmed: true });
+  expect(flagFor({ ...base, ...strict })).toBe('Check first');
+  // And where nothing is in doubt, nothing changes.
+  expect([answer({}).title, flagFor(base), answer({ agency: 'USFS', forest }).title]).toEqual(['Open to camping', 'Open', 'Open to camping']);
+});
+
+test('a note that is only unsure about the rest of its area puts nothing in doubt in the part it names, and only there', () => {
+  const area: Restriction = { kind: 'nlcs', name: 'Test Range', status: 'open', note: 'A permit is required in the Test Wilderness part. Rules elsewhere not confirmed, call the field office.' };
+  const part: Restriction = { kind: 'wilderness', name: 'Test Wilderness', status: 'check', note: 'Walk-in only, with a permit.' };
+  const caution = [expect.stringMatching(/are not confirmed/)];
+  expect(answer({ status: 'check', restrictions: [area, part] })).toMatchObject({ title: 'Check first', rule: part.note, cautions: [] });
+  expect(answer({ restrictions: [area] })).toMatchObject({ title: 'Rules not checked', cautions: caution });
+  expect(answer({ status: 'check', restrictions: [area, acec] })).toMatchObject({ rule: acec.note, cautions: caution });
+  // Another area whose rules nobody knows still says so in the wilderness.
+  expect(answer({ status: 'check', restrictions: [area, part, { ...acec, status: 'open', note: 'Rules not confirmed.' }] }).cautions).toEqual(caution);
+});
+
+test('a BLM area with a closure the map does not draw is not "Open to camping", and its rule comes before a stay limit', () => {
+  const stay: Restriction = { kind: 'override', name: 'Test Field Office', status: 'open', note: 'Limited to 14 days per year in this field office.' };
+  const river: Restriction = { kind: 'srma', name: 'Test River', status: 'open', note: 'No camping on the south bank. That strip is not drawn on this map.', unmapped: true };
+  const report = { restrictions: [stay, river] }, caution = 'Some closures here are not on this map. Check before you go.';
+  expect(answer(report)).toMatchObject({ title: 'Closures not mapped', swatch: 'land blm unsure', rule: river.note, cautions: [caution] });
+  expect(flagFor({ ...base, ...report })).toBe('Closures not mapped');
+  // Stricter land in it keeps its own answer, and a campground in it answers as one; both with the caution.
+  expect(answer({ status: 'check', restrictions: [river, acec] })).toMatchObject({ title: 'Check first', rule: acec.note, cautions: [caution] });
+  expect(answer({ ...report, camp: 'Test Camp' }).cautions).toEqual([caution]);
+});
+
+test('on unchecked land the panel leads on to land that is surely open', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Rules not confirmed, call the field office.' };
+  expect(head({ restrictions: [vague], nearestOpen: near(3.24, 'NE') })).toContain('Nearest open land: 3.2 mi NE (BLM)');
+});
+
+test('on unchecked land the doubt comes before any rule that does hold there', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
+  const stay: Restriction = { kind: 'override', name: 'Test Field Office', status: 'open', note: 'Limited to 14 days per year in this field office.' };
+  const lines = [...render({ restrictions: [vague, stay] }).querySelectorAll('.lead .rule')].map((p) => p.textContent);
+  expect(lines).toEqual(['The camping rules for this area are not confirmed. Ask the field office before you camp.', stay.note]);
+});
+
+test('"rules not confirmed" is not passed off as the rule: the doubt has its own line', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
+  expect(answer({ restrictions: [vague] })).toMatchObject({ rule: '', unconfirmed: true });
+  expect([...render({ restrictions: [vague] }).querySelectorAll('.lead .caution')].map((p) => p.textContent)).toEqual(['The camping rules for this area are not confirmed. Ask the field office before you camp.']);
   expect(render({}).querySelector('.caution')).toBeNull();
 });
 
@@ -311,74 +361,61 @@ test('land this map knows nothing about is never called "not public": a state pa
   expect(flagFor({ ...base, ...other })).toBe('Not covered');
 });
 
-// Truckee South sent people to "Open land 0.3 mi W", which itself answers "Closures not mapped". The pointer has not looked at the rules there, so it promises nothing.
-test.each<[string, Partial<PointReport>]>([
-  ['forest land', { agency: 'USFS', forest, status: 'no', nearestOpen: near(0.3, 'W', false, 'USFS') }],
-  ['BLM land', { status: 'walk-in', nearestOpen: near(2, 'E') }],
-  ['land across a range', { agency: null, status: null, military: { name: 'Fort Test' }, nearestBlm: near(3, 'W'), nearestOpen: near(4, 'W', true) }],
-])('the way to the nearest %s never calls it open', (_, report) => {
-  const words = render(report).textContent!;
-  expect(words).toContain('Nearest land that may be open: ');
-  expect(words).not.toMatch(/open land/i);
+test('what a screen reader hears carries the same doubts as the panel shows, not just "Open to camping"', () => {
+  const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
+  expect(spoken(answer({}))).toBe('Open to camping. BLM land, Test Field Office. Stay up to 14 days in any 28, unless posted otherwise.');
+  expect(spoken(answer({ restrictions: [vague] }))).toBe('Rules not checked. BLM land, Soda Mountains. The camping rules for this area are not confirmed. Ask the field office before you camp.');
+  expect(spoken(answer({ agency: 'USFS', forest: { ...forest, unmapped: true } }))).toMatch(/^Closures not mapped\. .*Some closures here are not on this map\. Check before you go\.$/);
+  expect(spoken(answer({ agency: null, status: null, fieldOffice: null }))).toBe('Outside Nevada. This map only covers Nevada.');
 });
 
-const vague: Restriction = { kind: 'acec', name: 'Soda Mountains', status: 'open', note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
-// King Range (audit point C03): the note has a rule for one part, and only a doubt for the rest.
-const elsewhere: Restriction = { kind: 'nlcs', name: 'King Range National Conservation Area', status: 'open', note: 'An overnight permit is required all year in the King Range Wilderness part. Special rules may apply elsewhere.' };
-const unasked: Restriction = { kind: 'override', name: 'Fremont-Winema National Forest', status: 'open', note: 'Stay limit and local rules not confirmed. Ask the ranger station.' };
+const reports = (...signals: ({ dbm: number; car: boolean } | null)[]) => ({ at: () => signals.map((signal, i) => ({ carrier: ['Verizon', 'AT&T', 'T-Mobile'][i], signal })) }) as any;
 
-// Audit A-4: green land that nobody can vouch for must not sound sure.
-test.each<[string, Partial<PointReport>, string]>([
-  ['a BLM area nobody has checked', { restrictions: [vague] }, 'Rules not checked'],
-  ['the same beside a rule that was checked', { restrictions: [acec, vague].map((r) => ({ ...r, status: 'open' as const })) }, 'Rules not checked'],
-  ['an area whose note only knows the rule of another part', { restrictions: [elsewhere] }, 'Rules not checked'],
-  ['a forest nobody has checked', { agency: 'USFS', forest, restrictions: [unasked] }, 'Rules not checked'],
-  ['a district with closures the map cannot draw', { agency: 'USFS', forest: { ...forest, unmapped: true } }, 'Closures not mapped'],
-  ['both: a closure is known, so that comes first', { agency: 'USFS', forest: { ...forest, unmapped: true }, restrictions: [unasked] }, 'Closures not mapped'],
-])('%s never answers "Open to camping", in the panel, on the pin or aloud', (_, report, title) => {
-  expect(answer(report).title).toBe(title);
-  expect(render(report).querySelector('.answer h2')!.textContent).toBe(title);
-  expect(flagFor({ ...base, ...report })).toBe(title);
-  expect(spoken(answer(report))).toMatch(new RegExp(`^${title}\\. `));
-  expect(answer(report).swatch).toMatch(/ open$/); // the words change, not the colour
+test('the first lines say how strong each carrier\'s signal is here, the Nearby tab has it in full, and without the file neither does', () => {
+  const at = (...signals: Parameters<typeof reports>) => renderInfo(base, [-118, 36], { onShowNearest() {}, cell: reports(...signals) });
+  const mixed = at({ dbm: -80, car: true }, { dbm: -110, car: false }, null);
+  expect(mixed.querySelector('.lead .signal')!.textContent).toBe('Cell signal reported: Verizon strong, AT&T weak, T-Mobile none');
+  expect([...mixed.querySelectorAll('#view-nearby .carrier')].map((p) => p.lastChild!.textContent)).toEqual(['Strong, in a car too (-80 dBm)', 'Weak, outdoors only (-110 dBm)', 'None reported']);
+  expect(at(null, null, null).querySelector('.lead .signal')!.textContent).toBe('Cell signal reported: none from any carrier');
+  expect(render({}).querySelector('.signal, .carrier')).toBeNull();
 });
 
-test('a BLM area with a closed strip the map does not draw says so, with the rule under it, and sends you to the field office', () => {
-  const river: Restriction = { kind: 'srma', name: 'Test River', status: 'open', note: 'No camping on the south bank. That strip is not drawn on this map.', unmapped: true };
-  const report = { restrictions: [vague, river] };
-  expect(answer(report)).toMatchObject({ title: 'Closures not mapped', rule: river.note });
-  expect(answer({ restrictions: [river] }).cautions).toEqual(['Some closed areas here are not on this map. Ask the field office before camping.']);
-  expect(flagFor({ ...base, ...report })).toBe('Closures not mapped');
-  expect(answer({ status: 'walk-in', restrictions: [{ ...river, status: 'walk-in' }] }).title).toBe('Walk-in only');
+test('beyond the state line the panel says nothing about the signal, rather than "none"', () => {
+  expect(renderInfo({ ...base, agency: null, status: null, fieldOffice: null }, [-119.81, 39.53], { onShowNearest() {}, cell: reports(null) }).querySelector('.signal, .carrier')).toBeNull();
+});
+
+test('in an established campground the answer is green and names it, with a way to look for reservations', () => {
+  const own: Restriction = { kind: 'recsite', name: 'Lake Camp', status: 'no', note: 'Developed campground, not dispersed camping. The area shown is approximate.' };
+  const inyo: Restriction = { kind: 'override', name: 'Inyo recreation restriction area', status: 'no', note: 'No dispersed camping here.' };
+  const report = { agency: 'USFS' as const, status: 'no' as const, forest, camp: 'Lake Camp', campground: 'Lake Camp', restrictions: [own, inyo] };
+  expect(answer(report)).toMatchObject({ swatch: 'land camp', title: 'Established campground', where: 'Lake Camp, Inyo National Forest' });
+  expect(flagFor({ ...base, ...report })).toBe('Campground');
+  const panel = render(report);
+  expect(panel.textContent).not.toMatch(/No camping|not dispersed camping/);
+  expect(panel.querySelector('.here')!.textContent).toContain('No dispersed camping'); // the rule about the land around it
+  expect(panel.querySelector<HTMLAnchorElement>('.lead a')!.href).toBe('https://www.recreation.gov/search?q=Lake%20Camp');
+  expect(panel.querySelector('.actions a')!.className).toContain('primary');
+  expect(spoken(answer(report))).toMatch(/^Established campground\. Lake Camp/);
+});
+
+test("around a campground, the forest's own distance is what is said", () => {
+  const ring: Restriction = { kind: 'recsite', name: 'Lake Camp', status: 'no', note: 'Developed campground, not dispersed camping. This forest allows no camping within a quarter mile of one.' };
+  expect(answer({ agency: 'USFS', status: 'no', forest, restrictions: [ring] })).toMatchObject({ title: 'No camping', rule: 'Too close to this campground: the forest allows no camping within a quarter mile of one.' });
+  expect(render({ agency: 'USFS', status: 'no', forest, camp: 'Lake Camp', restrictions: [ring] }).querySelector('.here')!.textContent).toContain('Outside the campground, this forest allows no camping within a quarter mile of it.');
+});
+
+test('while the map shows the cell signal, the panel has it right under the answer, and says where there is none to show', () => {
+  const cell = { at: () => [{ carrier: 'Verizon', signal: { dbm: -80, car: true } }, { carrier: 'AT&T', signal: null }] } as any;
+  const now = (report: Partial<PointReport>, on: object) => renderInfo({ ...base, ...report }, [-118.1, 36.6], { onShowNearest() {}, ...on }).querySelector('.answer + .cell-now')?.textContent;
+  expect(now({}, { cell })).toBe('Cell signal hereVerizonStrong, in a car too (-80 dBm)AT&TNone reported');
+  expect(now({ agency: null, status: null, fieldOffice: null }, { cell })).toContain('only has cell signal for Nevada');
+  expect(now({}, {})).toBeUndefined();
 });
 
 test('the answer says how old its land data is, wherever it has an answer', () => {
   const footer = (report: Partial<PointReport>, landDate?: string) => renderInfo({ ...base, ...report }, [-118, 36], { onShowNearest: () => {}, landDate }).querySelector('#view-overview footer')!.textContent!;
-  for (const report of [{}, { restrictions: [vague] }, { agency: 'USFS' as const, status: 'no' as const, forest }, { agency: null, status: null }]) {
+  for (const report of [{}, { agency: 'USFS' as const, status: 'no' as const, forest }, { camp: 'Test Campground' }, { agency: null, status: null }]) {
     expect(footer(report, '2026-12-11T12:00:00.000Z')).toMatch(/^Land data from December 11, 2026\. A planning aid/);
   }
   expect(footer({}, undefined)).toMatch(/^A planning aid/); // no date on record: nothing made up
-});
-
-test('land that was checked still answers "Open to camping", and stricter land keeps its own answer', () => {
-  expect([answer({}).title, flagFor(base)]).toEqual(['Open to camping', 'Open']);
-  for (const [status, title, flag] of [['walk-in', 'Walk-in only', 'Walk-in'], ['check', 'Check first', 'Check first'], ['no', 'No camping', 'No camping']] as const) {
-    const report = { ...base, agency: 'USFS' as const, status, forest: { ...forest, unmapped: true }, restrictions: [unasked] };
-    expect([answerFor(report).title, flagFor(report)]).toEqual([title, flag]);
-  }
-});
-
-test('what a screen reader hears carries the same doubts as the panel shows, the doubt before any rule', () => {
-  expect(spoken(answer({}))).toBe('Open to camping. BLM land, Test Field Office. Stay up to 14 days in any 28, unless posted otherwise.');
-  expect(spoken(answer({ restrictions: [vague] }))).toBe('Rules not checked. BLM land, Soda Mountains. Nobody has confirmed the camping rules here. Look them up before camping. Stay up to 14 days in any 28, unless posted otherwise.');
-  expect(spoken(answer({ agency: 'USFS', forest: { ...forest, unmapped: true } }))).toMatch(/^Closures not mapped\. .*Some closed areas here are not on this map\. Check the forest's orders before camping\. Camp at least 150 feet/);
-  expect(spoken(answer({ agency: null, status: null, fieldOffice: null }))).toBe('Outside Nevada. This map only covers Nevada.');
-});
-
-test('the first lines say what each carrier reports here, the Nearby tab has it in full, and without the file neither does', () => {
-  const at = (...reach: number[]) => renderInfo(base, [-118, 36], { onShowNearest() {}, cell: { at: () => reach.map((r, i) => ({ carrier: ['Verizon', 'AT&T', 'T-Mobile'][i], reach: r })) } as any });
-  expect(at(2, 1, 0).querySelector('.lead .signal')!.textContent).toBe('Cell signal reported: Verizon yes, AT&T outdoors only, T-Mobile none');
-  expect(at(0, 0, 0).querySelector('.lead .signal')!.textContent).toBe('Cell signal reported: none from any carrier');
-  expect([...at(2, 1, 0).querySelectorAll('#view-nearby .carrier')].map((p) => p.lastChild!.textContent)).toEqual(['Outdoors and in a car', 'Outdoors only', 'None reported']);
-  expect(render({}).querySelector('.signal, .carrier')).toBeNull();
 });

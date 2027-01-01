@@ -1,9 +1,9 @@
 import type { CellCoverage } from '../geo/cell.ts';
-import { setCampAndClimb, setCragsVisible, setFeatured, setOpenOnly, setSignVisible, setSpotsVisible, showCell } from '../map.ts';
+import { setCampAndClimb, setCragsVisible, setFeatured, setSignVisible, setSpotsVisible, showCell } from '../map.ts';
 import type { Sign } from '../style.ts';
 
 // What is switched on, for the chips over the map and the Layers menu, which show some of the same things and must agree.
-export type Chip = 'open' | 'water' | 'gas' | 'campgrounds' | 'climb' | 'spots' | 'cell';
+export type Chip = 'water' | 'gas' | 'campgrounds' | 'climb' | 'spots' | 'cell';
 const signs = new Map<Sign, boolean>(), pressed = new Map<Chip, boolean>([['spots', true]]);
 let crags = true;
 const listeners = new Set<() => void>();
@@ -43,15 +43,14 @@ export function useCell(loaded: CellCoverage): void {
 export function chooseCarrier(name: string): void {
   carrier = name;
   try { localStorage.setItem('carrier', name); } catch { /* not remembered */ }
-  if (cell && chipPressed('cell')) void showCell(cell, carrier);
+  if (cell && chipPressed('cell')) showCell(cell, carrier);
   changed();
 }
 
-/** From a chip. Cell signal: instead of everything else on the map. Water, gas and campgrounds: at every zoom, and larger; that brings back a kind switched off in Layers. Open land: the rest steps back. Camp and climb: the crags near open land, and only those. */
+/** From a chip. Cell signal: instead of everything else on the map. Water, gas and campgrounds: at every zoom, and larger; that brings back a kind switched off in Layers. Camp and climb: the crags near open land, and only those. */
 export function pressChip(chip: Chip, on: boolean): void {
   pressed.set(chip, on);
-  if (chip === 'cell') { if (cell) void showCell(cell, on ? carrier : null); }
-  else if (chip === 'open') setOpenOnly(on);
+  if (chip === 'cell') { if (cell) showCell(cell, on ? carrier : null); }
   else if (chip === 'spots') setSpotsVisible(on);
   else if (chip === 'climb') {
     setCampAndClimb(on);

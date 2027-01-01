@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { expect, test } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import { ended } from '../src/ui/el.ts';
 import { savedDates, sourceNotes } from '../src/ui/sources.ts';
 
 const DATES = { land: '2026-12-11T18:00:00Z', topo: '2026-12-01T20:00:00Z', roads: '2026-12-12T21:21:21Z' };
 const NOW = Date.parse('2026-12-21T12:00:00-08:00');
+beforeAll(() => { vi.useFakeTimers({ now: NOW, toFake: ['Date'] }); }); // a date from another year is shown with its year
 
 test('each source that is down gets one line saying what is shown instead, with the copy\'s date', () => {
   expect(sourceNotes(new Set(), DATES)).toEqual([]);

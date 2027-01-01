@@ -23,7 +23,7 @@ const files: Record<string, unknown> = {
 
 // One carrier, and no signal anywhere near the test map.
 const [w, n] = pixelAt([-117.1, 36.1]).map(Math.floor);
-const coverage = gzipSync(Buffer.concat([Buffer.from(`${JSON.stringify({ format: 1, x: w, y: n, w: 60, h: 60, carriers: ['Verizon'], asOf: '2026-06-30' })}\n`), Buffer.alloc(3600)]));
+const coverage = gzipSync(Buffer.concat([Buffer.from(`${JSON.stringify({ format: 2, x: w, y: n, w: 60, h: 60, carriers: ['Verizon'], asOf: '2026-06-30' })}\n`), Buffer.alloc(1800)]));
 
 beforeAll(async () => {
   document.body.innerHTML = new DOMParser().parseFromString(readFileSync('index.html', 'utf8').replace(/<script[\s\S]*?<\/script>/g, ''), 'text/html').body.innerHTML;
@@ -32,6 +32,11 @@ beforeAll(async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   location.hash = '#36.00400,-116.98500';
   await import('../src/main.ts');
+});
+
+test('a place opened from a link has its cell signal, though both load at once', async () => {
+  await vi.waitFor(() => expect(document.querySelector('#panel .lead .signal')?.textContent).toBe('Cell signal reported: none from any carrier'));
+  expect(document.querySelector<HTMLElement>('#chip-cell')!.hidden).toBe(false);
 });
 
 /** Types coordinates in the search field and presses Enter. */
@@ -43,18 +48,13 @@ async function searchFor(coords: string) {
   await vi.waitFor(() => expect(document.querySelector('#panel .number')!.textContent).toBe(coords));
 }
 
-test('a place opened from a link has its cell signal, though both load at once', async () => {
-  await vi.waitFor(() => expect(document.querySelector('#panel .lead .signal')?.textContent).toBe('Cell signal reported: none from any carrier'));
-  expect(document.querySelector<HTMLElement>('#chip-cell')!.hidden).toBe(false);
-});
-
-test('after a search the keyboard is on the answer', async () => {
-  await searchFor('36.00400, -116.98500');
-  await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('#panel h2')));
-  expect(document.activeElement!.textContent).toBe('Open to camping');
-});
-
 test('the answer says what day the land data on this page is from', async () => {
   await searchFor('36.00500, -116.98500');
   expect(document.querySelector('#view-overview footer')!.textContent).toMatch(/^Land data from December 11, 2026\. /);
+});
+
+test('after a search the keyboard is on the answer', async () => {
+  await searchFor('36.00600, -116.98500');
+  await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector('#panel h2')));
+  expect(document.activeElement!.textContent).toBe('Open to camping');
 });

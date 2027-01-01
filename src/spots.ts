@@ -1,8 +1,7 @@
 import { parseCoords } from './geo/coords.ts';
+import { doubtAt } from './geo/doubt.ts';
 import type { LandIndex } from './geo/landIndex.ts';
-import { PINS } from './style.ts';
 import type { PlacedSpot, Spot } from './types.ts';
-import { answerFor } from './ui/infoPanel.ts';
 
 /**
  * My spots are optional: without the file, or with a broken one, the map works as usual.
@@ -27,11 +26,11 @@ export function withTitle<S extends Pick<Spot, 'name' | 'note'>>(spot: S): S {
   return title && parseCoords(spot.name) ? { ...spot, name: title, note: [spot.name, ...rest].join('\n') } : spot;
 }
 
-/** Picks each spot's pin, answer and title, and leaves out spots outside Nevada. */
+/** Picks each spot's pin and title, and leaves out spots outside Nevada. */
 export function placeSpots(spots: Spot[], land: Pick<LandIndex, 'report'>): PlacedSpot[] {
   return spots.flatMap((spot) => {
     const report = land.report(spot.lngLat), { agency, fieldOffice, status } = report;
     // The offices cover all of Nevada.
-    return agency || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? status ?? 'other', answer: spot.category ? PINS[spot.category].label : answerFor(report).title }] : [];
+    return agency || fieldOffice ? [{ ...withTitle(spot), pin: spot.category ?? (report.camp ? 'campground' : null) ?? (doubtAt(report) ? 'unsure' : status) ?? 'other' }] : [];
   });
 }

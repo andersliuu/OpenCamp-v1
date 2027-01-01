@@ -1,4 +1,4 @@
-import { pinUrl } from '../style.ts';
+import { PINS, pinUrl } from '../style.ts';
 import type { PlacedSpot } from '../types.ts';
 import { closeButton, el } from './el.ts';
 import { icon } from './icons.ts';
@@ -8,17 +8,17 @@ export function createSpotList(spots: PlacedSpot[], onChoose: (spot: PlacedSpot)
   const filter = (all: string, options: [value: string, label: string][]) =>
     el('select', { onchange: show }, el('option', { value: '', textContent: all }), ...options.map(([value, label]) => el('option', { value, textContent: label })));
   const byList = filter('All lists', [...new Set(spots.flatMap((s) => s.lists))].sort().map((name) => [name, name]));
-  const byStatus = filter('Any status', [...new Set(spots.map((s) => s.answer))].sort().map((answer) => [answer, answer]));
+  const byStatus = filter('Any status', Object.entries(PINS).map(([pin, { label }]) => [pin, label]));
   const count = el('p', { className: 'small' });
   count.setAttribute('role', 'status');
   const list = el('ul');
 
   function show() {
-    const shown = sorted.filter((s) => (!byList.value || s.lists.includes(byList.value)) && (!byStatus.value || s.answer === byStatus.value));
+    const shown = sorted.filter((s) => (!byList.value || s.lists.includes(byList.value)) && (!byStatus.value || s.pin === byStatus.value));
     count.textContent = `${shown.length} of ${spots.length} spots in Nevada`;
     list.replaceChildren(...shown.map((s) => el('li', {}, el('button', { type: 'button', onclick: () => { dialog.close(); onChoose(s); } },
       el('img', { src: pinUrl(s.pin), alt: '' }),
-      el('span', {}, el('b', { textContent: s.name }), el('span', { textContent: [s.answer, s.lists.join(', '), s.note].filter(Boolean).join(' · ') }))))));
+      el('span', {}, el('b', { textContent: s.name }), el('span', { textContent: [PINS[s.pin].label, s.lists.join(', '), s.note].filter(Boolean).join(' · ') }))))));
   }
 
   const dialog: HTMLDialogElement = el('dialog', { id: 'spots' },

@@ -1,7 +1,9 @@
 import { FORESTS, forestUrl, mvumUrl } from '../forests.ts';
-import { REACH, type CellCoverage } from '../geo/cell.ts';
+import { strength, type CellCoverage, type Signal } from '../geo/cell.ts';
+import { isCampRule } from '../geo/camp.ts';
 import { cragMarks, cragUrl, type Crag } from '../geo/crags.ts';
-import { AGENCY, MILITARY, PARK, STATUS, UNCHECKED, UNMAPPED } from '../style.ts';
+import { doubtAt, notConfirmed, unconfirmedHere, undrawn } from '../geo/doubt.ts';
+import { AGENCY, CAMP, MILITARY, PARK, STATUS, UNMAPPED } from '../style.ts';
 import type { LngLat, Nearby, PointReport, Restriction, Spot, Status } from '../types.ts';
 import { el, ended, endedOn, link, longDate, row } from './el.ts';
 import { icon, type Icon } from './icons.ts';
@@ -12,8 +14,6 @@ const KIND: Record<Restriction['kind'], string> = {
 };
 const NEARBY: Record<Nearby['label'], string> = { water: 'Water', 'dump station': 'Dump station', gas: 'Gas', spring: 'Spring' };
 const SEVERITY = Object.keys(STATUS);
-/** The words of a note that says nobody knows the rule, here or in the rest of its area. tests/rules.test.ts lists every note on open land with what it answers. */
-const UNCONFIRMED = /not confirmed|rules may apply/i;
 /** What applies on open land that has no rule of its own: the statewide rules, as in the Camping rules window. */
 const USUAL = { BLM: 'Stay up to 14 days in any 28, unless posted otherwise.', USFS: 'Camp at least 150 feet from water, and not near campgrounds, picnic areas or trailheads.' };
 
@@ -38,41 +38,57 @@ export function placeLines(here: Crag[]): { name: string; summary: string } {
   return { name, summary: `${n} crags on this point · ${count(routes, 'route')}` };
 }
 
-const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status));
+/** Of two as strict, the one that tells of a closure the map does not draw: a stay limit must not hide it. */
+const strictestFirst = (rules: Restriction[]) => [...rules].sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status) || Number(!!b.unmapped) - Number(!!a.unmapped));
 
 /**
  * The answer, for the top of the panel and the hover card: the swatch of what is under the pin, the answer in a few words,
  * whose land it is, and the strictest rule that applies there.
  */
-export interface Answer { swatch: string; title: string; where: string; rule: string; over?: string; doubted?: boolean; cautions?: string[] } // over: that the order behind the rule has ended, if it has. cautions: what the map does not know here, each a full sentence. doubted: they decide the answer, so they come before the rule
+export interface Answer { swatch: string; title: string; where: string; rule: string; over?: string; unconfirmed?: boolean; cautions?: string[] } // over: that the order behind the rule has ended; cautions: what the map does not know here, each a full sentence
 
-const isUnconfirmed = (rules: Restriction[]) => rules.some((r) => UNCONFIRMED.test(r.note ?? ''));
-/** Some of what is closed here is not drawn: somewhere in the ranger district, or in an area around this point. */
-const isUnmapped = ({ forest, restrictions }: PointReport) => !!forest?.unmapped || restrictions.some((r) => r.unmapped);
-/** Open land that nobody can vouch for, and why; null where the answer stands. A closure that is known to exist outweighs rules nobody has read. */
-const doubtAbout = (report: PointReport) =>
-  report.status !== 'open' ? null : isUnmapped(report) ? UNMAPPED : isUnconfirmed(report.restrictions) ? UNCHECKED : null;
+const UNSURE = { rules: { title: 'Rules not checked', flag: 'Not checked' }, closures: { title: 'Closures not mapped', flag: 'Closures not mapped' } };
+/** What to say in place of "open" where that is in doubt, or null. */
+const unsure = (report: PointReport) => { const doubt = report.camp ? null : doubtAt(report); return doubt && UNSURE[doubt]; };
+
+/** The forests that keep campers a distance away from campgrounds say so at the end of the note. */
+const CLEAR = /This forest allows no camping within (.+) of one\.$/;
+/** The campground rule as it reads from where the pin is. In the campground itself only the forest's distance is left to say; around it, that this is too close. */
+function reworded(restrictions: Restriction[], camp: PointReport['camp']): Restriction[] {
+  return restrictions.flatMap((r) => {
+    if (!isCampRule(r)) return [r];
+    const clear = CLEAR.exec(r.note!)?.[1];
+    if (camp) return clear ? [{ ...r, note: `Outside the campground, this forest allows no camping within ${clear} of it.` }] : [];
+    return [clear ? { ...r, note: `Too close to this campground: the forest allows no camping within ${clear} of one.` } : r];
+  });
+}
 
 export function answerFor(report: PointReport): Answer {
-  const { agency, status, military, park, fieldOffice, forest, restrictions } = report;
+  const { agency, status, military, park, fieldOffice, forest, camp } = report, restrictions = reworded(report.restrictions, camp);
+  if (camp) {
+    return {
+      swatch: 'land camp', title: CAMP.answer, where: [camp, forest ? FORESTS[forest.forest].name : agency && 'BLM land'].filter(Boolean).join(', '),
+      rule: CAMP.rule, cautions: undrawn(report) ? [UNMAPPED] : [],
+    };
+  }
   if (agency && status) {
     const ranked = strictestFirst(restrictions);
     // Rules for a whole forest, district or office say nothing about where this is.
     const area = ranked.find((r) => r.kind !== 'override')?.name;
     const owner = forest ? FORESTS[forest.forest].name : 'BLM land';
-    const doubt = doubtAbout(report);
-    // "Rules not confirmed" is no rule. The line is a real one, and the doubt gets a line of its own.
-    const lead = ranked.find((r) => r.note && !UNCONFIRMED.test(r.note));
+    const unconfirmed = unconfirmedHere(ranked);
+    const lead = ranked.find((r) => r.note && !notConfirmed(r));
     return {
-      swatch: `land ${agency.toLowerCase()} ${status}`, title: (doubt ?? STATUS[status]).answer,
+      swatch: `land ${agency.toLowerCase()} ${unsure(report) ? 'unsure' : status}`, title: unsure(report)?.title ?? STATUS[status].answer,
       where: [owner, area ?? (forest ? forest.district : fieldOffice?.name)].filter(Boolean).join(', '),
-      rule: lead?.note ?? (status === 'open' ? USUAL[agency] : STATUS[status].meaning),
+      // "Rules not confirmed" is no rule. The line is a real one, and the doubt gets a line of its own.
+      // Where they are not confirmed, the statewide rule is not offered in their place: it would read as permission.
+      rule: lead?.note ?? (status !== 'open' ? STATUS[status].meaning : unconfirmed ? '' : USUAL[agency]),
       over: endedOn(lead?.expires),
-      doubted: !!doubt,
+      unconfirmed,
       cautions: [
-        ...(isUnmapped(report) ? [UNMAPPED.caution[agency]] : []),
-        // Stricter land has a rule that was checked, and only this part of it was not.
-        ...(!isUnconfirmed(ranked) ? [] : doubt ? [UNCHECKED.caution] : [`An area here has rules of its own that are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you rely on this.`]),
+        ...(undrawn(report) ? [UNMAPPED] : []),
+        ...(unconfirmed ? [`The camping rules for this area are not confirmed. Ask the ${forest ? 'ranger station' : 'field office'} before you camp.`] : []),
       ],
     };
   }
@@ -85,22 +101,27 @@ export function answerFor(report: PointReport): Answer {
     : { swatch: 'land none', title: 'Outside Nevada', where: 'This map only covers Nevada', rule: '' };
 }
 
-/** The answer as one line for a screen reader: with its doubts, in the order of the panel. */
-export const spoken = ({ title, where, rule, over, doubted, cautions = [] }: Answer): string => [`${title}.`, `${where}.`, ...(doubted ? [...cautions, rule, over] : [rule, over, ...cautions])].filter(Boolean).join(' ');
+/** The answer as one line for a screen reader: with its doubts, so that nobody hears "Open to camping" without the warning that is printed under it. */
+export const spoken = ({ title, where, rule, over, cautions = [] }: Answer): string => [`${title}.`, `${where}.`, rule, over, ...cautions].filter(Boolean).join(' ');
 
-/** The same in a few words, for the flag on the pin. */
+/** The same in a word or two, for the flag on the pin. */
 export function flagFor(report: PointReport): string {
-  const { agency, status, military, park, fieldOffice } = report;
-  if (agency && status) return doubtAbout(report)?.answer ?? STATUS[status].label;
+  const { agency, status, military, park, fieldOffice, camp } = report;
+  if (camp) return CAMP.label;
+  if (agency && status) return unsure(report)?.flag ?? STATUS[status].label;
   return military ? MILITARY.label : park ? PARK.label : fieldOffice ? 'Not covered' : 'Outside Nevada';
 }
 
-const chip = (status: Status) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), STATUS[status].label);
+/** In a campground, a rule against camping is about the land around it. */
+const chip = (status: Status, camp = false) => el('span', { className: 'chip' }, el('span', { className: `land ${status}` }), camp && status === 'no' ? 'No dispersed camping' : STATUS[status].label);
+
+/** There is no list of which campgrounds take reservations in the data, so this searches for the name. */
+const reservations = (camp: string) => `https://www.recreation.gov/search?q=${encodeURIComponent(camp)}`;
 
 const OPEN_RULES = 2; // shown before "Show all"
 
 /** What renderInfo() leaves to others: showing the nearest open land, opening the statewide rules, and saving the point. noServices: the list of water and services did not load; toggle says whether it is saved now, or null if it could not be; landDate: when the land data was downloaded. */
-export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean; landDate?: string; cell?: CellCoverage | null }
+export interface Actions { onShowNearest: () => void; onAllRules?: () => void; save?: { saved: boolean; toggle: () => boolean | null }; noServices?: boolean; cell?: CellCoverage | null; landDate?: string }
 /** The two parts that go online: the short weather for the overview, and all of it for its own tab. */
 export interface Live { glance: HTMLElement; full: HTMLElement }
 
@@ -109,39 +130,43 @@ export interface Live { glance: HTMLElement; full: HTMLElement }
  * what is nearby, who to call, and the small print. Each of the others shows one part in full.
  */
 export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions, spot?: Spot, nearby: Nearby[] = [], live?: Live, crags?: Crag[]): HTMLElement {
-  const { agency, status, fieldOffice, forest, campground, nearestBlm, nearestOpen } = report;
-  const { swatch, title, where, rule, over, doubted, cautions = [] } = answerFor(report);
+  const { agency, status, fieldOffice, forest, campground, camp, nearestBlm, nearestOpen } = report;
+  const { swatch, title, where, rule, over, cautions = [] } = answerFor(report);
   const office = forest ? { name: FORESTS[forest.forest].name, url: forestUrl(forest.forest) } : fieldOffice;
   const block = (heading: string, ...children: (Node | string)[]) => el('section', {}, el('h3', { textContent: heading }), ...children);
 
-  // The nearest land in the colour of open land. What it answers itself ("Closures not mapped", say) is not looked up, so nothing here calls it open.
-  const crossing = nearestBlm?.crossesMilitary ? 'BLM land' : nearestOpen?.crossesMilitary ? 'land that may be open' : null;
+  const crossing = nearestBlm?.crossesMilitary ? 'BLM land' : nearestOpen?.crossesMilitary ? 'open land' : null;
   // BLM land that is closer than the nearest open land is worth its own line: it may be walk-in or permit land.
   const closerBlm = nearestBlm && nearestOpen && nearestOpen.miles - nearestBlm.miles >= 0.05;
   const around = (icons: boolean) => {
     const distance = (name: Icon, label: string, detail: string, { miles, bearing }: { miles: number; bearing: string }) => row(icons ? name : null, label, detail, `${formatMiles(miles)} mi`, bearing);
     return [
-      ...(nearestOpen ? [distance('open land', 'May be open', AGENCY[nearestOpen.agency], nearestOpen)] : []),
+      ...(nearestOpen ? [distance('open land', 'Open land', AGENCY[nearestOpen.agency], nearestOpen)] : []),
       ...(closerBlm ? [distance('open land', 'BLM land', 'not all open', nearestBlm)] : []),
-      ...(campground && !spot?.category ? [row(icons ? 'campground' : null, campground, 'campground', 'within 200 m')] : []),
+      ...(campground && !camp && !spot?.category ? [row(icons ? 'campground' : null, campground, 'campground', 'within 200 m')] : []),
       ...nearby.map((place) => distance(place.label, NEARBY[place.label], place.what, place)),
       ...(crossing ? [el('p', { className: 'warning', textContent: `The direct line to the nearest ${crossing} crosses a closed military range. The real route may be much longer.` })] : []),
-      ...(nearestOpen ? [el('button', { type: 'button', textContent: 'Show nearest land that may be open', onclick: on.onShowNearest }), el('p', { className: 'small', textContent: 'The dashed line on the map runs straight to it.' })] : []),
+      ...(nearestOpen ? [el('button', { type: 'button', textContent: 'Show nearest open land', onclick: on.onShowNearest }), el('p', { className: 'small', textContent: 'The dashed line on the map runs straight to it.' })] : []),
     ];
   };
 
-  /** Each carrier's reach, with where it comes from. Nothing without the file. */
+  // The files end at the state line: beyond it, "none" would only mean that nobody looked.
+  const signal = agency || fieldOffice ? on.cell?.at([lng, lat]) : null;
+  const inFull = ({ dbm, car }: Signal, word: string) => `${word[0].toUpperCase()}${word.slice(1)}, ${car ? 'in a car too' : 'outdoors only'} (${dbm} dBm)`;
+  const carriers = () => signal!.map(({ carrier, signal: s }) => el('p', { className: 'carrier' }, el('span', { textContent: carrier }), el('span', { textContent: s ? inFull(s, strength(s)) : 'None reported' })));
+  /** Each carrier's signal, with where it comes from. Nothing without the file. */
   const cell = () => {
-    const found = on.cell?.at([lng, lat]);
-    return found ? [block('Cell signal', ...found.map(({ carrier, reach }) => el('p', { className: 'carrier' }, el('span', { textContent: carrier }), el('span', { textContent: REACH[reach] }))),
-      el('p', { className: 'small', textContent: 'Reported by the carriers to the FCC, to about 500 m. Real signal is often worse, above all in canyons.' }))] : [];
+    return signal ? [block('Cell signal', ...carriers(),
+      el('p', { className: 'small', textContent: 'Reported by the carriers to the FCC, to about 250 m. Real signal is often worse, above all in canyons.' }))] : [];
   };
+
+  /** The same right under the answer, on every tab: only seen while the map shows the cell signal (body.cell-only), when it is what the click asked about. */
+  const cellNow = () => (on.cell ? [Object.assign(block('Cell signal here', ...(signal ? carriers() : [el('p', { textContent: 'This map only has cell signal for Nevada.' })])), { className: 'cell-now' })] : []);
 
   /** The same in a line, among the first things said. */
   const cellLine = () => {
-    const found = on.cell?.at([lng, lat]);
-    if (!found) return [];
-    const said = found.some(({ reach }) => reach) ? found.map(({ carrier, reach }) => `${carrier} ${['none', 'outdoors only', 'yes'][reach]}`).join(', ') : 'none from any carrier';
+    if (!signal) return [];
+    const said = signal.some(({ signal: s }) => s) ? signal.map(({ carrier, signal: s }) => `${carrier} ${s ? strength(s) : 'none'}`).join(', ') : 'none from any carrier';
     return [el('p', { className: 'rule signal' }, icon('signal'), el('span', { textContent: `Cell signal reported: ${said}` }))];
   };
 
@@ -167,13 +192,10 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
   } }, icon('copy'), copied);
   const directions = el('a', { href: `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lng.toFixed(5)}`, target: '_blank', rel: 'noopener',
     // The main thing to do where camping is possible; elsewhere it is one button among others.
-    className: status && status !== 'no' ? 'button primary' : 'button' }, icon('directions'), 'Directions');
+    className: camp || (status && status !== 'no') ? 'button primary' : 'button' }, icon('directions'), 'Directions');
 
   const officeLine = () => (office ? [block(forest ? 'Forest office' : 'Field office', el('p', {}, link(office.url, office.name), forest?.district ? `, ${forest.district}` : ''))] : []);
-  // "Look them up before camping" comes with where to do that.
-  const doubts = () => cautions.map((text) => el('p', { className: 'rule caution' }, icon('alert'),
-    text === UNCHECKED.caution && office ? el('span', {}, text.replace(/\.$/, ': '), link(office.url, office.name), '.') : el('span', { textContent: text })));
-  const ruleLine = rule ? [el('p', { className: 'rule' }, icon('rules'), el('span', { textContent: [rule, over].filter(Boolean).join(' ') }))] : [];
+  const doubts = () => cautions.map((text) => el('p', { className: 'rule caution' }, icon('alert'), el('span', { textContent: text })));
   const nearbyRows = around(true);
 
   return el('div', { className: 'info' },
@@ -183,8 +205,9 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       el('span', { className: `${swatch} swatch` }),
       el('p', { className: 'where', textContent: where }),
       el('div', { className: 'actions' }, directions, ...(on.save ? [save] : []), copy, share)),
+    ...cellNow(),
     ...(spot && !spot.own ? [el('section', { className: 'spot' }, el('h3', { textContent: spot.name }), el('p', { className: 'small', textContent: spot.lists.join(', ') }),
-      ...(spot.category ? [el('p', { textContent: `Developed campground: ${campground ?? spot.name}` })] : []),
+      ...(spot.category ? [el('p', { textContent: `Established campground: ${campground ?? spot.name}` })] : []),
       ...(spot.note ? [el('p', { textContent: spot.note })] : []),
       el('p', {}, link(spot.url, 'Open the saved place in Google Maps')))] : []),
     ...(crags?.length ? [cragSection(crags)] : []),
@@ -192,8 +215,12 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
       ['overview', 'Overview', [
         // What decides the answer. On a phone it stays when the sheet is folded down.
         el('div', { className: 'lead' },
-          ...(doubted ? [...doubts(), ...ruleLine] : [...ruleLine, ...doubts()]),
-          ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest land that may be open: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : []),
+          // Where the doubt is the answer, it comes first.
+          ...(unsure(report) ? doubts() : []),
+          ...(rule ? [el('p', { className: 'rule' }, icon('rules'), el('span', { textContent: [rule, over].filter(Boolean).join(' ') }))] : []),
+          ...(camp ? [el('p', { className: 'rule' }, icon('campground'), link(reservations(camp), 'Look for reservations on Recreation.gov'))] : []),
+          ...(unsure(report) ? [] : doubts()),
+          ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : []),
           ...cellLine()),
         ...(agency ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
         ...(live ? [live.glance] : []),
@@ -298,19 +325,19 @@ export function joined(rules: Restriction[]): (Restriction & { kinds: string[] }
 }
 
 /** The strictest first. said: the rule already printed above, which is not printed again; without it, the list is complete and nothing is folded. */
-function rules({ restrictions, forest, status }: PointReport, office: PointReport['fieldOffice'], said?: string): HTMLElement[] {
+function rules({ restrictions, forest, status, camp }: PointReport, office: PointReport['fieldOffice'], said?: string): HTMLElement[] {
   const item = (name: string, kind: string, note: string | undefined, source: HTMLElement | null, limit?: Status, over?: HTMLElement | null) => el('li', {},
     el('strong', { textContent: name }), ' ',
-    ...(limit && limit !== 'open' ? [chip(limit), ' '] : []), el('span', { className: 'small', textContent: kind }),
+    ...(limit && limit !== 'open' ? [chip(limit, !!camp), ' '] : []), el('span', { className: 'small', textContent: kind }),
     ...(note && note !== said ? [el('p', { textContent: note })] : []),
     ...(over ? [over] : []), ' ',
     ...(source ? [source] : []));
   /** Short to look at; a screen reader hears which page it is. */
   const page = (url: string, whose: string, name: string) => { const a = link(url, `${whose} page`); a.append(el('span', { className: 'sr-only', textContent: ` for ${name}` })); return a; };
   const who = forest ? 'forest' : 'field office';
-  const items = joined(strictestFirst(restrictions)).map(({ kinds, name, status: limit, note, sourceUrl, expires }) =>
+  const items = joined(strictestFirst(reworded(restrictions, camp))).map(({ kinds, name, status: limit, note, sourceUrl, expires }) =>
     item(name, kinds.join(', '), note, sourceUrl ? page(sourceUrl, sourceUrl.includes('fs.usda.gov') ? 'Forest Service' : 'BLM', name.split(' · ')[0]) : office && link(office.url, office.name), limit, ended(expires, who)));
-  if (forest && (status === 'open' || status === 'check')) items.push(item('Driving off the road', 'Forest rule', FORESTS[forest.forest].offRoad, link(mvumUrl(forest.forest), `Motor Vehicle Use Maps, ${FORESTS[forest.forest].name}`)));
+  if (forest && !camp && (status === 'open' || status === 'check')) items.push(item('Driving off the road', 'Forest rule', FORESTS[forest.forest].offRoad, link(mvumUrl(forest.forest), `Motor Vehicle Use Maps, ${FORESTS[forest.forest].name}`)));
   if (!items.length) return [el('p', { textContent: 'No local rules on record.' })];
   const extra = said === undefined ? [] : items.slice(OPEN_RULES);
   if (!extra.length) return [el('ul', {}, ...items)];

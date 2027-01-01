@@ -20,7 +20,7 @@ test('a saved point is kept in this browser and nowhere else, and a second press
 });
 
 test('a damaged store is read as empty, and a full or blocked one is told apart from saving', () => {
-  for (const bad of ['{oops', '{}', '[null, {"lngLat": ["a", 1], "where": "x"}]']) { localStorage.setItem('saved-spots', bad); expect(savedSpots()).toEqual([]); }
+  for (const bad of ['{oops', '{}', '[null, {"lngLat": ["a", 1], "where": "x"}]']) { localStorage.setItem('nevada-saved-spots', bad); expect(savedSpots()).toEqual([]); }
   const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
   expect(toggleSaved([-118, 36], 'x')).toBeNull();
   set.mockRestore();

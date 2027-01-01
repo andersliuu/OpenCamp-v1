@@ -1,0 +1,89 @@
+# Downloads Nevada's data, tests it and puts the map at /nevada/ on the live site. See "Publish" in the README.
+# Two jobs on purpose: the one that runs the packages can only read, and the one that can write runs none of them.
+name: Nevada
+on:
+  push:
+    branches: [nevada]
+
+permissions: {}
+concurrency: nevada
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tippecanoe osmium-tool
+          curl -sSL -o pmtiles.tar.gz https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+          echo '3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  pmtiles.tar.gz' | sha256sum -c
+          sudo tar -xzf pmtiles.tar.gz -C /usr/local/bin pmtiles
+          npm ci
+      - name: Test the code before asking anyone for data
+        run: npm test
+      - name: Data
+        run: npm run setup
+      - name: Test the real map, and build
+        run: |
+          npm test
+          npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nevada
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # the nevada folder of the gh-pages branch
+      pages: write # a push made with this job's token starts no Pages build, so this asks for one
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nevada
+          path: dist
+      - name: Publish, touching nothing outside the nevada folder
+        run: |
+          if find dist -type f | grep -E 'my-spots|my-places'; then echo 'Personal files in the build: nothing was published.' >&2; exit 1; fi
+          test -s dist/index.html && test -s dist/sw.js && test -s dist/data/index.json
+          gh auth setup-git
+          git clone -q --depth 1 --branch gh-pages "https://github.com/$GH_REPO.git" site
+          rm -rf site/nevada && mkdir site/nevada && cp -R dist/. site/nevada/
+          cd site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A nevada
+          git diff --cached --quiet && { echo 'Already up to date.'; exit 0; }
+          git commit -q -m "Publish Nevada ${GITHUB_SHA::7}"
+          git push -q origin gh-pages
+          gh api -X POST "repos/$GH_REPO/pages/builds" >/dev/null
+          pushed=$(git rev-parse HEAD)
+          for i in $(seq 60); do
+            [ "$(gh api "repos/$GH_REPO/pages/builds/latest" --jq '.commit + " " + .status')" = "$pushed built" ] && break
+            if [ "$i" = 60 ]; then echo 'GitHub did not deploy it within 10 minutes.' >&2; exit 1; fi
+            sleep 10
+          done
+      - name: Check every file of the live map
+        run: node scripts/check-live.ts

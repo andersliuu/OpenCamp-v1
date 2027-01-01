@@ -1,14 +1,14 @@
 import { featureCollection, point } from '@turf/turf';
 import type { Point } from 'geojson';
-import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource, type ImageSource } from 'maplibre-gl';
+import { addProtocol, GeolocateControl, MapLibreMap, Marker, NavigationControl, ScaleControl, setWorkerUrl, type GeoJSONSource, type RasterTileSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FilterSpecification, LngLatBoundsLike, PointLike } from 'maplibre-gl';
-import type { CellCoverage } from './geo/cell.ts';
+import { placeAt, scale, type CellCoverage, type RampName } from './geo/cell.ts';
 import { cragMarks, type CragsFile } from './geo/crags.ts';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, NOT_OPEN, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
 import { onTheme, shownTheme } from './theme.ts';
 import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
@@ -146,44 +146,43 @@ export function setCampAndClimb(on: boolean): void {
 
 /** Makes one kind of thing stand out: at every zoom, and larger. Where they crowd, the map leaves some out until there is room. */
 export function setFeatured(kind: 'water' | 'gas' | 'campgrounds', on: boolean): void {
-  const id = kind === 'campgrounds' ? 'campgrounds' : `sign-${kind}`, layer = [...LAND_LAYERS, ...SIGN_LAYERS].find((l) => l.id === id)!;
+  const id = kind === 'campgrounds' ? 'campgrounds' : `sign-${kind}`, layer = [...ABOVE_ROADS, ...SIGN_LAYERS].find((l) => l.id === id)!;
   if (!map.getLayer(id)) return;
   map.setLayerZoomRange(id, on ? 0 : layer.minzoom!, 24);
   map.setLayoutProperty(id, 'icon-size', on ? 1.25 : 1);
   if (kind === 'campgrounds') map.setLayoutProperty(id, 'icon-allow-overlap', !on);
 }
 
-// Cyan: fainter where there is signal outdoors only, stronger where a car has it too.
-const CELL_COLOURS: [number[], number[]] = [[60, 205, 225, 70], [60, 205, 225, 145]];
 /** What steps aside for the cell coverage. The base map, roads, town names, the pin and the line to the nearest open land stay. */
 const REPLACED = new Set(['other', ...[...LAND_LAYERS, ...ABOVE_ROADS, ...CRAG_LAYERS, ...SIGN_LAYERS, ...SPOT_LAYERS].map(({ id }) => id)].filter((id) => id !== 'outside'));
 const wanted = new Map<string, boolean>([['other', false]]); // what was last asked of each layer, to go back to; shown unless it says otherwise
-let cellOnly = false, cellTurn = 0;
-/** One carrier's reported coverage instead of everything else on the map; null brings the rest back as it was. */
-export async function showCell(cell: CellCoverage, carrier: string | null): Promise<void> {
-  const turn = ++cellTurn;
-  cellOnly = !!carrier;
+let shownCell: { cell: CellCoverage; carrier: string } | null = null, cellTiles = '';
+/** The heat map's tiles are made here as the map asks for them, out of the one file. */
+addProtocol('cell', async ({ url }) => {
+  const [, ramp, z, x, y] = new URL(url).pathname.split('/');
+  const pixels = shownCell ? shownCell.cell.tile(shownCell.carrier, ramp as RampName, +z, +x, +y) : new Uint8ClampedArray(256 * 256 * 4);
+  return { data: await createImageBitmap(new ImageData(pixels, 256, 256)) };
+});
+/** One carrier's reported signal instead of everything else on the map; null brings the rest back as it was. */
+export function showCell(cell: CellCoverage, carrier: string | null): void {
+  shownCell = carrier ? { cell, carrier } : null;
   for (const id of REPLACED) setVisible(id, wanted.get(id) ?? true);
-  if (!carrier) return setVisible('cell', false);
-  const { w, h } = cell.header, canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  canvas.getContext('2d')!.putImageData(new ImageData(cell.paint(carrier, CELL_COLOURS), w, h), 0, 0);
-  const picture = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
-  if (!picture || turn !== cellTurn) return; // switched off, or to another carrier, meanwhile
-  const url = URL.createObjectURL(picture), source = map.getSource<ImageSource>('cell');
-  if (source) source.updateImage({ url });
-  else {
-    map.addSource('cell', { type: 'image', url, coordinates: cell.corners() });
-    map.addLayer({ id: 'cell', type: 'raster', source: 'cell', paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, 'roads-far');
-  }
-  setVisible('cell', true);
-  setTimeout(() => URL.revokeObjectURL(url), 30_000); // once it has been read
+  drawCell();
 }
 
-let openOnly = false;
-/** Everything that is not open to camping steps back. */
-export function setOpenOnly(on: boolean): void {
-  openOnly = on;
-  showBase();
+/** Also called when the ground under it changes: it has colours for dark ground and photographs, and others for the light map. */
+function drawCell(): void {
+  if (!shownCell) return setVisible('cell', false);
+  const { cell, carrier } = shownCell, ramp: RampName = document.documentElement.dataset.map === 'light' && base !== 'imagery' ? 'light' : 'dark';
+  document.documentElement.style.setProperty('--signal', scale(ramp)); // the key shows the same colours
+  const tiles = `cell://${cell.header.carriers.indexOf(carrier)}/${ramp}/{z}/{x}/{y}`, source = map.getSource<RasterTileSource>('cell');
+  if (!source) {
+    const { x, y, w, h } = cell.header, [west, north] = placeAt(x, y), [east, south] = placeAt(x + w, y + h);
+    map.addSource('cell', { type: 'raster', tileSize: 256, tiles: [tiles], maxzoom: 12, bounds: [west, south, east, north] });
+    map.addLayer({ id: 'cell', type: 'raster', source: 'cell', paint: { 'raster-fade-duration': 0 } }, 'roads-far');
+  } else if (tiles !== cellTiles) source.setTiles([tiles]);
+  cellTiles = tiles;
+  setVisible('cell', true);
 }
 
 export const setSignVisible = (sign: Sign, visible: boolean) => setVisible(`sign-${sign}`, visible);
@@ -217,7 +216,8 @@ function showBase(): void {
   for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : noRoads || (dark && id !== 'saved-road-numbers'));
   for (const id of ['saved-roads-case', 'saved-roads']) if (map.getLayer(id)) map.setFilter(id, noRoads ? null : (HIGHWAYS_ONLY as FilterSpecification));
   paint(dark);
-  fade(dark);
+  fade();
+  if (shownCell) drawCell();
 }
 
 const lightPaint: Record<string, Record<string, unknown>> = {}; // what DARK has replaced
@@ -233,16 +233,9 @@ function paint(dark: boolean): void {
   painted = dark;
 }
 
-/** Land shows more over photographs than over the topo map; and with the Open land chip pressed, what is not open is a quarter as strong. */
-function fade(dark: boolean): void {
-  if (!map.getLayer('open')) return;
-  map.setPaintProperty('open', 'fill-opacity', LAND_OPACITY[base]);
-  for (const { id, type, paint } of LAND_LAYERS) {
-    if (!NOT_OPEN.includes(id)) continue;
-    const key = type === 'line' ? 'line-opacity' : 'fill-opacity';
-    const usual = id === 'zones' ? LAND_OPACITY[base] : ((dark && DARK[id]?.[key]) || (paint as Record<string, unknown>)?.[key] || 1) as number;
-    map.setPaintProperty(id, key, openOnly ? usual / 4 : usual);
-  }
+/** Land shows more over photographs than over the topo map. */
+function fade(): void {
+  for (const id of ['open', 'zones']) if (map.getLayer(id)) map.setPaintProperty(id, 'fill-opacity', LAND_OPACITY[base]);
 }
 
 export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads']) setVisible(id, visible); };
@@ -250,7 +243,7 @@ export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-r
 export function setVisible(layer: string, visible: boolean): void {
   if (REPLACED.has(layer)) wanted.set(layer, visible);
   // A server can fail before the land layers are in; showLand() calls showBase() again once they are.
-  if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visible && !(cellOnly && REPLACED.has(layer)) ? 'visible' : 'none');
+  if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visible && !(shownCell && REPLACED.has(layer)) ? 'visible' : 'none');
 }
 
 /**

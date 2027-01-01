@@ -2,6 +2,7 @@ node_modules/
 dist/
 data/raw/
 data/build/
+data/last-good/
 .superpowers/
 .DS_Store
 my-places/

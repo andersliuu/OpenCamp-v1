@@ -106,8 +106,7 @@ test.each<[Partial<PointReport>, string]>([
 test('the nearest open land and the most severe rule; forest-wide notes are left out', () => {
   const t = text({ agency: 'USFS', status: 'no', nearestOpen: open, restrictions: [
     { kind: 'override', name: 'Whole Forest', status: 'open' }, { kind: 'wilderness', name: 'Some Wilderness', status: 'walk-in' }, { kind: 'recsite', name: 'Some Campground', status: 'no' }] });
-  expect(t).toContain('May be open: 4.2 mi NE (National Forest)');
-  expect(t).not.toMatch(/open land/i);
+  expect(t).toContain('Open land 4.2 mi NE (National Forest)');
   expect(t).toContain('Some Campground');
   expect(t).not.toMatch(/Whole Forest|Some Wilderness/);
 });
@@ -136,16 +135,13 @@ test('warns where closures are missing from the map, and names an area rule that
   const forest = { forest: 'Tahoe National Forest', district: 'Truckee Ranger District', unmapped: true };
   const rule = (name: string) => ({ kind: 'override' as const, name, status: 'open' as const });
   const t = text({ agency: 'USFS', forest, restrictions: [rule('Tahoe National Forest'), rule('Truckee Ranger District')] });
-  expect(t).toMatch(/^Closures not mapped/);
-  expect(t).toContain('Some closed areas here are not on this map.');
+  expect(t).toMatch(/^Closures not mapped.*Some closures here are not on this map\./);
   expect(text({ restrictions: [rule('Office'), rule('Eastern Test County')] })).toContain('Eastern Test County');
   expect(text({ restrictions: [rule('Office')] })).toBe('Open to campingBLM land, OfficeClick for details'); // an office-wide rule is no news, so only whose land it is
 });
 
 test('warns where an area has rules nobody has confirmed, as the panel does', () => {
   const vague = { kind: 'acec' as const, name: 'Soda Mountains', status: 'open' as const, note: 'Special rules may apply here. Rules not confirmed, call the field office.' };
-  expect(text({ restrictions: [vague] })).toBe('Rules not checkedBLM land, Soda MountainsNobody has confirmed the camping rules here. Look them up before camping.Click for details');
-  const elsewhere = { kind: 'nlcs' as const, name: 'King Range', status: 'open' as const, note: 'An overnight permit is required all year in the King Range Wilderness part. Special rules may apply elsewhere.' };
-  expect(text({ restrictions: [elsewhere] })).toMatch(/^Rules not checkedBLM land, King Range/);
+  expect(text({ restrictions: [vague] })).toMatch(/^Rules not checked.*The camping rules for this area are not confirmed/);
   expect(text({})).not.toContain('not confirmed');
 });

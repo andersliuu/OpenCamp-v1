@@ -12,8 +12,8 @@ function worker(stored: Record<string, string>, old: Record<string, Record<strin
     match: async (url: string) => (files[url] === undefined ? undefined : new Response(files[url])),
     put: vi.fn(async (url: string, res: Response) => { files[url] = await res.text(); }),
   });
-  const all: Record<string, ReturnType<typeof box>> = { 'opencamp-v2': box(stored), ...Object.fromEntries(Object.entries(old).map(([name, files]) => [name, box(files)])) };
-  const cache = all['opencamp-v2'];
+  const all: Record<string, ReturnType<typeof box>> = { 'nevada-v2': box(stored), ...Object.fromEntries(Object.entries(old).map(([name, files]) => [name, box(files)])) };
+  const cache = all['nevada-v2'];
   const caches = { open: async (name: string) => all[name], keys: async () => Object.keys(all), delete: vi.fn(async () => true) };
   const self = { addEventListener: (type: string, f: (e: any) => void) => (on[type] = f), skipWaiting: vi.fn(), registration: { active: active ? {} : null }, clients: { claim: vi.fn() } };
   const fetch = vi.fn(async (_: unknown, __?: RequestInit) => new Response('network'));
@@ -47,11 +47,11 @@ test.each([['bytes=2-4', '234', 'bytes 2-4/10'], ['bytes=7-', '789', 'bytes 7-9/
 });
 
 test('a new version drops the old caches and nobody else\'s', async () => {
-  const { on, caches } = worker({}, { 'opencamp-v1': {}, 'other-app': {} });
+  const { on, caches } = worker({}, { 'nevada-v1': {}, 'opencamp-v9': {}, 'other-app': {} });
   let done: Promise<unknown>;
   on.activate({ waitUntil: (p: Promise<unknown>) => (done = p) });
   await done!;
-  expect(caches.delete.mock.calls).toEqual([['opencamp-v1']]);
+  expect(caches.delete.mock.calls).toEqual([['nevada-v1']]);
 });
 
 test('saves every file straight from the server', async () => {
@@ -82,7 +82,7 @@ test('a broken update keeps the files that were right, and the next try fetches 
 });
 
 test('a file the last version already had is copied, not downloaded; a changed one is downloaded', async () => {
-  const { fetch, install, stored } = worker({}, { 'opencamp-v1': { './': 'old page', './a.pmtiles': 'network' } });
+  const { fetch, install, stored } = worker({}, { 'nevada-v1': { './': 'old page', './a.pmtiles': 'network' } });
   await install();
   expect(fetch.mock.calls).toEqual([['./', { cache: 'reload' }]]);
   expect(stored).toEqual({ './': 'network', './a.pmtiles': 'network' });

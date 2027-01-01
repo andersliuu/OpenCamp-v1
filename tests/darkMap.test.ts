@@ -30,6 +30,7 @@ test('highways, BLM routes, forest roads and dotted roads stand out 3 to 1 from 
 
 // A map that only remembers what it was told.
 const layers = new Map<string, Layer>();
+const order: string[] = []; // bottom to top
 const filters = new Map<string, unknown>();
 const zooms = new Map<string, number>();
 const sources = new Map<string, unknown>();
@@ -37,7 +38,7 @@ vi.mock('maplibre-gl', () => {
   class Fake {
     handlers: Record<string, ((e: unknown) => void)[]> = {};
     constructor({ style }: { style: { layers: Layer[]; sources: object } }) { for (const l of style.layers) this.addLayer(l); for (const [id, s] of Object.entries(style.sources)) sources.set(id, s); }
-    addLayer(l: Layer) { layers.set(l.id, { id: l.id, paint: { ...l.paint }, layout: { ...l.layout } }); }
+    addLayer(l: Layer, before?: string) { order.splice(before ? order.indexOf(before) : order.length, 0, l.id); layers.set(l.id, { id: l.id, paint: { ...l.paint }, layout: { ...l.layout } }); }
     getLayer(id: string) { return layers.get(id); }
     getPaintProperty(id: string, key: string) { return layers.get(id)!.paint![key]; }
     setPaintProperty(id: string, key: string, value: unknown) { layers.get(id)!.paint![key] = value; }
@@ -57,6 +58,7 @@ vi.mock('../src/tiles.ts', () => ({ createTileReader: () => async () => ({ data:
 beforeEach(() => {
   vi.resetModules();
   layers.clear();
+  order.length = 0;
   localStorage.clear();
   delete document.documentElement.dataset.theme;
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }));
@@ -121,4 +123,13 @@ test('other public land leaves private land clear, and asks for none of the land
   expect(url).toContain('without_PriUnk');
   const asked = JSON.parse(new URL(url.replace('retry://', '')).searchParams.get('dynamicLayers')!) as { id: number }[];
   expect(asked.map((l) => l.id)).toEqual([24, 25, 27, 28, 29]);
+});
+
+test('no road is drawn over a campground, a trailhead or its name', async () => {
+  const map = await import('../src/map.ts');
+  map.createMap(document.createElement('div'));
+  await map.showLand();
+  const lines = order.filter((id) => /road|highway/.test(id) && id !== 'saved-road-numbers');
+  expect(lines.length).toBeGreaterThan(8);
+  for (const mark of ['recsites', 'campgrounds', 'recsite-names']) for (const line of lines) expect(order.indexOf(mark), `${mark} over ${line}`).toBeGreaterThan(order.indexOf(line));
 });
