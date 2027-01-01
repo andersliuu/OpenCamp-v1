@@ -30,6 +30,10 @@ jobs:
           npm ci
       - name: Test the code before asking anyone for data
         run: npm test
+      - name: OpenStreetMap first, because its server turns some of GitHub's machines away
+        run: |
+          mkdir -p data/raw
+          curl -sSL --fail --retry 6 --retry-delay 20 --retry-all-errors -o data/raw/nevada.osm.pbf https://download.geofabrik.de/north-america/us/nevada/nevada-latest.osm.pbf
       - name: Data
         run: npm run setup
       - name: Test the real map, and build
