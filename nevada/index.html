@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Can I camp here? A map of Nevada's BLM and National Forest land: where dispersed camping is open, where to check first, and where it is not allowed. Works offline.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#121815">
+  <script>
+    // Before the first paint, so the page never flashes the wrong theme. Dark unless Light or System was chosen in Layers.
+    (function () {
+      var theme = 'dark';
+      try { theme = localStorage.getItem('theme') || theme; } catch (e) {}
+      theme = theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : theme;
+      document.documentElement.dataset.theme = theme;
+      if (theme === 'light') document.querySelector('meta[name=theme-color]').content = '#f6f5f0';
+    })();
+  </script>
+  <style>html{background:#121815}html[data-theme=light]{background:#f6f5f0}</style>
+  <title>OpenCamp: Nevada Edition</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://api.weather.gov" crossorigin>
+  <script type="module" crossorigin src="./assets/index-C79RmKGF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BV4nieeO.css">
+</head>
+<body>
+  <!-- In the order the eye and Tab go: search with the panel under it, the bar beside them, the map, and the map's key. -->
+  <div id="side"><aside id="panel" aria-label="This spot" hidden></aside></div>
+  <div id="bar" role="region" aria-label="Map tools"></div>
+  <main id="map"></main>
+  <div id="dock" role="region" aria-label="Layers and map key"></div>
+  <div id="stuck" role="alert" hidden style="position:fixed;inset:0;z-index:9;padding:30vh 24px 0;font:16px/1.5 system-ui,sans-serif;text-align:center;color:#e9eeea;background:#121815">
+    <p style="margin:0 0 4px;font-weight:500">OpenCamp didn't load fully</p>
+    <p style="margin:0 0 16px">The server sent an incomplete file. It usually works on the next try.</p>
+    <button type="button" style="min-height:44px;padding:0 20px;font:inherit;font-weight:500;color:#0c1410;background:#e9eeea;border:0;border-radius:10px;cursor:pointer">Reload</button>
+  </div>
+  <script>
+    // Inline, so that it runs even when the app's own files arrive empty.
+    setTimeout(function () {
+      var styled = [].some.call(document.styleSheets, function (sheet) { try { return sheet.cssRules.length; } catch (e) { return true; } });
+      if ('started' in document.documentElement.dataset && styled) return;
+      var stuck = document.getElementById('stuck');
+      stuck.hidden = false;
+      stuck.querySelector('button').onclick = function () {
+        // The browser keeps a damaged file for 10 minutes, so each is asked for again before the page is.
+        Promise.all([].map.call(document.querySelectorAll('script[src], link[rel=stylesheet]'), function (file) {
+          return fetch(file.src || file.href, { cache: 'reload' }).catch(function () {});
+        })).then(function () { location.reload(); });
+      };
+    }, 10000);
+  </script>
+</body>
+</html>

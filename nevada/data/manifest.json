@@ -1,0 +1,118 @@
+{
+  "builtAt": "2027-01-01T23:19:15.301Z",
+  "sources": [
+    {
+      "key": "state",
+      "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0",
+      "featureCount": 1
+    },
+    {
+      "key": "blm",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_BLM_Only/MapServer/2",
+      "featureCount": 14
+    },
+    {
+      "key": "offices",
+      "url": "https://gis.blm.gov/natl/rest/services/admin_boundaries/BLM_Natl_AdminUnit/MapServer/3",
+      "featureCount": 37
+    },
+    {
+      "key": "wilderness",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_NLCS_WLD_WSA/MapServer/0",
+      "featureCount": 103
+    },
+    {
+      "key": "wsa",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_NLCS_WLD_WSA/MapServer/1",
+      "featureCount": 149
+    },
+    {
+      "key": "acec",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_ACEC/MapServer/0",
+      "featureCount": 166
+    },
+    {
+      "key": "nlcs",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_NLCS_NM_NCA/MapServer/0",
+      "featureCount": 14
+    },
+    {
+      "key": "rma",
+      "url": "https://gis.blm.gov/natl/rest/services/recreation/BLM_Natl_Recs_poly/MapServer/0",
+      "featureCount": 40
+    },
+    {
+      "key": "recs",
+      "url": "https://gis.blm.gov/natl/rest/services/recreation/BLM_Natl_Recs_poly/MapServer/0",
+      "featureCount": 121
+    },
+    {
+      "key": "recpts",
+      "url": "https://gis.blm.gov/natl/rest/services/recreation/BLM_Natl_Recs_pts/MapServer/0",
+      "featureCount": 4
+    },
+    {
+      "key": "military",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/21",
+      "featureCount": 7
+    },
+    {
+      "key": "parks",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/23",
+      "featureCount": 14
+    },
+    {
+      "key": "parknames",
+      "url": "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2",
+      "featureCount": 12
+    },
+    {
+      "key": "forests",
+      "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_BasicOwnership_01/MapServer/0",
+      "featureCount": 13
+    },
+    {
+      "key": "districts",
+      "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangerDistricts_03/MapServer/1",
+      "featureCount": 25
+    },
+    {
+      "key": "fswild",
+      "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_Wilderness_02/MapServer/0",
+      "featureCount": 42
+    },
+    {
+      "key": "fssites",
+      "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_InfraRecreationSites_01/MapServer/0",
+      "featureCount": 771
+    },
+    {
+      "key": "mvum",
+      "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer/1",
+      "featureCount": 10890
+    },
+    {
+      "key": "mvumtrails",
+      "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer/2",
+      "featureCount": 3412
+    },
+    {
+      "key": "routes",
+      "url": "https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer/0",
+      "featureCount": 9248
+    },
+    {
+      "key": "routeslimited",
+      "url": "https://gis.blm.gov/natl/rest/services/transportation/BLM_Natl_GTLF_Public_Display/MapServer/1",
+      "featureCount": 8457
+    }
+  ],
+  "dates": {
+    "land": "2027-01-01T23:19:15.301Z",
+    "places": "2027-01-01T23:29:53.192Z",
+    "services": "2026-12-31T21:24:20Z",
+    "roads": "2026-12-31T21:24:20Z",
+    "crags": "2027-01-01T23:30:22.984Z",
+    "topo": "2027-01-01T23:34:33.010Z"
+  }
+}
