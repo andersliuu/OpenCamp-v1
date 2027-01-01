@@ -29,7 +29,7 @@ fi
 (cd "$tmp/src" && npm test && npm run build)
 git clone -q --depth 1 --branch gh-pages "$(git -C "$root" remote get-url origin)" "$tmp/site"
 cd "$tmp/site"
-git rm -rq .
+git rm -rq . ':!nevada' # the Nevada edition is published there by its own branch
 cp -R "$tmp/src/dist/." .
 touch .nojekyll
 if find . -path ./.git -prune -o -type f -print | grep -E 'my-spots|my-places'; then echo 'Personal files in the build: nothing was published.' >&2; exit 1; fi

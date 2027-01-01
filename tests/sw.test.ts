@@ -41,6 +41,11 @@ test('leaves other sites alone', async () => {
   expect(await worker({}).get('https://tiles.test/1.png')).toBeUndefined();
 });
 
+test('leaves the Nevada edition alone, which would otherwise open as this map', async () => {
+  for (const path of ['nevada', 'nevada/']) expect(await worker({ './': 'app' }).get(`https://x.test/${path}`, {}, 'navigate')).toBeUndefined();
+  expect(await worker({}).get('https://x.test/nevada/data/index.json')).toBeUndefined();
+});
+
 test.each([['bytes=2-4', '234', 'bytes 2-4/10'], ['bytes=7-', '789', 'bytes 7-9/10'], ['bytes=8-99', '89', 'bytes 8-9/10']])('serves the piece %s of a saved file', async (range, text, header) => {
   const res = (await worker({ 'https://x.test/a.pmtiles': '0123456789' }).get('https://x.test/a.pmtiles', { range }))!;
   expect([res.status, await res.text(), res.headers.get('content-range')]).toEqual([206, text, header]);

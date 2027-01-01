@@ -168,7 +168,7 @@ To look at one by hand: `python pipeline/forecast.py out.bin.gz`, then `node scr
 npm run publish:site
 ```
 
-This tests and builds your last commit and puts it on the `gh-pages` branch. Your saved places are never included. It then waits for GitHub to deploy it and downloads every file of the live site five times over, comparing each with the build (`scripts/check-live.ts`, which needs the `gh` command). A publish is finished when that passes.
+This tests and builds your last commit and puts it on the `gh-pages` branch. The Nevada edition (https://andersliuu.github.io/OpenCamp-v1/nevada/) is published from the `nevada` branch and is left as it is. Your saved places are never included. It then waits for GitHub to deploy it and downloads every file of the live site five times over, comparing each with the build (`scripts/check-live.ts`, which needs the `gh` command). A publish is finished when that passes.
 
 If the live site sends empty or damaged files although nothing changed, deploy it afresh with `npm run publish:site -- --force`. To check the live site at any time: `node scripts/check-live.ts`.
 

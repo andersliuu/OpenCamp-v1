@@ -50,8 +50,9 @@ self.addEventListener('activate', (e) => e.waitUntil(
 
 self.addEventListener('fetch', (e) => {
   const { request } = e;
-  // Map tiles and place search come from other sites and are left alone.
-  if (request.method === 'GET' && new URL(request.url).origin === location.origin) e.respondWith(answer(request));
+  const { origin, pathname } = new URL(request.url);
+  // Map tiles and place search come from other sites and are left alone, and so is the Nevada edition, which lives in a folder of this one.
+  if (request.method === 'GET' && origin === location.origin && !/\/nevada(\/|$)/.test(pathname)) e.respondWith(answer(request));
 });
 
 async function answer(request) {
