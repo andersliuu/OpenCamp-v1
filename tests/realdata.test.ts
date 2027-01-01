@@ -12,7 +12,7 @@ const at = (p: [number, number]) => index!.report(p);
 test.skipIf(!index)('the Las Vegas Strip is not BLM land, and the outskirts are never open', () => {
   expect(at([-115.1728, 36.1147]).agency).toBeNull();
   for (let lng = -115.4; lng < -114.9; lng += 0.02) for (let lat = 36.0; lat < 36.5; lat += 0.02) expect(['open', 'walk-in']).not.toContain(at([lng, lat]).agency === 'BLM' ? at([lng, lat]).status : 'none');
-});
+}, 120_000); // some 600 points, each with its nearest open land
 
 test.skipIf(!index)('Red Rock Canyon allows no camping outside its campground', () => {
   expect(at([-115.4483, 36.1508])).toMatchObject({ agency: 'BLM', status: 'no' });
