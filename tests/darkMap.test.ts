@@ -4,7 +4,7 @@ import { ABOVE_ROADS, CRAG_LAYERS, DARK, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, 
 
 type Layer = { id: string; paint?: Record<string, unknown>; layout?: Record<string, unknown> };
 const OURS = [...LAND_LAYERS, ...ABOVE_ROADS, ...SAVED_LAYERS, ...CRAG_LAYERS, ...SIGN_LAYERS] as Layer[];
-const BASE = ['background', 'topo', 'topo-saved', 'roads', 'roads-far', 'nearest'];
+const BASE = ['background', 'topo', 'topo-saved', 'roads', 'roads-far', 'roads-near', 'nearest'];
 
 test('every dark colour belongs to a layer that exists, and every dark pattern to an image', () => {
   const ids = [...BASE, ...OURS.map((l) => l.id)];
@@ -82,7 +82,13 @@ test('the map follows the theme switch and comes back as it was; photographs sta
   expect(shown('saved-road-numbers')).toBe(false);
   expect(filters.get('saved-roads')).toBeTruthy();
 
+  // Every road lies over the land colours and is drawn bright.
+  const top = Math.max(...['zones', 'check', 'no', 'nca', 'military', 'parks', 'land-outline'].map((id) => order.indexOf(id)));
+  for (const id of ['roads-far', 'roads', 'roads-near', 'saved-roads', 'highways', 'forest-roads', 'blm-roads']) expect(order.indexOf(id), id).toBeGreaterThan(top);
+  for (const id of ['roads-far', 'roads', 'roads-near']) expect([shown(id), layers.get(id)!.paint]).toMatchObject([true, { 'raster-brightness-min': 1, 'raster-brightness-max': 0.8 }]);
+
   setBaseMap('imagery');
+  expect(layers.get('roads')!.paint!['raster-brightness-min']).toBe(1); // over photographs too
   expect(layers.get('blm-roads')!.paint!['line-color']).toBe(was.find((l) => l.id === 'blm-roads')!.paint!['line-color']);
   expect(shown('saved-roads')).toBe(false);
   expect(document.documentElement.dataset.map).toBe('light'); // so the key matches the photographs' colours
