@@ -26,13 +26,14 @@ test('the Las Vegas Valley is closed to camping, and Mount Charleston to its wes
   expect(drawnAt([-115.2, 35.93])).toMatchObject([{ status: 'no' }]); // the corner by Interstate 15
   // Road signs, mile markers and park borders are printed over the closure on BLM's map. It goes on under them.
   for (const under of [[-115.40826, 36.30153], [-115.413, 36.2987], [-115.33729, 36.35024], [-115.34221, 36.38091], [-115.06988, 35.94301]] as [number, number][]) expect(drawnAt(under)).toMatchObject([{ status: 'no' }]);
+  // The notice itself: west to the edge of Red Rock Canyon, north to Lee Canyon Road. So the strip beside US 95 is closed up to there, and no farther.
+  for (const strip of [[-115.42446, 36.42568], [-115.445, 36.455], [-115.468, 36.4745]] as [number, number][]) expect(drawnAt(strip)).toMatchObject([{ status: 'no', name: 'Las Vegas Valley camping closure' }]);
+  expect(drawnAt([-115.5, 36.497])).toEqual([]);
   for (const open of [[-115.28, 35.95], [-115.27, 35.8], [-114.75, 36.3], [-114.85, 35.7]] as [number, number][]) expect(drawnAt(open)).toEqual([]);
 });
 
-test('Red Rock Canyon: closed in the middle, and only where posted in the north and southeast', () => {
-  expect(drawnAt([-115.4483, 36.1508])).toMatchObject([{ status: 'no' }]);
-  expect(drawnAt([-115.5, 36.4])).toMatchObject([{ status: 'check' }]);
-  expect(drawnAt([-115.39, 35.99])).toMatchObject([{ status: 'check' }]);
+test('Red Rock Canyon is closed in every part, in a red of its own', () => {
+  for (const p of [[-115.4483, 36.1508], [-115.5, 36.4], [-115.39, 35.99]] as [number, number][]) expect(drawnAt(p)).toMatchObject([{ status: 'no', nca: true }]);
 });
 
 test('Sand Mountain: only the designated area, and nothing within 3 miles of the recreation area', () => {
@@ -44,7 +45,7 @@ test('Sand Mountain: only the designated area, and nothing within 3 miles of the
 });
 
 test.each([
-  ['nlcs', { NCA_NAME: 'Red Rock Canyon' }, 'check'],
+  ['nlcs', { NCA_NAME: 'Red Rock Canyon' }, 'no'],
   ['nlcs', { NCA_NAME: 'Sloan Canyon' }, 'no'],
   ['nlcs', { NCA_NAME: 'Black Rock Desert / High Rock Canyon' }, 'open'],
   ['acec', { ACEC_NAME: 'High Rock Canyon' }, 'check'],

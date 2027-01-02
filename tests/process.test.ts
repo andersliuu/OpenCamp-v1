@@ -153,11 +153,10 @@ test('campgrounds are drawn as circles and outlines, on the land itself and neve
   expect(campAreas(land, [], [own], 'USFS')).toEqual([]);
 });
 
-test('zones merges overlapping areas of one status, so they draw in one shade', () => {
-  const area = (status: string, x0: number, x1: number) => ({ type: 'Feature', properties: { status }, geometry: { type: 'Polygon', coordinates: [[[x0, 0], [x1, 0], [x1, 1], [x0, 1], [x0, 0]]] } }) as any;
-  const out = zones([area('check', 0, 2), area('check', 1, 3), area('no', 1, 2), area('open', 5, 6)], 'BLM');
-  expect(out.map((f) => [f.properties.status, f.geometry.coordinates.length])).toEqual([['check', 1], ['no', 1]]);
-  expect(bboxOf(out[0])).toEqual([0, 0, 3, 1]);
+test('zones merges areas of one status, and lets nothing else show under closed land', () => {
+  const area = (status: string, x0: number, x1: number, more = {}) => ({ type: 'Feature', properties: { status, ...more }, geometry: { type: 'Polygon', coordinates: [[[x0, 0], [x1, 0], [x1, 1], [x0, 1], [x0, 0]]] } }) as any;
+  const out = zones([area('check', 0, 2), area('check', 1, 3), area('no', 1, 2), area('open', 5, 6), area('no', 7, 8, { nca: true })], 'BLM');
+  expect(out.map((f) => [f.properties.status, !!f.properties.nca, bboxOf(f)])).toEqual([['check', false, [0, 0, 1, 1]], ['check', false, [2, 0, 3, 1]], ['no', false, [1, 0, 2, 1]], ['no', true, [7, 0, 8, 1]]]);
 });
 
 test('openLand leaves out slivers a few metres wide, left where boundaries do not quite match', () => {

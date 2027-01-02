@@ -28,6 +28,7 @@ export interface Override {
   sourceUrl: string;
   checkedOn: string;
   expires?: string; // the last day of the order, if it has one
+  nca?: true; // closed land of a conservation area: drawn in a red of its own
   unmapped?: true; // a closure the map cannot draw: open land there does not answer "Open to camping", and a district gets an outline
 }
 
@@ -124,9 +125,9 @@ export function checkStatuses(features: RestrictionFeature[]): void {
 
 export function applyOverrides(features: RestrictionFeature[], offices: OfficeFeature[], overrides: Override[]): RestrictionFeature[] {
   const out = features.map((f) => ({ ...f, properties: { ...f.properties } }));
-  for (const { match, status, note, sourceUrl, expires, unmapped } of overrides) {
+  for (const { match, status, note, sourceUrl, expires, unmapped, nca } of overrides) {
     const areas = match.fieldOffice ? [] : out.filter((f) => f.properties.source === match.source && f.properties.name === match.name);
-    for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status }, expires && { expires }, unmapped && { unmapped });
+    for (const f of areas) Object.assign(f.properties, { note, sourceUrl }, status && { status }, expires && { expires }, unmapped && { unmapped }, nca && { nca });
 
     const matchedOffices = match.fieldOffice ? offices.filter((o) => o.properties.name === match.fieldOffice) : [];
     for (const o of matchedOffices) {
@@ -194,11 +195,15 @@ export function doubtfulAreas(restrictions: RestrictionFeature[], districts: Dis
   ];
 }
 
-/** Walk-in, amber and red land as one shape each, for drawing: overlapping areas would otherwise show as darker patches. */
+/** Walk-in, amber and red land, and the red of conservation areas, as shapes that do not overlap within a kind, for drawing: they would otherwise show as darker patches. */
 export function zones(restrictions: RestrictionFeature[], agency: Agency): PolyFeature[] {
-  return STATUSES.slice(1).flatMap((status) => {
-    const areas = restrictions.filter((r) => r.properties.status === status);
-    return areas.length > 1 ? union(featureCollection(areas), { properties: { status, agency } })! : areas.map((f) => ({ ...f, properties: { status, agency } }));
+  const closed = restrictions.filter((r) => r.properties.status === 'no');
+  return [...STATUSES.slice(1).map((status) => ({ status })), { status: 'no' as Status, nca: true }].flatMap((look) => {
+    const areas: PolyFeature[] = restrictions.filter(({ properties: p }) => p.status === look.status && !!p.nca === ('nca' in look));
+    const merged = areas.length > 1 ? [union(featureCollection(areas))!] : areas;
+    // Closed land is red and nothing else: no amber or dots under the red.
+    const shown = look.status === 'no' || !closed.length ? merged : cutLand(pieces(merged), closed, without, true);
+    return shown.map((f) => ({ ...f, properties: { ...look, agency } }));
   });
 }
 

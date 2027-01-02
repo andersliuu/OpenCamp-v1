@@ -12,6 +12,9 @@ export const STATUS: Record<Status, { label: string; short: string; answer: stri
   no: { label: 'No camping', short: 'No', answer: 'No camping', meaning: 'A closed area, a day-use site, or too close to a campground.' },
 };
 
+/** Closed land of a conservation area, in a red of its own: the answer is "No camping" there too. */
+export const NCA = { label: 'No camping, Red Rock Canyon', meaning: 'Closed by its own rules, except the campground and places with a sign that allows camping.' };
+
 /** Not a status either: the ground of an established campground, whatever keeps dispersed camping away from it. See geo/camp.ts. */
 export const CAMP = { label: 'Campground', answer: 'Established campground', meaning: 'Camp in its sites. It may charge a fee or take reservations.', rule: 'Camp only in its own sites. It may charge a fee, take reservations or close for the season, so check before you go.' };
 
@@ -33,16 +36,18 @@ export const LAND_OPACITY = { topo: 0.42, imagery: 0.37, none: 0.47 };
 const OCHRE = '#a8690f';
 const VIOLET = '#4b3fb0';
 const RED = '#cf1f2e';
+const BRICK = '#8f2413'; // conservation areas: broad bands over a darker, browner red
 
 const svg = (w: number, h: number, body: string, scale = 1) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
 
-const TILES: Record<Exclude<Status, 'open'> | 'military' | 'unsure', [size: number, body: string]> = {
+const TILES: Record<Exclude<Status, 'open'> | 'nca' | 'military' | 'unsure', [size: number, body: string]> = {
   // Broken lines, level: the only pattern that does not lean, over a green that is hardly there.
   unsure: [16, '<path d="M1.5 4h6M9.5 12h6" stroke="#26352b" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>'],
   check: [12, `<path d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="${OCHRE}" stroke-width="1.3" opacity=".7"/>`],
   'walk-in': [8, `<g fill="${VIOLET}"><circle cx="2" cy="2" r="1.15"/><circle cx="6" cy="6" r="1.15"/></g>`],
   no: [10, `<path d="M-2 2 2-2M0 10 10 0M8 12 12 8M-2 8 2 12M0 0 10 10M8-2 12 2" stroke="${RED}" stroke-width="1.5"/>`],
+  nca: [20, `<path d="M-5 5 5-5M0 20 20 0M15 25 25 15" stroke="${BRICK}" stroke-width="5" opacity=".75"/>`],
   // Bold, grey, and leaning the other way from "check first".
   military: [14, '<path d="M-4 10 4 18M-3-3 17 17M10-4 18 4" stroke="#3f4247" stroke-width="3.4" opacity=".62"/>'],
 };
@@ -53,6 +58,7 @@ const DARK_TILES: typeof TILES = {
   check: [12, '<path d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="#e0a63c" stroke-width="1.3" opacity=".75"/>'],
   'walk-in': [8, '<g fill="#beb6ff"><circle cx="2" cy="2" r="1"/><circle cx="6" cy="6" r="1"/></g>'],
   no: [10, '<path d="M-2 2 2-2M0 10 10 0M8 12 12 8M-2 8 2 12M0 0 10 10M8-2 12 2" stroke="#e58a93" stroke-width="1.2"/>'],
+  nca: [20, '<path d="M-5 5 5-5M0 20 20 0M15 25 25 15" stroke="#e0553a" stroke-width="5" opacity=".6"/>'],
   military: [14, '<path d="M-4 10 4 18M-3-3 17 17M10-4 18 4" stroke="#a7adb4" stroke-width="3" opacity=".5"/>'],
 };
 
@@ -124,7 +130,8 @@ export function setCssPatterns(): void {
   for (const [name, tiles] of [['light', TILES], ['dark', DARK_TILES]] as const) for (const [status, [size, tile]] of Object.entries(tiles)) style.setProperty(`--${status}-${name}`, `url("${svg(size, size, tile)}")`);
 }
 
-const byStatus = (status: Status) => ['==', ['get', 'status'], status] as const;
+const ncaOnly = ['to-boolean', ['get', 'nca']] as const;
+const byStatus = (status: Status) => (status === 'no' ? ['all', ['==', ['get', 'status'], 'no'], ['!', ncaOnly]] : ['==', ['get', 'status'], status]);
 const isCampground = ['in', 'Camp', ['slice', ['get', 'type'], 0, 4]] as const;
 const FONT = { 'text-font': ['Geist'] };
 const halo = { 'text-color': '#2b2622', 'text-halo-color': '#fff', 'text-halo-width': 1.5 };
@@ -142,13 +149,14 @@ export const LAND_LAYERS = [
   { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['!', ['has', 'unsure']], paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
   { id: 'unsure-fill', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-color': byAgency, 'fill-opacity': 0.16 } },
   { id: 'unsure', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-pattern': 'unsure', 'fill-opacity': 0.8 } },
-  { id: 'zones', source: 'land', 'source-layer': 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency], 'fill-opacity': LAND_OPACITY.topo } },
+  { id: 'zones', source: 'land', 'source-layer': 'zones', type: 'fill', paint: { 'fill-color': ['case', ncaOnly, `${BRICK}e0`, ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency]], 'fill-opacity': LAND_OPACITY.topo } },
   // One green for both agencies, stronger than open land's, so that a campground stands out from the forest around it.
   { id: 'camps', source: 'land', 'source-layer': 'camps', type: 'fill', paint: { 'fill-color': GREEN, 'fill-opacity': 0.6 } },
   { id: 'camps-edge', source: 'land', 'source-layer': 'camps', type: 'line', minzoom: 9, paint: { 'line-color': '#0b5a26', 'line-width': 1.5 } },
   pattern('walk-in', 0.75),
   pattern('check', 1),
   pattern('no', 0.9),
+  { ...pattern('no', 0.9), id: 'nca', filter: ncaOnly, paint: { 'fill-pattern': 'nca', 'fill-opacity': 0.9 } },
   { id: 'military-fill', source: 'land', 'source-layer': 'military', type: 'fill', paint: { 'fill-color': '#7d8087', 'fill-opacity': 0.4 } },
   { id: 'military', source: 'land', 'source-layer': 'military', type: 'fill', paint: { 'fill-pattern': 'military', 'fill-opacity': 0.6 } },
   { id: 'military-edge', source: 'land', 'source-layer': 'military', type: 'line', paint: { 'line-color': '#3f4247', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 10, 2] } },
@@ -156,6 +164,7 @@ export const LAND_LAYERS = [
   edge('walk-in', VIOLET),
   edge('check', OCHRE),
   edge('no', RED),
+  { ...edge('no', BRICK), id: 'nca-edge', filter: ncaOnly },
   { id: 'special-rules', source: 'land', 'source-layer': 'special', type: 'line', minzoom: 7, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#143d1c', 'line-width': 2, 'line-dasharray': [0.1, 2] } },
   { id: 'unmapped', source: 'land', 'source-layer': 'unmapped', type: 'line', minzoom: 6, paint: { 'line-color': '#d97706', 'line-width': 1.8, 'line-dasharray': [5, 3] } },
   { id: 'offices', source: 'land', 'source-layer': 'offices', type: 'line', paint: { 'line-color': '#6f6a62', 'line-width': 1, 'line-dasharray': [4, 2], 'line-opacity': 0.6 } },
@@ -256,12 +265,12 @@ export const DARK: Record<string, Record<string, unknown>> = {
   nearest: { 'line-color': LIGHT_LINE },
   outside: { 'fill-color': DARK_LINE, 'fill-opacity': 0.5 },
   parks: { 'fill-color': '#a8437e', 'fill-opacity': 0.24 }, 'parks-edge': { 'line-color': '#d983b2' },
-  open: { 'fill-color': darkAgency }, 'unsure-fill': { 'fill-color': darkAgency }, unsure: { 'fill-pattern': 'unsure-dark' }, zones: { 'fill-color': ['match', ['get', 'status'], 'check', '#97700f', 'no', '#a82f3c', darkAgency] },
+  open: { 'fill-color': darkAgency }, 'unsure-fill': { 'fill-color': darkAgency }, unsure: { 'fill-pattern': 'unsure-dark' }, zones: { 'fill-color': ['case', ncaOnly, '#6e2014', ['match', ['get', 'status'], 'check', '#97700f', 'no', '#a82f3c', darkAgency]] },
   camps: { 'fill-color': '#2f9e63' }, 'camps-edge': { 'line-color': '#8fe0b4' },
-  'walk-in': { 'fill-pattern': 'walk-in-dark' }, check: { 'fill-pattern': 'check-dark' }, no: { 'fill-pattern': 'no-dark' }, military: { 'fill-pattern': 'military-dark' },
+  'walk-in': { 'fill-pattern': 'walk-in-dark' }, check: { 'fill-pattern': 'check-dark' }, no: { 'fill-pattern': 'no-dark' }, nca: { 'fill-pattern': 'nca-dark' }, military: { 'fill-pattern': 'military-dark' },
   'military-fill': { 'fill-color': '#4b5158' }, 'military-edge': { 'line-color': '#a7adb4' },
   'land-outline': { 'line-color': ['match', ['get', 'agency'], 'USFS', '#aebb52', '#6cc79c'] },
-  'walk-in-edge': { 'line-color': '#a79df5' }, 'check-edge': { 'line-color': '#dca23a' }, 'no-edge': { 'line-color': '#ea7f8a' },
+  'walk-in-edge': { 'line-color': '#a79df5' }, 'check-edge': { 'line-color': '#dca23a' }, 'no-edge': { 'line-color': '#ea7f8a' }, 'nca-edge': { 'line-color': '#ff8a66' },
   'special-rules': { 'line-color': '#a6e6c6' }, unmapped: { 'line-color': '#f2a33a' },
   offices: { 'line-color': '#8f9a94' }, 'office-names': { ...darkHalo, 'text-color': '#a9b4ad' },
   recsites: { 'circle-color': '#c5cec8', 'circle-stroke-color': DARK_LINE }, 'recsite-names': darkHalo,

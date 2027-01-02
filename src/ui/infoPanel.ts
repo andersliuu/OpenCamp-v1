@@ -79,7 +79,7 @@ export function answerFor(report: PointReport): Answer {
     const unconfirmed = unconfirmedHere(ranked);
     const lead = ranked.find((r) => r.note && !notConfirmed(r));
     return {
-      swatch: `land ${agency.toLowerCase()} ${unsure(report) ? 'unsure' : status}`, title: unsure(report)?.title ?? STATUS[status].answer,
+      swatch: `land ${agency.toLowerCase()} ${unsure(report) ? 'unsure' : restrictions.some((r) => r.nca) && restrictions.every((r) => r.nca || r.status !== 'no') ? 'nca' : status}`, title: unsure(report)?.title ?? STATUS[status].answer,
       where: [owner, area ?? (forest ? forest.district : fieldOffice?.name)].filter(Boolean).join(', '),
       // "Rules not confirmed" is no rule. The line is a real one, and the doubt gets a line of its own.
       // Where they are not confirmed, the statewide rule is not offered in their place: it would read as permission.

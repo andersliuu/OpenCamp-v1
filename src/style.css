@@ -140,6 +140,7 @@ body:has(#panel:not([hidden])) #dock { left: 424px; max-width: calc(100% - 492px
 .land.check { background-color: var(--check); background-image: var(--check-pattern); border-color: var(--check-edge); }
 .land.walk-in { background-image: var(--walk-in-pattern); border-color: var(--walk-edge); }
 .land.no { background-color: var(--no); background-image: var(--no-pattern); border-color: var(--no-edge); }
+.land.nca { background-color: var(--nca); background-image: var(--nca-pattern); border-color: var(--nca-edge); }
 .land.none { background-color: var(--none); border-color: var(--edge); }
 .land.military { background-color: var(--military); background-image: var(--military-pattern); border-color: var(--military-edge); }
 .land.park { background-color: var(--park); border-color: var(--park-edge); }

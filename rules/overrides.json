@@ -23,10 +23,11 @@
       "source": "nlcs",
       "name": "Red Rock Canyon"
     },
-    "status": "check",
-    "note": "Camping is banned in most of Red Rock Canyon. The exceptions are the campground, backpacking above 5,000 feet with a free permit, and areas posted for camping.",
+    "status": "no",
+    "note": "Camping is banned in Red Rock Canyon. The exceptions are the campground, backpacking above 5,000 feet with a free permit, and places with a sign that allows camping.",
     "sourceUrl": "https://www.blm.gov/sites/blm.gov/files/documents/files/NV-LE-Supplemental-Regulations.pdf",
-    "checkedOn": "2027-01-01"
+    "checkedOn": "2027-01-01",
+    "nca": true
   },
   {
     "match": {

@@ -36,7 +36,7 @@ test.skipIf(!index)('around Red Rock Canyon, every place answers what its own of
   const places: [string, [number, number], string][] = [
     ['Lovell Canyon', [-115.57, 36.05], 'Open'], ['Highway 160 near Trout Canyon', [-115.68, 36.03], 'Open'], ['Goodsprings', [-115.45, 35.83], 'Open'], ['Jean Dry Lake', [-115.27, 35.78], 'Open'],
     ['south of Blue Diamond Road', [-115.28, 35.95], 'Open'], ['the Scenic Drive', [-115.4483, 36.1508], 'No camping'], ['Sloan Canyon', [-115.08, 35.9], 'No camping'], ['Apex', [-114.9, 36.4], 'No camping'],
-    ['Tule Springs', [-115.3, 36.37], 'No camping'], ['lower Kyle Canyon', [-115.40826, 36.30153], 'No camping'], ['Mountain Springs', [-115.49339, 36.00938], 'Open'], ['the Desert refuge at Corn Creek', [-115.3, 36.55], 'Check first'], ['the north of Red Rock Canyon', [-115.5, 36.4], 'Check first'], ['Lake Mead', [-114.9, 36.13], 'Check first'],
+    ['Tule Springs', [-115.3, 36.37], 'No camping'], ['lower Kyle Canyon', [-115.40826, 36.30153], 'No camping'], ['Mountain Springs', [-115.49339, 36.00938], 'Open'], ['the Desert refuge at Corn Creek', [-115.3, 36.55], 'Check first'], ['the north of Red Rock Canyon', [-115.5, 36.4], 'No camping'], ['the strip beside US 95', [-115.42446, 36.42568], 'No camping'], ['Lake Mead', [-114.9, 36.13], 'Check first'],
   ];
   expect(places.map(([name, p]) => `${name}: ${says(p)}`)).toEqual(places.map(([name, , wanted]) => `${name}: ${wanted}`));
 });
