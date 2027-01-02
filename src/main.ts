@@ -219,6 +219,8 @@ try {
 }
 // Last, so that saving everything for offline use never slows down the first visit. Also after a failed start: the saved copy is what repairs it.
 if (import.meta.env.PROD) saveForOffline((text) => { const line = document.getElementById('offline'); if (line) line.textContent = text; }, (apply) => {
-  reload.onclick = apply;
+  reload.disabled = false;
+  reload.textContent = 'Reload';
+  reload.onclick = () => { reload.disabled = true; reload.textContent = 'Updating…'; apply(); };
   update.hidden = false;
 });
