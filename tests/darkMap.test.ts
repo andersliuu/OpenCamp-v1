@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest';
-import { ABOVE_ROADS, CRAG_LAYERS, DARK, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, SAVED_LAYERS, SIGN_LAYERS } from '../src/style.ts';
+import { ABOVE_ROADS, CRAG_LAYERS, DARK, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, ROAD_NAMES, SAVED_LAYERS, SIGN_LAYERS } from '../src/style.ts';
 
 type Layer = { id: string; paint?: Record<string, unknown>; layout?: Record<string, unknown> };
-const OURS = [...LAND_LAYERS, ...ABOVE_ROADS, ...SAVED_LAYERS, ...CRAG_LAYERS, ...SIGN_LAYERS] as Layer[];
+const OURS = [...LAND_LAYERS, ...ABOVE_ROADS, ...SAVED_LAYERS, ROAD_NAMES, ...CRAG_LAYERS, ...SIGN_LAYERS] as Layer[];
 const BASE = ['background', 'topo', 'topo-saved', 'roads', 'roads-far', 'roads-near', 'nearest'];
 
 test('every dark colour belongs to a layer that exists, and every dark pattern to an image', () => {
@@ -79,7 +79,7 @@ test('the map follows the theme switch and comes back as it was; photographs sta
   expect(layers.get('background')!.paint!['background-color']).toBe(DARK.background['background-color']);
   for (const [id, paint] of Object.entries(DARK)) expect(layers.get(id)!.paint, id).toMatchObject(paint);
   expect(shown('saved-roads') && shown('highways')).toBe(true);
-  expect(shown('saved-road-numbers')).toBe(false);
+  expect(['road-names', 'forest-road-names', 'blm-route-names'].every(shown)).toBe(true);
   expect(filters.get('saved-roads')).toBeTruthy();
 
   // Every road lies over the land colours and is drawn bright.
@@ -135,7 +135,7 @@ test('no road is drawn over a campground, a trailhead or its name', async () => 
   const map = await import('../src/map.ts');
   map.createMap(document.createElement('div'));
   await map.showLand();
-  const lines = order.filter((id) => /road|highway/.test(id) && id !== 'saved-road-numbers');
+  const lines = order.filter((id) => /road|highway/.test(id) && !/names/.test(id));
   expect(lines.length).toBeGreaterThan(8);
   for (const mark of ['recsites', 'campgrounds', 'recsite-names']) for (const line of lines) expect(order.indexOf(mark), `${mark} over ${line}`).toBeGreaterThan(order.indexOf(line));
 });

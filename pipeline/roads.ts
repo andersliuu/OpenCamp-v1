@@ -22,7 +22,7 @@ function main() {
   extract('towns', `n/place=${Object.keys(PLACES).join(',')}`);
   const tiles = (name: string, layer: string, keep: string[], filter: unknown, ...more: string[]) => run('tippecanoe', ['-q', '-f', '-o', `${WORK}/${name}.mbtiles`, '-l', layer, '-Z5', '-z11',
     ...keep.flatMap((k) => ['-y', k]), '-j', JSON.stringify({ [layer]: filter }), ...more, `${WORK}/${name}.geojsonseq`]);
-  tiles('main-roads', 'roads', ['highway', 'ref'], shownFrom('highway', FROM), '--coalesce', '--reorder', '--drop-densest-as-needed');
+  tiles('main-roads', 'roads', ['highway', 'ref', 'name'], shownFrom('highway', FROM), '--coalesce', '--reorder', '--drop-densest-as-needed');
   tiles('towns', 'places', ['place', 'name'], ['all', ['==', '$type', 'Point'], shownFrom('place', PLACES)], '-r1');
   run('tile-join', ['-q', '-f', '-o', `${WORK}/roads.pmtiles`, `${WORK}/main-roads.mbtiles`, `${WORK}/towns.mbtiles`]);
   // Zoomed out: the highways alone, for the first view of the state.

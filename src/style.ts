@@ -172,6 +172,18 @@ export const LAND_LAYERS = [
   { id: 'office-names', source: 'land', 'source-layer': 'labels', filter: ['==', ['get', 'kind'], 'office'], type: 'symbol', minzoom: 7, maxzoom: 10, layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 12, 'text-max-width': 8 }, paint: { ...halo, 'text-color': '#6f6a62', 'text-opacity': 0.85 } },
 ] as unknown as LayerSpecification[];
 
+/** Names along the lines of roads. The number too once there is room, as the signs on dirt roads often have only that. */
+const ALONG = { ...FONT, 'symbol-placement': 'line', 'symbol-spacing': 280, 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 11, 14, 13], 'text-max-angle': 55, 'text-padding': 4 };
+const dirtName = { ...ALONG, 'text-field': ['step', ['zoom'], ['get', 'name'], 13, ['case', ['has', 'num'], ['concat', ['get', 'name'], '  ', ['get', 'num']], ['get', 'name']]] };
+const onLine = (colour: string) => ({ 'text-color': colour, 'text-halo-color': '#fff', 'text-halo-width': 2 });
+const firstRef = ['let', 'end', ['index-of', ';', ['get', 'ref']], ['case', ['<', ['var', 'end'], 0], ['get', 'ref'], ['slice', ['get', 'ref'], 0, ['var', 'end']]]];
+/** Highways and other main roads: the number from afar, the name as well up close. */
+export const ROAD_NAMES = {
+  id: 'road-names', source: 'roads-saved', 'source-layer': 'roads', type: 'symbol', minzoom: 7,
+  layout: { ...ALONG, 'text-field': ['step', ['zoom'], ['case', ['has', 'ref'], firstRef, ''], 11, ['case', ['all', ['has', 'ref'], ['has', 'name']], ['concat', firstRef, '  ', ['get', 'name']], ['has', 'ref'], firstRef, ['coalesce', ['get', 'name'], '']]] },
+  paint: onLine('#7a1d12'),
+} as unknown as LayerSpecification;
+
 // Dark brown dashes on a white casing, as BLM's own server drew them: unlike the red no-camping pattern and the topo map's red roads, and visible on imagery.
 const ROUTES = [
   { id: 'blm-roads-case', source: 'blm-routes', 'source-layer': 'routes', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 12, 4.2], 'line-opacity': 0.84 } },
@@ -185,6 +197,8 @@ export const ABOVE_ROADS = [
   { id: 'forest-roads-case', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 12, 4.6], 'line-opacity': 0.8 } },
   { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 12, 2.4] } },
   ...ROUTES,
+  { id: 'blm-route-names', source: 'blm-routes', 'source-layer': 'routes', type: 'symbol', minzoom: 11, filter: ['has', 'name'], layout: dirtName, paint: onLine('#4a2410') },
+  { id: 'forest-road-names', source: 'forest-roads', 'source-layer': 'roads', type: 'symbol', minzoom: 11, filter: ['has', 'name'], layout: dirtName, paint: onLine('#4a2410') },
   // Over every road: a campground lies on one, and its line would cross out the sign.
   { id: 'recsites', source: 'land', 'source-layer': 'sites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
   { id: 'campgrounds', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 9, filter: isCampground, layout: { 'icon-image': 'recsite-camp', 'icon-allow-overlap': true } },
@@ -203,7 +217,6 @@ const roadLines = (suffix: string, paint: object) => [
 export const SAVED_LAYERS = [
   ...roadLines('-case', { 'line-color': '#fff', 'line-width': ['+', ROAD_WIDTH, 2], 'line-opacity': 0.8 }),
   ...roadLines('', { 'line-color': ['match', ['get', 'highway'], ['motorway', 'trunk'], '#8a2a1c', '#55504a'], 'line-width': ROAD_WIDTH }),
-  { id: 'saved-road-numbers', source: 'roads-saved', 'source-layer': 'roads', type: 'symbol', minzoom: 7, filter: ['has', 'ref'], layout: { ...hidden, ...FONT, 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['get', 'ref'], 'text-size': 12 }, paint: halo },
   { id: 'saved-places', source: 'roads-saved', 'source-layer': 'places', type: 'symbol', minzoom: 11, layout: { ...hidden, ...FONT, 'text-field': ['get', 'name'], 'text-size': ['match', ['get', 'place'], 'city', 16, 'town', 14, 13], 'text-max-width': 8 }, paint: { ...halo, 'text-halo-width': 2 } },
 ] as unknown as LayerSpecification[];
 
@@ -282,7 +295,7 @@ export const DARK: Record<string, Record<string, unknown>> = {
   'forest-roads-far': { 'line-color': '#ff9f5a' }, 'forest-roads-case': { 'line-color': DARK_LINE }, 'forest-roads': { 'line-color': ['case', ['get', 'seasonal'], '#c0a184', '#f0cfa8'] },
   'blm-roads-case': { 'line-color': DARK_LINE }, 'blm-roads': { 'line-color': '#f0cfa8' }, 'unmapped-names': { 'text-color': '#f2b56a', 'text-halo-color': DARK_LINE },
   'highways-case': DARK_CASE, 'saved-roads-case': DARK_CASE, highways: DARK_ROADS, 'saved-roads': DARK_ROADS,
-  'saved-road-numbers': darkHalo, 'saved-places': darkHalo,
+  'saved-places': darkHalo, 'road-names': { ...darkHalo, 'text-color': '#ffd3cc' }, 'forest-road-names': { ...darkHalo, 'text-color': '#ffe3bd' }, 'blm-route-names': { ...darkHalo, 'text-color': '#ffe3bd' },
   // Not the numbers on the marks for several crags: they are written on the mark, not on the map.
   ...Object.fromEntries([...SIGN_LAYERS, ...CRAG_LAYERS.filter(({ id }) => !id.startsWith('crag-stacks-'))].map(({ id }) => [id, darkHalo])),
 };

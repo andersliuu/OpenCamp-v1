@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { displayName } from '../pipeline/names.ts';
+import { displayName, roadName } from '../pipeline/names.ts';
 
 test.each([
   ['Alabama Hills - Climbing Area Centroid', 'Alabama Hills - Climbing Area'], ['Donner Summit  Trailhead', 'Donner Summit Trailhead'],
@@ -16,3 +16,9 @@ test.each([
   expect(displayName(stored)).toBe(shown);
   expect(displayName(shown)).toBe(shown); // so an old snapshot and a new one compare as equal
 });
+
+test.each([
+  [['COUMP ROAD', '45586'], { name: 'Coump Rd', num: '45586' }], [["MACK'S CANYON ROAD", '45085'], { name: "Mack's Canyon Rd", num: '45085' }], [['Camp Rock Rd', null], { name: 'Camp Rock Rd' }],
+  [['2097: 3-MILE PLAYA ACCESS', null, '2097'], { name: '3-Mile Playa Access', num: '2097' }], [['O68095: AF253A', 'AF253A'], { name: 'AF253A' }], [[null, 'OM131A', null], { name: 'OM131A' }],
+  [['', '11E03-C20'], { name: '11E03-C20' }], [['10M12', '10M12'], { name: '10M12' }], [['CR 1150'], { name: 'CR 1150' }], [['MAHOGANY GROVE PICNIC AREA RD', '45079'], { name: 'Mahogany Grove Picnic Area Rd', num: '45079' }], [[null, ' ', undefined], {}],
+])('a road stored as %j is written as %j', ([stored, ...numbers], shown) => expect(roadName(stored, ...numbers)).toEqual(shown));

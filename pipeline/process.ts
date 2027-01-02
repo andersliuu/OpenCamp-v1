@@ -12,7 +12,7 @@ import type { Agency, LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
 import { PARK_RULES } from '../src/parks.ts';
 import { INSTALLATIONS, PUBLIC_LAKES } from './installations.ts';
-import { displayName } from './names.ts';
+import { displayName, roadName } from './names.ts';
 import { OFFICES } from './offices.ts';
 import { STATE_BBOX, SOURCES } from './sources.ts';
 
@@ -329,12 +329,12 @@ function main() {
   console.log('Forest roads open to cars or 4x4s');
   const lines = [...read(`${RAW}/mvum.geojson`).features, ...read(`${RAW}/mvumtrails.geojson`).features.filter((f: Feature<any, any>) => f.properties.fourwd_gt50inches === 'open')].filter((f) => f.geometry);
   // On roads, even symbols are the seasonal ones; on 4x4 trails too.
-  save(`${WORK}/roads-raw.geojson`, lines.map(({ geometry, properties: p }) => ({ type: 'Feature', geometry, properties: { seasonal: +p.symbol % 2 === 0, far: !!FORESTS[p.forestname]?.far } })));
+  save(`${WORK}/roads-raw.geojson`, lines.map(({ geometry, properties: p }) => ({ type: 'Feature', geometry, properties: { seasonal: +p.symbol % 2 === 0, far: !!FORESTS[p.forestname]?.far, ...roadName(p.name, p.id) } })));
   mapshaper(`${WORK}/roads-raw.geojson`, '-clip', state, '-o', `${WORK}/roads.geojson`, FC);
   execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/forest-roads.pmtiles`, '-l', 'roads', '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', `${WORK}/roads.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
 
   console.log('BLM routes open to the public');
-  save(`${WORK}/blm-routes-raw.geojson`, ['routes', 'routeslimited'].flatMap((key) => read(`${RAW}/${key}.geojson`).features).filter((f: Feature) => f.geometry).map(({ geometry }: Feature) => ({ type: 'Feature', geometry, properties: {} })));
+  save(`${WORK}/blm-routes-raw.geojson`, ['routes', 'routeslimited'].flatMap((key) => read(`${RAW}/${key}.geojson`).features).filter((f: Feature) => f.geometry).map(({ geometry, properties: p }: Feature<any, any>) => ({ type: 'Feature', geometry, properties: roadName(p.ROUTE_PRMRY_NM, p.ROUTE_SCNDRY_SPCL_DSGNTN_NM, p.ROUTE_PLAN_ID) })));
   mapshaper(`${WORK}/blm-routes-raw.geojson`, '-clip', state, '-o', `${WORK}/blm-routes.geojson`, FC);
   execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/blm-routes.pmtiles`, '-l', 'routes', '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', `${WORK}/blm-routes.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
 
