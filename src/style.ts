@@ -129,7 +129,7 @@ const isCampground = ['in', 'Camp', ['slice', ['get', 'type'], 0, 4]] as const;
 const FONT = { 'text-font': ['Geist'] };
 const halo = { 'text-color': '#2b2622', 'text-halo-color': '#fff', 'text-halo-width': 1.5 };
 // From zoom 7: at state scale the edges of small parcels would bury their patterns.
-const edge = (status: Status, colour: string) => ({ id: `${status}-edge`, source: 'land', 'source-layer': 'zones', type: 'line', minzoom: 7, filter: byStatus(status), paint: { 'line-color': colour, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.5, 10, 1.8], 'line-opacity': 0.9 } });
+const edge = (status: Status, colour: string) => ({ id: `${status}-edge`, source: 'land', 'source-layer': 'zones', type: 'line', minzoom: 7, filter: byStatus(status), paint: { 'line-color': colour, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.4, 9, 0.8, 11, 1.8], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.45, 10, 0.9] } });
 const byAgency = ['match', ['get', 'agency'], 'USFS', FOREST, GREEN];
 const pattern = (status: Status, opacity: number) => ({ id: status, source: 'land', 'source-layer': 'zones', type: 'fill', filter: byStatus(status), paint: { 'fill-pattern': status, 'fill-opacity': opacity } });
 
@@ -141,7 +141,7 @@ export const LAND_LAYERS = [
   { id: 'parks-edge', source: 'land', 'source-layer': 'parks', type: 'line', paint: { 'line-color': '#b0307a', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.5] } },
   { id: 'open', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['!', ['has', 'unsure']], paint: { 'fill-color': byAgency, 'fill-opacity': LAND_OPACITY.topo } },
   { id: 'unsure-fill', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-color': byAgency, 'fill-opacity': 0.16 } },
-  { id: 'unsure', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-pattern': 'unsure', 'fill-opacity': 0.8 } },
+  { id: 'unsure', source: 'land', 'source-layer': 'open', type: 'fill', filter: ['has', 'unsure'], paint: { 'fill-pattern': 'unsure', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.3, 11, 0.8] } },
   { id: 'zones', source: 'land', 'source-layer': 'zones', type: 'fill', paint: { 'fill-color': ['match', ['get', 'status'], 'check', `${YELLOW}e0`, 'no', `${RED}e0`, byAgency], 'fill-opacity': LAND_OPACITY.topo } },
   // One green for both agencies, stronger than open land's, so that a campground stands out from the forest around it.
   { id: 'camps', source: 'land', 'source-layer': 'camps', type: 'fill', paint: { 'fill-color': GREEN, 'fill-opacity': 0.6 } },
@@ -156,7 +156,8 @@ export const LAND_LAYERS = [
   edge('walk-in', VIOLET),
   edge('check', OCHRE),
   edge('no', RED),
-  { id: 'special-rules', source: 'land', 'source-layer': 'special', type: 'line', minzoom: 7, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#143d1c', 'line-width': 2, 'line-dasharray': [0.1, 2] } },
+  // Only up close: in the desert's checkerboard it goes around every square, and from afar that buried the land itself.
+  { id: 'special-rules', source: 'land', 'source-layer': 'special', type: 'line', minzoom: 11, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#143d1c', 'line-width': 1.5, 'line-dasharray': [0.1, 2.5], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 12.5, 0.9] } },
   { id: 'unmapped', source: 'land', 'source-layer': 'unmapped', type: 'line', minzoom: 6, paint: { 'line-color': '#d97706', 'line-width': 1.8, 'line-dasharray': [5, 3] } },
   { id: 'offices', source: 'land', 'source-layer': 'offices', type: 'line', paint: { 'line-color': '#6f6a62', 'line-width': 1, 'line-dasharray': [4, 2], 'line-opacity': 0.6 } },
   { id: 'office-names', source: 'land', 'source-layer': 'labels', filter: ['==', ['get', 'kind'], 'office'], type: 'symbol', minzoom: 7, maxzoom: 10, layout: { ...FONT, 'text-field': ['get', 'text'], 'text-size': 12, 'text-max-width': 8 }, paint: { ...halo, 'text-color': '#6f6a62', 'text-opacity': 0.85 } },
