@@ -181,8 +181,8 @@ const ROUTES = [
 export const ABOVE_ROADS = [
   // Dots along the road, as on the printed maps: here a vehicle may leave it by more than its own length.
   { id: 'forest-roads-far', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 10, filter: ['get', 'far'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#c2410c', 'line-width': 7, 'line-dasharray': [0.1, 2.2] } },
-  { id: 'forest-roads-case', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 12, 3.6], 'line-opacity': 0.8 } },
-  { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 12, 1.7] } },
+  { id: 'forest-roads-case', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 12, 4.6], 'line-opacity': 0.8 } },
+  { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 12, 2.4] } },
   ...ROUTES,
   // Over every road: a campground lies on one, and its line would cross out the sign.
   { id: 'recsites', source: 'land', 'source-layer': 'sites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
@@ -247,6 +247,10 @@ export const SPOT_LAYERS = [
 // The dark map. The topo map is a picture of black lines on white, so it is turned inside out: its darkest becomes light and its white the ground, while blue
 // stays blue (half a turn of the colours undoes what turning inside out does to them). Compared at zoom 6, 9, 12 and 14: names and contours read the same.
 const NIGHT = { 'raster-brightness-min': 0.82, 'raster-brightness-max': 0.125, 'raster-hue-rotate': 180, 'raster-saturation': -0.45, 'raster-contrast': 0.18 };
+/** The USGS road lines, which lie over the land colours. Their own thin grey is lost on those, so they are drawn near white on dark ground and photographs, and darker on the light map. Zoomed out, a little fainter, or a city is one block of them. */
+const ROAD_FADE = ['interpolate', ['linear'], ['zoom'], 9, 0.7, 12, 1];
+export const ROADS_BRIGHT = { 'raster-saturation': -1, 'raster-contrast': 0, 'raster-brightness-min': 1, 'raster-brightness-max': 0.8, 'raster-opacity': ROAD_FADE };
+export const ROADS_DEEP = { 'raster-saturation': 0, 'raster-contrast': 0.3, 'raster-brightness-min': 0, 'raster-brightness-max': 0.6, 'raster-opacity': ROAD_FADE };
 const DARK_LINE = '#0c1410', LIGHT_LINE = '#e9eeea';
 /** The red of highways on dark ground: at least 3:1 against every kind of land there, which the USGS map's own dull red is not. */
 const HIGHWAY = '#ff675c';
@@ -261,7 +265,7 @@ const DARK_ROADS = { 'line-color': ['case', isHighway, HIGHWAY, '#a9b4ad'], 'lin
 /** What each layer changes on the dark map; everything else about it stays. Taking a colour out of here gives the light map's back. */
 export const DARK: Record<string, Record<string, unknown>> = {
   background: { 'background-color': '#111614' },
-  topo: NIGHT, 'topo-saved': NIGHT, roads: { ...NIGHT, 'raster-saturation': -0.8 }, 'roads-far': { ...NIGHT, 'raster-saturation': -0.8 },
+  topo: NIGHT, 'topo-saved': NIGHT,
   nearest: { 'line-color': LIGHT_LINE },
   outside: { 'fill-color': DARK_LINE, 'fill-opacity': 0.5 },
   parks: { 'fill-color': '#a8437e', 'fill-opacity': 0.24 }, 'parks-edge': { 'line-color': '#d983b2' },

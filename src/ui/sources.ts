@@ -10,7 +10,7 @@ export function sourceNotes(failed: ReadonlySet<OnlineLayer>, dates: Record<stri
   return [
     ...(has('imagery') ? [`USGS imagery isn't answering. Showing the topo map${has('topo') ? `, from the copy saved ${shortDate(dates.topo)}` : ''}.`]
       : has('topo') ? [`USGS map isn't answering. Showing the copy from ${shortDate(dates.topo)}.`] : []),
-    ...(has('roads', 'roads-far') ? [`USGS roads aren't answering. Showing main roads from ${shortDate(dates.roads)}.`] : []),
+    ...(has('roads', 'roads-far', 'roads-near') ? [`USGS roads aren't answering. Showing main roads from ${shortDate(dates.roads)}.`] : []),
     ...(has('other') ? ["Other public land isn't answering, so it isn't shown."] : []),
     ...(has('land', 'forest-roads', 'blm-routes', 'topo-saved', 'roads-saved', 'highways') ? ['Some land colours or roads did not load. Check your connection, then move the map or reload.'] : []),
   ];

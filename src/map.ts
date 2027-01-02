@@ -8,7 +8,7 @@ import { placeAt, scale, type CellCoverage, type RampName } from './geo/cell.ts'
 import { cragMarks, type CragsFile } from './geo/crags.ts';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, ROADS_BRIGHT, ROADS_DEEP, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
 import { onTheme, shownTheme } from './theme.ts';
 import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
@@ -28,7 +28,8 @@ const OTHER_LAND = JSON.stringify([24, 25, 27, 28, 29].map((id) => ({ id, source
 /** The tiles that come from this site itself, and work offline. topo-saved and roads-saved stand in for the live map and roads when their servers do not answer. highways is roads-saved zoomed out, with far fewer points; it is not refreshed. */
 const PACKED = ['land', 'forest-roads', 'blm-routes', 'topo-saved', 'roads-saved', 'highways'] as const;
 /** The layers other servers draw. */
-const LIVE = ['topo', 'imagery', 'other', 'roads', 'roads-far'] as const;
+const ROAD_LAYERS = ['roads-far', 'roads', 'roads-near'] as const;
+const LIVE = ['topo', 'imagery', 'other', ...ROAD_LAYERS] as const;
 export type LiveLayer = (typeof LIVE)[number];
 export type OnlineLayer = LiveLayer | (typeof PACKED)[number];
 const packedUrl = (name: string) => `pmtiles://${new URL(`data/${name}.pmtiles`, location.href)}`;
@@ -57,6 +58,8 @@ export function createMap(box: HTMLElement): MapLibreMap {
         roads: drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS }),
         // At 96 dpi the lines are half as thick.
         'roads-far': drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS, dpi: '96' }),
+        // And at 288 half as thick again, for finding a dirt road up close. Farther out that would fill a city in.
+        'roads-near': drawn('https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer', { layers: ROADS, dpi: '288' }),
         nearest: { type: 'geojson', data: EMPTY },
       },
       layers: [
@@ -64,9 +67,10 @@ export function createMap(box: HTMLElement): MapLibreMap {
         { id: 'topo', type: 'raster', source: 'topo', paint: { 'raster-saturation': SATURATION } },
         { id: 'imagery', type: 'raster', source: 'imagery', layout: { visibility: 'none' } },
         { id: 'other', type: 'raster', source: 'other', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.45 } },
-        // Zoomed out, the topo map's own roads are enough; the other base maps have none.
-        { id: 'roads-far', type: 'raster', source: 'roads-far', maxzoom: 9, layout: { visibility: 'none' } },
-        { id: 'roads', type: 'raster', source: 'roads', minzoom: 9 },
+        // At every zoom, as the topo map's own roads lie under the land colours.
+        { id: 'roads-far', type: 'raster', source: 'roads-far', maxzoom: 9 },
+        { id: 'roads', type: 'raster', source: 'roads', minzoom: 9, maxzoom: 12 },
+        { id: 'roads-near', type: 'raster', source: 'roads-near', minzoom: 12 },
         { id: 'nearest', type: 'line', source: 'nearest', paint: { 'line-color': '#111', 'line-width': 3, 'line-dasharray': [2, 1.5] } },
       ],
     },
@@ -201,7 +205,6 @@ const down = new Set<LiveLayer>();
 export function setBaseMap(next: BaseMap): void {
   base = next;
   showBase();
-  setVisible('roads-far', base !== 'topo');
 }
 
 /** The chosen base map, and the saved copies in place of whatever is not answering: topo under failing imagery, main roads and town names for the USGS ones. */
@@ -212,10 +215,11 @@ function showBase(): void {
   document.documentElement.dataset.map = dark ? 'dark' : 'light'; // the key and the panel show the land in the map's colours
   setVisible('imagery', base === 'imagery');
   for (const id of ['topo', 'topo-saved']) setVisible(id, topo);
-  const noRoads = down.has('roads') || down.has('roads-far');
+  const noRoads = ROAD_LAYERS.some((id) => down.has(id));
   for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : noRoads || (dark && id !== 'saved-road-numbers'));
   for (const id of ['saved-roads-case', 'saved-roads']) if (map.getLayer(id)) map.setFilter(id, noRoads ? null : (HIGHWAYS_ONLY as FilterSpecification));
   paint(dark);
+  for (const id of ROAD_LAYERS) for (const [key, value] of Object.entries(dark || (base === 'imagery' && !topo) ? ROADS_BRIGHT : ROADS_DEEP)) map.setPaintProperty(id, key as never, value as never);
   fade();
   if (shownCell) drawCell();
 }
