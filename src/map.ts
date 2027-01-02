@@ -8,7 +8,7 @@ import { placeAt, scale, type CellCoverage, type RampName } from './geo/cell.ts'
 import { cragMarks, type CragsFile } from './geo/crags.ts';
 import type { ServicesFile } from './geo/services.ts';
 import { fetchRetrying } from './retry.ts';
-import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, ROADS_BRIGHT, ROADS_DEEP, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
+import { ABOVE_ROADS, CRAG_LAYERS, DARK, HIGHWAYS_ONLY, LAND_LAYERS, LAND_OPACITY, MAP_IMAGES, NEAR_CAMPING, ROAD_NAMES, ROADS_BRIGHT, ROADS_DEEP, SAVED_LAYERS, SIGN_LAYERS, SPOT_LAYERS, type Sign } from './style.ts';
 import { onTheme, shownTheme } from './theme.ts';
 import { createTileReader } from './tiles.ts';
 import type { LngLat, PlacedSpot } from './types.ts';
@@ -102,6 +102,7 @@ export async function showLand(): Promise<void> {
   for (const layer of ABOVE_ROADS) map.addLayer(layer, 'nearest');
   // Town names go in last, on top: where names collide, the topmost layer wins, and a town matters more than the gas station in it.
   for (const layer of SAVED_LAYERS) if (layer.id !== 'saved-places') map.addLayer(layer, 'blm-roads-case');
+  map.addLayer(ROAD_NAMES, 'recsites'); // over every road, on every map
   // Under the signs: where they would overlap, water and gas matter more than a crag.
   map.addSource('crags', { type: 'geojson', data: EMPTY });
   for (const layer of CRAG_LAYERS) map.addLayer(layer);
@@ -216,7 +217,7 @@ function showBase(): void {
   setVisible('imagery', base === 'imagery');
   for (const id of ['topo', 'topo-saved']) setVisible(id, topo);
   const noRoads = ROAD_LAYERS.some((id) => down.has(id));
-  for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : noRoads || (dark && id !== 'saved-road-numbers'));
+  for (const { id } of SAVED_LAYERS) setVisible(id, id === 'saved-places' ? topo && down.has('topo') : noRoads || dark);
   for (const id of ['saved-roads-case', 'saved-roads']) if (map.getLayer(id)) map.setFilter(id, noRoads ? null : (HIGHWAYS_ONLY as FilterSpecification));
   paint(dark);
   for (const id of ROAD_LAYERS) for (const [key, value] of Object.entries(dark || (base === 'imagery' && !topo) ? ROADS_BRIGHT : ROADS_DEEP)) map.setPaintProperty(id, key as never, value as never);
@@ -242,7 +243,7 @@ function fade(): void {
   for (const id of ['open', 'zones']) if (map.getLayer(id)) map.setPaintProperty(id, 'fill-opacity', LAND_OPACITY[base]);
 }
 
-export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads']) setVisible(id, visible); };
+export const setRoutesVisible = (visible: boolean) => { for (const id of ['blm-roads-case', 'blm-roads', 'blm-route-names']) setVisible(id, visible); };
 
 export function setVisible(layer: string, visible: boolean): void {
   if (REPLACED.has(layer)) wanted.set(layer, visible);

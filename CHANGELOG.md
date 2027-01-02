@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 (2027-01-02)
+
+- Roads have their names along them: highways and other main roads with their number, forest roads, and BLM routes, which mostly have only the code on their signs.
+
 ## 1.10.7 (2027-01-01)
 
 - Zoomed out, the map is calmer: the dotted edge around areas with local rules shows from zoom 11, and the edges and the dashes of unchecked land are fainter. In the desert's checkerboard they went around every square and buried the land.

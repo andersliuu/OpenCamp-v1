@@ -8,6 +8,18 @@ const ENDINGS: [RegExp, string][] = [
   [/ Campgr(o|ou|oun)?$/, ' Campground'], [/ Visitor Cent(e)?$/, ' Visitor Center'], [/ Gard(e)?$/, ' Garden'], [/ Special Interes$/, ' Special Interest Area'],
 ];
 
+const SHORT: [RegExp, string][] = [[/\bRoad\b/gi, 'Rd'], [/\bHighway\b/gi, 'Hwy'], [/\bCampground\b/gi, 'Camp'], [/\bMountain\b/gi, 'Mtn']];
+/** A road's name as written along its line: short, in normal letters, without the record number some start with. Its number where it has no name; the signs on dirt roads often have only that. */
+export function roadName(stored: unknown, ...numbers: unknown[]): { name?: string; num?: string } {
+  const clean = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim();
+  const num = numbers.map(clean).find(Boolean);
+  let name = clean(stored).replace(/^\w*\d\w*: ?/, '');
+  if (!/[a-z]/.test(name)) name = name.replace(/[A-Z][A-Z']+/g, (word, at: number) => (/\d/.test(name[at - 1] ?? '') || /\d/.test(name[at + word.length] ?? '') || /^(OHV|[A-Z]{2})$/.test(word) && !/^(RD|MT|ST|DR|LN|OF|TO|IN|ON)$/.test(word) ? word : word[0] + word.slice(1).toLowerCase()));
+  for (const [long, short] of SHORT) name = name.replace(long, short);
+  if (!name) return num ? { name: num } : {};
+  return { name, ...(num && num !== name && { num }) };
+}
+
 export function displayName(stored: string): string {
   let name = stored;
   // Cut off: finish the last word, or drop an unclosed bracket.
