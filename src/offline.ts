@@ -10,17 +10,23 @@ export function saveForOffline(report: (text: string) => void, onUpdate: (reload
   const updating = !!serviceWorker.controller;
   serviceWorker.addEventListener('controllerchange', () => { if (updating) location.reload(); });
   serviceWorker.register('./sw.js').then((registration) => {
-    const ready = (worker: ServiceWorker) => onUpdate(() => worker.postMessage('update'));
+    // Several versions may have come out since this page opened, and the one that waits may not be the last: look once more, and switch to the newest.
+    const ready = () => onUpdate(async () => {
+      await registration.update().catch(() => {}); // offline: the one that waits will do
+      const coming = registration.installing;
+      if (coming) await new Promise<void>((done) => coming.addEventListener('statechange', () => { if (coming.state !== 'installing') done(); }));
+      registration.waiting?.postMessage('update');
+    });
     const watch = (worker: ServiceWorker | null) => worker?.addEventListener('statechange', () => {
-      if (worker.state === 'installed' && registration.active) ready(worker);
+      if (worker.state === 'installed' && registration.active) ready();
       if (worker.state === 'activated') report('Saved for offline use.');
       if (worker.state === 'redundant' && !registration.active) failed('a file did not arrive whole');
     });
-    if (registration.waiting && registration.active) ready(registration.waiting);
+    if (registration.waiting && registration.active) ready();
     registration.addEventListener('updatefound', () => watch(registration.installing));
+    watch(registration.installing); // one may be on its way already, and its updatefound has passed
     if (registration.active) return report('Saved for offline use.');
     report('Saving for offline use… Keep this page open.');
-    watch(registration.installing);
     navigator.storage?.persist?.(); // asks the browser not to clear it when space runs low
   }).catch(failed);
 }
