@@ -22,7 +22,7 @@ export function createLegend(hasSpots: boolean, hasCrags = false): HTMLDetailsEl
       ...statuses.map(([key, { label, meaning }]) => row(`land ${key}`, label, meaning)),
       row('land nca', NCA.label, NCA.meaning),
       row('land camp', CAMP.label, CAMP.meaning),
-      row('land dotted', 'Dotted edge', `Local rules may apply. ${press} to see them.`),
+      row('land dotted', 'Dotted edge', `Zoomed in: local rules may apply. ${press} to see them.`),
       row('route unmapped', 'Amber dashes', `Some closures here are not on this map. ${press} for the source.`),
       row('route highway', 'Highway', 'And other main roads.'),
       row('route', 'BLM route', 'Open to the public. Other roads may be closed.'),
