@@ -32,11 +32,11 @@ Green is open, yellow means check first, red means no camping. Patterns say the 
 | Faint green with short level dashes | Not checked | Nobody has confirmed the camping rules here, or a forest district has closures that cannot be drawn. The answer is "Rules not checked" or "Closures not mapped". |
 | Plain yellow-green | Open National Forest land | The usual Forest Service rules apply. Stay limits differ by forest; click to see them. |
 | Violet dots on either | Walk-in | Wilderness or study area. No motor vehicles. |
-| Yellow with diagonal lines | Check first | Permits, set campsites, or off-road areas. |
+| Yellow with diagonal lines | Check first | Camping is limited: to set places, by permit, or where posted. Includes Lake Mead and the Desert refuge. |
 | Red crosshatch | No camping | A day-use site, a closed area, or land too close to a campground. |
 | Strong green with a dark edge | Campground | An established campground: camp in its sites. It may charge a fee or take reservations. |
 | Grey with bold diagonal lines | Military | Closed to the public. |
-| Plain pink | Park | Run by the National Park Service, with its own camping rules. Includes preserves, seashores and recreation areas. Click to see which one it is. |
+| Plain pink | Park | A national park or wildlife refuge whose rules this map does not have. Click to see which one it is. |
 | Nothing | Not BLM, National Forest or any of the above | |
 
 Solid dark brown lines are roads on the National Forests' Motor Vehicle Use Maps; paler ones are open only part of the year. An orange dotted edge means you may drive or park up to 30 feet off the road. Dashed dark brown lines are BLM routes listed as open to the public. Other road lines are from USGS and may be closed. Small green triangles are BLM and Forest Service campgrounds. The red highways on the dark map come from OpenStreetMap; on the light map they are USGS's.
@@ -55,7 +55,7 @@ Your spots are pink hearts. The mark inside is a tick (open), dots (walk-in), an
 
 - **Not a legal guarantee.** Boundaries are approximate, and the BLM field office or ranger station has the final word.
 - **Temporary closures, fire restrictions and road conditions are not shown.** Green can still be closed.
-- **The Las Vegas Valley closure is drawn as whole townships**, so its edge is approximate.
+- **The Las Vegas Valley closure** is traced from BLM's own map and drawn about 500 feet wide of it. The trace is within about 500 feet of the survey lines.
 - **Sierra Front closures (Reno, Carson City, Douglas and Lyon counties) are not drawn**: BLM publishes them only as PDF maps. Open land in that office answers "Closures not mapped".
 - **Most Nevada ACECs and recreation areas have not been checked by hand.** They answer "Rules not checked". See `rules/README.md`.
 - Land run by the Department of Energy (the Nevada National Security Site) may answer "Not covered by this map". It is closed to the public.
@@ -94,6 +94,7 @@ The FCC publishes new files twice a year, and its site has no open address to fe
 |---|---|---|
 | BLM land, wilderness and study areas, special areas, recreation sites, field offices, military and park land | [Bureau of Land Management](https://gis.blm.gov/natl/rest/services) | Public domain (US government) |
 | National Forest land, ranger districts, wilderness, recreation sites, Motor Vehicle Use Map roads | [US Forest Service, Enterprise Data Warehouse](https://data.fs.usda.gov/geodata/edw/) | CC BY 4.0, USDA Forest Service |
+| Refuge boundaries | [US Fish and Wildlife Service](https://gis-fws.opendata.arcgis.com/) | Public domain (US government) |
 | Park names | [National Park Service](https://public-nps.opendata.arcgis.com/) | Public domain (US government) |
 | State border | US Census Bureau | Public domain (US government) |
 | Place names, background maps, the saved copy of the topo map, roads, elevation when the terrain tiles fail and of your own spots | [US Geological Survey, The National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map). Map services and data available from U.S. Geological Survey, National Geospatial Program. | Public domain, no restrictions ([terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map), read 2026-12-21) |

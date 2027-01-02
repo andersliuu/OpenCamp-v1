@@ -1,4 +1,4 @@
-import { bbox as bboxOf } from '@turf/turf';
+import { area, bbox as bboxOf } from '@turf/turf';
 import { describe, expect, test } from 'vitest';
 import { applyOverrides, campAreas, checkStatuses, countMismatches, developedSites, doubtfulAreas, expiredRules, forestOverrides, militaryAreas, missingAreas, officeFor, openLand, restrictionFor, smallParcels, splitOpen, zones, type RestrictionFeature } from '../pipeline/process.ts';
 
@@ -178,6 +178,8 @@ describe('National Forests', () => {
 
   test('developed sites become circles as wide as the forest rule, with a readable name', () => {
     const [sierra] = developedSites([site('CAMPGROUND')], [square({ forest: 'Sierra National Forest', district: 'A' })]);
+    const spring = { forest: 'Humboldt-Toiyabe National Forest', district: 'Spring Mountains National Recreation Area' };
+    expect(area(developedSites([site('CAMPGROUND')], [square(spring)])[0]) / area(developedSites([site('TRAILHEAD')], [square(spring)])[0])).toBeGreaterThan(50); // a mile from campgrounds only
     const [mendocino] = developedSites([site('TRAILHEAD')], [square({ forest: 'Mendocino National Forest', district: 'A' })]);
     expect([width(sierra), width(mendocino)]).toEqual([0.4, 3.2]);
     expect(sierra.properties).toMatchObject({ name: 'Big Pine Camp', status: 'no', note: expect.stringMatching(/^Developed campground/) });

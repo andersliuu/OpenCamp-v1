@@ -23,20 +23,20 @@
       "source": "nlcs",
       "name": "Red Rock Canyon"
     },
-    "status": "no",
-    "note": "Camp only in the Red Rock Canyon campground on State Route 159. No camping on the Scenic Drive, along the base of the escarpment or in the canyons.",
-    "sourceUrl": "https://blm.gov/site-page/nevada-RRCNCA-recreation",
-    "checkedOn": "2026-12-25"
+    "status": "check",
+    "note": "Camping is banned in most of Red Rock Canyon. The exceptions are the campground, backpacking above 5,000 feet with a free permit, and areas posted for camping.",
+    "sourceUrl": "https://www.blm.gov/sites/blm.gov/files/documents/files/NV-LE-Supplemental-Regulations.pdf",
+    "checkedOn": "2027-01-01"
   },
   {
     "match": {
       "source": "nlcs",
       "name": "Sloan Canyon"
     },
-    "status": "check",
-    "note": "Rules not confirmed: no BLM page was found that says whether camping is allowed here. Ask the field office.",
-    "sourceUrl": "https://www.blm.gov/programs/national-conservation-lands/nevada",
-    "checkedOn": "2026-12-25"
+    "status": "no",
+    "note": "Inside the Las Vegas Valley camping closure on BLM's map.",
+    "sourceUrl": "https://www.blm.gov/sites/default/files/docs/2024-02/Nevada_SNDO_In-Valley-Camping-Closure-Map_large.pdf",
+    "checkedOn": "2027-01-01"
   },
   {
     "match": {
@@ -52,9 +52,9 @@
       "source": "nlcs",
       "name": "Gold Butte"
     },
-    "note": "Primitive camping is available along the byway. Other rules not confirmed, call the field office.",
-    "sourceUrl": "https://www.blm.gov/site-page/nevada-gold-butte",
-    "checkedOn": "2026-12-25"
+    "note": "Primitive camping is allowed, up to 14 days in any 28. There are no services.",
+    "sourceUrl": "https://www.blm.gov/visit/gold-butte-national-monument",
+    "checkedOn": "2027-01-01"
   },
   {
     "match": {
@@ -151,5 +151,103 @@
     "checkedOn": "2026-12-12",
     "expires": "2029-03-23",
     "unmapped": true
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Jean - Roach Dry Lake"
+    },
+    "note": "Dispersed camping is allowed, up to 14 days. The lakebeds close for races and festivals, so check for events first.",
+    "sourceUrl": "https://www.blm.gov/visit/dispersed-jeanroach-dry-lakes",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Gold Butte Part A"
+    },
+    "note": "Primitive camping is allowed, up to 14 days in any 28. There are no services.",
+    "sourceUrl": "https://www.blm.gov/visit/gold-butte-national-monument",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Gold Butte Part B"
+    },
+    "note": "Primitive camping is allowed, up to 14 days in any 28. There are no services.",
+    "sourceUrl": "https://www.blm.gov/visit/gold-butte-national-monument",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Gold Butte Part C"
+    },
+    "note": "Primitive camping is allowed, up to 14 days in any 28. There are no services.",
+    "sourceUrl": "https://www.blm.gov/visit/gold-butte-national-monument",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Whitney Pocket"
+    },
+    "note": "Primitive camping is allowed, up to 14 days in any 28. There are no services.",
+    "sourceUrl": "https://www.blm.gov/visit/gold-butte-national-monument",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "nlcs",
+      "name": "Avi Kwa Ame"
+    },
+    "note": "Camping is allowed. Keep vehicles on designated roads.",
+    "sourceUrl": "https://www.blm.gov/avi-kwa-ame-national-monument",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "acec",
+      "name": "Piute/Eldorado"
+    },
+    "note": "Camping is allowed under BLM's plan. Keep vehicles on designated routes: this is desert tortoise habitat.",
+    "sourceUrl": "https://eplanning.blm.gov/public_projects/lup/2900/49585/53970/sect1sect7sect5sect4sect1sect2.html",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Las Vegas Valley"
+    },
+    "note": "BLM closes only the Las Vegas Valley camping closure area. Elsewhere here, camp up to 14 days in any 28.",
+    "sourceUrl": "https://www.blm.gov/southern-nevada-district-recreation",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Muddy Mountains"
+    },
+    "note": "BLM closes only the Las Vegas Valley camping closure area. Elsewhere here, camp up to 14 days in any 28.",
+    "sourceUrl": "https://www.blm.gov/southern-nevada-district-recreation",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "source": "rma",
+      "name": "Nelson - Eldorado"
+    },
+    "note": "BLM closes only the Las Vegas Valley camping closure area. Elsewhere here, camp up to 14 days in any 28.",
+    "sourceUrl": "https://www.blm.gov/southern-nevada-district-recreation",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "match": {
+      "district": "Spring Mountains National Recreation Area"
+    },
+    "note": "Camp at least a mile from any campground, within 150 feet of a road and 100 feet or more from water. No campfires within a mile of homes, all year. Lee Canyon Meadows is closed to camping.",
+    "sourceUrl": "https://www.gomtcharleston.com/dispersed-camping/",
+    "checkedOn": "2027-01-01"
   }
 ]

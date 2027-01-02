@@ -8,8 +8,8 @@ export const AGENCY: Record<Agency, string> = { BLM: 'BLM', USFS: 'National Fore
 export const STATUS: Record<Status, { label: string; short: string; answer: string; meaning: string }> = {
   open: { label: 'Open', short: 'Open', answer: 'Open to camping', meaning: 'The usual rules apply.' },
   'walk-in': { label: 'Walk-in', short: 'Walk-in', answer: 'Walk-in only', meaning: 'Wilderness or study area. No motor vehicles.' },
-  check: { label: 'Check first', short: 'Check', answer: 'Check first', meaning: 'Permits, set campsites or a route closure.' },
-  no: { label: 'No camping', short: 'No', answer: 'No camping', meaning: 'A day-use site, a closed area, or too close to a campground.' },
+  check: { label: 'Check first', short: 'Check', answer: 'Check first', meaning: 'Camping is limited: to set places, by permit, or where posted.' },
+  no: { label: 'No camping', short: 'No', answer: 'No camping', meaning: 'A closed area, a day-use site, or too close to a campground.' },
 };
 
 /** Not a status either: the ground of an established campground, whatever keeps dispersed camping away from it. See geo/camp.ts. */
@@ -22,7 +22,7 @@ export const UNMAPPED = 'Some closures here are not on this map. Check before yo
 
 export const MILITARY = { label: 'Military', short: 'Military', answer: 'Closed: military land', meaning: 'Closed to the public.' };
 
-export const PARK = { label: 'Park', short: 'Park', answer: 'Park rules apply', band: 'National Park Service land', meaning: 'Run by the National Park Service, with its own camping rules.' };
+export const PARK = { label: 'Park', short: 'Park', answer: 'Park rules apply', band: 'National Park Service or wildlife refuge land', meaning: 'A national park or wildlife refuge, with camping rules of its own.' };
 
 // Drawn at LAND_OPACITY, so terrain shading shows through. style.css has the same colours as they look on white.
 const GREEN = '#007a2e';

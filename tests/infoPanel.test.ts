@@ -419,3 +419,9 @@ test('the answer says how old its land data is, wherever it has an answer', () =
   }
   expect(footer({}, undefined)).toMatch(/^A planning aid/); // no date on record: nothing made up
 });
+
+test('a park or refuge whose rules are known answers with them, and links to its own page', () => {
+  const refuge: Partial<PointReport> = { agency: null, status: null, park: { name: 'Desert National Wildlife Refuge' }, restrictions: [{ kind: 'override', name: 'Desert National Wildlife Refuge', status: 'check', note: 'Only in turnouts.', sourceUrl: 'https://www.fws.gov/x' }] };
+  expect(answer(refuge)).toMatchObject({ title: 'Check first', where: 'Desert National Wildlife Refuge', rule: 'Only in turnouts.', swatch: 'land check' });
+  expect(render(refuge).querySelector('.here')!.textContent).toContain('Fish and Wildlife Service page');
+});

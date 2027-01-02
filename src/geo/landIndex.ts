@@ -1,4 +1,5 @@
 import { bearing, distance } from '@turf/turf';
+import { PARK_RULES } from '../parks.ts';
 import type { FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
 import type { Agency, LngLat, Nearest, PointReport, Restriction, Status } from '../types.ts';
 import { blocksCamp, CAMP_RADIUS, isCampRule } from './camp.ts';
@@ -78,15 +79,16 @@ export class LandIndex {
 
   report(p: LngLat): PointReport {
     const at = this.#at(p), { military, agency, district, restrictions, status, isOpen } = at;
+    const park = agency ? null : this.#parks.find((k) => contains(k, p))?.properties ?? null;
     return {
       camp: this.#campAt(p, at),
       agency,
       status,
       military,
-      park: agency ? null : this.#parks.find((k) => contains(k, p))?.properties ?? null,
+      park,
       fieldOffice: this.#offices.find((o) => contains(o, p))?.properties ?? null,
       forest: district ? { forest: district.forest, district: district.district, unmapped: !!district.unmapped } : null,
-      restrictions,
+      restrictions: !agency && !military && park && PARK_RULES[park.name ?? ''] ? [{ kind: 'override', name: park.name!, ...PARK_RULES[park.name!] }] : restrictions,
       campground: this.#campgrounds.find((c) => distance(p, c, { units: 'meters' }) <= 200)?.properties.name ?? null,
       nearestBlm: agency ? null : this.#nearest(this.#blmToVisit, p),
       nearestOpen: isOpen ? null : this.#nearest(this.#open, p),

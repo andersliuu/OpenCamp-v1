@@ -8,7 +8,7 @@ export interface PointReport {
   agency: Agency | null;            // whose land the point is on; null for neither BLM nor National Forest
   status: Status | null;            // null when agency is
   military: { name: string | null } | null; // closed to the public; null when not on military land
-  park: { name: string | null } | null; // National Park Service land, or null
+  park: { name: string | null } | null; // a national park's or wildlife refuge's land, or null; its rule, where src/parks.ts has one, is in restrictions
   fieldOffice: { name: string; url: string } | null;
   forest: { forest: string; district: string; unmapped: boolean } | null; // only on National Forest land; forest is a key of FORESTS; unmapped: has closures the map does not show
   restrictions: Restriction[];

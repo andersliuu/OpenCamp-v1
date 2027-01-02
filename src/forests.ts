@@ -6,13 +6,13 @@ const UNKNOWN = "Park next to the road; check the forest's Motor Vehicle Use Map
  * offRoad is the parking note printed on each forest's Motor Vehicle Use Map (read 2026-12-12); no GIS data carries it.
  * far: vehicles may leave the road by more than their own length. clear: no camping this close to a developed site, in metres.
  */
-export const FORESTS: Record<string, { name: string; path: string; offRoad: string; far?: true; clear?: number }> = {
+export const FORESTS: Record<string, { name: string; path: string; offRoad: string; far?: true; clear?: number; clearIn?: Record<string, number> }> = {
   'Angeles National Forest': { name: 'Angeles National Forest', path: 'r05/angeles', offRoad: VEHICLE },
   'Cleveland National Forest': { name: 'Cleveland National Forest', path: 'r05/cleveland', offRoad: 'Park next to the road. Driving off it to camp is not allowed.' },
   'Dixie National Forest': { name: 'Dixie National Forest', path: 'r04/dixie', offRoad: UNKNOWN },
   'Eldorado National Forest': { name: 'Eldorado National Forest', path: 'r05/eldorado', offRoad: VEHICLE },
   'Fremont-Winema National Forest': { name: 'Fremont-Winema National Forest', path: 'r06/fremont-winema', offRoad: UNKNOWN },
-  'Humboldt-Toiyabe National Forest': { name: 'Humboldt-Toiyabe National Forest', path: 'r04/humboldt-toiyabe', offRoad: UNKNOWN },
+  'Humboldt-Toiyabe National Forest': { name: 'Humboldt-Toiyabe National Forest', path: 'r04/humboldt-toiyabe', offRoad: UNKNOWN, clearIn: { 'Spring Mountains National Recreation Area': 1609 } },
   'Inyo National Forest': { name: 'Inyo National Forest', path: 'r05/inyo', offRoad: VEHICLE },
   'Klamath National Forest': { name: 'Klamath National Forest', path: 'r05/klamath', offRoad: 'You may park up to 30 feet from the edge of the road.', far: true },
   'Lake Tahoe Basin Management Unit': { name: 'Lake Tahoe Basin Management Unit', path: 'r05/laketahoebasin', offRoad: UNKNOWN },

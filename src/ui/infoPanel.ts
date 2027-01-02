@@ -93,7 +93,11 @@ export function answerFor(report: PointReport): Answer {
     };
   }
   if (military) return { swatch: 'land military', title: MILITARY.answer, where: military.name ?? 'Military land', rule: MILITARY.meaning };
-  if (park) return { swatch: 'land park', title: PARK.answer, where: park.name ?? PARK.band, rule: PARK.meaning };
+  if (park) {
+    const [own] = restrictions;
+    if (own) return { swatch: `land ${own.status}`, title: STATUS[own.status].answer, where: own.name, rule: own.note! };
+    return { swatch: 'land park', title: PARK.answer, where: park.name ?? PARK.band, rule: PARK.meaning };
+  }
   // The offices cover all of Nevada.
   return fieldOffice
     // Not "not public land": state parks, wildlife areas and city land are public, and the map draws them as other public land.
@@ -106,10 +110,10 @@ export const spoken = ({ title, where, rule, over, cautions = [] }: Answer): str
 
 /** The same in a word or two, for the flag on the pin. */
 export function flagFor(report: PointReport): string {
-  const { agency, status, military, park, fieldOffice, camp } = report;
+  const { agency, status, military, park, fieldOffice, camp, restrictions } = report;
   if (camp) return CAMP.label;
   if (agency && status) return unsure(report)?.flag ?? STATUS[status].label;
-  return military ? MILITARY.label : park ? PARK.label : fieldOffice ? 'Not covered' : 'Outside Nevada';
+  return military ? MILITARY.label : park ? (restrictions[0] ? STATUS[restrictions[0].status].label : PARK.label) : fieldOffice ? 'Not covered' : 'Outside Nevada';
 }
 
 /** In a campground, a rule against camping is about the land around it. */
@@ -222,14 +226,14 @@ export function renderInfo(report: PointReport, [lng, lat]: LngLat, on: Actions,
           ...(unsure(report) ? [] : doubts()),
           ...(nearestOpen ? [el('p', { className: 'rule' }, icon('open land'), el('span', { textContent: `Nearest open land: ${formatMiles(nearestOpen.miles)} mi ${nearestOpen.bearing} (${AGENCY[nearestOpen.agency]})` }))] : []),
           ...cellLine()),
-        ...(agency ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
+        ...(agency || (report.park && report.restrictions.length) ? [Object.assign(block('Rules here', ...rules(report, office, rule)), { className: 'here' })] : []),
         ...(live ? [live.glance] : []),
         ...(nearbyRows.length ? [block('Nearby', ...around(false))] : []),
         el('footer', {}, el('p', {}, on.landDate ? `Land data from ${longDate(on.landDate)}. ` : '', 'A planning aid: boundaries are approximate, and most local closures and all fire restrictions are not shown. The local office has the final word',
           ...(office ? [': ', link(office.url, office.name), forest?.district ? `, ${forest.district}.` : '.'] : ['.']))),
       ]],
       ['rules', 'Rules', [
-        ...(agency ? [block('Rules here', ...doubts(), ...rules(report, office))] : [el('p', { textContent: rule || 'No rules on record here.' })]),
+        ...(agency || (report.park && report.restrictions.length) ? [block('Rules here', ...doubts(), ...rules(report, office))] : [el('p', { textContent: rule || 'No rules on record here.' })]),
         ...officeLine(),
         ...(on.onAllRules ? [block('Everywhere in Nevada', el('p', { textContent: 'Fires and stoves, stay limits, and how far to camp from water and roads.' }), el('button', { type: 'button', textContent: 'Open the camping rules', onclick: on.onAllRules }))] : []),
       ]],
@@ -324,6 +328,9 @@ export function joined(rules: Restriction[]): (Restriction & { kinds: string[] }
   return out;
 }
 
+/** Whose page a source is, where it is not BLM's. */
+const PUBLISHERS = [['fs.usda.gov', 'Forest Service'], ['gomtcharleston.com', 'Mt. Charleston visitor'], ['fws.gov', 'Fish and Wildlife Service'], ['nps.gov', 'Park Service']] as const;
+
 /** The strictest first. said: the rule already printed above, which is not printed again; without it, the list is complete and nothing is folded. */
 function rules({ restrictions, forest, status, camp }: PointReport, office: PointReport['fieldOffice'], said?: string): HTMLElement[] {
   const item = (name: string, kind: string, note: string | undefined, source: HTMLElement | null, limit?: Status, over?: HTMLElement | null) => el('li', {},
@@ -336,7 +343,7 @@ function rules({ restrictions, forest, status, camp }: PointReport, office: Poin
   const page = (url: string, whose: string, name: string) => { const a = link(url, `${whose} page`); a.append(el('span', { className: 'sr-only', textContent: ` for ${name}` })); return a; };
   const who = forest ? 'forest' : 'field office';
   const items = joined(strictestFirst(reworded(restrictions, camp))).map(({ kinds, name, status: limit, note, sourceUrl, expires }) =>
-    item(name, kinds.join(', '), note, sourceUrl ? page(sourceUrl, sourceUrl.includes('fs.usda.gov') ? 'Forest Service' : 'BLM', name.split(' · ')[0]) : office && link(office.url, office.name), limit, ended(expires, who)));
+    item(name, kinds.join(', '), note, sourceUrl ? page(sourceUrl, PUBLISHERS.find(([host]) => sourceUrl.includes(host))?.[1] ?? 'BLM', name.split(' · ')[0]) : office && link(office.url, office.name), limit, ended(expires, who)));
   if (forest && !camp && (status === 'open' || status === 'check')) items.push(item('Driving off the road', 'Forest rule', FORESTS[forest.forest].offRoad, link(mvumUrl(forest.forest), `Motor Vehicle Use Maps, ${FORESTS[forest.forest].name}`)));
   if (!items.length) return [el('p', { textContent: 'No local rules on record.' })];
   const extra = said === undefined ? [] : items.slice(OPEN_RULES);

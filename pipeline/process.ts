@@ -10,6 +10,7 @@ import { contains, isSliver, toPieces } from '../src/geo/pieces.ts';
 import { FORESTS } from '../src/forests.ts';
 import type { Agency, LngLat, Restriction, Status } from '../src/types.ts';
 import type { ManifestEntry } from './download.ts';
+import { PARK_RULES } from '../src/parks.ts';
 import { INSTALLATIONS, PUBLIC_LAKES } from './installations.ts';
 import { displayName } from './names.ts';
 import { OFFICES } from './offices.ts';
@@ -83,10 +84,11 @@ export const siteName = (p: Record<string, any>): string => String(p.public_site
 export function developedSites(sites: Feature<Point, any>[], districts: DistrictFeature[]): RestrictionFeature[] {
   const pieces = toPieces(districts);
   return sites.filter((f) => SITES.test(f.properties.site_subtype)).flatMap((f) => {
-    const forest = pieces.find((d) => contains(d, f.geometry.coordinates as LngLat))?.properties.forest;
-    if (!forest) return [];
-    const { clear } = FORESTS[forest];
+    const place = pieces.find((d) => contains(d, f.geometry.coordinates as LngLat))?.properties;
+    if (!place) return [];
     const camp = CAMP.test(f.properties.site_subtype);
+    // Some ranger districts have a distance of their own, which counts from campgrounds only.
+    const clear = FORESTS[place.forest].clear ?? (camp ? FORESTS[place.forest].clearIn?.[place.district] : undefined);
     const note = `${camp ? 'Developed campground' : 'Developed recreation site'}, not dispersed camping.${clear ? ` This forest allows no camping within ${clear > 1000 ? 'a mile' : 'a quarter mile'} of one.` : ' The area shown is approximate.'}`;
     return [{ ...circle(f, (clear ?? 200) / 1000, { steps: clear ? 24 : 12 }), properties: { source: 'fssites', kind: 'recsite', name: siteName(f.properties), status: 'no', note } } as RestrictionFeature];
   });
@@ -336,10 +338,12 @@ function main() {
   save(`${WORK}/military-raw.geojson`, military);
   mapshaper(`${WORK}/military-raw.geojson`, ...REPAIR, '-clip', state, '-explode', '-o', `${WORK}/military.geojson`, FC);
 
-  console.log('National Park Service land');
-  mapshaper(`${RAW}/parks.geojson`, ...REPAIR, '-clip', state, '-drop', 'fields=*', '-o', `${WORK}/parks-raw.geojson`, FC);
+  console.log('National parks and wildlife refuges');
+  save(`${WORK}/parks-all.geojson`, [...feats(`${RAW}/parks.geojson`), ...feats(`${RAW}/refuges.geojson`)]);
+  save(`${WORK}/parknames-all.geojson`, [...feats(`${RAW}/parknames.geojson`), ...feats(`${RAW}/refugenames.geojson`).map((f) => ({ ...f, properties: { UNIT_NAME: title(f.properties.ORGNAME) } }))]);
+  mapshaper(`${WORK}/parks-all.geojson`, ...REPAIR, '-clip', state, '-drop', 'fields=*', '-o', `${WORK}/parks-raw.geojson`, FC);
   // Where boundaries overlap, the smaller unit wins: Fort Point lies inside Golden Gate.
-  mapshaper(`${RAW}/parknames.geojson`, '-clean', 'overlap-rule=min-area', 'gap-fill-area=0', 'sliver-control=0', '-each', 'name=UNIT_NAME', '-filter-fields', 'name', '-o', `${WORK}/parknames.geojson`, FC);
+  mapshaper(`${WORK}/parknames-all.geojson`, '-clean', 'overlap-rule=min-area', 'gap-fill-area=0', 'sliver-control=0', '-each', 'name=UNIT_NAME', '-filter-fields', 'name', '-o', `${WORK}/parknames.geojson`, FC);
   mapshaper(`${WORK}/parknames.geojson`, '-clip', `${WORK}/parks-raw.geojson`, '-explode', '-o', `${WORK}/parks-named.geojson`, FC);
   mapshaper(`${WORK}/parks-raw.geojson`, '-erase', `${WORK}/parknames.geojson`, '-explode', '-each', 'name=null', '-o', `${WORK}/parks-unnamed.geojson`, FC);
   save(`${WORK}/parks.geojson`, toPieces([...feats(`${WORK}/parks-named.geojson`), ...feats(`${WORK}/parks-unnamed.geojson`)])
@@ -392,15 +396,18 @@ function main() {
   };
   const bare = (features: PolyFeature[]) => features.map(({ geometry }) => ({ type: 'Feature' as const, geometry, properties: {} }));
   const unmapped = allDistricts.filter((f) => f.properties.unmapped);
+  const parks = feats(`${WORK}/parks-s.geojson`), parkRule = (f: PolyFeature) => PARK_RULES[f.properties.name ?? ''];
+  for (const name of Object.keys(PARK_RULES)) if (!parks.some((f) => f.properties.name === name)) throw new Error(`No land named ${name}: see src/parks.ts`);
   const layers: Record<string, Feature[]> = {
     open: [...by('BLM', bare(around(open, camps))), ...by('USFS', bare(around(fsOpen, fsCamps))), ...[...by('BLM', bare(around(unsure, camps))), ...by('USFS', bare(around(fsUnsure, fsCamps)))].map((f) => ({ ...f, properties: { ...f.properties, unsure: true } }))],
-    zones: [...around(drawn, camps), ...around(fsDrawn, fsCamps)],
+    // Parks whose rules are known are drawn by their answer, like the rest of the land.
+    zones: [...around(drawn, camps), ...around(fsDrawn, fsCamps), ...parks.filter(parkRule).map((f) => ({ ...f, properties: { status: parkRule(f)!.status } }))],
     camps: bare([...camps, ...fsCamps]),
     land: [...by('BLM', bare(feats(`${WORK}/blm-s.geojson`))), ...by('USFS', bare(feats(`${WORK}/usfs-s.geojson`)))],
     // Office-wide notes are restrictions too, but outlining a whole office would mean nothing.
     special: bare([...simplified, ...fsSimplified].filter(({ properties: p }) => p.status === 'open' && p.kind !== 'override')),
     military: bare(feats(`${WORK}/military-s.geojson`)),
-    parks: bare(feats(`${WORK}/parks-s.geojson`)),
+    parks: bare(parks.filter((f) => !parkRule(f))),
     offices: bare(feats(`${WORK}/offices-s.geojson`)),
     unmapped: bare(unmapped),
     sites: recsites,
@@ -424,7 +431,7 @@ function main() {
   };
   check('blm', feats(`${RAW}/blm.geojson`), feats(state), blm);
   check('military', military, feats(state), feats(`${WORK}/military-s.geojson`));
-  check('parks', feats(`${RAW}/parks.geojson`), feats(state), feats(`${WORK}/parks-s.geojson`));
+  check('parks', feats(`${WORK}/parks-all.geojson`), feats(state), feats(`${WORK}/parks-s.geojson`));
   const clipped = feats(`${WORK}/restrictions-s.geojson`) as RestrictionFeature[];
   // Everything is downloaded by bounding box, so areas wholly in the next state are expected to go. A campground on land BLM no longer holds goes too, and is only reported.
   const inState = containment(feats(state));

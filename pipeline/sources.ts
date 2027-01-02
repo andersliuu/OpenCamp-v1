@@ -28,6 +28,9 @@ export const SOURCES: Source[] = [
   { key: 'parks', url: `${NATL}/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/23`, where: '1=1', outFields: ['OBJECTID', 'ADMIN_AGENCY_CODE', 'ADMIN_ST'], nameField: 'ADMIN_AGENCY_CODE' },
   // The Park Service's own boundaries, only to name that land: they also take in private land.
   { key: 'parknames', url: 'https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer/2', where: '1=1', outFields: ['OBJECTID', 'UNIT_NAME', 'STATE'], nameField: 'UNIT_NAME' },
+  // National wildlife refuges: the land, and the Fish and Wildlife Service's own boundaries to name it.
+  { key: 'refuges', url: `${NATL}/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/25`, where: '1=1', outFields: ['OBJECTID', 'ADMIN_AGENCY_CODE', 'ADMIN_ST'], nameField: 'ADMIN_AGENCY_CODE' },
+  { key: 'refugenames', url: 'https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/FWSInterest_Simplified_Authoritative/FeatureServer/0', where: "ORGNAME LIKE '%NATIONAL WILDLIFE REFUGE'", outFields: ['OBJECTID', 'ORGNAME'], nameField: 'ORGNAME' },
   // National Forests. Basic ownership, not the administrative boundaries: those also take in private land.
   { key: 'forests', url: `${EDW}/EDW_BasicOwnership_01/MapServer/0`, where: "ownerclassification = 'USDA FOREST SERVICE'", outFields: ['objectid', 'forestname'], nameField: 'forestname' },
   { key: 'districts', url: `${EDW}/EDW_RangerDistricts_03/MapServer/1`, where: '1=1', outFields: ['objectid', 'forestname', 'districtname'], nameField: 'districtname' },

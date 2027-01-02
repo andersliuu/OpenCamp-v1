@@ -19,10 +19,18 @@ const drawn: Feature<Polygon | MultiPolygon, { name: string; status: string; not
 const drawnAt = (p: [number, number]) => drawn.filter((f) => booleanPointInPolygon(p, f)).map((f) => f.properties);
 
 test('the Las Vegas Valley is closed to camping, and Mount Charleston to its west is not in that block', () => {
-  // 63 FR 9851 (February 26, 1998): Townships 17 to 22 South, Ranges 59 to 63 East. The corners are BLM's own survey data (read 2026-12-25).
+  // 63 FR 9851 (February 26, 1998), traced from BLM's own map of it (2024).
   expect(drawnAt([-115.14, 36.17])).toMatchObject([{ status: 'no', name: 'Las Vegas Valley camping closure' }]);
-  expect(drawnAt([-115.69, 36.27])).toEqual([]);
-  expect(drawnAt([-115.0, 35.9])).toEqual([]);
+  expect(drawnAt([-115.72, 36.27])).toEqual([]);
+  expect(drawnAt([-115.08, 35.9])).toMatchObject([{ status: 'no' }]); // Sloan Canyon
+  expect(drawnAt([-115.2, 35.93])).toMatchObject([{ status: 'no' }]); // the corner by Interstate 15
+  for (const open of [[-115.28, 35.95], [-115.27, 35.8], [-114.75, 36.3], [-114.85, 35.7]] as [number, number][]) expect(drawnAt(open)).toEqual([]);
+});
+
+test('Red Rock Canyon: closed in the middle, and only where posted in the north and southeast', () => {
+  expect(drawnAt([-115.4483, 36.1508])).toMatchObject([{ status: 'no' }]);
+  expect(drawnAt([-115.5, 36.4])).toMatchObject([{ status: 'check' }]);
+  expect(drawnAt([-115.39, 35.99])).toMatchObject([{ status: 'check' }]);
 });
 
 test('Sand Mountain: only the designated area, and nothing within 3 miles of the recreation area', () => {
@@ -34,8 +42,8 @@ test('Sand Mountain: only the designated area, and nothing within 3 miles of the
 });
 
 test.each([
-  ['nlcs', { NCA_NAME: 'Red Rock Canyon' }, 'no'],
-  ['nlcs', { NCA_NAME: 'Sloan Canyon' }, 'check'],
+  ['nlcs', { NCA_NAME: 'Red Rock Canyon' }, 'check'],
+  ['nlcs', { NCA_NAME: 'Sloan Canyon' }, 'no'],
   ['nlcs', { NCA_NAME: 'Black Rock Desert / High Rock Canyon' }, 'open'],
   ['acec', { ACEC_NAME: 'High Rock Canyon' }, 'check'],
   ['acec', { ACEC_NAME: 'Soldier Meadows' }, 'check'],
@@ -52,8 +60,9 @@ test('an ACEC nobody has checked stays open, and says its rules are not confirme
  * The app finds a doubt by its words, so a doubt in other words would answer "Open to camping", as the King Range did. Every note on open land
  * is therefore listed here by hand, after reading it. A new one fails until it is: does it give the rule for this place, or only say that nobody knows?
  */
-const GIVES_THE_RULE = ['Basin and Range', 'Black Rock Desert / High Rock Canyon', 'Black Rock OHV Open Area', 'Water Canyon - Zone 1 Rmz', 'Humboldt-Toiyabe National Forest', 'Inyo National Forest'];
-const NOBODY_KNOWS = ['Gold Butte', 'Walker Lake SRMA'];
+const GIVES_THE_RULE = ['Basin and Range', 'Black Rock Desert / High Rock Canyon', 'Black Rock OHV Open Area', 'Water Canyon - Zone 1 Rmz', 'Humboldt-Toiyabe National Forest', 'Inyo National Forest',
+  'Jean - Roach Dry Lake', 'Gold Butte', 'Gold Butte Part A', 'Gold Butte Part B', 'Gold Butte Part C', 'Whitney Pocket', 'Avi Kwa Ame', 'Piute/Eldorado', 'Las Vegas Valley', 'Muddy Mountains', 'Nelson - Eldorado', 'Spring Mountains National Recreation Area'];
+const NOBODY_KNOWS = ['Walker Lake SRMA'];
 const CLOSURE_NOT_DRAWN = ['Sierra Front Field Office', 'Carson Ranger District'];
 
 test('every note on open land has been read, and answers what it knows', () => {
