@@ -24,6 +24,8 @@ test('the Las Vegas Valley is closed to camping, and Mount Charleston to its wes
   expect(drawnAt([-115.72, 36.27])).toEqual([]);
   expect(drawnAt([-115.08, 35.9])).toMatchObject([{ status: 'no' }]); // Sloan Canyon
   expect(drawnAt([-115.2, 35.93])).toMatchObject([{ status: 'no' }]); // the corner by Interstate 15
+  // Road signs, mile markers and park borders are printed over the closure on BLM's map. It goes on under them.
+  for (const under of [[-115.40826, 36.30153], [-115.413, 36.2987], [-115.33729, 36.35024], [-115.34221, 36.38091], [-115.06988, 35.94301]] as [number, number][]) expect(drawnAt(under)).toMatchObject([{ status: 'no' }]);
   for (const open of [[-115.28, 35.95], [-115.27, 35.8], [-114.75, 36.3], [-114.85, 35.7]] as [number, number][]) expect(drawnAt(open)).toEqual([]);
 });
 
