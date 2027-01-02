@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.2 (2027-01-02)
+
+- The names of most dirt roads were missing from the map tiles. They are all there now.
+
 ## 1.11.1 (2027-01-02)
 
 - The names of dirt roads lie straight on their straightest stretch. Winding and short roads had none before.
