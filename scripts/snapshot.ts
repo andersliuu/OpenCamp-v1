@@ -35,6 +35,8 @@ const gh = (...args: string[]) => execFileSync('gh', args, { encoding: 'utf8', s
 export const snapshots = (tags: string[]) => tags.filter((tag) => /^data-\d{4}-\d\d-\d\d$/.test(tag)).sort().reverse();
 export const toDrop = (tags: string[], keep = KEEP) => snapshots(tags).slice(keep);
 const tags = () => gh('release', 'list', '--limit', '100', '--json', 'tagName', '--jq', '.[].tagName').trim().split('\n').filter(Boolean);
+/** The tags whose release still holds its file: an upload that fails halfway leaves the release empty. */
+const filled = () => gh('api', 'repos/{owner}/{repo}/releases?per_page=100', '--jq', '.[] | select(any(.assets[]; .state == "uploaded")) | .tag_name').trim().split('\n').filter(Boolean);
 
 if (import.meta.main) {
   const [command, which = 'latest', folder = '.'] = process.argv.slice(2);
@@ -52,7 +54,7 @@ if (import.meta.main) {
     for (const old of toDrop(tags())) gh('release', 'delete', old, '--yes', '--cleanup-tag');
     console.log(`Saved ${tag}. Kept: ${snapshots(tags()).join(', ')}`);
   } else if (command === 'restore') {
-    const tag = which === 'latest' ? snapshots(tags())[0] : `data-${which}`;
+    const tag = which === 'latest' ? snapshots(filled())[0] : `data-${which}`;
     if (!tag) throw new Error('There is no snapshot to restore yet.');
     mkdirSync(join(folder, 'data/build'), { recursive: true });
     gh('release', 'download', tag, '--pattern', `${tag}.tar.gz`, '--dir', join(folder, 'data/build'), '--clobber');
