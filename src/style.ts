@@ -165,7 +165,10 @@ export const LAND_LAYERS = [
 
 /** Names along the lines of roads. The number too once there is room, as the signs on dirt roads often have only that. */
 const ALONG = { ...FONT, 'symbol-placement': 'line', 'symbol-spacing': 280, 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 11, 14, 13], 'text-max-angle': 55, 'text-padding': 4 };
-const dirtName = { ...ALONG, 'text-field': ['step', ['zoom'], ['get', 'name'], 13, ['case', ['has', 'num'], ['concat', ['get', 'name'], '  ', ['get', 'num']], ['get', 'name']]] };
+/** Dirt roads wind too much for that: their names lie straight on their straightest stretch, each from the zoom where it has room. See pipeline/roadLabels.ts. */
+const roomFor = (zoom: number, text: unknown) => ['case', ['<=', ['get', 'from'], zoom], text, ''];
+const named = ['get', 'name'], numbered = ['case', ['has', 'num'], ['concat', ['get', 'name'], '  ', ['get', 'num']], ['get', 'name']];
+const dirtName = { ...FONT, 'text-field': ['step', ['zoom'], roomFor(11, named), 12, roomFor(12, named), 13, roomFor(13, named), 14, numbered], 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10.5, 15, 13], 'text-rotate': ['get', 'angle'], 'text-rotation-alignment': 'map', 'text-padding': 3, 'text-max-width': 40, 'symbol-sort-key': ['get', 'from'] };
 const onLine = (colour: string) => ({ 'text-color': colour, 'text-halo-color': '#fff', 'text-halo-width': 2 });
 const firstRef = ['let', 'end', ['index-of', ';', ['get', 'ref']], ['case', ['<', ['var', 'end'], 0], ['get', 'ref'], ['slice', ['get', 'ref'], 0, ['var', 'end']]]];
 /** Highways and other main roads: the number from afar, the name as well up close. */
@@ -188,8 +191,8 @@ export const ABOVE_ROADS = [
   { id: 'forest-roads-case', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 12, 4.6], 'line-opacity': 0.8 } },
   { id: 'forest-roads', source: 'forest-roads', 'source-layer': 'roads', type: 'line', minzoom: 9, paint: { 'line-color': ['case', ['get', 'seasonal'], '#a0775a', '#4a2410'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 12, 2.4] } },
   ...ROUTES,
-  { id: 'blm-route-names', source: 'blm-routes', 'source-layer': 'routes', type: 'symbol', minzoom: 11, filter: ['has', 'name'], layout: dirtName, paint: onLine('#4a2410') },
-  { id: 'forest-road-names', source: 'forest-roads', 'source-layer': 'roads', type: 'symbol', minzoom: 11, filter: ['has', 'name'], layout: dirtName, paint: onLine('#4a2410') },
+  { id: 'blm-route-names', source: 'blm-routes', 'source-layer': 'names', type: 'symbol', minzoom: 11, layout: dirtName, paint: onLine('#4a2410') },
+  { id: 'forest-road-names', source: 'forest-roads', 'source-layer': 'names', type: 'symbol', minzoom: 11, layout: dirtName, paint: onLine('#4a2410') },
   // Over every road: a campground lies on one, and its line would cross out the sign.
   { id: 'recsites', source: 'land', 'source-layer': 'sites', type: 'circle', minzoom: 11, filter: ['!', isCampground], paint: { 'circle-radius': 3, 'circle-color': '#6f6a62', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } },
   { id: 'campgrounds', source: 'land', 'source-layer': 'sites', type: 'symbol', minzoom: 9, filter: isCampground, layout: { 'icon-image': 'recsite-camp', 'icon-allow-overlap': true } },

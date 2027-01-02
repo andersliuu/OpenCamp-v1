@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 (2027-01-02)
+
+- The names of dirt roads lie straight on their straightest stretch. Winding and short roads had none before.
+
 ## 1.11.0 (2027-01-02)
 
 - Roads have their names along them: highways and other main roads with their number, forest roads, and BLM routes, which mostly have only the code on their signs.
