@@ -138,3 +138,16 @@ test('every note on open land has been read, and answers what it knows', () => {
   expect(answering('Closures not mapped')).toEqual([...CLOSURE_NOT_DRAWN].sort());
   expect(answering('Open to camping')).toEqual([...GIVES_THE_RULE].sort());
 });
+
+test.each<[string, [number, number][]]>([
+  // The preserves' own outlines stop short of some of their land, and the strips left over answered "Open to camping".
+  ['Cotoni-Coast Dairies', [[-122.18107, 37.04209], [-122.21461, 37.0278], [-122.14834, 36.99018]]],
+  ['Lost Coast Headlands', [[-124.36303, 40.53916]]],
+  ['Samoa Dunes, Eureka Dunes side', [[-124.22236, 40.76843]]],
+  ["Ma-le'l Dunes, edge", [[-124.16322, 40.86822]]],
+  ['Red Hills, south edge', [[-120.3709, 37.78541]]],
+  ['Mill Creek watershed', [[-124.30675, 40.27521], [-124.29862, 40.26805]]],
+  ['Pine Hill Preserve, listed sections', [[-120.97098, 38.66778]]],
+])('%s is closed up to its edge', (name, points) => {
+  for (const p of points) expect(drawnAt(p)).toMatchObject([{ status: 'no', name }]);
+});

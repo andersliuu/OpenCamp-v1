@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.6 (2027-01-01)
+
+**Places that answer more carefully**
+- Along the edges of seven places where BLM allows no camping, strips of land answered "Open to camping", because the outline BLM publishes stops short of some of the land its rule covers. They answer **No camping** now: Cotoni-Coast Dairies, the Lost Coast Headlands, Samoa Dunes, Ma-le'l Dunes, Red Hills, Mill Creek in the King Range and Pine Hill.
+
+**The map**
+- Roads stand out from the land colours: near white on the dark map and on photographs, darker on the light one, thicker up close, and above the colours at every zoom.
+- Closed land is red and nothing else: no amber or dots show under the red.
+- **Reload** always switches to the newest version. It did nothing when another version had come out after the button appeared.
+
 ## 1.10.5 (2026-12-28)
 
 - Campgrounds, trailheads and their names are drawn over the roads. Roads used to cross out the green triangles.

@@ -219,11 +219,15 @@ export function doubtfulAreas(restrictions: RestrictionFeature[], districts: Dis
   ];
 }
 
-/** Walk-in, amber and red land as one shape each, for drawing: overlapping areas would otherwise show as darker patches. */
+/** Walk-in, amber and red land as shapes that do not overlap within a kind, for drawing: overlapping areas would otherwise show as darker patches. */
 export function zones(restrictions: RestrictionFeature[], agency: Agency): PolyFeature[] {
+  const closed = restrictions.filter((r) => r.properties.status === 'no');
   return STATUSES.slice(1).flatMap((status) => {
-    const areas = restrictions.filter((r) => r.properties.status === status);
-    return areas.length > 1 ? union(featureCollection(areas), { properties: { status, agency } })! : areas.map((f) => ({ ...f, properties: { status, agency } }));
+    const areas: PolyFeature[] = restrictions.filter((r) => r.properties.status === status);
+    const merged = areas.length > 1 ? [union(featureCollection(areas))!] : areas;
+    // Closed land is red and nothing else: no amber or dots under the red.
+    const shown = status === 'no' || !closed.length ? merged : cutLand(pieces(merged), closed, without, true);
+    return shown.map((f) => ({ ...f, properties: { status, agency } }));
   });
 }
 
