@@ -36,6 +36,11 @@ test('Red Rock Canyon is closed in every part, in a red of its own', () => {
   for (const p of [[-115.4483, 36.1508], [-115.5, 36.4], [-115.39, 35.99]] as [number, number][]) expect(drawnAt(p)).toMatchObject([{ status: 'no', nca: true }]);
 });
 
+test('the Mahogany Fire burn area allows no dispersed camping; the forest around Mountain Springs is not in it', () => {
+  expect(drawnAt([-115.585, 36.34])).toMatchObject([{ status: 'no', agency: 'USFS', name: 'Mahogany Fire burn area' }]);
+  for (const p of [[-115.49377, 36.00829], [-115.50512, 36.02511], [-115.57, 36.05]] as [number, number][]) expect(drawnAt(p)).toEqual([]);
+});
+
 test('Sand Mountain: only the designated area, and nothing within 3 miles of the recreation area', () => {
   // 68 FR 6749, sections 2a, 2b and 3d. The designated area is the southwest quarter of section 28, T. 17 N., R. 32 E.
   expect(drawnAt([-118.3975, 39.3035])).toMatchObject([{ status: 'check', name: 'Sand Mountain designated camping area' }]);
