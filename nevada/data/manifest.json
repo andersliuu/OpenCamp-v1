@@ -1,5 +1,5 @@
 {
-  "builtAt": "2027-01-01T23:19:15.301Z",
+  "builtAt": "2027-01-02T02:06:35.845Z",
   "sources": [
     {
       "key": "state",
@@ -67,6 +67,16 @@
       "featureCount": 12
     },
     {
+      "key": "refuges",
+      "url": "https://gis.blm.gov/natl/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer/25",
+      "featureCount": 8
+    },
+    {
+      "key": "refugenames",
+      "url": "https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/FWSInterest_Simplified_Authoritative/FeatureServer/0",
+      "featureCount": 14
+    },
+    {
       "key": "forests",
       "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_BasicOwnership_01/MapServer/0",
       "featureCount": 13
@@ -108,11 +118,11 @@
     }
   ],
   "dates": {
-    "land": "2027-01-01T23:19:15.301Z",
-    "places": "2027-01-01T23:29:53.192Z",
-    "services": "2026-12-31T21:24:20Z",
-    "roads": "2026-12-31T21:24:20Z",
-    "crags": "2027-01-01T23:30:22.984Z",
-    "topo": "2027-01-01T23:34:33.010Z"
+    "land": "2027-01-02T02:06:35.845Z",
+    "places": "2027-01-02T02:13:34.469Z",
+    "services": "2027-01-01T21:22:00Z",
+    "roads": "2027-01-01T21:22:00Z",
+    "crags": "2027-01-02T02:13:59.517Z",
+    "topo": "2027-01-02T02:18:21.651Z"
   }
 }
