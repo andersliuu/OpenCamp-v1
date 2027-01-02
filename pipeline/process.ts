@@ -14,6 +14,7 @@ import { PARK_RULES } from '../src/parks.ts';
 import { INSTALLATIONS, PUBLIC_LAKES } from './installations.ts';
 import { displayName, roadName } from './names.ts';
 import { OFFICES } from './offices.ts';
+import { roadLabels } from './roadLabels.ts';
 import { STATE_BBOX, SOURCES } from './sources.ts';
 
 type Poly = Polygon | MultiPolygon;
@@ -326,17 +327,21 @@ function main() {
   save(`${WORK}/districts.geojson`, districts); // now with their rules
   clipAreas('fs-restrictions', fsRestrictions, 'usfs');
 
+  /** The names of a file's roads, each in the tiles from the zoom where it has room. */
+  const labelTiles = (path: string) => roadLabels(feats(path) as unknown as Parameters<typeof roadLabels>[0]).map((f) => ({ ...f, tippecanoe: { minzoom: Math.min(f.properties.from, 12) } }));
   console.log('Forest roads open to cars or 4x4s');
   const lines = [...read(`${RAW}/mvum.geojson`).features, ...read(`${RAW}/mvumtrails.geojson`).features.filter((f: Feature<any, any>) => f.properties.fourwd_gt50inches === 'open')].filter((f) => f.geometry);
   // On roads, even symbols are the seasonal ones; on 4x4 trails too.
   save(`${WORK}/roads-raw.geojson`, lines.map(({ geometry, properties: p }) => ({ type: 'Feature', geometry, properties: { seasonal: +p.symbol % 2 === 0, far: !!FORESTS[p.forestname]?.far, ...roadName(p.name, p.id) } })));
   mapshaper(`${WORK}/roads-raw.geojson`, '-clip', state, '-o', `${WORK}/roads.geojson`, FC);
-  execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/forest-roads.pmtiles`, '-l', 'roads', '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', `${WORK}/roads.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
+  save(`${WORK}/road-labels.geojson`, labelTiles(`${WORK}/roads.geojson`));
+  execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/forest-roads.pmtiles`, '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', '-r1', '-L', `roads:${WORK}/roads.geojson`, '-L', `names:${WORK}/road-labels.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
 
   console.log('BLM routes open to the public');
   save(`${WORK}/blm-routes-raw.geojson`, ['routes', 'routeslimited'].flatMap((key) => read(`${RAW}/${key}.geojson`).features).filter((f: Feature) => f.geometry).map(({ geometry, properties: p }: Feature<any, any>) => ({ type: 'Feature', geometry, properties: roadName(p.ROUTE_PRMRY_NM, p.ROUTE_SCNDRY_SPCL_DSGNTN_NM, p.ROUTE_PLAN_ID) })));
   mapshaper(`${WORK}/blm-routes-raw.geojson`, '-clip', state, '-o', `${WORK}/blm-routes.geojson`, FC);
-  execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/blm-routes.pmtiles`, '-l', 'routes', '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', `${WORK}/blm-routes.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
+  save(`${WORK}/route-labels.geojson`, labelTiles(`${WORK}/blm-routes.geojson`));
+  execFileSync('tippecanoe', ['-q', '-f', '-o', `${WORK}/blm-routes.pmtiles`, '-Z8', '-z12', '--coalesce', '--reorder', '--drop-densest-as-needed', '-r1', '-L', `routes:${WORK}/blm-routes.geojson`, '-L', `names:${WORK}/route-labels.geojson`], { stdio: ['ignore', 'ignore', 'inherit'] });
 
   console.log('Military land');
   const military = militaryAreas(feats(`${RAW}/military.geojson`));
