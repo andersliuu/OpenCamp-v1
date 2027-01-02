@@ -40,3 +40,11 @@ test.skipIf(!index)('around Red Rock Canyon, every place answers what its own of
   ];
   expect(places.map(([name, p]) => `${name}: ${says(p)}`)).toEqual(places.map(([name, , wanted]) => `${name}: ${wanted}`));
 });
+
+test.skipIf(!index)('the tiles hold the names of short dirt roads too', async () => {
+  const { PMTiles } = await import('pmtiles'), { VectorTile } = await import('@mapbox/vector-tile'), { PbfReader } = await import('pbf');
+  const file = readFileSync('public/data/forest-roads.pmtiles');
+  const tiles = new PMTiles({ getKey: () => 'roads', getBytes: async (from: number, length: number) => ({ data: new Uint8Array(file.subarray(from, from + length)).buffer }) });
+  const names = new VectorTile(new PbfReader(new Uint8Array((await tiles.getZxy(12, 733, 1608))!.data))).layers.names; // Mountain Springs
+  expect(Array.from({ length: names.length }, (_, i) => names.feature(i).properties.name)).toEqual(expect.arrayContaining(['Coump Rd', 'Historical Monument Rd', 'Slender Hairgrass Rd']));
+});
